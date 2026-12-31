@@ -17,7 +17,7 @@ h1{font-size:19px;margin:0;letter-spacing:1px}h1 i{font-style:normal;color:var(-
 .hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 4px 4px;font-weight:800;font-size:14px}
 .pb{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:4px;overflow:hidden;width:86%}.b .pb{margin-left:auto;direction:rtl}.pb i{display:block;height:100%;width:0;background:#a9b6d6;transition:width .1s}.pb i.hi{background:#ff8a3c}
 .card .wp{display:flex;gap:5px;margin:4px 0 2px}.card .wp button{flex:1;min-width:0;white-space:nowrap;font-size:13px;padding:5px 0;border-radius:9px}.card .wp button.on{border-color:var(--gold);color:var(--gold)}.wpd{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
-.rf{font-size:12px!important;line-height:1.35}.rt{font-size:12.5px!important;color:#ffd98a!important;margin-top:2px}.tl{display:flex;gap:6px;align-items:stretch;margin:6px 0 2px}.tln{display:flex;flex-direction:column;justify-content:space-around;font-size:11px;color:var(--mut);white-space:nowrap}.tl svg{flex:1;height:38px}.tlg{font-size:10.5px;color:var(--mut);line-height:1.6}.tlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 2px 0 4px;vertical-align:-1px}.card.home{padding:8px 12px;max-width:94%}.card .net{display:flex;gap:6px;margin:6px 0 4px}.card .net input{flex:1;min-width:0;font:inherit;font-size:18px;letter-spacing:4px;text-transform:uppercase;text-align:center;padding:7px;border-radius:10px;border:1px solid var(--line);background:#0e1330;color:var(--tx)}.card .net button{padding:7px 14px}.card.home>b{font-size:15px;color:var(--mut);font-weight:700}.card.home .row button{padding:7px 14px}.card .opp button{padding:0}
+.rf{font-size:12px!important;line-height:1.35}.rg{font-size:12.5px!important;color:#9fe3b8!important;margin-top:3px}.rt{font-size:12.5px!important;color:#ffd98a!important;margin-top:2px}.tl{display:flex;gap:6px;align-items:stretch;margin:6px 0 2px}.tln{display:flex;flex-direction:column;justify-content:space-around;font-size:11px;color:var(--mut);white-space:nowrap}.tl svg{flex:1;height:38px}.tlg{font-size:10.5px;color:var(--mut);line-height:1.6}.tlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 2px 0 4px;vertical-align:-1px}.card.home{padding:8px 12px;max-width:94%}.card .net{display:flex;gap:6px;margin:6px 0 4px}.card .net input{flex:1;min-width:0;font:inherit;font-size:18px;letter-spacing:4px;text-transform:uppercase;text-align:center;padding:7px;border-radius:10px;border:1px solid var(--line);background:#0e1330;color:var(--tx)}.card .net button{padding:7px 14px}.card.home>b{font-size:15px;color:var(--mut);font-weight:700}.card.home .row button{padding:7px 14px}.card .opp button{padding:0}
 .hud .r{color:var(--red)}.hud .b{color:var(--blue);text-align:right}
 .pips i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid currentColor;margin:0 2px;vertical-align:middle}.pips i.on{background:currentColor}
 .clock{width:40px;height:40px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:17px}
@@ -875,6 +875,23 @@ function snap(){try{const{log,hist,...rest}=F;G.rec.push(structuredClone(rest));
 const NM=id=>G.mode==='watch'?(id==='A'?LV[G.wA].foe:LV[G.lv].foe):id==='A'?'你':'對手';
 function fAt(rec,t){let r=rec[0];for(const q of rec){if(q.t<=t+1e-6)r=q;else break}return r}
 const ACTN=a=>SHORT[a]||(ACT[a]&&ACT[a].n.replace(/（.*）/,''))||a;
+/* what the winner did well in the last seconds: feints that drew a reaction, footwork that set the distance, the moment he went in */
+const REACTN={parry:'擋',dodge:'閃身',slideout:'滑步退',dashb:'後跳',halfout:'半步退',back:'後退'};
+function goodPlay(rec,iw,il,end,ka){const W=NM(iw?'B':'A'),Y=NM(il?'B':'A'),out=[],T0=end-2.4;
+  const starts=k=>{const r=[];for(let i=1;i<rec.length;i++){const a=rec[i].f[k],b=rec[i-1].f[k];if(rec[i].t<T0)continue;if(a.act!==b.act||a.el<b.el)r.push({t:rec[i].t,act:a.act,i,d:Math.round(Math.abs(rec[i].f[0].x-rec[i].f[1].x))})}return r};
+  const SW=starts(iw),SL=starts(il),dAt=i=>Math.round(Math.abs(rec[Math.min(rec.length-1,i)].f[0].x-rec[Math.min(rec.length-1,i)].f[1].x));
+  for(const s of SW){const A=ACT[s.act];if(!A)continue;
+    if(A.fake){const r=SL.find(q=>q.t>s.t&&q.t<=s.t+.5&&(REACTN[q.act]||(ACT[q.act]&&ACT[q.act].wind&&!ACT[q.act].fake)));
+      if(r){const how=REACTN[r.act]||'出手'+ACTN(r.act);const fr=rec[r.i].f[il],gap=Math.max(.1,(ACT[r.act].lock||((ACT[r.act].wind||0)+(ACT[r.act].rec||0))||.3)).toFixed(1);
+        out.push(`第 ${s.t.toFixed(1)} 秒用${ACTN(s.act)}騙到${Y}：${Y} ${((r.t-s.t)).toFixed(1)} 秒後就${how}，露出約 ${gap} 秒空檔。`)}}
+    else if(s.act==='stutter'){const r=SL.find(q=>q.t>s.t&&q.t<=s.t+.6&&ACT[q.act]&&(ACT[q.act].wind||REACTN[q.act]));if(r)out.push(`第 ${s.t.toFixed(1)} 秒用頓步（往前一踏又收回）引${Y}${REACTN[r.act]||'出手'+ACTN(r.act)}。`)}
+    else if(['halfin','halfout','slidein','slideout'].includes(s.act)){const j=Math.min(rec.length-1,s.i+6),mv=Math.round(Math.abs(rec[j].f[iw].x-rec[s.i-1].f[iw].x)),d1=dAt(j);if(mv>=12){const wh=/out$/.test(s.act)&&rec.find(q=>q.t>s.t&&q.t<=s.t+.7&&q.f[il].whiff&&q.f[il].phase==='rec');out.push(`第 ${s.t.toFixed(1)} 秒${ACTN(s.act)}（自己移動 ${mv}），距離從 ${s.d} 變成 ${d1}${wh?`，讓${Y}的${ACTN(wh.f[il].act)}落空`:''}。`)}}}
+  const ks=[...SW].reverse().find(q=>q.act===ka);
+  if(ks){const lf=rec[ks.i].f[il],wf=rec[ks.i].f[iw],bits=[];
+    if(lf.breath)bits.push(`趁${Y}換氣`);else if(lf.stun>0||lf.act==='stun')bits.push(`趁${Y}僵住`);else if(lf.phase==='rec')bits.push(`趁${Y}收招`);else if(lf.shift>0)bits.push(`趁${Y}換腳`);else if(lf.act==='parry')bits.push(`等${Y}擋早了才出手`);
+    if((wf.wb||0)>0)bits.push('重心在前踏進去（刀多 10）');
+    out.push(`第 ${ks.t.toFixed(1)} 秒${bits.length?bits.join('、')+'，':''}在距離 ${ks.d} 出${ACTN(ka)}。`)}
+  return out.slice(-3)}
 function explain(F){const w=F.over,end=F.t,rec=G.rec||[];G.evT=end-.4;
   if(w==='T')return{why:'時間到，雙方都沒打中。',tip:'主動逼近，抓對方揮空或換氣的那一下。',facts:[]};
   if(w==='D')return{why:'同時命中，相打不算。',tip:'對方出手時先擋或退，再反擊。',facts:[]};
@@ -892,7 +909,8 @@ function explain(F){const w=F.over,end=F.t,rec=G.rec||[];G.evT=end-.4;
   if(lastS.length&&0)ext.push(`${Y}剛往前踏、重心在前時想退，先換腳慢了 0.1 秒（第 ${lastS[0].t.toFixed(1)} 秒）。`);
   if(ks)G.evT=ks.t;
   const stu=rec.filter(q=>q.t>=end-1.4&&q.t<end-.3&&q.f[iw].act==='stutter');
-  const out=(why,tip,more)=>{const s=at(G.evT),facts=[`第 ${G.evT.toFixed(1)} 秒・距離 ${s?s.d:'?'}`].concat(more||[]).concat(ext).slice(0,3);return{why,tip:me?tip:'',facts}};
+  const good=goodPlay(rec,iw,il,end,ka),gw=G.mode==='watch'?W:w==='A'?'你':'對手';
+  const out=(why,tip,more)=>{const s=at(G.evT),facts=[`第 ${G.evT.toFixed(1)} 秒・距離 ${s?s.d:'?'}`].concat(more||[]).concat(ext).slice(0,good.length>1?2:3);return{why,tip:me?tip:'',facts,good,gw}};
   let l;
   if(l=find(lo,/揮空/)){const m=/^(.*)揮空（劍尖差 (\d+)）/.exec(l.txt),an=m?m[1].replace(/（.*）/,''):'',gap=m?+m[2]:0,s0=[...rec].reverse().find(q=>q.t<=l.t-.05&&q.f[il].phase==='wind'),wbL=s0?(s0.f[il].wb||0):0;
     const k=Object.keys(ACT).find(k=>ACT[k].n===m?.[1])||'',rc=k&&ACT[k].rec?(ACT[k].rec+.2).toFixed(1):'0.5';
@@ -913,8 +931,8 @@ function explain(F){const w=F.over,end=F.t,rec=G.rec||[];G.evT=end-.4;
   if(rec.length&&lg.some(x=>x.who===lo&&x.t>=end-.6&&/規則|沒有規則/.test(x.txt)))return out(`雙方幾乎同時出手，${W}的${mv}比較快。`,'近距離比快時用點刺（0.08 秒）；或先擋再反擊。',[]);
   return out(`${W}的${mv}抓到${Y}的空檔。`,'看對方的預備動作和腳步，再決定擋、退還是搶先。',[])}
 /* a strip of the last seconds: what each side was doing, frame by frame */
-const TLC={wind:['出手','#ffc94d'],fake:['假動作','#ffe9a8'],rec:['收招','#8a7bb8'],parry:['擋','#45b3ff'],stun:['僵住','#ff6b5e'],breath:['換氣','#e8eef8'],shift:['換腳','#ff9a3d'],fwd:['往前','#3fbf9f'],back:['往後','#b59cff'],idle:['','#2a3157']};
-function tlKind(f){if(f.stun>0||f.act==='stun')return'stun';if(f.shift>0)return'shift';if(f.breath)return'breath';if(f.act==='parry')return'parry';
+const TLC={wind:['出手','#ffc94d'],fake:['假動作','#ffe9a8'],rec:['收招','#8a7bb8'],parry:['擋','#45b3ff'],stun:['僵住','#ff6b5e'],breath:['換氣','#e8eef8'],shift:['換腳','#ff9a3d'],stut:['頓步','#7fe0ff'],fwd:['往前','#3fbf9f'],back:['往後','#b59cff'],idle:['','#2a3157']};
+function tlKind(f){if(f.stun>0||f.act==='stun')return'stun';if(f.shift>0)return'shift';if(f.breath)return'breath';if(f.act==='parry')return'parry';if(f.act==='stutter')return'stut';
   if(f.phase==='wind')return ACT[f.act]&&ACT[f.act].fake?'fake':'wind';if(f.phase==='rec')return'rec';const w=f.wt||0;return w>.3?'fwd':w<-.3?'back':'idle'}
 function timeline(r){const fr=r.frames;if(!fr||fr.length<4)return'';const W=300,n=fr.length,cw=W/n,used=new Set();let svg='';
   [[0,'A'],[1,'B']].forEach(([k,id],row)=>{let x0=0,kd=null;const y=row*20+2;const flush=i=>{if(kd!==null){used.add(kd);svg+=`<rect x="${(x0*cw).toFixed(1)}" y="${y}" width="${((i-x0)*cw+.6).toFixed(1)}" height="15" rx="2" fill="${TLC[kd][1]}"/>`}};
@@ -926,7 +944,7 @@ function timeline(r){const fr=r.frames;if(!fr||fr.length<4)return'';const W=300,
 function review(i){G.ri=i??G.ri??Math.max(0,G.rounds.length-1);const r=G.rounds[G.ri];if(!r){card('沒有可以復盤的回合','',[['返回',finish]]);return}
   const res=r.w==='T'?'平手':r.w==='D'?'相打':NM(r.w)+'贏';
   card(`復盤 ${G.ri+1}/${G.rounds.length}・${res}`,'',[['慢動作重播',()=>replay(G.ri),1],['返回',finish]],
-   `<div class="opp"><button data-r="-1" aria-label="上一回合">◀</button><div><span style="color:var(--tx);font-size:14px">${r.why}</span>${(r.facts||[]).map(x=>`<span class="rf">・${x}</span>`).join('')}${r.tip?`<span class="rt">👉 ${r.tip}</span>`:''}</div><button data-r="1" aria-label="下一回合">▶</button></div>${timeline(r)}`);
+   `<div class="opp"><button data-r="-1" aria-label="上一回合">◀</button><div><span style="color:var(--tx);font-size:14px">${r.why}</span>${(r.facts||[]).map(x=>`<span class="rf">・${x}</span>`).join('')}${r.good&&r.good.length?`<span class="rg">✅ ${r.gw}做得好：</span>${r.good.map(x=>`<span class="rf">・${x}</span>`).join('')}`:''}${r.tip?`<span class="rt">👉 ${r.tip}</span>`:''}</div><button data-r="1" aria-label="下一回合">▶</button></div>${timeline(r)}`);
   $('card').parentElement.classList.add('tall');
   $('card').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>review(Math.min(G.rounds.length-1,Math.max(0,G.ri+ +x.dataset.r))))}
 function replay(i){const r=G.rounds[i];if(!r||!r.frames.length){review(i);return}$('card').hidden=true;$('wbar').hidden=true;G.rp={fr:r.frames,k:0,real:F,ev:r.ev,said:0,i};say2('重播・慢動作','#9fd3ff')}
