@@ -742,7 +742,9 @@ W3.resize=function(){if(!renderer)return;const el=renderer.domElement.parentNode
 W3.frame=function(){
   if(!renderer)return;const t=performance.now();const dt=Math.min(.05,(t-(W3._ft||t))/1000);W3._ft=t;animFrame(t,dt);
   if(cam.tw){const k=Math.min(1,(t-cam.tw.t0)/cam.tw.dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2;for(const p of ['x','z','yaw','pitch'])cam[p]=cam.tw.a[p]+(cam.tw.b[p]-cam.tw.a[p])*e;if(k>=1)cam.tw=null}
-  camera.position.set(cam.x,EYE,cam.z);
+  // 低頭看東西：慢慢彎腰靠近（看床、桌面時比較好摺衣服），抬頭就站直
+  const lk=Math.max(0,Math.min(1,(-cam.pitch-.45)/.55)),le=lk*lk*(3-2*lk);W3._lean=(W3._lean||0)+(le-(W3._lean||0))*Math.min(1,dt*6);const ln=W3._lean;
+  {const zb=cam.z>HALL_Z?HALL_Z:0;camera.position.set(Math.max(.18,Math.min(3.42,cam.x-Math.sin(cam.yaw)*.34*ln)),EYE-.42*ln,Math.max(zb+.18,Math.min(zb+5.82,cam.z-Math.cos(cam.yaw)*.34*ln)))}
   camera.rotation.order='YXZ';camera.rotation.y=cam.yaw;camera.rotation.x=cam.pitch;
   // 拿東西時，可以放的地方發亮
   const pulse=.25+.2*Math.sin(t/220);
@@ -845,9 +847,9 @@ function blocksNow(){const hall=cam.z>HALL_Z,z0=hall?HALL_Z:0,block=[];
   if(!hall){block.push([.12,1.0,.62,1.94],[.12,2.62,.7,4.32],[2.4,.12,3.5,.6],[3.1,1.4,3.5,1.95]);if(lastS)for(const n of ['bed','desk','pc']){const r=furnRectW(lastS,n);block.push([r.x/100,r.y/100,(r.x+r.w)/100,(r.y+r.h)/100])}}
   else block.push([.12,z0+.6,.9,z0+3.7],[2.1,z0+2.5,3.5,z0+3.8],[2.6,z0+4.7,3.5,z0+5.9]);return{block,z0}}
 // 小圓盤：連續轉頭、走路
-W3.look=function(dy,dp){cam.tw=null;cam.yaw+=dy;cam.pitch=Math.max(-1.15,Math.min(.25,cam.pitch+dp))};
-W3.move=function(fwd,side=0){cam.tw=null;const {block,z0}=blocksNow(),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),m=.22;
-  const tryAt=(X,Z)=>{X=cl(X,.42,3.1);Z=cl(Z,z0+.45,z0+5.5);for(const [x0,y0,x1,y1] of block)if(X>x0-m&&X<x1+m&&Z>y0-m&&Z<y1+m)return null;return[X,Z]};
+W3.look=function(dy,dp){cam.tw=null;cam.yaw+=dy;cam.pitch=Math.max(-1.35,Math.min(.25,cam.pitch+dp))};
+W3.move=function(fwd,side=0){cam.tw=null;const {block,z0}=blocksNow(),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),m=.12;
+  const tryAt=(X,Z)=>{X=cl(X,.3,3.3);Z=cl(Z,z0+.3,z0+5.7);for(const [x0,y0,x1,y1] of block)if(X>x0-m&&X<x1+m&&Z>y0-m&&Z<y1+m)return null;return[X,Z]};
   const nx=cam.x-Math.sin(cam.yaw)*fwd+Math.cos(cam.yaw)*side,nz=cam.z-Math.cos(cam.yaw)*fwd-Math.sin(cam.yaw)*side;
   // 門開著：可以從門口走過去
   const door=W3.parts&&W3.parts.door,open=!door||Math.abs(door.a)>.85;
@@ -856,12 +858,12 @@ W3.move=function(fwd,side=0){cam.tw=null;const {block,z0}=blocksNow(),cl=(v,a,b)
 W3.walkTo=function(X,Z){
   const hall=cam.z>HALL_Z,z0=hall?HALL_Z:0,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   let dx=X-cam.x,dz=Z-cam.z,L=Math.hypot(dx,dz);if(L<.15)return 0;
-  const st=Math.max(0,L-.35);X=cam.x+dx/L*st;Z=cam.z+dz/L*st;
-  X=cl(X,.42,3.1);Z=cl(Z,z0+.45,z0+5.5);
+  const st=Math.max(0,L-.22);X=cam.x+dx/L*st;Z=cam.z+dz/L*st;
+  X=cl(X,.3,3.3);Z=cl(Z,z0+.3,z0+5.7);
   const block=[];
   if(!hall){block.push([.12,1.0,.62,1.94],[.12,2.62,.7,4.32],[2.4,.12,3.5,.6],[3.1,1.4,3.5,1.95]);if(lastS)for(const n of ['bed','desk','pc']){const r=furnRectW(lastS,n);block.push([r.x/100,r.y/100,(r.x+r.w)/100,(r.y+r.h)/100])}}
   else block.push([.12,z0+.6,.9,z0+3.7],[2.1,z0+2.5,3.5,z0+3.8],[2.6,z0+4.7,3.5,z0+5.9]);
-  for(const [x0,y0,x1,y1] of block){const m=.28;if(X>x0-m&&X<x1+m&&Z>y0-m&&Z<y1+m){const opts=[[x0-m-.01,Z],[x1+m+.01,Z],[X,y0-m-.01],[X,y1+m+.01]].map(([a,b])=>({a:cl(a,.42,3.1),b:cl(b,z0+.45,z0+5.5)})).sort((p,q)=>Math.hypot(p.a-X,p.b-Z)-Math.hypot(q.a-X,q.b-Z));X=opts[0].a;Z=opts[0].b}}
+  for(const [x0,y0,x1,y1] of block){const m=.16;if(X>x0-m&&X<x1+m&&Z>y0-m&&Z<y1+m){const opts=[[x0-m-.01,Z],[x1+m+.01,Z],[X,y0-m-.01],[X,y1+m+.01]].map(([a,b])=>({a:cl(a,.42,3.1),b:cl(b,z0+.45,z0+5.5)})).sort((p,q)=>Math.hypot(p.a-X,p.b-Z)-Math.hypot(q.a-X,q.b-Z));X=opts[0].a;Z=opts[0].b}}
   const d=Math.hypot(X-cam.x,Z-cam.z);if(d<.1)return 0;
   cam.tw={t0:performance.now(),dur:Math.max(320,d*620),a:{x:cam.x,z:cam.z,yaw:cam.yaw,pitch:cam.pitch},b:{x:X,z:Z,yaw:cam.yaw,pitch:cam.pitch}};
   return d;
