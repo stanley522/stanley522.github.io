@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>雨城</title>
-<meta name="claude:search" content="一個療癒系的雨天小旅程。撐著傘低頭看滿地的積水，水面倒映灰灰的天空、大樓和自己的傘。點水面激起水波，把浮著的葉子推向光點；五個小章節有水流、石頭、會飛的光和風。每顆光是葉子的一句話，葉子慢慢捲成一頂帽子，最後蹦出戴葉子帽的小精靈，雨停、進到想像中的草地，再回到色彩變鮮豔的街道。像是水波物理、漂浮引導的放鬆遊戲。">
+<meta name="claude:search" content="一個療癒系的雨天小旅程。撐著傘低頭看滿地的積水，水面倒映灰灰的天空、大樓和自己的傘。水一直往下流，枯葉漂過；點一片葉子旁邊的水，用水波把它留在畫面裡，它就成了你的旅伴。六幕旅程有水流、排水孔、紙船、暗處、風和荷葉，葉子慢慢恢復生氣、捲成帽子，蹦出戴葉子帽的小精靈，在荷葉間跳到草地，再回到色彩變鮮豔的街道。像放學一路把石頭踢回家的感覺。像是水波物理、漂浮引導的放鬆遊戲。">
 <style>
 html,body{margin:0;height:100%;background:#4c545b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -20,15 +20,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #again:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #story,#chap{position:fixed;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s ease;font-family:"PingFang TC","Noto Sans TC",system-ui,sans-serif;color:rgba(244,246,248,.92);text-shadow:0 1px 10px rgba(20,26,32,.6);padding:0 24px}
 #story{top:calc(env(safe-area-inset-top) + 64px);font-size:17px;letter-spacing:.08em;line-height:1.6}
-#chap{top:40%;font-size:22px;font-weight:300;letter-spacing:.35em}
-#story.on,#chap.on{opacity:1}
+#chap{top:calc(env(safe-area-inset-top) + 18px);left:18px;right:auto;text-align:left;padding:0;font-size:13px;letter-spacing:.3em;opacity:0;color:rgba(240,242,244,.6)}
+#story.on{opacity:1}#chap.on{opacity:.7}
 #err{position:fixed;inset:0;display:none;place-items:center;color:#e8ecee;font:16px system-ui;padding:24px;text-align:center}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <button id="snd" aria-label="雨聲開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><g id="w"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g id="x" style="display:none"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
-<div id="hint">點葉子旁邊的水，讓它漂向光</div>
+<div id="hint">點一片葉子旁邊的水</div>
 <div id="story"></div>
 <div id="chap"></div>
 <div id="end"><p>雨 停 了</p><button id="again">再走一次</button></div>
@@ -172,6 +172,14 @@ function makeAtlas(cv){
   r.elf=[384,848,128,128];elf(g,448,912);
   r.stone=[512,848,128,128];stone(g,576,912);
   r.speck=[640,848,64,64];rad(g,672,880,10,[[0,.9],[.5,.5],[1,0]]);
+  // 第一排的路人格子已經不用了，改放新東西（真實顏色）
+  g.clearRect(0,0,768,256);
+  r.boat=[0,0,128,128];boat(g,64,64);
+  r.cap=[128,0,128,128];cap(g,192,64);
+  r.drain=[256,0,128,128];drain(g,320,64);
+  r.pad=[384,0,128,128];pad(g,448,64);
+  r.frog=[512,0,128,128];frog(g,576,64);
+  r.ring=[640,0,128,128];g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=5;g.beginPath();g.arc(704,64,54,0,7);g.stroke();
 }
 function rad(g,x,y,R,st){const gr=g.createRadialGradient(x,y,0,x,y,R);st.forEach(([o,a])=>gr.addColorStop(o,'rgba(255,255,255,'+a+')'));g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,7);g.fill()}
 function body(g,x,y,st,f){
@@ -275,6 +283,56 @@ function elf(g,x,y){
   g.strokeStyle='rgba(60,90,40,.7)';g.lineWidth=2;g.beginPath();g.moveTo(5,-40);g.quadraticCurveTo(-2,-6,4,24);g.stroke();
   g.strokeStyle='rgb(110,90,50)';g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.moveTo(6,-44);g.quadraticCurveTo(16,-56,22,-48);g.quadraticCurveTo(24,-42,18,-42);g.stroke();
   g.restore();
+  g.restore();
+}
+function boat(g,x,y){
+  // 從上往下看的紙船：白紙、摺線、一點小孩的蠟筆
+  g.save();g.translate(x,y);
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(3,5,50,22,0,0,7);g.fill();
+  g.fillStyle='rgb(238,236,228)';g.beginPath();g.moveTo(-54,-4);g.lineTo(-30,22);g.lineTo(30,22);g.lineTo(54,-4);g.lineTo(30,-14);g.lineTo(-30,-14);g.closePath();g.fill();
+  g.fillStyle='rgb(250,249,244)';g.beginPath();g.moveTo(-24,-12);g.lineTo(0,-40);g.lineTo(24,-12);g.closePath();g.fill();
+  g.fillStyle='rgb(214,211,200)';g.beginPath();g.moveTo(0,-40);g.lineTo(24,-12);g.lineTo(0,-12);g.closePath();g.fill();
+  g.strokeStyle='rgba(150,146,136,.7)';g.lineWidth=1.5;g.beginPath();g.moveTo(-54,-4);g.lineTo(54,-4);g.moveTo(-30,22);g.lineTo(-24,-12);g.moveTo(30,22);g.lineTo(24,-12);g.stroke();
+  g.strokeStyle='rgba(220,120,110,.8)';g.lineWidth=2.5;g.beginPath();g.arc(-30,6,5,0,7);g.stroke();
+  g.strokeStyle='rgba(110,150,210,.8)';g.beginPath();g.moveTo(22,4);g.lineTo(36,8);g.stroke();
+  g.restore();
+}
+function cap(g,x,y){
+  g.save();g.translate(x,y);
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(4,6,40,0,7);g.fill();
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;g.fillStyle=i%2?'rgb(170,62,54)':'rgb(196,78,66)';g.beginPath();g.moveTo(0,0);g.arc(0,0,40,a,a+Math.PI/12+.02);g.fill()}
+  const cg=g.createRadialGradient(-8,-8,2,0,0,32);cg.addColorStop(0,'rgb(232,120,104)');cg.addColorStop(1,'rgb(180,64,56)');g.fillStyle=cg;g.beginPath();g.arc(0,0,32,0,7);g.fill();
+  g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=3;g.beginPath();g.arc(0,0,22,3.6,4.6);g.stroke();
+  g.restore();
+}
+function drain(g,x,y){
+  g.save();g.translate(x,y);
+  g.fillStyle='rgb(46,48,52)';g.beginPath();g.arc(0,0,48,0,7);g.fill();
+  g.strokeStyle='rgb(86,88,92)';g.lineWidth=6;g.beginPath();g.arc(0,0,46,0,7);g.stroke();
+  g.fillStyle='rgb(12,13,15)';for(let i=-3;i<=3;i++){const h=Math.sqrt(1600-(i*11)**2)*.85;g.fillRect(i*11-3,-h,6,h*2)}
+  g.restore();
+}
+function pad(g,x,y){
+  g.save();g.translate(x,y);
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.arc(4,6,54,0,7);g.fill();
+  const pg=g.createRadialGradient(-10,-10,4,0,0,56);pg.addColorStop(0,'rgb(126,170,84)');pg.addColorStop(1,'rgb(64,112,52)');
+  g.fillStyle=pg;g.beginPath();g.moveTo(0,0);g.arc(0,0,54,.35,Math.PI*2-.05);g.closePath();g.fill();
+  g.strokeStyle='rgba(40,80,36,.5)';g.lineWidth=1.6;for(let i=0;i<9;i++){const a=.5+i*.64;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*50,Math.sin(a)*50);g.stroke()}
+  g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(-18,-20,14,6,-.6,0,7);g.fill();
+  g.restore();
+}
+function frog(g,x,y){
+  // 原創的小青蛙：圓滾滾、從上面看
+  g.save();g.translate(x,y);
+  g.fillStyle='rgb(92,150,80)';
+  g.beginPath();g.ellipse(-26,22,12,7,-.5,0,7);g.ellipse(26,22,12,7,.5,0,7);g.fill();
+  g.beginPath();g.ellipse(0,8,30,32,0,0,7);g.fill();
+  const fg=g.createRadialGradient(-6,-6,2,0,6,32);fg.addColorStop(0,'rgb(150,200,112)');fg.addColorStop(1,'rgb(96,154,82)');g.fillStyle=fg;g.beginPath();g.ellipse(0,6,27,29,0,0,7);g.fill();
+  g.fillStyle='rgb(150,200,112)';g.beginPath();g.arc(-14,-20,11,0,7);g.arc(14,-20,11,0,7);g.fill();
+  g.fillStyle='rgb(250,250,244)';g.beginPath();g.arc(-14,-21,7,0,7);g.arc(14,-21,7,0,7);g.fill();
+  g.fillStyle='rgb(30,34,30)';g.beginPath();g.arc(-13,-20,3.8,0,7);g.arc(15,-20,3.8,0,7);g.fill();
+  g.fillStyle='rgba(240,150,140,.55)';g.beginPath();g.ellipse(-16,-4,5,3,0,0,7);g.ellipse(16,-4,5,3,0,0,7);g.fill();
+  g.strokeStyle='rgb(50,80,44)';g.lineWidth=2;g.beginPath();g.arc(0,-8,7,.3,Math.PI-.3);g.stroke();
   g.restore();
 }
 function stone(g,x,y){
@@ -440,7 +498,7 @@ SH.mainFS=`
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uRefl,uRip,uGround;
-uniform float uA,uT,uHpx,uP,uGrass,uVivid,uSat,uBri;uniform vec3 uUmb,uFog;
+uniform float uA,uT,uHpx,uP,uGrass,uVivid,uSat,uBri,uMist,uDark,uBreath;uniform vec3 uUmb,uFog,uLight;
 NOISE
 float umbD(vec2 p){vec2 d=p-uUmb.xy;float th=atan(d.y,d.x),r=uUmb.z*(1.-.035*(1.-abs(cos(th*8.))));return length(d)-r;}
 vec3 sky(vec2 p){
@@ -498,6 +556,9 @@ void main(){
  float mi=fbm2(vec2(uv.x*2.2-uT*.025,uv.y*3.2+uT*.012));
  col=mix(col,uFog,smoothstep(.35,.9,mi)*.035+(1.-uv.y)*.02);
  float l0=dot(col,vec3(.3,.59,.11));col=mix(vec3(l0),col,1.3);col=(col-.33)*1.2+.33;
+ col*=1.+(uBreath-.5)*.05;
+ if(uDark>0.){float dl=length(vec2(p.x-uLight.x,(p.y-uLight.y)/(.62+.33*p.y)));col*=1.-uDark*.88*smoothstep(uLight.z*.6,uLight.z*1.3,dl);}
+ col=mix(col,uFog*1.02,uMist);
  float ls=dot(col,vec3(.3,.59,.11));col=mix(vec3(ls),col,uSat);
  col=mix(col*uBri,col,0.)+vec3(.02,.025,.03)*(1.-uBri);
  float l1=dot(col,vec3(.3,.59,.11));col=mix(col,mix(vec3(l1),col,1.2)*1.05,uVivid);
@@ -591,6 +652,12 @@ const AUD={ctx:null,master:null,on:true,step:0,
     const g=c.createGain();g.gain.value=.09;s.connect(f);f.connect(g);g.connect(this.master);s.start(t)},
   knock(){this.tone(220,0,.12,.05,'triangle',150)},
   pop(){this.tone(260,0,.18,.1,'sine',620);[783.99,1046.5,1318.5].forEach((f,i)=>this.tone(f,.12+i*.1,1.2,.04,'sine'))},
+  bond(){[392,493.88,587.33,783.99].forEach((f,i)=>this.tone(f,i*.08,3.2,.035,'sine'))},
+  hop(){this.tone(420,0,.14,.05,'sine',720)},
+  land(){this.tone(300,0,.1,.06,'triangle',220)},
+  sink(){this.tone(500,0,.6,.04,'sine',200)},
+  breath(b){if(!this.ctx)return;if(!this.pad){const c=this.ctx;this.pad=c.createGain();this.pad.gain.value=0;this.pad.connect(this.master);[196,293.66].forEach(f=>{const o=c.createOscillator();o.type='sine';o.frequency.value=f;const g=c.createGain();g.gain.value=.5;o.connect(g);g.connect(this.pad);o.start()})}
+    this.pad.gain.setTargetAtTime(.006+.012*b,this.ctx.currentTime,1.2)},
   setMood(p){if(this.rg)this.rg.gain.setTargetAtTime(.075*Math.pow(1-p,1.5)+.01,this.ctx.currentTime,1)},
   set(on){this.on=on;if(this.master)this.master.gain.setTargetAtTime(on?1:0,this.ctx.currentTime,.15);if(on&&this.ctx&&this.ctx.state!=='running')this.ctx.resume()}
 };
@@ -693,134 +760,280 @@ function update(dt){T0+=dt;game(dt);
     if(maskAt(S,t.u,t.v,PM.m)>.55){simTap(S,t.u,t.v,.35,10)}splash(t.u,t.v,1.1,1);AUD.plink((t.u-.5)*2,.45)}}
 }
 
-// ---------- 旅程：五個小章節，葉子 → 捲起 → 帽子 → 蹦出小精靈 → 草地 → 回到變鮮豔的街 ----------
-const CH=[
-  {title:'一・一片葉子',motes:[[.45,.35],[-.5,.78]]},
-  {title:'二・水在流',flow:[.028,.008],motes:[[-.7,.2],[-.2,.85]]},
-  {title:'三・石頭',stones:true,motes:[[.1,.12],[-.6,.88]]},
-  {title:'四・會飛的光',motes:[[0,.3,1],[0,.72,1]]},
-  {title:'五・起風了',wind:true,motes:[[.2,.1]]},
+// ---------- 旅程：六幕。枯葉 → 慢慢有生氣 → 捲成帽子 → 蹦出小精靈 → 荷葉 → 草地 → 回到變鮮豔的街 ----------
+// 心境藏在玩法裡，不用文字講：急著連點水會亂；跟著水面慢慢的呼吸點最順；有些光越追越遠，停手它自己回來；暗處靠一路收集的螢火蟲照亮；顏色一點一點回來。
+const ACTS=[
+ {name:'落下',scenes:[
+  {flow:[0,.012],motes:[[.3,.35],[-.4,.15],[.5,.75]],intro:['雨下了很久很久。','我只是一片乾掉的葉子。']},
+  {motes:[[-.6,.2],[.6,.15],[0,.06,2]],intro:['水面上，有一點一點的光。'],outro:['光碰到我的時候，好像沒那麼冷了。']}]},
+ {name:'水流',scenes:[
+  {flow:[.028,.008],motes:[[-.7,.2],[-.3,.75],[.6,.1]],intro:['水開始往一個方向流。']},
+  {flow:[.02,.01],drains:[[.45,.45],[-.45,.64]],motes:[[-.75,.2],[.75,.25],[0,.06,2]],intro:['前面有一個洞，好深。'],outro:['……原來慢慢來，就不會被拉走。']}]},
+ {name:'紙船',boat:1,scenes:[
+  {motes:[[.5,.2],[-.5,.3],[.1,.08]],intro:['有一艘紙船，也在漂。','『你要去哪裡？』紙船問。','『我也不知道。』']},
+  {stones:[[-.66,.45],[.66,.45]],caps:[[0,.46]],motes:[[0,.1],[-.5,.08]],intro:['『前面被擋住了，我來推推看。』'],outro:['『我是一個小孩摺的。他說我會漂到很遠的地方。』','我的邊邊，慢慢捲起來了。']}]},
+ {name:'暗處',boat:1,dark:1,scenes:[
+  {motes:[[.5,.25],[-.5,.2],[0,.06,2]],intro:['天暗下來了，什麼都看不清楚。','可是一路收集的光，都還在我身邊。']},
+  {flow:[-.015,.008],motes:[[-.6,.15,1],[.6,.3,1],[0,.08,2]],outro:['原來暗的地方，只是還沒被照亮。']}]},
+ {name:'起風了',boat:1,scenes:[
+  {wind:1,motes:[[.4,.15],[-.5,.25],[0,.05]],intro:['風來了。','我把自己捲得緊緊的，像一頂帽子。']},
+  {wind:1,stones:[[-.5,.42],[.5,.56]],motes:[[-.7,.1,1],[.7,.12],[0,.05,2]],outro:['帽子裡，有什麼在動。'],pop:1}]},
+ {name:'荷葉',scenes:[
+  {pads:[[0,.92],[.5,.74],[-.35,.6],[.35,.42],[-.3,.25],[.15,.06]],frog:3,elf:1,intro:['『要去草地嗎？』小青蛙說。','『水波經過的時候，跳。』']}]},
 ];
-const LINES=['我是一片從行道樹落下的葉子。','水好冷，可是光很暖。','水推著我走，我也想自己走。','我的邊邊，慢慢捲起來了。','石頭後面，有人在等我嗎？','我好像變成了一頂帽子。','帽子裡，有什麼在動。','光在飛，我在追。','風好大……抓緊了。'];
-const NEED=9;
+const NEED=ACTS.reduce((s,a)=>s+a.scenes.reduce((t,c)=>t+(c.motes?c.motes.length:0),0),0);
 const G={};
 const storyEl=document.getElementById('story'),chapEl=document.getElementById('chap');
-let storyT=0,chapT=0;
-function say(t,d){storyEl.textContent=t;storyEl.classList.add('on');storyT=d||3.6}
-function chapter(t){chapEl.textContent=t;chapEl.classList.add('on');chapT=2.4}
-function resetGame(){
-  Object.assign(G,{n:0,p:0,ch:0,got:0,phase:'between',bt:.8,grass:0,vivid:0,t:0,x:0,y:.5,vx:0,vy:0,rot:.3,vr:0,pushes:[],motes:[],stones:[],flies:[],specks:[],gust:null,gustT:4,popT:0,shake:0,elfS:0});
-  for(let i=0;i<26;i++)G.specks.push({x:(Math.random()*2-1)*.6*Math.max(A,1),y:Math.random(),a:Math.random()*6});
-  document.getElementById('end').classList.remove('on');storyEl.classList.remove('on');
+let storyQ=[],storyT=0,chapT=0;
+function say(lines){storyQ.push(...lines)}
+function storyTick(dt){
+  if(storyT>0){storyT-=dt;if(storyT<=.6)storyEl.classList.remove('on');return}
+  if(storyQ.length){storyEl.textContent=storyQ.shift();storyEl.classList.add('on');storyT=3.6}
 }
-const hw=()=>A/2-.07,playTop=()=>.08,playBot=()=>Math.min(.84,U.cy-U.R-.05);
+function label(t){chapEl.textContent=t;chapEl.classList.add('on');chapT=4}
+const hw=()=>A/2-.07,playTop=()=>.08,playBot=()=>Math.min(.86,U.cy-U.R-.04);
 const mapX=nx=>nx*hw(),mapY=ny=>playTop()+ny*(playBot()-playTop());
-function startChapter(i){
-  const c=CH[i];G.ch=i;G.got=0;chapter(c.title);
-  G.motes=c.motes.map(m=>({bx:mapX(m[0]),by:mapY(m[1]),x:mapX(m[0]),y:mapY(m[1]),move:!!m[2],t:0,ph:Math.random()*6}));
-  G.stones=[];
-  if(c.stones){const r=Math.min(.075,.3*hw()),xs=A<1?[-.55,.55]:[-.78,-.26,.26,.78];xs.forEach((nx,k)=>G.stones.push({x:mapX(nx),y:mapY(.47+(k%2)*.04),r}))}
-  G.gustT=3;
-  if(i===0){G.x=0;G.y=mapY(.55)}
+const sq=y=>.62+.33*y;
+const BROWN=[.50,.36,.22],GREEN=[.50,.64,.30];
+function body(x,y,m,r,kind){return{x,y,vx:0,vy:0,rot:Math.random()*6,vr:0,m,r,kind,pushes:[]}}
+function resetGame(){
+  Object.assign(G,{won:0,n:0,p:0,a:0,s:0,phase:'open',grass:0,vivid:0,t:0,L:null,B:null,E:null,caps:[],stones:[],drains:[],pads:[],motes:[],flies:[],specks:[],drift:[],flowers:[],gust:null,gustT:4,oy:0,tr:0,mist:0,dark:0,taps:[],lastTap:-9,popT:0,elfS:0,shake:0,frog:-1,hint:0});
+  for(let i=0;i<30;i++)G.specks.push({x:(Math.random()*2-1)*.6*Math.max(A,1),y:Math.random(),a:Math.random()*6});
+  for(let i=0;i<4;i++)G.drift.push(newDrift(Math.random()));
+  storyQ=[];storyT=0;storyEl.classList.remove('on');
+  document.getElementById('end').classList.remove('on');
 }
+function newDrift(y0){const d=body((Math.random()*2-1)*hw(),y0==null?-.08:y0*.9,1,.03,'drift');d.c=[.42+Math.random()*.16,.30+Math.random()*.1,.18+Math.random()*.06];d.shape=Math.random()<.5?0:1;d.vr=(Math.random()-.5)*.6;d.al=1;return d}
+function bodies(){const b=[];if(G.L&&!G.L.sink)b.push(G.L);if(G.B)b.push(G.B);G.caps.forEach(c=>b.push(c));if(G.phase==='open')G.drift.forEach(d=>b.push(d));if(G.E&&!G.E.hop)b.push(G.E);return b}
+function scene(){return(ACTS[G.a]||{}).scenes?.[G.s]||{}}
+function loadScene(oy){
+  const A0=ACTS[G.a],c=scene();
+  G.motes=(c.motes||[]).map(m=>({bx:mapX(m[0]),by:mapY(m[1]),x:mapX(m[0]),y:mapY(m[1]),type:m[2]||0,t:0,ph:Math.random()*6}));
+  G.stones=(c.stones||[]).map(s=>({x:mapX(s[0]),y:mapY(s[1]),r:Math.min(.075,.34*hw())}));
+  G.caps=(c.caps||[]).map(s=>{const b=body(mapX(s[0]),mapY(s[1]),7,Math.min(.06,.3*hw()),'cap');return b});
+  G.drains=(c.drains||[]).map(s=>({x:mapX(s[0]),y:mapY(s[1]),r:.045}));
+  G.pads=(c.pads||[]).map((s,i)=>({x:mapX(s[0]),y:mapY(s[1]),r:Math.min(.07,.38*hw())*(i===0||i===(c.pads.length-1)?1.15:1)}));
+  G.frog=c.frog!=null?c.frog:-1;
+  if(A0.boat&&!G.B){G.B=body(G.L.x+.1,G.L.y+.1,1.6,.04,'boat')}
+  if(!A0.boat)G.B=null;
+  G.dark=A0.dark?1:G.dark;
+  G.start=c.pads?{x:G.pads[0].x,y:G.pads[0].y}:{x:G.L?G.L.x:0,y:G.L?G.L.y:.5};
+  G.oy=oy||0;
+}
+function startScene(){
+  const c=scene();if(G.s===0)label(ACTS[G.a].name);
+  if(c.intro)say(c.intro);G.phase='play';G.gustT=3;
+}
+// 點水：排一個「水波會到」的推力給每個浮著的東西
 function pushLeaf(u,v,k){
-  if(G.phase!=='play'&&G.phase!=='between')return;
-  const tx=(u-.5)*A,dx=G.x-tx,dy=(G.y-v)/(.62+.33*v),d=Math.hypot(dx,dy)+1e-4;
-  // 溫柔的推：遠處只輕輕帶到，近處也不會一下彈飛（正下方的點反而小一點）
-  const near=.45+.55*Math.min(1,d/.07);
-  const mag=k*.18*near*Math.exp(-d/.2);if(mag<.002)return;
-  G.pushes.push({t:d/.32,dx:dx/d,dy:dy/d,mag,dur:.7+d*1.5,e:0});
+  if(!['play','open','dream','keep','chosen'].includes(G.phase))return;
+  const tx=(u-.5)*A;let eff=1,spin=0,turn=0;
+  if(k>=1){
+    const now=G.t;G.taps=G.taps.filter(t=>now-t<1.6);G.taps.push(now);
+    const B=.5+.5*Math.sin(now*Math.PI*2/7);eff*=.85+.45*B;                  // 跟著呼吸
+    if(G.taps.length>=4){eff*=.35;turn=(Math.random()-.5)*1.8;spin=1;      // 太急：水亂掉
+      for(let i=0;i<2;i++)simTap(S,u+(Math.random()-.5)*.15,v+(Math.random()-.5)*.08,.5,10)}
+    else if(now-G.lastTap>.9)eff*=1.15;
+    G.lastTap=now;
+  }
+  for(const b of bodies()){
+    const dx0=b.x-tx,dy0=(b.y-v)/sq(v),d=Math.hypot(dx0,dy0)+1e-4;
+    const near=.45+.55*Math.min(1,d/.07);
+    const mag=k*.18*near*Math.exp(-d/.2)*eff/b.m;if(mag<.002)continue;
+    const c=Math.cos(turn),s=Math.sin(turn),dx=(dx0*c-dy0*s)/d,dy=(dx0*s+dy0*c)/d;
+    b.pushes.push({t:d/.32,dx,dy,mag,dur:.7+d*1.5,e:0,spin});
+  }
 }
-function form(){return G.phase==='pop'||G.phase==='dream'||G.phase==='return'||G.phase==='end'?4:G.n>=6?3:G.n>=4?2:G.n>=2?1:0}
+function applyPushes(b,dt){
+  for(let i=b.pushes.length-1;i>=0;i--){const q=b.pushes[i];if((q.t-=dt)>0)continue;
+    if(b.kind==='elf'){b.pushes.splice(i,1);elfHop(b,q);continue}
+    const e0=q.e;q.e=Math.min(1,q.e+dt/q.dur);const w=x=>x*x*(3-2*x);const f=q.mag*(w(q.e)-w(e0));
+    b.vx+=q.dx*f;b.vy+=q.dy*f;b.vr+=(Math.random()-.5)*f*(q.spin?30:4);if(q.e>=1)b.pushes.splice(i,1)}
+}
+function moveBody(b,dt,fx,fy){
+  applyPushes(b,dt);
+  const sp=Math.hypot(b.vx,b.vy),VM=.22;if(sp>VM){const k2=(VM+(sp-VM)*Math.exp(-dt*5))/sp;b.vx*=k2;b.vy*=k2}
+  b.x+=(b.vx+fx)*dt;b.y+=(b.vy+fy)*dt;b.rot+=b.vr*dt;
+  const dmp=Math.exp(-dt*.85);b.vx*=dmp;b.vy*=dmp;b.vr*=Math.exp(-dt*1.5);
+}
+function keepIn(b){const H2=A/2-.04;
+  if(b.x<-H2){b.x=-H2;b.vx=Math.abs(b.vx)*.5}if(b.x>H2){b.x=H2;b.vx=-Math.abs(b.vx)*.5}
+  if(b.y<playTop()){b.y=playTop();b.vy=Math.abs(b.vy)*.5}if(b.y>playBot()){b.y=playBot();b.vy=-Math.abs(b.vy)*.5}}
+function hitStatic(b,x,y,r){const dx=b.x-x,dy=(b.y-y)/sq(b.y),d=Math.hypot(dx,dy),R0=r+b.r;
+  if(d<R0&&d>1e-5){const nx=dx/d,ny=dy/d;b.x=x+nx*R0;b.y=y+ny*R0*sq(b.y);const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.6*vn*nx;b.vy-=1.6*vn*ny;b.vr+=(Math.random()-.5)*2;if(vn<-.04)AUD.knock&&AUD.knock()}}}
+function hitPair(a,b){const dx=b.x-a.x,dy=(b.y-a.y)/sq(a.y),d=Math.hypot(dx,dy),R0=a.r+b.r;
+  if(d<R0&&d>1e-5){const nx=dx/d,ny=dy/d,ov=R0-d,ia=1/a.m,ib=1/b.m,s=ia+ib;
+    a.x-=nx*ov*ia/s;a.y-=ny*ov*ia/s*sq(a.y);b.x+=nx*ov*ib/s;b.y+=ny*ov*ib/s*sq(b.y);
+    const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const j=-(1.6)*rv/s;a.vx-=j*ia*nx;a.vy-=j*ia*ny;b.vx+=j*ib*nx;b.vy+=j*ib*ny;if(rv<-.04)AUD.knock&&AUD.knock()}}}
+function elfHop(E,q){
+  if(E.hop||q.mag<.025)return;
+  const dist=Math.max(.05,Math.min(.2,q.mag*1.15));
+  E.hop={t:0,dur:.6,x0:E.x,y0:E.y,x1:E.x+q.dx*dist,y1:E.y+q.dy*dist*sq(E.y)};E.pad=null;AUD.hop&&AUD.hop();
+}
+const flyR=()=>.08+.009*Math.min(G.flies.length,24);
+function vis(x,y){if(G.dark<.01||!G.L)return 1;const d=Math.hypot(x-G.L.x,(y-G.L.y)/sq(y));return 1-G.dark*.9*Math.min(1,Math.max(0,(d-flyR()*.7)/(flyR()*.55)))}
 function game(dt){
-  G.t+=dt;AUD.mood=G.p;if(AUD.ctx&&((G.t*4)|0)!==((G.t*4-dt*4)|0))AUD.setMood(G.p);
-  if(storyT>0&&(storyT-=dt)<=0)storyEl.classList.remove('on');
-  if(chapT>0&&(chapT-=dt)<=0)chapEl.classList.remove('on');
-  const target=['dream','return','end','pop'].includes(G.phase)?1:G.n/NEED;G.p+=(target-G.p)*Math.min(1,dt*.5);
-  const c=CH[G.ch]||{};
-  // 漣漪推
-  for(let i=G.pushes.length-1;i>=0;i--){const q=G.pushes[i];if((q.t-=dt)>0)continue;
-    // 水波慢慢湧過來：力道分散在一段時間裡，先輕後重再輕
-    const e0=q.e;q.e=Math.min(1,q.e+dt/q.dur);const w=(x=>x*x*(3-2*x));const f=q.mag*(w(q.e)-w(e0));
-    G.vx+=q.dx*f;G.vy+=q.dy*f;G.vr+=(Math.random()-.5)*f*4;if(q.e>=1)G.pushes.splice(i,1)}
-  // 水流、風
+  G.t+=dt;AUD.mood=G.p;if(AUD.ctx&&((G.t*4)|0)!==((G.t*4-dt*4)|0)){AUD.setMood(G.p);AUD.breath&&AUD.breath(.5+.5*Math.sin(G.t*Math.PI*2/7))}
+  storyTick(dt);if(chapT>0&&(chapT-=dt)<=0)chapEl.classList.remove('on');
+  const target=['pop','dream','return','end'].includes(G.phase)||G.a>=5?Math.min(1,.94+(G.E?(.9-G.E.y)*.07:0)+(G.phase!=='play'&&G.a>=5?1:0)):G.n/NEED;
+  G.p+=(target-G.p)*Math.min(1,dt*.4);
+  const c=scene(),A0=ACTS[G.a]||{};
+  if(G.phase==='travel'||G.phase==='open'||G.phase==='play'){G.dark+=((A0.dark&&G.phase!=='travel'?1:0)*(1-(G.darkLift||0))-G.dark)*Math.min(1,dt*.6)}
   let fx=0,fy=0;
-  if(G.phase==='play'&&c.flow){fx=c.flow[0]*(1+.3*Math.sin(G.t*.7));fy=c.flow[1]+.01*Math.sin(G.t*.5)}
+  if(G.phase==='open'||G.phase==='keep'){fy=.035}
+  if(G.phase==='bond'){fy=.035*Math.max(0,1-G.bt/2.5)}
+  if(G.phase==='play'&&c.flow){fx=c.flow[0]*(1+.3*Math.sin(G.t*.7));fy=c.flow[1]+.006*Math.sin(G.t*.5)}
   if(G.phase==='play'&&c.wind){
     if(!G.gust&&(G.gustT-=dt)<=0){const a=Math.PI/2+(Math.random()-.5)*1.2;G.gust={t:0,dx:Math.cos(a),dy:Math.sin(a)};AUD.whoosh&&AUD.whoosh()}
-    if(G.gust){G.gust.t+=dt;const e=Math.sin(Math.min(1,G.gust.t/1.6)*Math.PI);G.vx+=G.gust.dx*.16*e*dt;G.vy+=G.gust.dy*.16*e*dt;if(G.gust.t>1.6){G.gust=null;G.gustT=2.5+Math.random()*2}}
+    if(G.gust){G.gust.t+=dt;const e=Math.sin(Math.min(1,G.gust.t/1.6)*Math.PI);for(const b of bodies()){b.vx+=G.gust.dx*.12*e*dt/b.m;b.vy+=G.gust.dy*.12*e*dt/b.m}if(G.gust.t>1.6){G.gust=null;G.gustT=3+Math.random()*2.5}}
   }
-  const sp=Math.hypot(G.vx,G.vy),VM=.22;if(sp>VM){const k2=(VM+(sp-VM)*Math.exp(-dt*5))/sp;G.vx*=k2;G.vy*=k2}
-  if(G.phase!=='pop'){G.x+=(G.vx+fx+Math.sin(G.t*.31)*.004)*dt;G.y+=(G.vy+fy+Math.cos(G.t*.23)*.003)*dt}
-  G.rot+=G.vr*dt;
-  const dmp=Math.exp(-dt*.85);G.vx*=dmp;G.vy*=dmp;G.vr*=Math.exp(-dt*1.5);
-  const H2=A/2-.04;
-  if(G.x<-H2){G.x=-H2;G.vx=Math.abs(G.vx)*.5}if(G.x>H2){G.x=H2;G.vx=-Math.abs(G.vx)*.5}
-  if(G.y<playTop()){G.y=playTop();G.vy=Math.abs(G.vy)*.5}if(G.y>playBot()){G.y=playBot();G.vy=-Math.abs(G.vy)*.5}
-  // 石頭擋路
-  for(const s of G.stones){const dx=G.x-s.x,dy=(G.y-s.y)/(.62+.33*G.y),d=Math.hypot(dx,dy),R0=s.r+.028;
-    if(d<R0&&d>1e-5){const nx=dx/d,ny=dy/d;G.x=s.x+nx*R0;G.y=s.y+ny*R0*(.62+.33*G.y);const vn=G.vx*nx+G.vy*ny;if(vn<0){G.vx-=1.6*vn*nx;G.vy-=1.6*vn*ny;G.vr+=(Math.random()-.5)*2;if(vn<-.05)AUD.knock&&AUD.knock()}}}
-  // 漂浮的小點：看得出水往哪流
-  for(const k of G.specks){k.x+=(fx*1.2+Math.sin(G.t*.2+k.a)*.004+(G.gust?G.gust.dx*.12:0))*dt;k.y+=(fy*1.2+Math.cos(G.t*.17+k.a)*.003+(G.gust?G.gust.dy*.12:0))*dt;
+  // 開場：一直往下流的水，枯葉一片片漂過
+  if(G.phase==='open'){
+    G.hint+=dt;if(G.hint>7)hint.classList.remove('off');
+    for(let i=G.drift.length-1;i>=0;i--){const d=G.drift[i];moveBody(d,dt,Math.sin(G.t*.3+i)*.004,fy);if(d.y>1.08){G.drift.splice(i,1)}}
+    if(G.drift.length<4&&Math.random()<dt*.5)G.drift.push(newDrift());
+  }
+  // 主角
+  if(G.L){const L=G.L;
+    if(L.sink){L.sink+=dt;if(L.sink>1.6){L.sink=0;L.x=G.start.x;L.y=G.start.y;L.vx=L.vy=0;L.pushes=[];L.fadeIn=0}}
+    else if(G.phase==='keep'||G.phase==='bond'){moveBody(L,dt,fx,fy);const H2=A/2-.04;if(L.x<-H2){L.x=-H2;L.vx=Math.abs(L.vx)*.5}if(L.x>H2){L.x=H2;L.vx=-Math.abs(L.vx)*.5}if(L.y<playTop()){L.y=playTop();L.vy=Math.abs(L.vy)*.5}
+      if(G.phase==='keep'&&L.y>1.05){L.y=-.05;L.x=(Math.random()*2-1)*hw()*.6;L.vx=L.vy=0;L.pushes=[];G.keepT=0;L.fadeIn=0}}
+    else if(G.phase!=='pop'&&G.phase!=='travel'&&!G.E){moveBody(L,dt,fx+Math.sin(G.t*.31)*.004,fy+Math.cos(G.t*.23)*.003);keepIn(L)}
+    if(L.fadeIn!=null){L.fadeIn+=dt;if(L.fadeIn>1)L.fadeIn=null}
+  }
+  if(G.B){const B=G.B;
+    if(G.phase==='play'&&G.L){B.vx+=(G.L.x+.09-B.x)*dt*.12;B.vy+=(G.L.y+.07-B.y)*dt*.12}
+    if(B.sink){B.sink+=dt;if(B.sink>1.6){B.sink=0;B.x=G.L.x+.1;B.y=G.L.y+.08;B.vx=B.vy=0}}else if(G.phase!=='travel'){moveBody(B,dt,fx,fy);keepIn(B)}}
+  for(const cp of G.caps){moveBody(cp,dt,fx*.5,fy*.5);keepIn(cp)}
+  // 碰撞
+  if(G.phase==='play'){
+    const bs=[G.L,G.B,...G.caps].filter(b=>b&&!b.sink);
+    for(const b of bs)for(const s of G.stones)hitStatic(b,s.x,s.y,s.r);
+    for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++)hitPair(bs[i],bs[j]);
+    // 排水孔：慢慢吸過去，太靠近就沉下去，從前面一點重新出現
+    for(const dr of G.drains)for(const b of[G.L,G.B]){if(!b||b.sink)continue;const dx=dr.x-b.x,dy=(dr.y-b.y)/sq(b.y),d=Math.hypot(dx,dy);
+      if(d<.2){const f=.07*(1-d/.2);b.vx+=dx/d*f*dt*3;b.vy+=dy/d*f*dt*3;b.vr+=dt*2}
+      if(d<.028){b.sink=.001;AUD.sink&&AUD.sink()}}
+  }
+  // 小點：看得出水往哪流
+  const tf=G.phase==='travel'?.25:0;
+  for(const k of G.specks){k.x+=(fx*1.2+Math.sin(G.t*.2+k.a)*.004+(G.gust?G.gust.dx*.12:0))*dt;k.y+=(fy*1.2+tf+Math.cos(G.t*.17+k.a)*.003+(G.gust?G.gust.dy*.12:0))*dt;
     const W2=A/2+.05;if(k.x>W2)k.x=-W2;if(k.x<-W2)k.x=W2;if(k.y>1.03)k.y=-.03;if(k.y<-.03)k.y=1.03}
-  // 螢火蟲跟著
-  G.flies.forEach((f,i)=>{const a=G.t*(.8+i*.07)+i*2.1,r=.055+.012*Math.sin(G.t+i);const tx=G.x+Math.cos(a)*r,ty=G.y+Math.sin(a)*r*.7;f.x+=(tx-f.x)*Math.min(1,dt*2.5);f.y+=(ty-f.y)*Math.min(1,dt*2.5)});
-  if(G.phase==='between'){if((G.bt-=dt)<=0){G.phase='play';startChapter(G.ch)}}
+  // 螢火蟲
+  const fo=G.E||G.L;if(fo)G.flies.forEach((f,i)=>{const a=G.t*(.7+(i%7)*.06)+i*2.1,r=.05+.03*((i*.37)%1)+.01*Math.sin(G.t+i);const tx=fo.x+Math.cos(a)*r,ty=fo.y+Math.sin(a)*r*.7;f.x+=(tx-f.x)*Math.min(1,dt*2);f.y+=(ty-f.y)*Math.min(1,dt*2)});
+  // ---- 各階段
+  if(G.phase==='chosen'){G.ct+=dt;for(const d of G.drift)d.al=Math.max(0,d.al-dt*.7);
+    G.L.vx*=.97;G.L.vy*=.97;G.L.x+=G.L.vx*dt;G.L.y+=(G.L.vy+.01)*dt;keepIn(G.L);
+    if(G.ct>2.2){G.drift=[];G.phase='keep';G.keepT=0}}
+  else if(G.phase==='keep'){G.keepT+=dt;if(G.L.y>playTop()&&G.L.y<1)G.keepT+=0;if(G.keepT>=18){G.phase='bond';G.bt=0;AUD.bond&&AUD.bond()}}
+  else if(G.phase==='bond'){G.bt+=dt;G.L.vr*=.9;G.L.rot+=(Math.round(G.L.rot/(Math.PI*2))*Math.PI*2-G.L.rot)*Math.min(1,dt*1.5);
+    if(G.bt>4){G.a=0;G.s=0;loadScene(0);startScene()}}
   else if(G.phase==='play'){
+    const quiet=G.t-G.lastTap;
     for(let i=G.motes.length-1;i>=0;i--){const m=G.motes[i];m.t+=dt;
-      if(m.move){m.x=m.bx+Math.cos(m.t*.45+m.ph)*.55*hw();m.y=m.by+Math.sin(m.t*.6+m.ph)*.08}
-      if(Math.hypot(m.x-G.x,(m.y-G.y)/(.62+.33*G.y))<.055){
-        G.motes.splice(i,1);G.n++;G.got++;
+      if(m.type===1){m.x=m.bx+Math.cos(m.t*.4+m.ph)*.5*hw();m.y=m.by+Math.sin(m.t*.55+m.ph)*.07}
+      if(m.type===2&&G.L){const dx=m.x-G.L.x,dy=m.y-G.L.y,d=Math.hypot(dx,dy)+1e-4;
+        if(quiet<1.8&&d<.3){m.x+=dx/d*.07*dt;m.y+=dy/d*.07*dt}                // 越追越遠
+        else if(quiet>3){m.x-=dx/d*.035*dt;m.y-=dy/d*.035*dt}                // 放手，它自己回來
+        m.x=Math.max(-hw(),Math.min(hw(),m.x));m.y=Math.max(playTop(),Math.min(playBot(),m.y))}
+      if(G.L&&!G.L.sink&&Math.hypot(m.x-G.L.x,(m.y-G.L.y)/sq(G.L.y))<.055){
+        G.motes.splice(i,1);G.n++;
         for(let k=0;k<6;k++)splash(.5+(m.x+(Math.random()-.5)*.05)/A,m.y+(Math.random()-.5)*.04,1.1,1);
-        G.flies.push({x:m.x,y:m.y});say(LINES[G.n-1]);AUD.collect&&AUD.collect(G.n);
-        if(G.n===2||G.n===4||G.n===6)AUD.grow&&AUD.grow();
+        G.flies.push({x:m.x,y:m.y});AUD.collect&&AUD.collect(G.n);
+        if(G.dark>.1&&!G.motes.length&&G.s===ACTS[G.a].scenes.length-1)G.darkLift=1;
       }}
-    if(!G.motes.length){
-      if(G.ch<CH.length-1){G.ch++;G.phase='between';G.bt=2.2}
-      else{G.phase='pop';G.popT=0}
+    if(!G.motes.length&&!c.pads&&storyQ.length===0&&storyT<=0){
+      if(c.outro&&!G.outroed){G.outroed=1;say(c.outro)}
+      else if(c.pop&&G.phase==='play'){G.phase='pop';G.popT=0}
+      else nextScene();
     }
+    if(c.pads&&G.E)elfTick(dt);
+    if(G.won&&(G.won-=dt)<=0){G.won=0;toDream()}
+  }else if(G.phase==='travel'){
+    G.tr+=dt;const T2=4.2,k=G.tr/T2,e=k*k*(3-2*k);
+    G.mist=Math.sin(Math.min(1,k)*Math.PI)*.38;
+    if(!G.swapped&&k>=.5){G.swapped=1;G.a=G.na;G.s=G.ns;G.outroed=0;G.darkLift=0;loadScene(-1);if(ACTS[G.a].scenes[G.s].elf){G.E=body(G.pads[0].x,G.pads[0].y,1,.03,'elf');G.E.pad=G.pads[0];G.L=null}}
+    G.oy=k<.5?e*1.1:(e-1)*1.1;
+    if(G.L){const sx=G.swapped?G.start.x:G.L.x,sy=G.swapped?G.start.y:Math.min(playBot(),G.L.y+.02);G.L.x+=(sx-G.L.x)*Math.min(1,dt*1.2);G.L.y+=(sy-G.L.y)*Math.min(1,dt*1.2);G.L.vx=G.L.vy=0}
+    if(G.B&&G.L){G.B.x+=(G.L.x+.09-G.B.x)*Math.min(1,dt);G.B.y+=(G.L.y+.07-G.B.y)*Math.min(1,dt)}
+    if(Math.random()<dt*25)simDrop(S,Math.random(),Math.random(),.2);
+    if(G.tr>=T2){G.oy=0;G.mist=0;startScene()}
   }else if(G.phase==='pop'){
-    // 帽子抖一抖，小精靈蹦出來
-    G.popT+=dt;G.vx*=.9;G.vy*=.9;
-    G.shake=G.popT<2.4?Math.sin(G.popT*28)*Math.min(1,G.popT/1.5)*.18:0;
-    if(G.popT>2.4){if(!G.popped){G.popped=1;AUD.pop&&AUD.pop();say('……啵！',2);for(let k=0;k<10;k++)splash(.5+(G.x+(Math.random()-.5)*.08)/A,G.y+(Math.random()-.5)*.05,1.3,1)}
-      const t=G.popT-2.4;G.elfS=Math.min(1,t/.5);G.elfS=G.elfS<1?G.elfS*(1+.35*Math.sin(G.elfS*Math.PI)):1}
-    if(G.popT>4.6&&!G.said2){G.said2=1;say('謝謝你，一路推著我。',3.4)}
-    if(G.popT>8){G.phase='dream';G.t2=0;say('我想帶你去一個地方。',3.4);AUD.grow&&AUD.grow()}
-  }else{
+    G.popT+=dt;G.shake=G.popT<2.6?Math.sin(G.popT*28)*Math.min(1,G.popT/1.6)*.18:0;
+    if(G.popT>2.6){if(!G.popped){G.popped=1;AUD.pop&&AUD.pop();say(['……啵！','『謝謝你，一路推著我。』']);for(let k=0;k<10;k++)splash(.5+(G.L.x+(Math.random()-.5)*.08)/A,G.L.y+(Math.random()-.5)*.05,1.3,1)}
+      const t=G.popT-2.6;G.elfS=Math.min(1,t/.5);G.elfS=G.elfS<1?G.elfS*(1+.35*Math.sin(G.elfS*Math.PI)):1}
+    if(G.popT>9)nextScene();
+  }else if(G.phase==='dream'||G.phase==='return'||G.phase==='end'){
     G.t2+=dt;
-    if(G.phase==='dream'){G.grass=Math.min(1,G.grass+dt/4);G.vx+=(-G.x)*dt*.3;G.vy+=(.16-G.y)*dt*.4;if(G.t2>10){G.phase='return';G.t2=0}}
+    if(G.phase==='dream'){G.grass=Math.min(1,G.grass+dt/4);for(const f of G.flowers)f.g=Math.min(1,f.g+dt*1.5);
+      if(G.E){G.E.x+=(0-G.E.x)*dt*.5;G.E.y+=(.2-G.E.y)*dt*.5}
+      if(G.t2>16||G.flowers.length>=10){G.phase='return';G.t2=0}}
     else if(G.phase==='return'){G.grass=Math.max(0,G.grass-dt/3.5);G.vivid=Math.min(1,G.vivid+dt/3.5);
       if(G.t2>4.5){G.phase='end';document.getElementById('end').classList.add('on')}}
   }
 }
+function nextScene(){
+  const A0=ACTS[G.a];let na=G.a,ns=G.s+1;if(ns>=A0.scenes.length){na++;ns=0}
+  if(na>=ACTS.length){toDream();return}
+  G.phase='travel';G.tr=0;G.swapped=0;G.na=na;G.ns=ns;G.motes=[];
+}
+function toDream(){G.phase='dream';G.t2=0;say(['『我想帶你去一個地方。』']);AUD.grow&&AUD.grow()}
+// 小精靈在荷葉間跳
+function elfTick(dt){
+  const E=G.E;
+  if(E.hop){const h=E.hop;h.t+=dt;const k=Math.min(1,h.t/h.dur);E.x=h.x0+(h.x1-h.x0)*k;E.y=h.y0+(h.y1-h.y0)*k;E.z=Math.sin(k*Math.PI)*.05;
+    if(k>=1){E.hop=null;E.z=0;const pd=G.pads.find(p=>Math.hypot(E.x-p.x,(E.y-p.y)/sq(E.y))<p.r*1.05);
+      if(pd){E.pad=pd;E.vx=E.vy=0;AUD.land&&AUD.land();if(pd===G.pads[G.pads.length-1]&&!G.won){G.won=1.5}}
+      else{E.pad=null;for(let i=0;i<5;i++)splash(.5+E.x/A,E.y,1.2,1);simTap(S,.5+E.x/A,E.y,.6,12);AUD.sink&&AUD.sink()}}
+    return}
+  if(E.pad){E.x+=(E.pad.x-E.x)*Math.min(1,dt*4);E.y+=(E.pad.y-.008-E.y)*Math.min(1,dt*4);return}
+  // 在水裡：像葉子一樣漂，碰到荷葉就爬上去
+  moveBody(E,dt,0,0);keepIn(E);
+  for(const p of G.pads)if(Math.hypot(E.x-p.x,(E.y-p.y)/sq(E.y))<p.r+.01){E.hop={t:0,dur:.35,x0:E.x,y0:E.y,x1:p.x,y1:p.y-.008}}
+}
 function grey(c,k){const l=c[0]*.3+c[1]*.59+c[2]*.11;return c.map(x=>l+(x-l)*k)}
+function mixc(a,b,t){return a.map((x,i)=>x+(b[i]-x)*t)}
 function drawGame(T){
-  const u=.5+G.x/A,v=G.y,f=form(),bob=Math.sin(T*1.6)*.004,sat=.25+.75*G.p;
-  for(const k of G.specks)spr('n',ATLAS.r.speck,.5+k.x/A,k.y,.016,.016,0,[.85,.85,.82],.35);
-  for(const s of G.stones){spr('n',ATLAS.r.stone,.5+s.x/A,s.y,s.r*2.5,s.r*2.5,0,[.78,.79,.8],1)}
-  for(const m of G.motes){const mu=.5+m.x/A,a=Math.min(1,m.t*1.5),pl=.8+.2*Math.sin(T*3+m.ph);
-    spr('a',ATLAS.r.glow,mu,m.y,.16*pl,.16*pl,0,[1,.86,.6],.55*a);spr('a',ATLAS.r.spark,mu,m.y,.045,.045,T*.5,[1,.95,.85],.9*a)}
+  const oy=G.oy,sat=.15+.85*G.p,f=G.n>=NEED*.86?3:G.n>=NEED*.66?2:G.n>=NEED*.45?1:0;
+  const P=(x)=>.5+x/A;
+  for(const k of G.specks)spr('n',ATLAS.r.speck,P(k.x),k.y,.016,.016,0,[.85,.85,.82],.3*vis(k.x,k.y));
+  for(const d of G.drains){const y=d.y+oy,v=vis(d.x,y);spr('n',ATLAS.r.drain,P(d.x),y,d.r*2.4,d.r*2.4,0,[.9,.9,.9],.95*v);spr('a',ATLAS.r.ring,P(d.x),y,.12+.04*Math.sin(T*2),.12+.04*Math.sin(T*2),0,[.8,.85,.9],.06*v)}
+  const pf=G.phase==='return'?Math.max(0,1-G.t2/3):G.phase==='end'?0:1;
+  for(const p of G.pads){const y=p.y+oy;spr('n',ATLAS.r.pad,P(p.x),y,p.r*2.3,p.r*2.3,p.x*7,grey([1,1,1],sat),pf)}
+  if(G.frog>=0&&G.pads[G.frog]){const p=G.pads[G.frog];spr('n',ATLAS.r.frog,P(p.x),p.y+oy-.004+Math.abs(Math.sin(T*1.3))*.003,.075,.075,0,[1,1,1],pf)}
+  for(const s of G.stones){const y=s.y+oy;spr('n',ATLAS.r.stone,P(s.x),y,s.r*2.5,s.r*2.5,0,[.78,.79,.8],vis(s.x,y))}
+  for(const cp of G.caps){const y=cp.y+oy;spr('n',ATLAS.r.cap,P(cp.x),y,cp.r*2.3,cp.r*2.3,cp.rot,grey([1,1,1],sat),vis(cp.x,y))}
+  for(const m of G.motes){const y=m.y+oy,v=vis(m.x,y),a=Math.min(1,m.t*1.2)*Math.max(.06,v),pl=.8+.2*Math.sin(T*3+m.ph),sh=m.type===2?.75:1;
+    spr('a',ATLAS.r.glow,P(m.x),y,.16*pl*sh,.16*pl*sh,0,[1,.86,.6],.55*a);spr('a',ATLAS.r.spark,P(m.x),y,.045*sh,.045*sh,T*.5,[1,.95,.85],.9*a)}
   if(G.gust)for(let i=0;i<10;i++){const e=Math.sin(Math.min(1,G.gust.t/1.6)*Math.PI),ph=(G.gust.t*1.4+i*.37)%1,x0=((i*.618)%1-.5)*A*.9,y0=((i*.37)%1);
-    spr('a',ATLAS.r.speck,.5+(x0+G.gust.dx*ph*.4)/A,(y0+G.gust.dy*ph*.4)%1,.012,.09,Math.atan2(G.gust.dx,-G.gust.dy),[1,1,1],.35*e*(1-ph))}
+    spr('a',ATLAS.r.speck,P(x0+G.gust.dx*ph*.4),(y0+G.gust.dy*ph*.4)%1,.012,.09,Math.atan2(G.gust.dx,-G.gust.dy),[1,1,1],.35*e*(1-ph))}
+  // 開場的枯葉
+  for(const d of G.drift){spr('n',ATLAS.r.shadow,P(d.x)+.004/A,d.y+.012,.07,.025,0,[0,0,0],.2*d.al);spr('n',d.shape?ATLAS.r.curl:ATLAS.r.leaf,P(d.x),d.y,.07,.07,d.rot,grey(d.c,sat),d.al)}
   if(G.phase==='end'&&G.vivid>=1)return;
   const fade=G.phase==='return'?Math.max(0,1-G.t2/3):1;
-  for(const fl of G.flies){const tw=.6+.4*Math.sin(T*4+fl.x*40);spr('a',ATLAS.r.glow,.5+fl.x/A,fl.y,.05,.05,0,[1,.95,.6],.6*tw*fade);spr('a',ATLAS.r.speck,.5+fl.x/A,fl.y,.014,.014,0,[1,1,.85],.9*fade)}
-  const lc=grey([.62,.66,.30],sat),rect=[ATLAS.r.leaf,ATLAS.r.curl,ATLAS.r.cone,ATLAS.r.hat][Math.min(3,f)];
-  const sz=f>=3?.085:.075;
-  spr('n',ATLAS.r.shadow,u+.004/A,v+.012,sz*.9,sz*.35,0,[0,0,0],.25*fade);
-  if(f<4)spr('n',rect,u,v+bob,sz,sz,f>=2?Math.sin(T*.8)*.1:G.rot,lc,fade);
-  else{
-    const hs=G.phase==='pop'?Math.max(0,1-G.elfS):0;
-    if(hs>0)spr('n',ATLAS.r.hat,u,v+bob,.085,.085,G.shake,lc,hs*fade+(G.elfS>0?0:fade*(1-hs)));
-    if(G.elfS>0){const hop=G.phase==='pop'?0:Math.abs(Math.sin(T*2.2))*.008;spr('a',ATLAS.r.glow,u,v,.18,.18,0,[1,.95,.75],.3*fade);spr('n',ATLAS.r.elf,u,v+bob-hop-.01,.1*G.elfS,.1*G.elfS,Math.sin(T)*.06,[1,1,1],fade)}
+  for(const fl of G.flies){const tw=.6+.4*Math.sin(T*4+fl.x*40);spr('a',ATLAS.r.glow,P(fl.x),fl.y,.05,.05,0,[1,.95,.6],.55*tw*fade);spr('a',ATLAS.r.speck,P(fl.x),fl.y,.014,.014,0,[1,1,.85],.9*fade)}
+  if(G.B){const B=G.B,sk=B.sink?Math.max(0,1-B.sink/.8):1;spr('n',ATLAS.r.boat,P(B.x),B.y,.1*sk,.1*sk,B.rot*.3+Math.sin(T*.9)*.1,grey([1,1,1],.4+.6*sat),sk*vis(B.x,B.y)*fade)}
+  if(G.L&&G.phase==='keep'){const k=Math.min(1,G.keepT/18);spr('a',ATLAS.r.glow,P(G.L.x),G.L.y,.06+.12*k,.06+.12*k,0,[1,.9,.7],.25*k)}
+  if(G.L&&G.phase==='bond'){for(let i=0;i<3;i++){const k=((G.bt*.5+i/3)%1);spr('a',ATLAS.r.ring,P(G.L.x),G.L.y,.05+.35*k,.05+.35*k,0,[1,.92,.75],.35*(1-k)*Math.min(1,G.bt))}
+    spr('a',ATLAS.r.glow,P(G.L.x),G.L.y,.22,.22,0,[1,.9,.7],.35*Math.sin(Math.min(1,G.bt/4)*Math.PI))}
+  if(G.L){const L=G.L,bob=Math.sin(T*1.6)*.004,life=Math.min(1,G.p*1.5);
+    let al=fade;if(L.sink)al*=Math.max(0,1-L.sink/.8);if(L.fadeIn!=null)al*=L.fadeIn;
+    const lc=grey(mixc(BROWN,GREEN,life),sat),sz=f>=3?.085:.075,u=P(L.x),v=L.y;
+    const rect=[ATLAS.r.leaf,ATLAS.r.curl,ATLAS.r.cone,ATLAS.r.hat][f];
+    spr('n',ATLAS.r.shadow,u+.004/A,v+.012,sz*.9,sz*.35,0,[0,0,0],.25*al);
+    if(G.phase!=='pop'||G.elfS<=0)spr('n',G.phase==='pop'?ATLAS.r.hat:rect,u,v+bob,sz*(L.sink?1-L.sink*.4:1),sz*(L.sink?1-L.sink*.4:1),f>=2?Math.sin(T*.8)*.1+(G.shake||0):L.rot,lc,al);
+    if(G.phase==='pop'&&G.elfS>0){spr('n',ATLAS.r.hat,u,v+bob,.085,.085,G.shake,lc,Math.max(0,1-G.elfS)*al);spr('a',ATLAS.r.glow,u,v,.18,.18,0,[1,.95,.75],.3*al);spr('n',ATLAS.r.elf,u,v+bob-.01,.1*G.elfS,.1*G.elfS,0,[1,1,1],al)}
   }
+  if(G.E){const E=G.E,z=E.z||0,y=E.y+oy;spr('n',ATLAS.r.shadow,P(E.x)+.004/A,y+.012,.07+z*.4,.025,0,[0,0,0],.25*fade);
+    if(!E.pad&&!E.hop)spr('a',ATLAS.r.ring,P(E.x),y,.09,.09,0,[.9,.95,1],.12);
+    spr('n',ATLAS.r.elf,P(E.x),y-.012-z*1.2,.1*(1+z*2),.1*(1+z*2),Math.sin(T*1.1)*.06,[1,1,1],fade)}
+  for(const fw of G.flowers){spr('n',ATLAS.r.flower,P(fw.x),fw.y,.05*fw.g,.05*fw.g,fw.r,fw.c,1)}
 }
 function render(T){
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,Wpx,Hpx);gl.disable(gl.BLEND);
   let pr=P.main;gl.useProgram(pr.p);attribs(pr,quadBuf,[['p',2]],2);
   [[reflTex,'uRefl'],[ripTex,'uRip'],[gFbo.t,'uGround']].forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(pr.u[n],i)});
-  gl.uniform1f(pr.u.uA,A);gl.uniform1f(pr.u.uT,T);gl.uniform1f(pr.u.uHpx,Hpx);gl.uniform3f(pr.u.uUmb,0,U.cy,U.R);gl.uniform3fv(pr.u.uFog,FOG);gl.uniform1f(pr.u.uP,G.p);gl.uniform1f(pr.u.uGrass,G.grass);gl.uniform1f(pr.u.uVivid,G.vivid);gl.uniform1f(pr.u.uSat,Math.min(1,.06+.94*Math.pow(G.p,.9)+G.grass+G.vivid));gl.uniform1f(pr.u.uBri,Math.min(1,.62+.38*Math.pow(G.p,.7)+G.grass+G.vivid));
+  gl.uniform1f(pr.u.uA,A);gl.uniform1f(pr.u.uT,T);gl.uniform1f(pr.u.uHpx,Hpx);gl.uniform3f(pr.u.uUmb,0,U.cy,U.R);gl.uniform3fv(pr.u.uFog,FOG);gl.uniform1f(pr.u.uP,G.p);gl.uniform1f(pr.u.uGrass,G.grass);gl.uniform1f(pr.u.uVivid,G.vivid);gl.uniform1f(pr.u.uSat,Math.min(1,.06+.94*Math.pow(G.p,.9)+G.grass+G.vivid));gl.uniform1f(pr.u.uBri,Math.min(1,.62+.38*Math.pow(G.p,.7)+G.grass+G.vivid));gl.uniform1f(pr.u.uMist,G.mist||0);gl.uniform1f(pr.u.uDark,G.dark||0);gl.uniform1f(pr.u.uBreath,.5+.5*Math.sin(G.t*Math.PI*2/7));{const lo=G.E||G.L;gl.uniform3f(pr.u.uLight,lo?lo.x:0,lo?lo.y:.5,flyR())}
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   L.nc=L.ac=0;splashes.forEach(splashQuad);drawGame(T);
@@ -838,6 +1051,9 @@ function render(T){
 const hint=document.getElementById('hint');let down=false,last=null,tapped=false;
 function wake(){AUD.init();if(AUD.ctx&&AUD.on&&AUD.ctx.state!=='running')AUD.ctx.resume()}
 function poke(u,v,big){
+  if(big&&G.phase==='open'){const tx=(u-.5)*A;let best=null,bd=.14;for(const d of G.drift){const dd=Math.hypot(d.x-tx,(d.y-v)/sq(v));if(dd<bd){bd=dd;best=d}}
+    if(best){G.L=best;best.kind='leaf';G.drift.splice(G.drift.indexOf(best),1);G.fadeDrift=1;G.phase='chosen';G.ct=0;hint.classList.add('off')}}
+  if(big&&G.phase==='dream'&&G.grass>.5&&G.flowers.length<12){const cs=[[1,.82,.9],[1,.95,.6],[.98,.98,1],[.8,.85,1]];G.flowers.push({x:(u-.5)*A,y:v,g:0,r:Math.random()*6,c:cs[G.flowers.length%4]});AUD.collect&&AUD.collect(G.flowers.length)}
   pushLeaf(u,v,big?1:.35);
   if(maskAt(S,u,v,PM.m)>.45){simTap(S,u,v,big?1:.4,big?40:14);if(big)AUD.plop(u*2-1,.55+.45*v);return true}
   if(big){splash(u,v,1.4,1);AUD.ctx&&AUD.on&&AUD.drip(u*2-1,.06,900+R()*500)}return false;
@@ -859,7 +1075,7 @@ snd.addEventListener('click',()=>{wake();AUD.set(!AUD.on);icon();try{localStorag
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault()});
 cv.addEventListener('webglcontextrestored',()=>location.reload());
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,120)});
-resize();resetGame();
+resize();resetGame();hint.classList.add('off');
 document.getElementById('again').addEventListener('click',()=>{wake();resetGame()});
 let tPrev=performance.now(),acc=0,T=0,ema=.016,slow=0;
 function frame(now){
@@ -873,7 +1089,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__rain={G,resetGame,startChapter};
+window.__rain={G,resetGame,loadScene,startScene,nextScene};
 }}
 
 </script>
