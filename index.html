@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5eee3">
 <title>遊戲間</title>
-<meta name="description" content="隨手做的小遊戲：筆劍、慢慢收、有規則的電梯、雨滴小園、規則格鬥。">
+<meta name="description" content="隨手做的小遊戲：筆劍、慢慢收、有規則的電梯、雨滴小園、規則格鬥、點燈、密室逃脫。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -28,11 +28,11 @@ h1 b{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:
 header small{font-size:clamp(11px,1.7vh,13px);color:var(--soft);white-space:nowrap}
 main{
   flex:1;min-height:0;display:grid;gap:10px;
-  grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,minmax(0,1fr));
   max-width:980px;width:100%;margin:0 auto;
 }
-@media (min-aspect-ratio:1/1){main{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}}
-.card.wide{grid-column:span 2}
+@media (min-aspect-ratio:1/1){main{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}}
+.card.wide,.card.span2{grid-column:span 2}
 .card.wide .art{background:linear-gradient(180deg,#5d6672,#3b414b)}
 .card.wide .txt{display:flex;align-items:baseline;gap:10px}
 .card.wide .txt p{margin-top:0}
@@ -44,7 +44,7 @@ main{
   animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both;
 }
 .card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}
-.card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}.card:nth-child(6){animation-delay:.25s}.card:nth-child(7){animation-delay:.3s}
+.card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}.card:nth-child(6){animation-delay:.25s}.card:nth-child(7){animation-delay:.3s}.card:nth-child(8){animation-delay:.35s}.card:nth-child(9){animation-delay:.4s}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .card:active{transform:scale(.97)}
 @media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:var(--shadow),0 14px 26px -14px rgba(70,50,30,.45)}}
@@ -183,6 +183,25 @@ main{
       <g stroke="#e2b93b" stroke-width="2.5" stroke-linecap="round" opacity=".7"><path d="M46 30 l-10 -6 M44 50 h-12 M150 30 l10 -6 M152 50 h12"/></g>
     </svg></div>
     <div class="txt"><h2>點燈 <span class="tag">舊作重製</span></h2><p>28 關，每關都確定有解</p></div>
+  </div>
+
+  <!-- 密室逃脫 demo（另一個 repo：EscapeRoomDemo） -->
+  <div class="card span2" style="--tint:#dcd6ec">
+    <a class="cover" href="/EscapeRoomDemo/" aria-label="密室逃脫"></a>
+    <div class="art"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <rect x="28" y="12" width="144" height="96" rx="4" fill="#f1edf7" stroke="#2d2a32" stroke-width="2"/>
+      <rect x="28" y="96" width="144" height="12" fill="#c9bfdc"/>
+      <rect x="86" y="40" width="30" height="56" rx="2" fill="#a5784f" stroke="#2d2a32" stroke-width="2"/>
+      <circle cx="110" cy="70" r="2.4" fill="#f2c94c"/>
+      <rect x="44" y="52" width="16" height="44" rx="2" fill="#8f6a9e" stroke="#2d2a32" stroke-width="1.6"/>
+      <path d="M44 66 h16 M44 80 h16" stroke="#2d2a32" stroke-width="1.4"/>
+      <rect x="44" y="26" width="20" height="13" rx="1.5" fill="#f4b8c6" stroke="#2d2a32" stroke-width="1.4"/>
+      <rect x="138" y="44" width="18" height="52" rx="1.5" fill="#b38b5d" stroke="#2d2a32" stroke-width="1.6"/>
+      <path d="M138 61 h18 M138 78 h18" stroke="#2d2a32" stroke-width="1.4"/>
+      <g transform="translate(147 38) rotate(-20)"><circle r="3.6" fill="none" stroke="#e2b93b" stroke-width="2"/><path d="M3.6 0 h9 M10 0 v3 M12.6 0 v2.5" stroke="#e2b93b" stroke-width="2" stroke-linecap="round"/></g>
+      <path d="M18 60 l-6 -6 M18 60 l-6 6 M182 60 l6 -6 M182 60 l6 6" stroke="#2d2a32" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    </svg></div>
+    <div class="txt"><h2>密室逃脫 <span class="tag">Demo</span></h2><p>四面牆加天花板，轉一圈找能點的東西</p></div>
   </div>
 
 </main>
