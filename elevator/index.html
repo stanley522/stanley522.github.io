@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有規則的電梯</title>
+<meta name="claude:search" content="手機上的可愛規則解謎小遊戲：用拖的排規則卡，決定電梯怎麼載人，也可以打一句話讓 Claude 轉成規則卡。小人偶在各樓層排隊，等越久越生氣，你的電梯跟只會照本宣科的笨電梯載同一批人同時比賽，比平均幾秒送到。四課短教學加上住宅、辦公大樓早上、醫院三棟關卡。類似 Mini Metro 的療癒管理遊戲、電梯調度模擬。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2f4038;--soft:#5d6f63;--sage:#8fb08a;--leaf:#5f8f5a;--water:#5ea7cc;--coral:#e98a7a;--cor2:#d4685a;--card:#fffdf7;--paper:#f7f5ee;--wood:#d9b98a;--line:#e3dccd;--gray:#a9a397;--gold:#e8b23a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:linear-gradient(180deg,#dcefee 0,#f3f1e8 45%,var(--paper) 100%);color:var(--ink);font:16px/1.45 Huninn,"Noto Sans TC",system-ui,sans-serif;color-scheme:light;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:var(--ink)}
+button{background:var(--card);border:2px solid var(--line);border-radius:14px;min-height:44px;padding:0 12px;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.35;cursor:default;transform:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:1px}
+.pri{background:var(--coral);border-color:var(--cor2);color:#fff;box-shadow:0 2px 0 var(--cor2)}
+.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--soft);font-size:15px;min-height:40px;padding:0 8px}
+.pulse{animation:pulse 1.1s ease-in-out infinite;border-color:var(--gold)!important}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(232,178,58,.45)}}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.page{max-width:560px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
+#home{justify-content:center}
+.hero{display:flex;align-items:center;gap:14px}
+.hero svg{flex:none;width:76px;height:96px}
+#home h1{font-size:clamp(34px,10vw,46px);line-height:1.08;margin:0;font-weight:400}
+#home h1 span{color:var(--cor2)}
+#home .sub{margin:4px 0 0;color:var(--soft)}
+.grp{font-size:14px;color:var(--soft);margin:14px 2px 6px}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lv.b{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lv button{min-height:76px;display:grid;align-content:center;justify-items:center;gap:1px;padding:6px 4px;line-height:1.2;border-radius:16px}
+.lv b{font-weight:400;font-size:16px}.lv small{font-size:12px;color:var(--soft)}
+.lv .st{color:var(--gold);font-size:14px;letter-spacing:1px}.lv .lk{color:var(--gray);font-size:12px}
+.hrow{display:flex;justify-content:space-between;margin-top:10px}
+header{display:flex;align-items:center;gap:4px;flex:none}
+header h2{flex:1;margin:0;font-size:19px;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;flex:none}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:3px 10px;display:grid;line-height:1.2}
+.pill .lab{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:4px}
+.pill .num{font-size:26px;font-variant-numeric:tabular-nums}
+.pill .num small{font-size:13px;color:var(--soft)}
+#pYou{border-color:var(--coral)}#pYou .num{color:var(--cor2)}
+.vs{font-size:14px;text-align:center;border-radius:999px;padding:4px 8px;background:var(--line);color:var(--soft);white-space:nowrap}
+.vs.win{background:#dcefd6;color:var(--leaf)}.vs.lose{background:#fbe1dc;color:var(--cor2)}
+.ang{color:var(--cor2)}
+.stage{flex:1 1 auto;min-height:0;position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#e7f4f4,#f6f1e6);border:2px solid var(--line)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:rgba(247,245,238,.5)}
+.msg{animation:pop .22s ease-out;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;max-width:100%;max-height:100%;overflow:auto;display:grid;gap:8px;text-align:center;box-shadow:0 10px 30px rgba(47,64,56,.15)}
+.msg h3{margin:0;font-size:24px;font-weight:400;line-height:1.2}
+.msg p{margin:0;font-size:15px}
+.msg .big{font-size:30px;color:var(--gold);letter-spacing:3px}
+.msg .cmp{display:grid;grid-template-columns:auto auto;gap:2px 12px;justify-content:center;font-size:15px;text-align:left}
+.msg .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.msg .row button{flex:1;min-width:96px}
+.strip{display:flex;gap:4px;flex:none;overflow:hidden;align-items:center;min-height:30px}
+.strip span{flex:none;font-size:13px;padding:3px 8px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);white-space:nowrap;transition:background .15s}
+.strip span.on{background:var(--coral);border-color:var(--cor2);color:#fff}
+.strip i{font-style:normal;font-size:12px;color:var(--soft);flex:none}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;flex:none}
+.prog i{display:block;height:100%;width:0;background:var(--sage)}
+#tip{margin:0 2px;font-size:14px;line-height:1.35;min-height:2.7em;max-height:2.7em;overflow:hidden;flex:none;color:var(--soft)}
+#tip b{color:var(--cor2);font-weight:400}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;flex:none}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;box-shadow:none;min-width:40px;padding:0 6px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sheet{position:fixed;inset:0;background:rgba(47,64,56,.35);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheetIn{background:var(--paper);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;padding:0 12px calc(12px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.shHead{display:flex;align-items:center;gap:8px;padding:10px 0 4px;flex:none}
+.shHead h3{flex:1;margin:0;font-size:20px;font-weight:400}
+.scrl{overflow-y:auto;min-height:0;flex:1 1 auto;padding-bottom:6px}
+.lab2{font-size:13px;color:var(--soft);margin:8px 2px 4px}
+.say{display:flex;gap:6px}
+.say input{flex:1;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--card);font-size:16px;-webkit-user-select:text;user-select:text}
+.say button{flex:none}
+.res{background:#eef6f8;border:2px solid #cfe5ec;border-radius:14px;padding:8px 10px;margin-top:6px;font-size:14px;display:grid;gap:6px}
+.res ol{margin:0;padding-left:20px}
+.res .row{display:flex;gap:6px}.res .row button{flex:1;min-height:40px}
+.res .note{color:var(--soft)}
+ol.stack{list-style:none;margin:0;padding:0;display:grid;gap:5px;position:relative}
+.cardr{background:var(--card);border:2px solid var(--line);border-radius:14px;display:grid;grid-template-columns:28px minmax(0,1fr) 40px;align-items:center;min-height:46px;touch-action:none;cursor:grab}
+.cardr .g{color:var(--gray);text-align:center;font-size:18px;line-height:1}
+.cardr .g small{display:block;font-size:11px;color:var(--soft)}
+.cardr .t{padding:3px 0;line-height:1.25}
+.cardr .t b{font-weight:400;font-size:15px;display:block}
+.cardr .t small{font-size:12px;color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardr .x{min-height:36px;width:34px;padding:0;border:0;box-shadow:none;background:transparent;color:var(--gray);font-size:16px}
+.cardr.lockd{cursor:default;opacity:.75}
+.cardr.drag{opacity:.3}
+.cardr.ghost{position:fixed;z-index:30;pointer-events:none;box-shadow:0 10px 24px rgba(47,64,56,.25);opacity:.95;transform:rotate(-1.5deg)}
+.cardr.cus{border-color:#cfe5ec}
+.ins{position:absolute;left:4px;right:4px;height:4px;border-radius:2px;background:var(--coral);pointer-events:none}
+.tail{font-size:13px;color:var(--soft);padding:6px 10px;border:2px dashed var(--line);border-radius:14px;margin-top:5px}
+.lib{display:flex;flex-wrap:wrap;gap:6px}
+.lib button{min-height:38px;font-size:14px;padding:0 10px;border-radius:999px}
+.lib button.adv{border-color:#cfe5ec;background:#f1f8fa}
+@media(max-height:640px){.lv button{min-height:62px}.pill .num{font-size:21px}.grp{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page" id="home">
+  <div class="hero">
+    <svg viewBox="0 0 76 96" aria-hidden="true"><path d="M8 26L38 6l30 20" fill="#e98a7a"/><rect x="12" y="24" width="52" height="68" rx="6" fill="#fbf3e4" stroke="#2f4038" stroke-width="2.5"/><rect x="40" y="30" width="18" height="56" rx="4" fill="#efe3cd"/><rect x="42" y="52" width="14" height="18" rx="4" fill="#e98a7a"/><circle cx="24" cy="66" r="5" fill="#f6d2b0"/><rect x="19" y="71" width="10" height="11" rx="4" fill="#5ea7cc"/><circle cx="22.5" cy="65.5" r=".9" fill="#2f4038"/><circle cx="25.5" cy="65.5" r=".9" fill="#2f4038"/></svg>
+    <div><h1>有規則的<span>電梯</span></h1><p class="sub">覺得電梯很笨？排好規則卡，讓它變聰明。</p></div>
+  </div>
+  <div class="grp">教學</div>
+  <div class="lv" id="lvT"></div>
+  <div class="grp">大樓</div>
+  <div class="lv b" id="lvB"></div>
+  <div class="hrow"><button class="ghost" id="skip">跳過教學</button><button class="ghost" id="reset">重設進度</button></div>
+</div>
+<div class="page" id="play" hidden>
+  <header><button class="ghost" id="back">← 選單</button><h2 id="lvName"></h2><button class="ghost" id="restart">重來</button></header>
+  <div class="score"><div class="pill" id="pYou"><span class="lab"><span>你的電梯</span><span class="ang" id="aYou"></span></span><span class="num" id="vYou">–</span></div><span class="vs" id="vs">平均幾秒送到</span><div class="pill" id="pOther"><span class="lab"><span id="oLab">笨電梯</span><span class="ang" id="aOther"></span></span><span class="num" id="vOther">–</span></div></div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas><div class="over" id="over" hidden><div class="msg" id="msg"></div></div></div>
+  <div class="prog"><i id="progI"></i></div>
+  <div class="strip" id="strip"></div>
+  <p id="tip"></p>
+  <div class="ctrl"><button id="rulesB">規則卡</button><button class="pri" id="goB">開始</button><div class="seg" id="spd"><button data-s="1">1×</button><button data-s="3">3×</button><button data-s="8">8×</button></div></div>
+</div>
+<div class="sheet" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT"><div class="sheetIn">
+  <div class="shHead"><h3 id="edT">規則卡</h3><button class="pri" id="edDone">完成</button></div>
+  <div class="scrl" id="edScrl">
+    <div class="lab2">用一句話說也可以</div>
+    <form class="say" id="sayF"><input id="sayIn" maxlength="80" placeholder="例如：第一個按的人優先，然後順路才接" aria-label="用一句話描述電梯規則" autocomplete="off"><button class="pri" id="sayB" type="submit">轉成規則</button></form>
+    <div class="res" id="res" hidden></div>
+    <div class="lab2">由上往下看，第一張用得上的就照做（按住拖動排順序）</div>
+    <ol class="stack" id="stack"></ol>
+    <div class="tail">最後：車上有人就送他們到，都沒事就原地等</div>
+    <div class="lab2" id="libLab">卡片庫（點一下加到最下面）</div>
+    <div class="lib" id="lib"></div>
+  </div>
+</div></div>
+<script>
+/* 有規則的電梯：模擬核心（瀏覽器與 node 共用） */
+const SIM=(()=>{
+const CAP=8,TRAVEL=1.4,DOOR=2.4,PER=0.35,IDLE=0.3,LONG=30;
+function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function gen(L){
+  if(L.fixed)return L.fixed.map(p=>({t0:p[0],from:p[1],to:p[2]}));
+  const r=rng(L.seed),ps=[],N=L.floors,lo=L.upMin||2,up=()=>lo+Math.floor(r()*(N-lo+1)),any=()=>2+Math.floor(r()*(N-1));
+  for(const g of L.traffic){let t=g.t0;for(;;){t+=-Math.log(1-r())*60/g.rate;if(t>=g.t1)break;
+    const m=g.mix,tot=m.up+m.down+m.inter;let x=r()*tot,from,to;
+    if(x<m.up){from=1;to=up()}else if(x<m.up+m.down){from=any();to=1}else{from=any();do to=any();while(to===from)}
+    ps.push({t0:t,from,to})}}
+  return ps.sort((a,b)=>a.t0-b.t0)}
+function make(L,rules,plist){
+  return{L,rules,t:0,next:0,ps:plist.map(p=>({...p,b:-1,d:-1})),
+    w:Array.from({length:L.floors+1},()=>[]),
+    cars:Array.from({length:L.cars},(_,i)=>({id:i,f:(L.start&&L.start[i])||1,pos:(L.start&&L.start[i])||1,dir:0,st:'idle',tm:0,tf:0,ride:[],js:0,last:-1,open:0})),
+    fired:new Array(rules.list.length+1).fill(0),over:0,overF:0,end:0,fx:[]}}
+const sgn=x=>x>0?1:x<0?-1:0;
+function anyW(S,lo,hi){for(let g=lo;g<=hi;g++)if(S.w[g].length)return true;return false}
+function lamp(S,c){const f=c.f,N=S.L.floors,rUp=c.ride.some(p=>p.to>f),rDn=c.ride.some(p=>p.to<f);
+  if(c.dir===1&&(rUp||anyW(S,f+1,N)))return 1;
+  if(c.dir===-1&&(rDn||anyW(S,1,f-1)))return -1;
+  if(rUp)return 1;if(rDn)return -1;
+  const q=S.w[f];return q.length?sgn(q[0].to-f):0}
+function useful(S,c){const f=c.f;if(c.ride.some(p=>p.to===f))return true;
+  if(c.ride.length>=CAP)return false;const q=S.w[f];if(!q.length)return false;const L=lamp(S,c);return q.some(p=>sgn(p.to-f)===L)}
+function nearestW(S,pos){let b=null,bd=1e9;for(let g=1;g<=S.L.floors;g++)if(S.w[g].length){const d=Math.abs(g-pos);if(d<bd){bd=d;b=g}}return b}
+function target(S,c,a){const N=S.L.floors;
+  if(a==='lobby')return 1;
+  if(a==='nearest')return nearestW(S,c.f);
+  if(a==='busiest'){let b=null,n=0;for(let g=1;g<=N;g++)if(S.w[g].length>n){n=S.w[g].length;b=g}return b}
+  if(a==='longest'){let b=null,o=1e9;for(let g=1;g<=N;g++){const q=S.w[g];if(q.length&&q[0].t0<o){o=q[0].t0;b=g}}return b}
+  return null}
+const COND={
+  here_exit:(S,c)=>c.ride.some(p=>p.to===c.f),
+  here_wait:(S,c)=>S.w[c.f].length>0,
+  here_same:(S,c)=>{const q=S.w[c.f];if(!q.length)return false;let L=lamp(S,c);if(L===0)return true;return q.some(p=>sgn(p.to-c.f)===L)},
+  at_lobby:(S,c)=>c.f===1,
+  empty:(S,c)=>c.ride.length===0,
+  has:(S,c)=>c.ride.length>0,
+  full:(S,c)=>c.ride.length>=CAP,
+  going_up:(S,c)=>c.dir===1,
+  going_down:(S,c)=>c.dir===-1,
+  still:(S,c)=>c.dir===0,
+  above_wait:(S,c)=>anyW(S,c.f+1,S.L.floors),
+  below_wait:(S,c)=>anyW(S,1,c.f-1),
+  ride_up:(S,c)=>c.ride.some(p=>p.to>c.f),
+  ride_down:(S,c)=>c.ride.some(p=>p.to<c.f),
+  any_wait:(S,c)=>anyW(S,1,S.L.floors),
+  no_wait:(S,c)=>!anyW(S,1,S.L.floors),
+  long_wait:(S,c)=>S.w.some(q=>q.length&&S.t-q[0].t0>LONG),
+  lobby_wait:(S,c)=>S.w[1].length>0,
+  other_closer:(S,c)=>{const g=nearestW(S,c.f);if(g==null)return false;const d=Math.abs(g-c.pos);return S.cars.some(o=>o!==c&&o.ride.length<CAP&&Math.abs(g-o.pos)<d)},
+  peak:(S,c)=>(S.L.peak||[]).some(([a,b])=>S.t>=a&&S.t<b)
+};
+function valid(S,c,a){const f=c.f,N=S.L.floors;
+  if(a==='stop')return c.js!==f||useful(S,c);
+  if(a==='up')return f<N;if(a==='down')return f>1;
+  if(a==='wait')return true;
+  return target(S,c,a)!=null}
+function openDoor(S,c){const f=c.f;let n=0;
+  c.ride=c.ride.filter(p=>{if(p.to===f){p.d=S.t;n++;return false}return true});const outN=n;
+  let L=lamp(S,c);const q=S.w[f];
+  if(L===0&&q.length)L=sgn(q[0].to-f);
+  const stay=[];for(const p of q){if(sgn(p.to-f)===L&&c.ride.length<CAP){p.b=S.t;c.ride.push(p);n++}else stay.push(p)}
+  S.w[f]=stay;c.dir=L;c.st='door';c.tm=c.dw=DOOR+PER*n;c.js=f;c.open=n;S.fx.push({t:S.t,f,c:c.id,n:outN})}
+function apply(S,c,a){const f=c.f;
+  if(a==='stop')return openDoor(S,c);
+  if(a==='wait'){c.st='idle';c.tm=IDLE;c.dir=0;return}
+  let d;if(a==='up')d=1;else if(a==='down')d=-1;else{const T=target(S,c,a);
+    if(T===f){if(S.w[f].length&&valid(S,c,'stop'))return openDoor(S,c);c.st='idle';c.tm=IDLE;c.dir=0;return}
+    d=sgn(T-f)}
+  c.st='move';c.dir=d;c.tf=f+d;c.js=0}
+function decide(S,c){const R=S.rules;
+  for(let i=0;i<R.list.length;i++){const r=R.list[i];if(!r.a)continue;
+    if(r.cs.every(k=>COND[k](S,c))&&valid(S,c,r.a)){S.fired[i]++;c.last=i;return apply(S,c,r.a)}}
+  const a=valid(S,c,R.els)?R.els:'wait';S.fired[R.list.length]++;c.last=R.list.length;apply(S,c,a)}
+function step(S,dt){if(S.end)return;S.t+=dt;const L=S.L;
+  if(S.t<L.dur)while(S.next<S.ps.length&&S.ps[S.next].t0<=S.t){const p=S.ps[S.next++];S.w[p.from].push(p)}
+  for(const c of S.cars){
+    if(c.st==='move'){c.pos+=c.dir*dt/TRAVEL;if((c.pos-c.tf)*c.dir>=0){c.pos=c.f=c.tf;decide(S,c)}}
+    else{c.tm-=dt;if(c.tm<=0){if(c.st==='door'){c.st='idle';c.open=0}decide(S,c)}}}
+  if(!S.over)for(let g=1;g<=L.floors;g++)if(S.w[g].length>=L.cap){S.over=S.t;S.overF=g}
+  const spawned=S.next;
+  if(S.t>=L.dur&&(S.ps.slice(0,spawned).every(p=>p.d>=0)||S.t>=L.dur+(L.grace??150)))S.end=S.t}
+function stats(S){const n=S.next;let tot=0,wt=0,dn=0,dsum=0;
+  for(let i=0;i<n;i++){const p=S.ps[i],e=p.d>=0?p.d:S.t;tot+=e-p.t0;wt+=(p.b>=0?p.b:S.t)-p.t0;if(p.d>=0){dn++;dsum+=p.d-p.t0}}
+  let ang=0;for(let i=0;i<n;i++){const p=S.ps[i];if(((p.b>=0?p.b:S.t)-p.t0)>LONG)ang++}
+  return{n,done:dn,avg:n?tot/n:0,wait:n?wt/n:0,live:dn?dsum/dn:0,angry:ang}}
+function run(L,rules,plist){const S=make(L,rules,plist||gen(L));while(!S.end)step(S,0.1);return{...stats(S),over:S.over,S}}
+return{CAP,LONG,gen,make,step,stats,run,COND,lamp}})();
+
+/* 規則卡：每張卡是一組內部規則，卡片由上往下排 */
+const CARDS={
+ exit:{n:'有人要下就停',s:'要下停',d:'車上有人到了，就停下開門',r:[[['here_exit'],'stop']]},
+ grab:{n:'看到有人等就停',s:'有人停',d:'經過的樓層有人在等，就停下來',r:[[['here_wait'],'stop']]},
+ same:{n:'順路的人才接',s:'順路接',d:'只停下來接方向一樣的人',r:[[['here_same'],'stop']]},
+ ride:{n:'先把車上的人送到',s:'先送人',d:'車上有人，就往他們要去的方向走',r:[[['going_up','ride_up'],'up'],[['going_down','ride_down'],'down'],[['ride_up'],'up'],[['ride_down'],'down']]},
+ keep:{n:'同方向先跑完',s:'順向跑',d:'往上時上面還有人就繼續往上，往下也一樣',r:[[['going_up','above_wait'],'up'],[['going_down','below_wait'],'down']]},
+ chase:{n:'哪裡有人往哪走',s:'往有人',d:'上面有人就往上，不然下面有人就往下',r:[[['above_wait'],'up'],[['below_wait'],'down']]},
+ first:{n:'先去接最早按的人',s:'最早按',d:'空車時，往等最久的那個人走',r:[[['empty','any_wait'],'longest']]},
+ near:{n:'先去接最近的人',s:'最近的',d:'空車時，往離自己最近、有人等的樓層走',r:[[['empty','any_wait'],'nearest']]},
+ crowd:{n:'先去人最多的樓層',s:'人最多',d:'空車時，往排最多人的樓層走',r:[[['empty','any_wait'],'busiest']]},
+ lobby:{n:'沒事就回 1 樓',s:'回1樓',d:'車上沒人、也沒人在等時，回大廳等',r:[[['empty','no_wait'],'lobby']]},
+ idle:{n:'沒事就原地等',s:'原地等',d:'車上沒人、也沒人在等時，停在這層',r:[[['empty','no_wait'],'wait']]},
+ share:{n:'另一台比較近就讓它去',s:'讓它去',d:'空車時，如果別台離等的人比較近，就原地等',adv:1,r:[[['empty','other_closer'],'wait']]},
+ peak:{n:'尖峰時段空車回 1 樓',s:'尖峰回',d:'尖峰時段車上沒人，就回大廳',adv:1,r:[[['peak','empty'],'lobby']]},
+ rescue:{n:'有人等太久先去救',s:'去救',d:'有人等超過 30 秒，空車就先去接他',adv:1,r:[[['long_wait','empty'],'longest']]}
+};
+const BASIC=['exit','grab','same','ride','keep','chase','first','near','crowd','lobby','idle'];
+/* 一疊卡 -> 模擬器規則；map 記每條內部規則屬於第幾張卡 */
+const TAIL=[[['here_exit'],'stop'],[['ride_up'],'up'],[['ride_down'],'down']];
+function flatten(stack){const list=[],map=[];stack.forEach((c,i)=>{const r=typeof c==='string'?CARDS[c].r:c.r;r.forEach(([cs,a])=>{list.push({cs:cs.slice(),a});map.push(i)})});TAIL.forEach(([cs,a])=>{list.push({cs:cs.slice(),a});map.push(-1)});return{list,els:'wait',map}}
+
+/* 關卡（第二版：規則卡） */
+const R=(cs,a)=>({cs,a});
+const DUMB={list:[R(['here_exit'],'stop'),R(['here_wait'],'stop'),R(['ride_up'],'up'),R(['ride_down'],'down'),R(['above_wait'],'up'),R(['below_wait'],'down')],els:'wait'};
+const TAUGHT=['exit','grab','ride','keep','chase','lobby'];
+const LEVELS=[
+ {id:'t1',kind:'tut',name:'停下來',floors:5,cars:1,cap:99,dur:60,grace:5,race:false,
+  fixed:[[1,1,4],[4,3,1],[9,5,2],[16,1,5],[22,4,2],[30,2,5]],
+  stack:['exit','ride','chase'],lib:['grab'],lock:{add:'grab'},goal:'all',
+  intro:'電梯一直經過等的人，卻不停下來。',
+  tip:'打開規則，把「看到有人等就停」拖進去，放在第 2 張。'},
+ {id:'t2',kind:'tut',name:'順序',floors:8,cars:1,cap:99,dur:150,race:true,seed:7,
+  traffic:[{t0:0,t1:150,rate:13,mix:{up:2,down:3,inter:4}}],
+  stack:['exit','grab','ride','chase','keep'],lib:[],lock:{move:'keep'},goal:'beat',
+  intro:'規則卡由上往下看，第一張用得上的就照做。現在電梯一看到上面有人就往上跑，下面的人一直等。',
+  tip:'把「同方向先跑完」往上拖，放到「哪裡有人往哪走」上面。'},
+ {id:'t3',kind:'tut',name:'回 1 樓',floors:12,cars:1,cap:99,dur:170,race:true,
+  fixed:[[2,1,10],[36,1,12],[70,1,9],[104,1,11],[138,1,12]],
+  stack:['exit','grab','ride','keep','chase'],lib:['lobby'],lock:{add:'lobby'},goal:'beat',
+  intro:'早上大家都從 1 樓上去。電梯送完人就停在高樓發呆。',
+  tip:'把「沒事就回 1 樓」拖到最下面：沒事做時先回大廳等。'},
+ {id:'t4',kind:'tut',name:'用說的',floors:9,cars:1,cap:99,dur:150,race:true,seed:31,
+  traffic:[{t0:0,t1:150,rate:16,mix:{up:4,down:4,inter:2}}],
+  stack:['exit','grab','chase'],lib:[],lock:{say:true},goal:'beat',say:'以第一個按的人優先，然後順路才接',
+  intro:'規則也可以用一句話說，我幫你轉成規則卡。',
+  tip:'打開規則，按「轉成規則」，看看轉出來的卡，再按「套用」。'},
+ {id:'b1',kind:'bld',name:'住宅大樓',floors:9,cars:1,cap:16,dur:200,race:true,seed:11,
+  traffic:[{t0:0,t1:200,rate:14,mix:{up:6,down:2,inter:1}}],clock:[19,0],
+  intro:'晚上有人回家，也有人下樓倒垃圾、出門買宵夜。'},
+ {id:'b2',kind:'bld',name:'辦公大樓早上',floors:10,cars:2,cap:18,dur:240,race:true,seed:21,adv:true,
+  traffic:[{t0:0,t1:60,rate:14,mix:{up:9,down:0,inter:1}},{t0:60,t1:180,rate:19,mix:{up:9,down:0,inter:1}},{t0:180,t1:240,rate:16,mix:{up:8,down:1,inter:1}}],peak:[[0,240]],clock:[8,30],
+  intro:'08:30 上班尖峰，人都從大廳湧進來。現在有兩台電梯，也多了三張進階卡。'},
+ {id:'b3',kind:'bld',name:'醫院',floors:12,cars:2,cap:16,dur:240,race:true,seed:45,adv:true,
+  traffic:[{t0:0,t1:240,rate:22,mix:{up:3,down:3,inter:5}}],peak:[[60,180]],clock:[9,0],
+  intro:'看診、檢查、探病，大家在各樓層之間跑來跑去。'}
+];
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const CK=Object.keys(SIM.COND),ACTS=['stop','wait','up','down','lobby','nearest','longest','busiest'];
+const STARS={b1:[31,29],b2:[30,29],b3:[46,43]};
+const C={ink:'#2f4038',soft:'#5d6f63',line:'#e3dccd',you:'#e98a7a',you2:'#d4685a',dumb:'#b8b2a5',dumb2:'#8f897d',wall:'#fbf3e4',shaft:'#efe3cd',wood:'#d9b98a',up:'#5ea7cc',down:'#8fb08a',angry:'#d4685a'};
+const SKIN=['#f6d2b0','#e8b88f','#c98f65','#f3dcc5','#dba57c'];
+const card=c=>typeof c==='string'?CARDS[c]:c;
+
+/* ---------- save ---------- */
+let SV={v:2,stars:{},stacks:{},last:null,skip:false};
+const store=(()=>{try{return window.localStorage}catch(e){return null}})();
+function load(d){try{const x=d&&d.save?d.save:JSON.parse(store&&store.getItem('elev2')||'null');if(x&&x.v===2)SV=Object.assign(SV,x)}catch(e){}}
+function save(){try{store&&store.setItem('elev2',JSON.stringify(SV))}catch(e){}}
+
+/* ---------- state ---------- */
+let LV=null,stack=[],FL=null,A=null,B=null,ps=null,running=false,ended=false,spd=3,acc=0,lastT=0,bub=[],pending=null;
+const isTut=()=>LV.kind==='tut';
+const lock=()=>isTut()?LV.lock:{};
+function unlocked(i){if(i===0)return true;const L=LEVELS[i];if(L.id==='b1'&&SV.skip)return true;return (SV.stars[LEVELS[i-1].id]||0)>0}
+const starTxt=(n,m)=>'★'.repeat(n)+'☆'.repeat(m-n);
+function home(){LV=null;running=false;$('play').hidden=true;$('home').hidden=false;$('ed').hidden=true;
+  const btn=(L,i)=>{const ok=unlocked(i),s=SV.stars[L.id]||0,m=L.kind==='tut'?1:3;
+    return `<button data-i="${i}" ${ok?'':'disabled'}><b>${esc(L.name)}</b><small>${L.kind==='tut'?'第 '+(i+1)+' 課':L.floors+' 層・'+L.cars+' 台'}</small><span class="${ok?'st':'lk'}">${ok?starTxt(s,m):'未解鎖'}</span></button>`};
+  $('lvT').innerHTML=LEVELS.map((L,i)=>L.kind==='tut'?btn(L,i):'').join('');
+  $('lvB').innerHTML=LEVELS.map((L,i)=>L.kind==='bld'?btn(L,i):'').join('');
+  $('skip').hidden=SV.skip||(SV.stars.t4||0)>0}
+function startStack(L){if(L.kind==='tut')return clone(L.stack);return clone(SV.stacks[L.id]||SV.last||TAUGHT)}
+function openLv(i){LV=LEVELS[i];stack=startStack(LV);pending=null;$('home').hidden=true;$('play').hidden=false;$('lvName').textContent=(isTut()?'第 '+(i+1)+' 課・':'')+LV.name;
+  $('oLab').textContent=LV.race?'笨電梯':'送到';ps=SIM.gen(LV);$('sayIn').value=LV.say||'';$('res').hidden=true;reset();intro()}
+function reset(){FL=flatten(stack);A=SIM.make(LV,FL,ps);B=LV.race?SIM.make(LV,DUMB,ps):null;running=false;ended=false;acc=0;bub=[];
+  $('goB').textContent='開始';updHud();renderStrip();draw();setTip()}
+function setTip(t){if(t){$('tip').innerHTML=t;return}
+  if(isTut())$('tip').textContent=LV.tip;
+  else{const s=STARS[LV.id];$('tip').innerHTML='比笨電梯快就過關。<b>'+s[0]+' 秒內</b>兩顆星，<b>'+s[1]+' 秒內</b>三顆星。'}}
+const sec=x=>x>0?Math.round(x)+'<small> 秒</small>':'–';
+function updHud(){const a=SIM.stats(A);$('vYou').innerHTML=sec(a.avg);$('aYou').textContent=a.angry?'生氣 '+a.angry:'';
+  const vs=$('vs');
+  if(B){const b=SIM.stats(B);$('vOther').innerHTML=sec(b.avg);$('aOther').textContent=b.angry?'生氣 '+b.angry:'';
+    if(a.n>3){const d=Math.round(b.avg-a.avg);vs.className='vs '+(d>0?'win':d<0?'lose':'');vs.textContent=d>0?'快 '+d+' 秒':d<0?'慢 '+(-d)+' 秒':'平手'}else{vs.className='vs';vs.textContent='比平均'}}
+  else{$('vOther').innerHTML=a.done+'<small> / '+A.ps.length+' 人</small>';$('aOther').textContent='';vs.className='vs';vs.textContent='送完過關'}
+  $('progI').style.width=Math.min(100,A.t/LV.dur*100)+'%'}
+function renderStrip(){$('strip').innerHTML='<i>規則</i>'+stack.map((c,i)=>`<span data-k="${i}">${i+1} ${esc(card(c).s)}</span>`).join('')}
+function liveStrip(){const on=new Set(A.cars.map(c=>c.last>=0?FL.map[c.last]:-9));for(const s of $('strip').children)if(s.dataset.k!=null)s.classList.toggle('on',on.has(+s.dataset.k))}
+function intro(){showMsg(`<h3>${esc(LV.name)}</h3><p>${esc(LV.intro)}</p>${isTut()?'':`<p style="color:var(--soft);font-size:14px">${LV.floors} 層樓、${LV.cars} 台電梯。同一批人，你的電梯跟笨電梯同時跑。</p>`}<div class="row">${isTut()?'<button class="pri" data-m="rules">打開規則卡</button>':'<button data-m="rules">看規則卡</button><button class="pri" data-m="go">開始</button>'}</div>`)}
+function showMsg(h){$('msg').innerHTML=h;$('over').hidden=false}
+const hideMsg=()=>{$('over').hidden=true};
+
+/* ---------- loop ---------- */
+function go(){if(ended)reset();hideMsg();running=!running;$('goB').textContent=running?'暫停':'繼續';lastT=performance.now();if(running)requestAnimationFrame(tick)}
+const done=()=>A.over||(A.end&&(!B||B.end||B.over));
+function tick(now){if(!running)return;const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;acc+=dt*spd;
+  while(acc>=0.1){acc-=0.1;const prev=A.cars.map(c=>c.last);SIM.step(A,0.1);if(B)SIM.step(B,0.1);
+    A.cars.forEach((c,i)=>{if(c.last!==prev[i]&&c.last>=0){const k=FL.map[c.last];if(k>=0)bub[i]={k,t:now}}});if(done())break}
+  updHud();liveStrip();draw(now);
+  if(done()){finish();return}requestAnimationFrame(tick)}
+function finish(){running=false;ended=true;$('goB').textContent='再跑一次';const a=SIM.stats(A),b=B?SIM.stats(B):null;
+  let win=false,stars=0,title,body='';
+  if(A.over){title='擠爆了';body=`<p>${A.overF} 樓排了太多人，大家氣到走樓梯了。</p>`}
+  else if(LV.goal==='all'){win=a.done===A.ps.length;title=win?'過關！':'還有人沒送到';body=`<p>${win?'電梯會停下來接人了。':'有 '+(A.ps.length-a.done)+' 個人一直沒被接到。'}</p>`}
+  else{win=a.avg<b.avg-0.05;title=win?'贏過笨電梯！':'還沒贏過笨電梯';
+    body=`<div class="cmp"><span>你的電梯</span><b>平均 ${Math.round(a.avg)} 秒・生氣 ${a.angry} 人</b><span>笨電梯</span><b>平均 ${Math.round(b.avg)} 秒・生氣 ${b.angry} 人${B.over?'（擠爆）':''}</b></div>`;
+    if(win&&!isTut()){const s=STARS[LV.id];const v=Math.round(a.avg);stars=1+(v<=s[0]?1:0)+(v<=s[1]?1:0)}}
+  if(win&&isTut())stars=1;
+  if(stars>(SV.stars[LV.id]||0))SV.stars[LV.id]=stars;
+  if(win)SV.last=clone(stack);if(!isTut())SV.stacks[LV.id]=clone(stack);save();
+  const i=LEVELS.indexOf(LV),nx=LEVELS[i+1];
+  const st=!isTut()&&win?`<div class="big">${starTxt(stars,3)}</div>${stars<3?`<p style="font-size:14px;color:var(--soft)">${stars<2?STARS[LV.id][0]+' 秒內兩顆星・':''}${STARS[LV.id][1]} 秒內三顆星</p>`:''}`:'';
+  const hint=!win&&isTut()?`<p style="font-size:14px">${esc(LV.tip)}</p>`:(!win?'<p style="font-size:14px;color:var(--soft)">看下面的規則列，跑的時候正在用的卡會亮起來。</p>':'');
+  showMsg(`<h3>${title}</h3>${st}${body}${hint}<div class="row"><button data-m="again">再跑一次</button><button data-m="rules">改規則卡</button>${win&&nx?'<button class="pri" data-m="next">下一關</button>':''}${win&&!nx?'<button class="pri" data-m="home">回選單</button>':''}</div>`);
+  if(isTut()&&win)setTip('做得好。按「下一關」繼續。')}
+
+/* ---------- drawing ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function fit(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);draw()}
+new ResizeObserver(fit).observe($('stage'));
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function person(x,yb,h,p,wait,alpha){const up=p.to>p.from,ang=wait>30,meh=wait>15;cx.globalAlpha=alpha==null?1:alpha;
+  const bw=h*.46,bh=h*.42,hr=h*.24;
+  cx.fillStyle=up?C.up:C.down;rr(x-bw/2,yb-bh,bw,bh,bw*.35);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();const ay=yb-bh*.5,as=bw*.2;if(up){cx.moveTo(x,ay-as);cx.lineTo(x+as,ay+as*.6);cx.lineTo(x-as,ay+as*.6)}else{cx.moveTo(x,ay+as);cx.lineTo(x+as,ay-as*.6);cx.lineTo(x-as,ay-as*.6)}cx.fill();
+  const hy=yb-bh-hr*.85;cx.fillStyle=ang?'#f2a99b':SKIN[p.t0*7%5|0];cx.beginPath();cx.arc(x,hy,hr,0,7);cx.fill();
+  if(h>=13){cx.fillStyle=C.ink;const e=hr*.38;cx.beginPath();cx.arc(x-e,hy-hr*.05,Math.max(.8,hr*.12),0,7);cx.arc(x+e,hy-hr*.05,Math.max(.8,hr*.12),0,7);cx.fill();
+    cx.strokeStyle=C.ink;cx.lineWidth=Math.max(.8,hr*.13);cx.lineCap='round';cx.beginPath();const my=hy+hr*.42;
+    if(ang){cx.arc(x,my+hr*.25,hr*.3,Math.PI*1.15,Math.PI*1.85);cx.moveTo(x-e*1.5,hy-hr*.55);cx.lineTo(x-e*.4,hy-hr*.32);cx.moveTo(x+e*1.5,hy-hr*.55);cx.lineTo(x+e*.4,hy-hr*.32)}
+    else if(meh){cx.moveTo(x-hr*.25,my);cx.lineTo(x+hr*.25,my)}else{cx.arc(x,my-hr*.2,hr*.3,Math.PI*.2,Math.PI*.8)}cx.stroke();
+    if(ang){cx.strokeStyle=C.angry;cx.lineWidth=1.3;const ax=x+hr*1.05,ay2=hy-hr*1.05,s=hr*.35;cx.beginPath();cx.moveTo(ax-s,ay2);cx.lineTo(ax+s,ay2);cx.moveTo(ax,ay2-s);cx.lineTo(ax,ay2+s);cx.stroke()}}
+  cx.globalAlpha=1}
+function bld(S,x0,w,title,col,col2,mine,now){if(!S)return;const N=LV.floors,top=title?40:26,bot=6,fh=(H-top-bot)/N,lab=20;
+  const sw=Math.max(22,Math.min(42,(w-lab)*0.22)),shX=x0+w-sw*LV.cars-6,qR=shX-6;
+  cx.textBaseline='middle';cx.textAlign='center';
+  if(title){cx.fillStyle=col2;cx.font='15px Huninn,sans-serif';cx.fillText(title,x0+w/2,13)}
+  cx.fillStyle='#e9a08f';cx.beginPath();cx.moveTo(x0+2,top-2);cx.lineTo(x0+w/2,top-16);cx.lineTo(x0+w-2,top-2);cx.closePath();cx.fill();
+  cx.fillStyle=C.wall;rr(x0+4,top-2,w-8,N*fh+4,6);cx.fill();
+  for(let f=1;f<=N;f++){const yb=top+(N-f+1)*fh;cx.fillStyle=C.wood;cx.fillRect(x0+4,yb-1.5,w-8,3);
+    cx.fillStyle=f===1?'#f3e1c3':'#fffaf0';cx.beginPath();cx.arc(x0+4+lab/2,yb-fh/2,Math.min(8,fh*.32),0,7);cx.fill();
+    cx.fillStyle=C.soft;cx.font=Math.min(11,fh*.45)+'px Huninn,sans-serif';cx.fillText(f,x0+4+lab/2,yb-fh/2+.5);
+    const q=S.w[f],ph=Math.min(fh*.82,26),gap=ph*.5,maxN=Math.max(1,Math.floor((qR-(x0+lab+8))/gap));
+    const n=Math.min(q.length,q.length>maxN?maxN-1:maxN);
+    for(let i=n-1;i>=0;i--){const p=q[i];person(qR-ph*.3-i*gap,yb-1.5,ph,p,S.t-p.t0)}
+    if(q.length>n){cx.fillStyle=q.length>=LV.cap-4?C.angry:C.ink;cx.font='12px Huninn,sans-serif';cx.textAlign='right';cx.fillText('+'+(q.length-n),qR-n*gap-2,yb-fh*.55);cx.textAlign='center'}}
+  for(const fx of S.fx){const age=S.t-fx.t;if(age>1.6||!fx.n)continue;const yb=top+(N-fx.f+1)*fh,ph=Math.min(fh*.82,26);
+    for(let k=0;k<Math.min(fx.n,3);k++)person(shX+fx.c*sw-8-age*w*.22-k*ph*.45,yb-1.5,ph,{to:fx.f,from:fx.f,t0:fx.t+k},0,Math.max(0,1-age/1.6))}
+  S.fx=S.fx.filter(f=>S.t-f.t<=1.6);
+  for(const c of S.cars){const sx=shX+c.id*sw;cx.fillStyle=C.shaft;rr(sx+2,top,sw-4,N*fh,5);cx.fill();
+    const y=top+(N-c.pos)*fh,pad=Math.max(1.5,fh*.07),cw=sw-8,chh=fh-pad*2-1.5,x=sx+4,yy=y+pad;
+    cx.fillStyle=col2;rr(x,yy,cw,chh,6);cx.fill();
+    cx.fillStyle='#fff8ee';rr(x+2.5,yy+2.5,cw-5,chh-5,4);cx.fill();
+    const k=c.ride.length,hs=Math.max(2.2,Math.min(5,cw/9));
+    for(let i=0;i<Math.min(k,8);i++){const col_=i%4,row=i/4|0;cx.fillStyle=SKIN[(c.ride[i].t0*7%5)|0];cx.beginPath();cx.arc(x+cw*.2+col_*(cw*.2),yy+chh-hs-2.5-row*hs*2.1,hs,0,7);cx.fill()}
+    let open=0;if(c.st==='door'){const el=c.dw-c.tm;open=Math.max(0,Math.min(1,el/.45,c.tm/.45))}
+    const half=(cw-5)/2,dw=half*(1-open);cx.fillStyle=col;
+    if(dw>.5){rr(x+2.5,yy+2.5,dw,chh-5,3);cx.fill();rr(x+cw-2.5-dw,yy+2.5,dw,chh-5,3);cx.fill()}
+    if(k&&open<.5&&chh>12){cx.fillStyle='#fff';cx.font=Math.min(14,chh*.55)+'px Huninn,sans-serif';cx.fillText(k,x+cw/2,yy+chh/2+.5)}
+    if(c.st==='move'){cx.fillStyle=col2;cx.font='10px Huninn,sans-serif';cx.fillText(c.dir>0?'▲':'▼',x+cw/2,yy-5)}
+    if(mine&&now&&bub[c.id]&&now-bub[c.id].t<1400){const t=card(stack[bub[c.id].k]).s;cx.font='12px Huninn,sans-serif';const tw=cx.measureText(t).width+12;
+      let bx=Math.max(x0+2,Math.min(x+cw/2-tw/2,x0+w-tw-2)),by=Math.max(top-24,yy-26);cx.fillStyle='#fff';cx.strokeStyle=col2;cx.lineWidth=1.5;rr(bx,by,tw,18,9);cx.fill();cx.stroke();cx.fillStyle=C.ink;cx.fillText(t,bx+tw/2,by+9.5)}}
+  if(S.over){cx.fillStyle='rgba(212,104,90,.14)';cx.fillRect(x0,0,w,H);cx.fillStyle=C.angry;cx.font='20px Huninn,sans-serif';cx.fillText('擠爆了',x0+w/2,H/2)}}
+function draw(now){if(!LV||!W)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+  if(B){const m=6,w=(W-m*3)/2;bld(A,m,w,'你的電梯',C.you,C.you2,true,now);bld(B,W/2+m/2,w,'笨電梯',C.dumb,C.dumb2,false)}
+  else{const w=Math.min(W-16,300);bld(A,(W-w)/2,w,'',C.you,C.you2,true,now)}
+  if(LV.clock&&A){const s=Math.min(A.t,LV.dur)*10,m=LV.clock[0]*60+LV.clock[1]+Math.floor(s/60);cx.fillStyle=C.soft;cx.textAlign='left';cx.font='12px Huninn,sans-serif';cx.fillText(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),8,B?30:13)}}
+
+/* ---------- editor ---------- */
+function canDrag(i){const l=lock();if(!isTut())return true;const c=stack[i];if(l.move)return c===l.move;if(l.add)return c===l.add;return false}
+const canDel=i=>{const l=lock();if(!isTut())return true;return !!l.add&&stack[i]===l.add};
+function libList(){if(isTut())return LV.lib;return Object.keys(CARDS).filter(k=>!CARDS[k].adv||LV.adv)}
+function tutReady(){const l=lock();if(l.add==='grab'){const i=stack.indexOf('grab');return i>=0&&i<=1}if(l.move)return stack.indexOf('keep')<stack.indexOf('chase');if(l.add)return stack.includes(l.add);if(l.say)return SV._said===LV.id;return true}
+function openEd(){if(running){running=false;$('goB').textContent='繼續'}renderEd();$('ed').hidden=false}
+function renderEd(){const l=lock(),tut=isTut();
+  $('sayIn').disabled=$('sayB').disabled=tut&&!l.say;$('sayB').classList.toggle('pulse',!!(tut&&l.say&&$('res').hidden&&!tutReady()));
+  $('stack').innerHTML=stack.map((c,i)=>{const d=card(c),dr=canDrag(i);const pul=tut&&dr&&!tutReady();
+    return `<li class="cardr ${dr?'':'lockd'} ${typeof c==='string'?'':'cus'} ${pul?'pulse':''}" data-i="${i}"><span class="g">${dr?'≡':''}<small>${i+1}</small></span><span class="t"><b>${esc(d.n)}</b><small>${esc(d.d)}</small></span>${canDel(i)?`<button class="x" data-x="${i}" aria-label="拿掉這張卡">✕</button>`:'<span></span>'}</li>`}).join('');
+  const lib=libList().filter(k=>!stack.includes(k));
+  $('libLab').hidden=$('lib').hidden=!lib.length&&tut;
+  $('lib').innerHTML=lib.map(k=>`<button data-k="${k}" class="${CARDS[k].adv?'adv':''} ${tut?'pulse':''}" title="${esc(CARDS[k].d)}">＋ ${esc(CARDS[k].n)}</button>`).join('')||'<span style="font-size:13px;color:var(--soft)">卡片都用上了</span>'}
+function changed(msg){if(A&&(A.t>0||ended)){reset();hideMsg()}else{FL=flatten(stack);A=SIM.make(LV,FL,ps);renderStrip();draw()}
+  if(isTut()&&tutReady())setTip('好了，按<b>開始</b>看看。');else if(msg)setTip(msg);renderEd()}
+$('lib').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+  if(isTut()&&lock().add==='grab')stack.splice(1,0,k);else stack.push(k);changed()});
+$('stack').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;stack.splice(+b.dataset.x,1);changed()});
+$('edDone').onclick=()=>{$('ed').hidden=true};
+/* drag to reorder */
+let DG=null;
+$('stack').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const li=e.target.closest('.cardr');if(!li)return;const i=+li.dataset.i;if(!canDrag(i))return;
+  DG={i,li,x0:e.clientX,y0:e.clientY,on:false,pid:e.pointerId};li.setPointerCapture(e.pointerId)});
+$('stack').addEventListener('pointermove',e=>{if(!DG||e.pointerId!==DG.pid)return;
+  if(!DG.on){if(Math.abs(e.clientY-DG.y0)<6&&Math.abs(e.clientX-DG.x0)<6)return;DG.on=true;const r=DG.li.getBoundingClientRect();
+    const g=DG.li.cloneNode(true);g.classList.add('ghost');g.style.width=r.width+'px';g.style.left=r.left+'px';document.body.appendChild(g);DG.g=g;DG.dy=DG.y0-r.top;DG.li.classList.add('drag');
+    DG.ins=document.createElement('div');DG.ins.className='ins';$('stack').appendChild(DG.ins)}
+  e.preventDefault();DG.g.style.top=(e.clientY-DG.dy)+'px';
+  const rows=[...$('stack').querySelectorAll('.cardr')].filter(x=>x!==DG.li);let t=rows.length;
+  for(let k=0;k<rows.length;k++){const r=rows[k].getBoundingClientRect();if(e.clientY<r.top+r.height/2){t=k;break}}
+  DG.t=t;const sr=$('stack').getBoundingClientRect();let y;
+  if(rows.length===0)y=0;else if(t<rows.length)y=rows[t].getBoundingClientRect().top-sr.top-4;else{const r=rows[rows.length-1].getBoundingClientRect();y=r.bottom-sr.top+1}
+  DG.ins.style.top=y+'px';
+  const sc=$('edScrl').getBoundingClientRect();if(e.clientY<sc.top+30)$('edScrl').scrollTop-=8;else if(e.clientY>sc.bottom-30)$('edScrl').scrollTop+=8});
+function endDrag(e){if(!DG||(e&&e.pointerId!==DG.pid))return;const d=DG;DG=null;if(!d.on)return;d.g.remove();d.ins.remove();d.li.classList.remove('drag');
+  if(e&&e.type==='pointerup'&&d.t!=null){const c=stack.splice(d.i,1)[0];stack.splice(d.t,0,c);changed()}}
+$('stack').addEventListener('pointerup',endDrag);$('stack').addEventListener('pointercancel',endDrag);
+
+/* ---------- say -> cards ---------- */
+const KW=[[/(要下|下車|到了就停|讓人下)/,'exit'],[/(第一個|最早|最先|先按|先來|最久|等很久的人優先)/,'first'],[/(順路|同方向|順便|方向一樣)/,'same'],[/(最近)/,'near'],[/(最多人|人最多|排最長)/,'crowd'],
+ [/(先送|車上的人|裡面的人)/,'ride'],[/(一路|跑完|不要回頭|同一個方向先)/,'keep'],[/(有人就停|每層都停|看到人就停|都接)/,'grab'],[/(另一台|分工|讓.*去|不要兩台)/,'share'],[/(尖峰|上班)/,'peak'],[/(等太久|超過|救)/,'rescue'],[/(回.?1.?樓|回一樓|大廳|回到一樓)/,'lobby'],[/(原地|不要動|待命)/,'idle']];
+function kwParse(txt){const hits=[];for(const [re,k] of KW){const m=txt.match(re);if(m&&!hits.some(h=>h.k===k))hits.push({k,i:m.index})}hits.sort((a,b)=>a.i-b.i);
+  let cs=hits.map(h=>h.k).filter(k=>!CARDS[k].adv||LV.adv);if(cs.includes('same'))cs=cs.filter(k=>k!=='grab');
+  const go=cs.filter(k=>['first','near','crowd','lobby','idle'].includes(k)),st=cs.filter(k=>!go.includes(k));const out=[...st,...go];
+  return{cards:out,note:out.length?'我用關鍵詞看懂成下面這幾張卡。':'這句我看不懂。可以用「順路才接」「最早按的人優先」「沒事回 1 樓」「先送車上的人」這類說法。'}}
+function fix(cards,txt){const out=[];const seen=new Set();for(const c of cards){if(typeof c==='string'){if(CARDS[c]&&!seen.has(c)&&(!CARDS[c].adv||LV.adv)){seen.add(c);out.push(c)}}
+    else if(c&&Array.isArray(c.rules)){const r=c.rules.map(x=>[Array.isArray(x.if)?x.if.filter(k=>CK.includes(k)&&(k!=='other_closer'||LV.cars>1)):[],x.do]).filter(x=>ACTS.includes(x[1]));
+      if(r.length)out.push({n:String(c.name||'自訂卡').slice(0,12),s:String(c.short||c.name||'自訂').slice(0,4),d:String(c.desc||'').slice(0,40),r})}}
+  let added=false;if(!out.includes('exit')&&!/不要停|不停/.test(txt)){out.unshift('exit');added=true}
+  return{cards:out.slice(0,8),added}}
+let sampler=null;(async()=>{try{sampler=await window.claude?.use?.('sample')}catch(e){sampler=null}})();
+async function convert(txt){const cat=Object.entries(CARDS).filter(([k,c])=>!c.adv||LV.adv).map(([k,c])=>`${k}：${c.n}（${c.d}）`).join('\n');
+  const prompt=`你把玩家對電梯的中文描述，轉成手機遊戲裡的一疊「規則卡」。
+電梯怎麼用規則卡：電梯每到一層、或停著沒事時，從最上面那張往下看，第一張「條件成立而且做得到」的就照做。所有卡都用不上時，會自動「車上有人就送他們到，都沒事就原地等」。
+可用的卡（id：名稱（意思））：
+${cat}
+如果描述需要卡片庫沒有的行為，可以自己做卡：{"name":"最多8字","short":"最多3字","desc":"一句話","rules":[{"if":[條件id],"do":動作id}]}。一張自訂卡可以有好幾條規則（由上往下）。
+條件id：${CK.join(', ')}（here_exit 這層有人要下、here_wait 這層有人等、here_same 這層有順路的人、going_up/going_down/still 電梯方向、empty/has/full 車上、above_wait/below_wait 上下面有人等、ride_up/ride_down 車上有人要上下、any_wait/no_wait、long_wait 有人等超過30秒、lobby_wait、at_lobby、other_closer 另一台比較近、peak 尖峰時段）
+動作id：stop 停下開門、wait 原地待命、up 往上一層、down 往下一層、lobby 回1樓、nearest 去最近有人等的樓、longest 去等最久的人那層、busiest 去最多人等的樓
+注意：
+- 排出來要真的照玩家的意思跑，順序很重要。「順路才接」用 same，不要再放 grab。
+- exit（有人要下就停）通常放最上面，除非玩家明說不要。
+- 「先去接誰」這類卡（first/near/crowd）通常放在停車類卡（exit/same/grab）下面，不然電梯會經過要下車的人。
+- 最多 8 張，用現成的卡就夠時不要自訂。
+這棟大樓有 ${LV.floors} 層、${LV.cars} 台電梯。
+玩家的描述：「${txt.replace(/[「」]/g,'')}」
+只回 JSON：{"cards":["id" 或 自訂卡物件, ...],"note":"用一句繁體中文說你怎麼理解"}`;
+  if(sampler){try{const v=await sampler.json(prompt,{modelTier:'default'});if(v&&Array.isArray(v.cards))return{cards:v.cards,note:String(v.note||'').slice(0,120),by:'claude'}}catch(e){if(e&&e.code==='not_granted')sampler=null}}
+  const k=kwParse(txt);return{...k,by:'kw'}}
+$('sayF').addEventListener('submit',async e=>{e.preventDefault();const txt=$('sayIn').value.trim();if(!txt)return;
+  $('sayB').disabled=true;$('sayB').textContent='轉換中…';$('res').hidden=false;$('res').innerHTML='<span class="note">我在想要用哪些卡…</span>';
+  let r;try{r=await convert(txt)}catch(err){r={...kwParse(txt),by:'kw'}}
+  $('sayB').disabled=false;$('sayB').textContent='轉成規則';const f=fix(r.cards||[],txt);
+  if(!f.cards.length||(f.cards.length===1&&f.added)){$('res').innerHTML=`<span class="note">${esc(r.note||'這句我看不懂，換個說法試試。')}</span>`;return}
+  pending=f.cards;
+  $('res').innerHTML=`<span>${r.by==='claude'?'我看懂成：':'我看懂成（關鍵詞模式）：'}</span><ol>${f.cards.map(c=>`<li>${esc(card(c).n)}${typeof c==='string'?'':'（自訂）'}</li>`).join('')}</ol>${r.note?`<span class="note">${esc(r.note)}</span>`:''}${f.added?'<span class="note">我幫你在最上面加了「有人要下就停」，不然車上的人下不了車。</span>':''}<div class="row"><button data-r="no">取消</button><button class="pri" data-r="ok">套用</button></div>`});
+$('res').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;
+  if(b.dataset.r==='ok'&&pending){stack=pending;if(isTut())SV._said=LV.id;changed('換上新的規則卡了。')}
+  pending=null;$('res').hidden=true;renderEd()});
+
+/* ---------- wiring ---------- */
+$('lvT').onclick=$('lvB').onclick=e=>{const b=e.target.closest('button[data-i]');if(b&&!b.disabled)openLv(+b.dataset.i)};
+$('skip').onclick=()=>{SV.skip=true;save();home()};
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.sure){SV={v:2,stars:{},stacks:{},last:null,skip:false};save();delete b.dataset.sure;b.textContent='重設進度';home()}else{b.dataset.sure=1;b.textContent='再按一次確定重設'}};
+$('back').onclick=home;$('restart').onclick=()=>{reset();hideMsg()};
+$('goB').onclick=go;$('rulesB').onclick=openEd;
+$('msg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='go')go();else if(m==='rules'){hideMsg();openEd()}else if(m==='again'){reset();go()}
+  else if(m==='next')openLv(LEVELS.indexOf(LV)+1);else if(m==='home')home()});
+$('spd').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;spd=+b.dataset.s;[...$('spd').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+[...$('spd').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===spd));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ed').hidden)$('edDone').click()});
+function start(d){load(d);home()}
+window.claude?.hot?.snapshot?.(()=>({save:SV}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>規則格鬥</title>
+<meta name="claude:search" content="一個用劍對打的自動對戰小遊戲原型：上方是大的戰鬥畫面，兩個劍士照規則自己打；下方是六格模式按鈕，比賽中點一下就能切換打法，六個模式一開始就全部開放。新手教學會讓你先用第一個模式挨打，再提醒你換第二個模式反敗為勝。劍士用骨架動畫畫成，規則可以組合多個條件，像程式設計對戰或 AI 行為樹的簡化版，招式有刺擊、劈砍、弓步突刺、招架。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1326;--panel:#1a2040;--panel2:#232a52;--ink:#f1f3fa;--mute:#a7b0d4;--line:#343d6b;--red:#ff5a4c;--blue:#45b3ff;--gold:#ffc94d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#2a2152 0,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif}
+/* one screen, never scrolls */
+main{max-width:640px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px;flex:none}
+header .hb{display:flex;gap:6px;align-items:center}
+h1{font-size:21px;line-height:1.05;font-weight:900;margin:0}
+h1 i{font-style:normal;color:var(--red)}h1 b{color:var(--blue)}
+.lv[hidden]{display:none}
+.lv{font-weight:900;color:var(--gold);background:#2a2212;border:1px solid var(--gold);border-radius:999px;padding:4px 12px;font-size:14px}
+button,select,input{font:inherit;color:var(--ink)}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;cursor:pointer;font-weight:700}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.ghost{background:transparent;font-size:14px;min-height:40px}
+/* fight box */
+.box{background:linear-gradient(180deg,#1b2250,#121731);border:3px solid #4a5590;border-radius:18px;padding:6px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.4);flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+.stage{flex:0 1 min(66vw,420px);min-height:0;container-type:size;position:relative}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:0 2px 4px;flex:none}
+.who{display:grid;gap:3px}
+.who .top{display:flex;align-items:baseline;gap:6px;justify-content:space-between}
+.who .nm{font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .n{font-weight:900;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:#0a0e1e;border-radius:6px;overflow:hidden;border:1px solid #000}
+.fill{height:100%;width:100%;transition:width .12s;background-image:repeating-linear-gradient(90deg,transparent 0 9px,rgba(0,0,0,.25) 9px 10px)}
+#hpA .nm{color:var(--red)}#hpA .fill{background-color:var(--red)}
+#hpB .nm{color:var(--blue)}#hpB .fill{background-color:var(--blue)}
+#hpB .top{flex-direction:row-reverse}#hpB .bar{transform:scaleX(-1)}
+.clock{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0a0e1e;border:2px solid var(--gold);font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;color:var(--gold)}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.4);border-radius:12px;background:#20294a}
+.over{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding:6px}
+.msg{pointer-events:auto;animation:pop .25s ease-out;background:rgba(8,11,24,.9);border:2px solid var(--gold);border-radius:14px;padding:8px 14px;text-align:center;max-width:94%;max-height:100%;overflow-y:auto;display:grid;gap:6px;justify-items:center}
+.msg[hidden]{display:none}
+.msg b{font-size:20px;font-weight:900;line-height:1.2}
+.msg p{margin:0;font-size:14px;line-height:1.4;color:var(--ink)}
+.msg button{background:var(--gold);color:#1a1a1a;border-color:var(--gold);min-width:120px;font-size:17px}
+.ctrl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;flex:none}
+.ctrl .go{background:var(--gold);color:#1a1a1a;border-color:var(--gold);font-size:17px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:38px;background:var(--panel2);padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tip{margin:0 2px;color:var(--gold);font-size:14px;line-height:1.35;height:2.7em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;flex:none}
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;flex:1 1 auto;min-height:clamp(96px,18dvh,190px);max-height:240px}
+.mode{min-height:0;height:auto;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:1px;transition:transform .12s,box-shadow .2s;box-shadow:0 4px 0 #11152c;padding:2px 4px;border-radius:16px;border:2px solid var(--line);background:linear-gradient(180deg,#273064,#1d2449);text-align:center;line-height:1.2}
+.mode .no{font-size:12px;color:var(--mute);font-weight:700}
+.mode .mn{font-size:16px;font-weight:900;white-space:nowrap}
+.mode svg{width:20px;height:20px}
+@media(max-height:640px){.mode .md,.mode svg{display:none}}
+.mode .md{font-size:12px;color:var(--mute);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mode svg{color:var(--gold)}
+.mode:active{transform:translateY(3px);box-shadow:0 1px 0 #11152c}
+.mode[aria-pressed=true]{background:linear-gradient(180deg,#ff6a5c,#c7372c);border-color:#ffb3aa;box-shadow:0 4px 0 #6e1d17,0 0 18px rgba(255,90,76,.45)}
+.mode[aria-pressed=true] svg{color:#fff}
+.mode.lock svg{color:var(--mute)}
+.mode[aria-pressed=true] .no,.mode[aria-pressed=true] .md{color:#ffe4e0}
+.mode.lock{background:#161b36;border-style:dashed;color:var(--mute)}
+.mode.lock .mn{font-size:15px}
+.pulse{animation:pulse 1s ease-in-out infinite;border-color:var(--gold)!important}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,201,77,.5)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row button{flex:1}
+#stats{color:var(--mute);font-size:14px;margin-top:8px}
+#stats:empty{display:none}
+#stats .w{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:4px;background:#0a0e1e}
+/* panels */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
+.card[hidden]{display:none}
+.sheet{position:fixed;inset:0;background:rgba(5,8,20,.65);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.sheetIn{background:var(--panel);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:0 12px 20px;border-top:3px solid var(--red);animation:up .22s ease-out}
+#picker .sheetIn{border-top-color:var(--gold);max-height:80dvh}
+#menu .sheetIn{border-top-color:var(--blue)}
+#menu .row button{min-width:40%}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.shHead{position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;z-index:1}
+.shHead h2{font-size:19px;margin:0}
+.shHead button{color:var(--gold);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;border-radius:999px;font-weight:700;background:var(--panel2)}
+.more{width:100%;margin-top:10px;background:transparent;border-style:dashed}
+.cat{margin-top:12px}.cat h3{font-size:14px;color:var(--mute);margin:0 0 6px}
+.cc{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;background:#0c1126;border:1px solid var(--line);border-radius:12px;padding:3px 4px 3px 10px;font-size:15px}
+.cc select,.cc input{min-height:34px;font-size:15px}.cc input{width:58px}
+.cc button{min-height:34px;min-width:34px;padding:0;background:transparent;border:0;color:var(--mute)}
+.and{color:var(--gold);font-size:13px;font-weight:700}
+.addc{min-height:36px;border-radius:999px;font-size:14px;background:transparent;border-style:dashed}
+.els{display:flex;gap:8px;align-items:center;margin-top:10px;background:var(--panel2);border-radius:12px;padding:8px;border:2px solid transparent}
+.els.on{border-color:var(--gold)}
+.els span{color:var(--mute);font-size:14px}.els span:first-child{color:var(--ink);font-weight:700}
+.els select{flex:1}
+.card h2{font-size:18px;margin:0 0 8px}
+.lockmsg{background:#2a1e12;border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:6px 10px;font-size:14px;margin-bottom:8px}
+.lockmsg[hidden]{display:none}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled .rule{opacity:.7}
+.preset{display:flex;gap:8px;margin-bottom:8px}.preset select{flex:1}
+select,input{background:#0c1126;border:1px solid var(--line);border-radius:10px;min-height:42px;padding:0 8px;font-size:16px}
+input[type=number]{width:72px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+ol.rules{list-style:none;margin:0;padding:0 0 0 12px;display:grid;gap:8px;counter-reset:r;border-inline-start:3px solid var(--gold);position:relative}
+.order{color:var(--gold);font-size:13px;font-weight:700;margin:0 0 6px}
+.rule{background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:8px;display:grid;gap:6px;counter-increment:r}
+.rule.on{border-color:var(--gold)}
+.rule .ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rule .ln::before{color:var(--mute);font-size:14px;width:38px}
+.rule .ln.c::before{content:counter(r) " 如果";color:var(--ink);font-weight:700;width:auto}
+.rule .ln.a::before{content:"就"}
+.rule .ln.a select{flex:1}
+.rule .ln button{min-width:44px;padding:0}
+.add{width:100%;margin-top:8px;border-style:dashed;background:transparent}
+.fallrow{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--mute);font-size:14px}.fallrow select{flex:1}
+ol.ro{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:r}
+ol.ro li{counter-increment:r;background:var(--panel2);border:2px solid transparent;border-radius:10px;padding:6px 10px;font-size:15px}
+ol.ro li::before{content:counter(r) ".";color:var(--mute);margin-inline-end:6px}
+ol.ro li.on{border-color:var(--gold)}
+ol.ro em{font-style:normal;color:var(--blue);font-weight:700}
+.covered ol.ro{filter:blur(6px);pointer-events:none;user-select:none}
+details{margin-top:10px;color:var(--mute);font-size:14px}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700;color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:start}
+#log{max-height:260px;overflow-y:auto;font-size:14px;font-variant-numeric:tabular-nums;display:grid;align-content:start;gap:2px}
+#log div{padding:2px 6px;border-radius:5px;color:var(--ink)}
+#log .A{border-inline-start:3px solid var(--red)}#log .B{border-inline-start:3px solid var(--blue)}
+#log .sys{color:var(--gold);font-weight:700}
+#log span{color:var(--mute);margin-inline-end:6px}
+.foot{margin-top:12px;display:grid;gap:8px;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><i>規則</i><b>格鬥</b></h1>
+  <span class="hb"><span class="lv" id="lv" hidden>Lv 1</span><button class="ghost" id="menuBtn" aria-haspopup="dialog">☰ 更多</button></span>
+</header>
+
+<section class="box" aria-label="戰鬥畫面">
+  <div class="hud">
+    <div class="who" id="hpA"><div class="top"><span class="nm">赤</span><span class="n">100</span></div><div class="bar"><div class="fill"></div></div></div>
+    <div class="clock" id="clock">60</div>
+    <div class="who" id="hpB"><div class="top"><span class="nm" id="foeTag">蒼</span><span class="n">100</span></div><div class="bar"><div class="fill"></div></div></div>
+  </div>
+  <div class="stage"><canvas id="cv" aria-label="擂台"></canvas>
+  <div class="over"><div class="msg" id="msg" hidden><b id="msgT"></b><p id="msgP"></p><button id="msgB"></button></div></div></div>
+</section>
+
+<div class="ctrl">
+  <button class="go" id="play">開始</button>
+  <button id="reset">重來</button>
+  <button id="editBtn">編輯</button>
+  <span class="seg" id="speed"><button data-s="1">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></span>
+</div>
+<p id="tip"></p>
+
+<section class="modes" id="modes" aria-label="模式切換"></section>
+
+
+<div class="sheet" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <div class="sheetIn">
+    <div class="shHead"><h2 id="edTitle"></h2><button class="ghost" id="edClose">完成</button></div>
+    <p class="lockmsg" id="edTip" hidden></p>
+    <p class="lockmsg" id="lock" hidden>比賽中不能改規則，只能點模式切換。打完或按「重來」就能改。</p>
+    <fieldset id="ed">
+      <label class="fallrow">模式名稱<input id="mname" maxlength="6" aria-label="模式名稱"></label>
+      <div class="preset"><select id="preset" aria-label="套用套路"></select><button id="apply">套用</button></div>
+      <p class="hint">由上往下檢查，第一條「條件全部成立、動作沒在冷卻」的規則會執行；一條規則可以有好幾個條件（全部成立才算）。都不成立就做「其他情況」。</p>
+      <p class="order">檢查順序：由上往下 ↓，用 ↑ ↓ 調整</p>
+      <ol class="rules" id="rules"></ol>
+      <button class="add" id="add">＋ 新增規則</button>
+      <div class="els"><span>最後：其他情況</span><span>就</span><select id="els" aria-label="其他情況的動作"></select></div>
+      <label class="fallrow">跌倒後<select id="fall" aria-label="跌倒方式"></select></label>
+    </fieldset>
+    <details><summary>動作說明</summary><table id="acts"><thead><tr><th>動作</th><th>效果</th><th>冷卻</th></tr></thead><tbody></tbody></table></details>
+  </div>
+</div>
+<div class="sheet" id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="sheetIn">
+    <div class="shHead"><h2 id="pkTitle">選一個條件</h2><button class="ghost" id="pkClose">取消</button></div>
+    <p class="hint">常用</p>
+    <div class="chips" id="quick"></div>
+    <button class="more" id="moreBtn">更多條件…</button>
+    <div id="cats" hidden></div>
+  </div>
+</div>
+
+</main>
+<div class="sheet" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="mnTitle">
+  <div class="sheetIn">
+    <div class="shHead"><h2 id="mnTitle">更多</h2><button class="ghost" id="mnClose">關閉</button></div>
+    <div class="row"><button id="newFoe">換對手</button><button id="sim">模擬 100 場</button></div>
+    <div id="stats"></div>
+<section class="card" id="foeCard">
+  <h2>對手：<span id="foeName"></span></h2>
+  <p class="hint" id="foeDesc"></p>
+  <ol class="ro" id="foeRules"></ol>
+  <div class="row"><button class="ghost" id="peek">偷看規則</button></div>
+  <details><summary>戰鬥紀錄</summary><div id="log" aria-live="off"></div></details>
+</section>
+
+<div class="foot"><span>原型：擂台寬 600，雙方各 100 血，60 秒到時血多的贏。</span><span class="row"><button class="ghost" id="sndBtn">音效：開</button> <button class="ghost" id="tutBtn">重玩教學</button></span></div>
+  </div>
+</div>
+
+
+<script>
+{
+/*SIM-START*/
+const W=600,MINSEP=34,DT=1/30,TMAX=60;
+const ACT={
+  idle:{n:'待機',d:'持劍站定'},
+  fwd:{n:'前進',d:'走向對手，速度 120（慢慢加速）'},
+  creep:{n:'小步逼近',d:'小心往前挪，速度 55'},
+  back:{n:'後退',d:'往後退，速度 90'},
+  dashb:{n:'後跳',d:'瞬間往後跳約 105',cd:2,lock:.25,sp:-420},
+  dashf:{n:'踏步突進',d:'瞬間往前衝約 105',cd:2,lock:.25,sp:420},
+  thrust:{n:'刺擊',d:'快刺，蓄力 0.15 秒，劍長 105，傷害約 6',cd:.55,wind:.15,rec:.25,reach:105,dmg:6,pose:'thrust'},
+  slash:{n:'劈砍',d:'舉劍劈下，蓄力 0.45 秒，劍長 90，傷害約 16，會把人打倒',cd:1.6,wind:.45,rec:.4,reach:90,dmg:16,heavy:1,pose:'slash'},
+  lunge:{n:'弓步突刺',d:'蓄力時往前踏約 95 再刺，傷害約 9',cd:1.8,wind:.22,rec:.4,reach:100,dmg:9,lunge:430,pose:'thrust'},
+  guard:{n:'架劍防禦',d:'橫劍擋 0.35 秒，受到傷害只剩 1/4',lock:.35},
+  parry:{n:'招架',d:'撥開來劍 0.25 秒，擋下且讓對手僵住 0.6 秒，時機不對就白費',cd:1.2,lock:.25}
+};
+const CONDS={dist:{n:'距離',num:1},myhp:{n:'我的血量',num:1},ophp:{n:'對手血量',num:1},opatk:{n:'對手正在蓄力'},opapp:{n:'對手正在靠近'},opret:{n:'對手正在後退'},oprec:{n:'對手收招中（空檔）'},opstun:{n:'對手僵住'},opdown:{n:'對手倒地'},time:{n:'剩餘時間（秒）',num:1},wall:{n:'我背後靠牆'},always:{n:'一律'}};
+const OPS={ge:'≥',le:'≤',bt:'介於'};
+/* physics */
+const GRAV=1400,LAUNCH=330,HEAVY_KB=430,FRICTION=.75,BOUNCE=.45;
+/* fall types: how a knocked-down fighter gets back up. Add more entries later (e.g. roll back, quick rise). */
+const FALLS={
+  stand:{n:'原地站起',d:'倒地 1 秒後在原地爬起來，起身 0.4 秒，倒地和起身時打不到',down:1,getup:.4,move:0}
+};
+const NOCTL={air:1,down:1,getup:1};
+const R=(c,op,a,b,act)=>({c,op,a,b,act});
+const PRESETS={
+  bal:{n:'均衡',r:[R('opatk','ge',0,0,'guard'),R('dist','le',85,0,'slash'),R('dist','le',100,0,'thrust'),R('always','ge',0,0,'fwd')]},
+  parry:{n:'招架反擊',r:[R('opatk','ge',0,0,'parry'),R('dist','le',85,0,'slash'),R('dist','le',100,0,'thrust'),R('dist','bt',150,190,'lunge'),R('always','ge',0,0,'fwd')]},
+  ex:{n:'你的範例',r:[R('dist','ge',100,150,'fwd'),R('dist','bt',50,100,'thrust'),R('dist','le',50,0,'dashb')]},
+  brute:{n:'猛攻',r:[R('dist','le',85,0,'slash'),R('dist','le',100,0,'thrust'),R('always','ge',0,0,'fwd')]},
+  fence:{n:'擊劍',r:[R('dist','le',55,0,'dashb'),R('dist','le',100,0,'thrust'),R('dist','bt',140,185,'lunge'),R('always','ge',0,0,'fwd')]}
+};
+/* tutorial: mode 1 (猛劈) keeps getting hit by this slasher; switching to mode 2 (遠刺) wins */
+const TUT={blue:{style:'劈砍手（教學）',desc:'劍舉得高、砍得重，出手比較慢。',r:[R('dist','le',92,0,'slash'),R('always','ge',0,0,'fwd')]},prompt:70};
+/* computer-designed opponent */
+const ri=(rng,a,b)=>Math.round(a+rng()*(b-a));
+const STYLES=[
+  {n:'猛攻型',desc:'一路往前壓，近身就劈。',make:g=>{const r=[];
+    if(g()<.5)r.push(R('dist','ge',ri(g,180,260),0,'dashf'));
+    r.push(R('dist','le',ri(g,72,88),0,'slash'),R('dist','le',ri(g,92,104),0,'thrust'),R('always','ge',0,0,'fwd'));return r}},
+  {n:'擊劍型',desc:'保持一劍距離，找空檔弓步突刺。',make:g=>{const r=[R('dist','le',ri(g,40,60),0,'dashb'),R('dist','le',ri(g,92,104),0,'thrust'),R('dist','bt',ri(g,135,150),ri(g,170,190),'lunge')];
+    if(g()<.5)r.push(R('dist','le',ri(g,110,130),0,'back'));
+    r.push(R('always','ge',0,0,'fwd'));return r}},
+  {n:'反擊型',desc:'看你出手就招架，再還一劍。',make:g=>{const r=[R('opatk','ge',0,0,g()<.6?'parry':'guard'),R('dist','le',ri(g,72,88),0,'slash'),R('dist','le',ri(g,92,104),0,'thrust')];
+    r.push(R('always','ge',0,0,'fwd'));return r}},
+  {n:'穩健型',desc:'血多時主動，血少就退開等機會。',make:g=>{const h=ri(g,30,50);return[
+    R('opdown','ge',0,0,'back'),R('myhp','le',h,0,'dashb'),R('dist','le',ri(g,92,104),0,'thrust'),R('myhp','le',h,0,'guard'),
+    R('dist','bt',140,180,'lunge'),R('always','ge',0,0,'fwd')]}}
+];
+function designBlue(rng){const s=STYLES[Math.floor(rng()*STYLES.length)];return{style:s.n,desc:s.desc,r:s.make(rng)}}
+
+function fighter(id,x){return{id,x,px:x,vel:0,mv:0,flash:0,y:0,vy:0,hp:100,cd:{},act:'idle',t:0,el:0,phase:null,stun:0,kbv:0,rule:-1,dir:1,fall:'stand',ft:0}}
+function newFight(quiet){return{t:0,f:[fighter('A',150),fighter('B',450)],proj:[],fx:[],log:[],over:null,quiet}}
+function say(F,who,txt){if(!F.quiet)F.log.push({t:F.t,who,txt})}
+function cond(r,f,o,F){
+  let v;
+  switch(r.c){
+    case'dist':v=Math.abs(f.x-o.x);break;
+    case'myhp':v=f.hp;break;
+    case'ophp':v=o.hp;break;
+    case'time':v=TMAX-(F?F.t:0);break;
+    case'opatk':return o.phase==='wind';
+    case'opdown':return !!NOCTL[o.act];
+    case'opapp':return (f.x>o.x?o.vel:-o.vel)>25;
+    case'opret':return (f.x>o.x?o.vel:-o.vel)<-25;
+    case'oprec':return o.phase==='rec';
+    case'opstun':return o.act==='stun';
+    case'wall':return (f.dir>0?f.x-20:W-20-f.x)<45;
+    default:return true;
+  }
+  const a=+r.a||0,b=+r.b||0;
+  return r.op==='ge'?v>=a:r.op==='le'?v<=a:(v>=Math.min(a,b)&&v<=Math.max(a,b));
+}
+/* a rule is either {c,op,a,b,act} or {cs:[conditions],act}: every condition in cs must hold (AND); empty cs = always */
+const ruleOk=(r,f,o,F)=>r.cs?r.cs.every(c=>cond(c,f,o,F)):cond(r,f,o,F);
+function decide(f,o,rules,F){
+  for(let i=0;i<rules.length;i++){const r=rules[i];if(ACT[r.act]&&!(f.cd[r.act]>0)&&ruleOk(r,f,o,F))return[r.act,i]}
+  return['idle',-1];
+}
+function start(F,f,o,act,i,rng){
+  const A=ACT[act],prev=f.act,prevRule=f.rule;
+  f.act=act;f.rule=i;f.el=0;
+  f.phase=A.wind?'wind':null;
+  f.t=A.wind?A.wind+A.rec+rng()*.12:(A.lock||0);
+  if(A.cd)f.cd[act]=A.cd;
+  if(prev!==act||prevRule!==i||A.cd||A.lock)say(F,f.id,`${A.n}${i>=0?`（規則 ${i+1}）`:'（沒有規則成立）'} 距離 ${Math.round(Math.abs(f.x-o.x))}`);
+}
+function hurt(F,o,f,A,rng){
+  F.stop=A.heavy?.13:.07;o.flash=1;o.mv=0;
+  if(o.act==='parry'){F.stop=.1;o.flash=0;f.stun=.6;f.act='stun';f.phase=null;f.t=0;f.kbv=-f.dir*80;F.fx.push({x:o.x,y:0,v:'招架',w:1,life:1});say(F,o.id,`招架成功！對手僵住`);return}
+  const g=o.act==='guard';
+  let dm=A.dmg*(.85+rng()*.3);if(g)dm*=.25;dm=Math.max(1,Math.round(dm));
+  o.hp=Math.max(0,o.hp-dm);
+  F.fx.push({x:o.x,y:0,v:dm,g,life:1});
+  if(g){o.kbv=f.dir*(A.heavy?200:60);say(F,f.id,`${A.n}被格擋，只打到 ${dm}`)}
+  else if(A.heavy){
+    o.act='air';o.phase=null;o.t=0;o.stun=0;o.vy=-LAUNCH;o.kbv=f.dir*HEAVY_KB;
+    say(F,f.id,`${A.n}命中！造成 ${dm}，把對手打飛`);
+  }else{
+    o.stun=.15;o.act='stun';o.phase=null;o.t=0;o.kbv=f.dir*120;
+    say(F,f.id,`${A.n}命中！造成 ${dm}`);
+  }
+}
+function step(F,rules,rng){
+  if(F.over)return;
+  if(F.stop>0){F.stop-=DT;return}
+  F.t+=DT;
+  const[a,b]=F.f;a.dir=b.x>a.x?1:-1;b.dir=-a.dir;
+  for(const f of F.f){for(const k in f.cd)f.cd[k]-=DT}
+  const dec=F.f.map(f=>{const o=f===a?b:a;return f.stun<=0&&f.t<=0&&!NOCTL[f.act]?decide(f,o,rules[f.id],F):null});
+  F.f.forEach((f,k)=>{if(dec[k])start(F,f,k?a:b,dec[k][0],dec[k][1],rng)});
+  const hits=[];
+  for(const f of F.f){
+    const o=f===a?b:a;
+    f.x+=f.kbv*DT;
+    if(f.y<0||f.vy){f.vy+=GRAV*DT;f.y+=f.vy*DT;if(f.y>=0){f.y=0;f.vy=0}}
+    else{f.kbv*=FRICTION;if(Math.abs(f.kbv)<5)f.kbv=0}
+    const fl=FALLS[f.fall]||FALLS.stand;
+    if(f.act==='air'){if(!f.y&&!f.vy){f.act='down';f.ft=fl.down;f.kbv*=.3;say(F,f.id,'倒地了')}continue}
+    if(f.act==='down'){f.ft-=DT;if(f.ft<=0){f.act='getup';f.ft=fl.getup}continue}
+    if(f.act==='getup'){f.x-=f.dir*(fl.move||0)*DT;f.ft-=DT;if(f.ft<=0){f.act='idle';f.rule=-1;say(F,f.id,`${fl.n}`)}continue}
+    if(f.stun>0){f.mv=0;f.stun-=DT;if(f.stun<=0){f.act='idle';f.rule=-1}continue}
+    const A=ACT[f.act];f.el+=DT;f.t-=DT;
+    const tgt=f.act==='fwd'?120:f.act==='creep'?55:f.act==='back'?-90:0;
+    f.mv+=(tgt-f.mv)*Math.min(1,DT*(tgt?6:10));f.x+=f.dir*f.mv*DT;
+    if(A.sp)f.x+=f.dir*A.sp*DT;
+    if(A.lunge&&f.phase==='wind')f.x+=f.dir*A.lunge*DT;
+    if(A.wind&&f.phase==='wind'&&f.el>=A.wind){f.phase='rec';hits.push([f,o,A])}
+    if(f.t<=0&&f.phase)f.phase=null;
+  }
+  for(const[f,o,A]of hits){
+    {/* reach = sword tip x of the strike pose (skeleton) + body half-width */const d=Math.abs(f.x-o.x),rc=REACH[f.act]??A.reach;if(d<=rc&&NOCTL[o.act]&&o.act!=='air')say(F,f.id,`${A.n}打到倒地的對手，沒有效果`);else if(d<=rc)hurt(F,o,f,A,rng);else say(F,f.id,`${A.n}揮空（劍尖差 ${Math.round(d-rc)}）`)}
+  }
+  for(const p of F.proj){
+    p.x+=p.dir*380*DT;p.life+=DT;
+    const o=p.o==='A'?b:a,f=p.o==='A'?a:b;
+    if(p.x<0||p.x>W)p.dead=1;
+  }
+  F.proj=F.proj.filter(p=>!p.dead);
+  for(const f of F.f){if(f.x<20||f.x>W-20){f.x=Math.max(20,Math.min(W-20,f.x));if(Math.abs(f.kbv)>150){f.kbv=-f.kbv*BOUNCE;F.fx.push({x:f.x,y:0,v:'撞牆',w:1,life:1})}else f.kbv=0}}
+  const gap=Math.abs(a.x-b.x);
+  if(gap<MINSEP){const push=(MINSEP-gap)/2,s=a.x<=b.x?1:-1;a.x-=s*push;b.x+=s*push;
+    for(const f of F.f)f.x=Math.max(20,Math.min(W-20,f.x));
+    if(Math.abs(a.x-b.x)<MINSEP){if(a.x<=20||b.x<=20){const l=a.x<b.x?a:b,r=l===a?b:a;r.x=l.x+MINSEP}else{const r=a.x>b.x?a:b,l=r===a?b:a;l.x=r.x-MINSEP}}}
+  for(const f of F.f){f.vel=f.vel*.7+((f.x-f.px)/DT)*.3;f.px=f.x}
+  if(a.hp<=0||b.hp<=0)F.over=a.hp<=0&&b.hp<=0?'D':a.hp<=0?'B':'A';
+  else if(F.t>=TMAX)F.over=a.hp===b.hp?'D':a.hp>b.hp?'A':'B';
+  if(F.over)say(F,'sys',F.over==='D'?'平手':`${['A','B'].includes(F.over)?{A:'赤',B:'蒼'}[F.over]:''} 獲勝${F.t>=TMAX?'（時間到，血量較多）':'（擊倒）'}`);
+}
+/*SIM-END*/
+
+/* ---------- skeleton rig ----------
+   Local space: hip at (0,-34), facing +x, y down. Angles are world angles in degrees
+   (0 = forward, -90 = up, 90 = down). Each bone hangs from its parent's end, or from
+   a point `at` (0..1) along the parent. Poses list world angles per bone; the back arm
+   is solved with two-bone IK onto the sword grip, so both hands hold the sword.
+   Art can replace the drawn parts later: each bone has a slot name and draw order. */
+const RIG={
+  bones:[
+    {n:'hip',   p:null,   len:0},
+    {n:'torso', p:'hip',  len:28},
+    {n:'head',  p:'torso',len:16},
+    {n:'armF1', p:'torso',len:16,at:.9},
+    {n:'armF2', p:'armF1',len:15},
+    {n:'sword', p:'armF2',len:52},
+    {n:'armB1', p:'torso',len:16,at:.9,ik:1},
+    {n:'armB2', p:'armB1',len:15,ik:1},
+    {n:'legF1', p:'hip',  len:18},
+    {n:'legF2', p:'legF1',len:18},
+    {n:'legB1', p:'hip',  len:18},
+    {n:'legB2', p:'legB1',len:18}
+  ],
+  order:['legB1','legB2','armB1','armB2','torso','legF1','legF2','head','sword','armF1','armF2'],
+  hip:[0,-34],grip:-9,hurt:12
+};
+const P=(torso,head,a1,a2,sw,f1,f2,b1,b2,hip=0)=>({torso,head,armF1:a1,armF2:a2,sword:sw,legF1:f1,legF2:f2,legB1:b1,legB2:b2,hipY:hip});
+const POSE={
+  idle:      P(-86,-86, 52,-8,-32,  70,94, 116,98),
+  thrustWind:P(-94,-90, 96,40,-6,   76,94, 108,98, 1),
+  thrustHit:P(-66.6,-72, 2, 0, 0,  58,84, 128,110,-2),
+  slashWind: P(-98,-92,-72,-128,-160,80,92, 104,96),
+  slashHit:  P(-80,-80, 26,20,29.7, 64,86, 122,104,-2),
+  lungeWind: P(-88,-86, 40,-4,-14,  60,96, 116,100, 4),
+  lungeHit:  P(-70,-74, 39.3,0,0, 34,74, 142,170, 8),
+  guard:     P(-88,-86, 62,-28,-92, 80,92, 104,96, 1),
+  parry:     P(-86,-86, 40,-46,-62, 80,92, 104,96),
+  stun:      P(-110,-120,80,60,40, 90,96, 100,90),
+  air:       P(-120,-130,-30,-60,-40,50,20, 130,160),
+  down:      P(-90,-90, 120,100,80, 90,90, 92,92),
+  dashf:     P(-74,-80, 40,-6,-18,  50,90, 132,110,2),
+  dashb:     P(-100,-96,60,0,-40,  100,96, 70,96,-2)
+};
+const BI=Object.fromEntries(RIG.bones.map((b,i)=>[b.n,i]));
+const rad=d=>d*Math.PI/180;
+function lerpPose(a,b,t){const o={};for(const k in a)o[k]=a[k]+(b[k]-a[k])*t;return o}
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t),easeOut=t=>t<0?0:t>1?1:1-(1-t)*(1-t);
+/* forward kinematics: returns world points per bone {x0,y0,x1,y1,a,len} */
+function fk(pose){
+  const out={},[hx,hy]=RIG.hip;
+  for(const b of RIG.bones){
+    if(b.ik)continue;
+    let x0,y0;
+    if(!b.p){x0=hx;y0=hy+(pose.hipY||0)}
+    else{const q=out[b.p],t=b.at??1;x0=q.x0+(q.x1-q.x0)*t;y0=q.y0+(q.y1-q.y0)*t}
+    const a=b.n==='hip'?0:rad(pose[b.n]);
+    out[b.n]={x0,y0,a,len:b.len,x1:x0+Math.cos(a)*b.len,y1:y0+Math.sin(a)*b.len};
+  }
+  /* back arm: two-bone IK to a point on the grip behind the front hand */
+  const s=out.sword,sh=out.armF1,tx=s.x0+Math.cos(s.a)*RIG.grip,ty=s.y0+Math.sin(s.a)*RIG.grip;
+  const L1=16,L2=15,dx=tx-sh.x0,dy=ty-sh.y0,d=Math.min(L1+L2-.01,Math.hypot(dx,dy)),base=Math.atan2(dy,dx);
+  const c=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));
+  const a1=base+c,ex=sh.x0+Math.cos(a1)*L1,ey=sh.y0+Math.sin(a1)*L1,a2=Math.atan2(ty-ey,tx-ex);
+  out.armB1={x0:sh.x0,y0:sh.y0,a:a1,len:L1,x1:ex,y1:ey};
+  out.armB2={x0:ex,y0:ey,a:a2,len:L2,x1:ex+Math.cos(a2)*L2,y1:ey+Math.sin(a2)*L2};
+  return out;
+}
+const tipOf=pose=>{const s=fk(pose).sword;return{x:s.x1,y:s.y1}};
+/* strike pose per attack; its sword tip decides the hit */
+const STRIKE={thrust:'thrustHit',slash:'slashHit',lunge:'lungeHit'};
+const WIND={thrust:'thrustWind',slash:'slashWind',lunge:'lungeWind'};
+const REACH={};for(const k in STRIKE)REACH[k]=tipOf(POSE[STRIKE[k]]).x+RIG.hurt;
+/* the pose a fighter shows right now, from its action and timers */
+function poseOf(f){
+  const A=ACT[f.act]||{};
+  if(f.act==='down')return POSE.down;
+  if(f.act==='air')return POSE.air;
+  if(f.act==='getup')return lerpPose(POSE.idle,POSE.down,ease(f.ft/((FALLS[f.fall]||FALLS.stand).getup||.4)));
+  if(f.act==='stun')return POSE.stun;
+  if(STRIKE[f.act]){
+    const W=POSE[WIND[f.act]],H=POSE[STRIKE[f.act]];
+    if(f.phase==='wind')return lerpPose(POSE.idle,W,easeOut(f.el/A.wind));
+    const r=f.el-A.wind;
+    if(r<.06)return lerpPose(W,H,easeOut(r/.06));
+    if(r<.16)return H;
+    return lerpPose(H,POSE.idle,ease((r-.16)/Math.max(.1,A.rec)));
+  }
+  if(f.act==='guard')return POSE.guard;
+  if(f.act==='parry')return lerpPose(POSE.idle,POSE.parry,easeOut(f.el/.08));
+  if(f.act==='dashf')return POSE.dashf;
+  if(f.act==='dashb')return POSE.dashb;
+  return POSE.idle;
+}
+/* walking: swing legs from the idle pose by movement speed */
+function walkPose(p,f,time){
+  const sp=Math.abs(f.mv||0);if(sp<8)return p;
+  const ph=time*(4+sp/14),amp=Math.min(22,sp/5),s=Math.sin(ph);
+  return {...p,legF1:p.legF1+s*amp,legF2:p.legF2+Math.max(0,s)*amp*.8,legB1:p.legB1-s*amp,legB2:p.legB2+Math.max(0,-s)*amp*.8,hipY:(p.hipY||0)+Math.abs(Math.cos(ph))*1.5};
+}
+
+const NAME={A:'赤',B:'蒼'},COL={A:'#ff5a4c',B:'#45b3ff'};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NO=['模式一','模式二','模式三','模式四','模式五','模式六'];
+/* a mode = list of rules {cs:[conditions], act} checked top-down, plus els: the 其他情況 action */
+const C=(c,op='ge',a=0,b=0)=>({c,op,a,b});
+const toMode=(n,d,rules)=>{const r=[],L=clone(rules);let els='idle';if(L.length&&L[L.length-1].c==='always')els=L.pop().act;for(const q of L)r.push({cs:q.c==='always'?[]:[C(q.c,q.op,q.a,q.b)],act:q.act});return{n,d,r,els}};
+const blank=()=>({n:'新模式',d:'自己設計',r:[],els:'idle'});
+const MODES=[
+  toMode('猛劈','衝上去劈',[R('dist','le',85,0,'slash'),R('always','ge',0,0,'fwd')]),
+  toMode('遠刺','用劍長先刺',[R('dist','le',105,0,'thrust'),R('always','ge',0,0,'fwd')]),
+  blank(),blank(),blank(),blank()
+];
+const compile=m=>m.r.concat([{cs:[],act:m.els||'idle'}]);
+const QUICK=[['很近 ≤ 60',C('dist','le',60)],['劍長內 ≤ 100',C('dist','le',100)],['遠 ≥ 150',C('dist','ge',150)],['對手正在靠近',C('opapp')],['對手收招中',C('oprec')],['對手正在蓄力',C('opatk')],['我血少 ≤ 40',C('myhp','le',40)]];
+const CATS=[['距離',['dist']],['對手狀態',['opapp','opret','opatk','oprec','opstun','opdown','ophp']],['自己狀態',['myhp','wall']],['時間',['time']]];
+const TUTS={
+  1:{sel:0,title:'教學 1/3：換模式',intro:'先用模式一「猛劈」打打看。',blue:{style:'劈砍手（教學）',desc:'劍舉得高、砍得重，出手比較慢。',r:[R('dist','le',92,0,'slash'),R('always','ge',0,0,'fwd')]}},
+  2:{sel:1,title:'教學 2/3：改造模式',intro:'這次的蒼會小步逼近，再弓步突刺。先用模式二「遠刺」打打看。',blue:{style:'弓步刺客（教學）',desc:'小步逼近，你一進到 140～200 的距離就弓步突刺。',r:[R('dist','bt',140,200,'lunge'),R('dist','le',100,0,'thrust'),R('always','ge',0,0,'creep')]}},
+  3:{sel:2,title:'教學 3/3：設計新模式',intro:'模式三是空的。按「編輯模式」自己加規則，再按開始。',blue:{style:'招架劍士（教學）',desc:'你一出手就招架，擋下後反刺。',r:[R('opatk','ge',0,0,'parry'),R('dist','le',100,0,'thrust'),R('always','ge',0,0,'fwd')]}}
+};
+const UNLOCK=[1,1,1,1,1,1]; /* all modes open from the start */
+const FIXED=()=>.5; /* tutorial fights use no randomness: same rules, same result */
+const ICON=['M6 4 L18 16 M14 18 L20 12','M3 12 H19 M15 8 L19 12 L15 16'],PEN='M4 20 L8 19 L19 8 L16 5 L5 16 Z M14 7 L17 10';
+const LOCK='M7 11 V8 A5 5 0 0 1 17 8 V11 M6 11 H18 V20 H6 Z';
+const svg=d=>`<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const fresh=()=>({v:7,lvl:1,tut:1,tried:false,prompted:false,modes:clone(MODES),sel:0,blue:clone(TUTS[1].blue),speed:1,peek:false,fall:'stand',edit:false,snd:true});
+let S=fresh();
+try{const s=JSON.parse(localStorage.getItem('rulefight7')||'null');if(s&&s.v===7)S={...S,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('rulefight7',JSON.stringify(S))}catch(e){}};
+const cur=()=>S.modes[S.sel].r;
+const modeRules=()=>compile(S.modes[S.sel]);
+const open=i=>S.lvl>=UNLOCK[i];
+
+let AC=null;
+function audioOn(){if(!S.snd||AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
+function tone(type,f0,f1,dur,vol){if(!AC||!S.snd)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
+function noise(dur,vol,freq){if(!AC||!S.snd)return;try{const t=AC.currentTime,n=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=n;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;src.connect(f).connect(g).connect(AC.destination);src.start(t)}catch(e){}}
+function sfx(x){if(x.w){if(x.v==='招架'){tone('triangle',1800,900,.25,.25);tone('square',2600,1400,.08,.05)}else noise(.18,.5,300)}else if(x.g){tone('triangle',1200,700,.15,.18)}else if(x.v>=12){noise(.22,.9,900);tone('sine',140,50,.25,.5)}else{noise(.1,.6,1800);tone('sine',260,120,.08,.25)}}
+$('sndBtn').onclick=()=>{S.snd=!S.snd;$('sndBtn').textContent='音效：'+(S.snd?'開':'關');if(S.snd)audioOn();save()};
+/* ---------- rendering ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),VW=640,VH=320,GY=262;
+const stars=Array.from({length:46},(_,i)=>[(i*97)%640,(i*53)%130+6,(i%3)+1]);
+const petals=Array.from({length:18},(_,i)=>({x:(i*71)%640,y:(i*37)%240,s:.6+(i%4)*.25,p:i}));
+let shake=0;
+/* canvas fills the space left; the scene keeps its shape, sits on the bottom, extra room is sky */
+function fit(){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  const s=Math.min(cv.width/VW,cv.height/VH),ox=(cv.width-VW*s)/2,oy=cv.height-VH*s;
+  ctx.setTransform(1,0,0,1,0,0);const g=ctx.createLinearGradient(0,0,0,Math.max(1,oy+60*s));g.addColorStop(0,'#070a1c');g.addColorStop(1,'#0e1433');ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(s,0,0,s,ox,oy)}
+function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function bg(time){
+  let g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#0e1433');g.addColorStop(.6,'#2a2456');g.addColorStop(1,'#5a3a62');
+  ctx.fillStyle=g;ctx.fillRect(0,0,VW,GY);
+  ctx.fillStyle='#fff';for(const[x,y,s]of stars){ctx.globalAlpha=.25+.3*Math.sin(time*2+x);ctx.fillRect(x,y,s*.8,s*.8)}ctx.globalAlpha=1;
+  ctx.fillStyle='#fbefc8';ctx.beginPath();ctx.arc(530,62,26,0,7);ctx.fill();ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(530,62,52,0,7);ctx.fill();ctx.globalAlpha=1;
+  /* distant temple roofs */
+  ctx.fillStyle='#231d44';
+  ctx.beginPath();ctx.moveTo(0,190);ctx.lineTo(60,170);ctx.lineTo(130,185);ctx.lineTo(200,150);ctx.lineTo(280,178);ctx.lineTo(360,160);ctx.lineTo(450,182);ctx.lineTo(540,158);ctx.lineTo(640,176);ctx.lineTo(640,230);ctx.lineTo(0,230);ctx.fill();
+  ctx.fillStyle='#1a1536';
+  for(const[x,w,h]of[[90,110,58],[430,130,70]]){
+    ctx.beginPath();ctx.moveTo(x-12,GY-h);ctx.quadraticCurveTo(x+w/2,GY-h-26,x+w+12,GY-h);ctx.lineTo(x+w-6,GY-h+10);ctx.lineTo(x+6,GY-h+10);ctx.fill();
+    ctx.fillRect(x+10,GY-h+10,w-20,h-10);
+    ctx.fillStyle='rgba(255,201,120,.35)';for(let i=0;i<3;i++)ctx.fillRect(x+22+i*(w-44)/2-6,GY-h+24,12,16);ctx.fillStyle='#1a1536';
+  }
+  /* wooden dojo floor with perspective boards */
+  g=ctx.createLinearGradient(0,GY,0,VH);g.addColorStop(0,'#a0743f');g.addColorStop(1,'#6b4a26');
+  ctx.fillStyle=g;ctx.fillRect(0,GY,VW,VH-GY);
+  ctx.strokeStyle='rgba(60,35,15,.45)';ctx.lineWidth=1;
+  for(let i=-8;i<=16;i++){const x=320+(i-4)*48;line(320+(x-320)*.55,GY,x+(x-320)*.4,VH)}
+  for(const y of[GY+18,GY+40])line(0,y,VW,y);
+  ctx.fillStyle='#c79a5c';ctx.fillRect(0,GY,VW,4);
+  ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(0,GY+4,VW,8);
+  /* lanterns at the ring edges */
+  for(const x of[16,624]){
+    ctx.fillStyle='#2d1f14';ctx.fillRect(x-3,GY-110,6,112);
+    const fl=.85+.15*Math.sin(time*7+x);
+    ctx.globalAlpha=.2*fl;ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(x,GY-118,34,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle='#d9432f';rr(x-11,GY-134,22,30,8);
+    ctx.fillStyle='#2d1f14';ctx.fillRect(x-9,GY-136,18,4);ctx.fillRect(x-9,GY-106,18,4);
+    ctx.fillStyle=`rgba(255,220,140,${.5*fl})`;rr(x-6,GY-128,12,18,5);
+  }
+  /* drifting petals */
+  ctx.fillStyle='#ffc6d6';
+  for(const p of petals){const x=(p.x+time*14*p.s)%660-10,y=(p.y+time*18*p.s)%GY;ctx.globalAlpha=.7;ctx.save();ctx.translate(x,y);ctx.rotate(time*p.s+p.p);ctx.beginPath();ctx.ellipse(0,0,3*p.s+1,1.6,0,0,7);ctx.fill();ctx.restore()}
+  ctx.globalAlpha=1;
+}
+/* skins: one drawing per bone, in bone space (u along the bone, v across). Swap these for art later. */
+function boneSpace(b,fn){ctx.save();ctx.translate(b.x0,b.y0);ctx.rotate(b.a);fn(b.len);ctx.restore()}
+function limb(b,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';line(b.x0,b.y0,b.x1,b.y1)}
+const SKIN={
+  legB1:(b,k)=>limb(b,13,'#141930'),
+  legB2:(b,k)=>{limb(b,11,'#141930');ctx.fillStyle='#0b0d18';rr(b.x1-6,b.y1-3,16,4,2)},
+  legF1:(b,k)=>limb(b,13,'#1e2440'),
+  legF2:(b,k)=>{limb(b,11,'#1e2440');ctx.fillStyle='#0d0f1c';rr(b.x1-6,b.y1-3,17,4,2)},
+  armB1:(b,k)=>limb(b,7,'#cfc9be'),
+  armB2:(b,k)=>{limb(b,6,'#cfc9be');ctx.strokeStyle=k.dark;ctx.lineWidth=7;line(b.x0+(b.x1-b.x0)*.45,b.y0+(b.y1-b.y0)*.45,b.x1,b.y1)},
+  armF1:(b,k)=>limb(b,8,'#ece7dd'),
+  armF2:(b,k)=>{limb(b,7,'#ece7dd');ctx.strokeStyle=k.col;ctx.lineWidth=8;line(b.x0+(b.x1-b.x0)*.4,b.y0+(b.y1-b.y0)*.4,b.x1,b.y1);ctx.fillStyle=k.col;ctx.beginPath();ctx.arc(b.x1,b.y1,4.5,0,7);ctx.fill()},
+  torso:(b,k)=>boneSpace(b,L=>{
+    ctx.fillStyle='#e9e4da';rr(-4,-12,L+6,24,8);          /* gi */
+    ctx.fillStyle=k.dark;rr(7,-11,L-7,22,7);             /* do chest armour */
+    ctx.fillStyle=k.col;rr(L-12,-9,8,18,3);
+    ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(10,-8,L-14,2);
+    ctx.fillStyle=k.dark;for(let i=-1;i<=1;i++)rr(-12,i*7-3,10,6,2);   /* tare */
+  }),
+  head:(b,k)=>{const cx=b.x0+Math.cos(b.a)*10,cy=b.y0+Math.sin(b.a)*10;ctx.save();ctx.translate(cx,cy);ctx.rotate(b.a+Math.PI/2);
+    ctx.fillStyle='#1b2036';ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();
+    ctx.fillStyle='#d9dde8';rr(2,-8,9,16,3);ctx.strokeStyle='#1b2036';ctx.lineWidth=1.2;for(let y=-5;y<=5;y+=3.4)line(2,y,11,y);
+    ctx.fillStyle=k.col;ctx.fillRect(-12,6,10,3);
+    ctx.strokeStyle=k.col;ctx.lineWidth=2.5;const w=Math.sin(k.time*9)*3;line(-11,-4,-24,-1+w);line(-11,-4,-22,4+w);ctx.restore()},
+  sword:(b,k)=>boneSpace(b,L=>{
+    ctx.strokeStyle='#2b2118';ctx.lineWidth=5;line(-13,0,0,0);
+    ctx.fillStyle='#c9a24a';ctx.beginPath();ctx.ellipse(1,0,2.5,6,0,0,7);ctx.fill();
+    ctx.strokeStyle='#f4f7fc';ctx.lineWidth=3.2;line(3,0,L,0);
+    ctx.strokeStyle='rgba(150,170,205,.9)';ctx.lineWidth=1;line(5,1.2,L-2,1.2);
+    if(k.wind){ctx.fillStyle=k.col;ctx.globalAlpha=.5+.5*Math.sin(k.time*30);ctx.beginPath();ctx.arc(L,0,4,0,7);ctx.fill();ctx.globalAlpha=1}
+  })
+};
+function drawF(f,time,F){
+  const col=COL[f.id],dark=f.id==='A'?'#8e2a22':'#1d5c8f',A=ACT[f.act]||{},dead=F.over&&f.hp<=0,px=f.x+20;
+  const fl=FALLS[f.fall]||FALLS.stand,lying=dead||f.act==='down';
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(px,GY+3,lying?30:18*Math.max(.5,1+f.y/200),5,0,0,7);ctx.fill();
+  const rc=REACH[f.act]??A.reach;
+  if(f.phase==='wind'&&rc){ctx.fillStyle=col;ctx.globalAlpha=.25+.15*Math.sin(time*30);ctx.fillRect(f.dir>0?px:px-rc,GY+6,rc,4);ctx.globalAlpha=1}
+  if(f.flash>0){ctx.globalAlpha=f.flash*.7;ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(px,GY-50+f.y,30+20*(1-f.flash),56,0,0,7);ctx.fill();ctx.globalAlpha=1}
+  if(!lying&&f.act!=='getup'&&f.act!=='air'){ctx.fillStyle=col;ctx.font='900 15px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillText(NAME[f.id],px,GY-116+f.y)}
+  ctx.save();ctx.translate(px,GY+f.y);ctx.scale(f.dir,1);
+  const sg=(f.dir>0?f.x:W-f.x)<110?1:-1;
+  if(lying){ctx.rotate(1.4*sg);ctx.translate(8*sg,-6)}
+  else if(f.act==='air')ctx.rotate(.7*sg);
+  else if(f.act==='getup')ctx.rotate(1.4*sg*Math.max(0,f.ft/fl.getup));
+  let pose=poseOf(lying&&dead?{...f,act:'down'}:f);
+  if(!F.over||!lying)pose=walkPose(pose,f,time);
+  if(f.act==='parry')pose={...pose,sword:pose.sword+Math.sin(f.el*25)*14};
+  if(pose===POSE.idle)pose={...pose,hipY:Math.sin(time*3+(f.id==='A'?0:1))*.8};
+  const B=fk(pose),k={col,dark,time,wind:f.phase==='wind'};
+  /* sword trail from recent tip positions while striking */
+  const tip=[B.sword.x1,B.sword.y1];f._tr=f._tr||[];
+  if(f.phase==='rec'&&STRIKE[f.act])f._tr.push(tip);else f._tr.length=0;
+  if(f._tr.length>8)f._tr.shift();
+  if(f._tr.length>1){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();f._tr.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()}
+  for(const n of RIG.order)SKIN[n](B[n],k);
+  if(f.act==='stun'||f.act==='down'){const h=B.head;ctx.fillStyle='#ffc94d';for(let i=0;i<3;i++){const a=time*6+i*2.1;ctx.beginPath();ctx.arc(h.x1+Math.cos(a)*15,h.y1-12+Math.sin(a)*4,2.6,0,7);ctx.fill()}}
+  ctx.restore();
+}
+function draw(F,time){
+  fit();
+  for(const x of F.fx)if(!x.seen){x.seen=1;sfx(x);if(!x.w&&!x.g)shake=Math.max(shake,x.v>=12?10:4)}
+  for(const f of F.f)if(f.flash>0)f.flash=Math.max(0,f.flash-.09);
+  ctx.save();
+  if(shake>.2){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.86}else shake=0;
+  bg(time);
+  const[a,b]=F.f,y=GY+30,l=Math.min(a.x,b.x)+20,r=Math.max(a.x,b.x)+20;
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);line(l,y,r,y);ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 13px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillText(`距離 ${Math.round(r-l)}`,(l+r)/2,y+16);
+  for(const f of F.f)drawF(f,time,F);
+  for(const x of F.fx){
+    const k=Math.max(0,x.life),cx=x.x+20,cy=GY-58;
+    if(!x.w&&!x.g&&k>.4){ctx.strokeStyle=`rgba(255,240,200,${k})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,(1-k)*(x.v>=12?90:55)+6,0,7);ctx.stroke()}
+    if(!x.w&&!x.g&&k>.55){ctx.strokeStyle='#fff6c8';ctx.lineWidth=2.5;const rr2=(1-k)*60+8;for(let i=0;i<8;i++){const an=i*.785+x.v;line(cx+Math.cos(an)*rr2*.4,cy+Math.sin(an)*rr2*.4,cx+Math.cos(an)*rr2,cy+Math.sin(an)*rr2)}}
+    ctx.globalAlpha=k;ctx.fillStyle=x.w?'#ffc94d':x.g?'#9fd3ff':'#fff';ctx.font=`900 ${x.w?18:20}px "Noto Sans TC",sans-serif`;ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=4;const t=x.w?x.v:(x.g?'擋 ':'-')+x.v,ty=GY-128-(1-k)*30;ctx.strokeText(t,cx,ty);ctx.fillText(t,cx,ty);
+  }
+  ctx.globalAlpha=1;ctx.restore();
+}
+
+
+
+/* ---------- state ---------- */
+let F=newFight(),running=false,acc=0,last=performance.now(),logN=0,gkey='',paused=false;
+const locked=()=>F.t>0&&!F.over;
+const rules=()=>({A:modeRules(),B:S.blue.r});
+const logEl=$('log');
+function msg(t,p,b,fn){const m=$('msg');if(!t){m.hidden=true;return}m.hidden=false;$('msgT').textContent=t;$('msgP').textContent=p||'';$('msgB').textContent=b||'';$('msgB').hidden=!b;$('msgB').onclick=fn||null}
+function tip(t){$('tip').textContent=t||'';const e=$('edTip');e.textContent=S.tut?(t||''):'';e.hidden=!e.textContent}
+
+function reset(){F=newFight();F.f[0].fall=FALLS[S.fall]?S.fall:'stand';running=false;paused=false;acc=0;logN=0;logEl.textContent='';$('play').textContent='開始';$('stats').textContent='';
+  if(S.tut){S.prompted=false;S.blue=clone(TUTS[S.tut].blue)}
+  idle();renderAll()}
+function idle(){
+  if(S.tut){const T=TUTS[S.tut];msg(T.title,S.tried?'改好了就按開始再打一次。':T.intro,'開始',go);tutTip()}
+  else{msg('準備好了嗎？',`用${NO[S.sel]}「${S.modes[S.sel].n}」出場，比賽中可以點下面切換。`,'開始',go);tip('')}
+}
+function go(){audioOn();if(F.over)reset();running=true;paused=false;msg();$('play').textContent='暫停';renderAll()}
+function pause(){running=false;$('play').textContent='繼續';renderAll()}
+$('play').onclick=()=>{if(running)pause();else go()};
+$('reset').onclick=reset;
+$('newFoe').onclick=()=>{if(S.tut)return;S.blue=designBlue(Math.random);save();reset()};
+
+function lvUp(){return ''}
+function lesson(n,sel,edit){S.tut0=S.tut;S.tut=n;S.tried=!!edit&&n===S.tut0;if(sel!=null)S.sel=sel;S.edit=!!edit;reset()}
+function finish(){
+  running=false;$('play').textContent='開始';
+  const w=F.over,t=w==='D'?'平手':NAME[w]+' 獲勝';
+  if(S.tut===1){
+    if(w==='A'){const u=lvUp();msg('贏了！',u+'遠刺靠較長的劍搶先出手，剛好剋住出手慢的劈砍。下一課：改造原本的模式。','下一課',()=>lesson(2,1))}
+    else msg(t,'挨打時記得點「模式二 遠刺」換打法。','再打一次',()=>{reset();go()});
+  }else if(S.tut===2){
+    const ok=S.modes[1].r.some(r=>r.cs.some(c=>c.c==='opapp'));
+    if(w==='A'&&!ok){S.tried=true;msg('還差一步','這一課要學改造模式。在模式二加一條規則：「對手正在靠近」時就「待機」。','去編輯模式二',()=>lesson(2,1,true))}
+    else if(w==='A'){const u=lvUp();msg('改造成功！',u+'你站穩不動，他的弓步突刺就差一點刺不到，收招時反而被你刺中。條件和動作可以組合出很多打法。下一課：從零設計一個新模式。','下一課',()=>lesson(3,2,true))}
+    else{S.tried=true;msg('為什麼會輸？','弓步刺客一邊小步逼近，一邊等你走進他的弓步距離。你一直往前走，正好撞上他的突刺。在模式二加一條規則：「對手正在靠近」時就「待機」，站穩不動讓他的突刺落空。','去編輯模式二',()=>lesson(2,1,true))}
+  }else if(S.tut===3){
+    if(w==='A'&&S.sel===2){const u=lvUp();S.tut=0;S.blue=designBlue(Math.random);msg('教學完成！',u+'接下來的蒼由電腦設計，每個都不一樣。六個模式都可以自己改、自己設計。','開始正式對戰',()=>{reset();go()});tip('')}
+    else if(w==='A')msg('贏了，但還差一步','這一課要用你自己設計的模式三贏。點模式三再打一次。','再打一次',()=>{S.sel=2;reset()});
+    else{S.tried=true;msg('還沒贏，給你提示','招架劍士會招架你的出手。試試：規則 1「對手正在蓄力」就「架劍防禦」；規則 2「距離 ≤ 85」就「劈砍」；其他情況「前進」。','去編輯模式三',()=>lesson(3,2,true))}
+  }else{
+    if(w==='A'){const u=lvUp();msg(t,u||'贏了！挑戰下一個對手。','下一個對手',()=>{S.blue=designBlue(Math.random);reset();go()})}
+    else msg(t,'換個模式再試，或按「編輯模式」改規則。','再打一次',()=>{reset();go()});
+  }
+  save();renderAll();
+}
+function tutTip(){
+  if(!S.tut||running){if(!S.tut)return;}
+  const m=S.modes[S.sel].r;let t='';
+  if(S.tut===1)t='教學中：蒼是固定的劈砍手。';
+  else if(S.tut===2){const ok=S.modes[1].r.some(r=>r.cs.some(c=>c.c==='opapp'));
+    t=!S.tried?'教學中：蒼是突進刺客。':ok?'改好了！按「開始」再打一次。':'按「編輯模式」→「＋ 新增規則」，點「對手正在靠近」，動作選「待機」。';}
+  else if(S.tut===3){const n=S.modes[2].r.length;t=n?`模式三有 ${n} 條規則了，按「開始」試試看。`:'模式三還是空的：按「編輯模式」→「＋ 新增規則」開始設計。';}
+  tip(t);
+  $('add').classList.toggle('pulse',(S.tut===2&&S.tried&&!t.startsWith('改好'))||(S.tut===3&&!S.modes[2].r.length));
+}
+function tutCheck(){
+  if(S.tut!==1||S.prompted||S.sel!==0||F.f[0].hp>TUT.prompt)return;
+  S.prompted=true;running=false;paused=true;$('play').textContent='繼續';
+  msg('赤一直挨打！為什麼？','蒼的劈砍劍長 92，你的猛劈只有 85，你一走近就先被他劈中。遠刺的劍長 105、出手只要 0.15 秒，能在他劈下來之前先刺到，還會打斷他蓄力。點下面的「模式二 遠刺」換打法。');
+  tip('點「模式二 遠刺」繼續比賽。');renderAll();
+}
+
+/* ---------- loop ---------- */
+function hud(){
+  for(const f of F.f){const el=$('hp'+f.id);el.querySelector('.n').textContent=Math.ceil(f.hp);el.querySelector('.fill').style.width=f.hp+'%'}
+  $('clock').textContent=Math.max(0,Math.ceil(TMAX-F.t));
+  for(;logN<F.log.length;logN++){const e=F.log[logN],d=document.createElement('div');d.className=e.who;const s=document.createElement('span');s.textContent=e.t.toFixed(1)+'s';d.append(s,(e.who==='sys'?'':NAME[e.who]+'：')+e.txt);logEl.append(d)}
+  while(logEl.children.length>200)logEl.firstChild.remove();
+  if(logN&&logEl.dataset.n!=logN){logEl.dataset.n=logN;logEl.scrollTop=logEl.scrollHeight}
+  const[a,b]=F.f;
+  document.querySelectorAll('#rules .rule').forEach((el,i)=>el.classList.toggle('on',running&&i===a.rule));
+  $('els').closest('.els').classList.toggle('on',running&&a.rule===cur().length);
+  document.querySelectorAll('#foeRules li').forEach((el,i)=>el.classList.toggle('on',running&&i===b.rule));
+  const k=[running,!!F.over,!F.t,S.sel,S.lvl,paused].join();if(k!==gkey){gkey=k;renderAll()}
+}
+function loop(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(running&&!F.over){acc+=dt*S.speed;while(acc>=DT&&!F.over&&running){step(F,rules(),S.tut?FIXED:Math.random);acc-=DT;tutCheck()}if(F.over)finish()}
+  for(const x of F.fx)x.life-=dt*1.2;F.fx=F.fx.filter(x=>x.life>0);
+  draw(F,now/1000);hud();
+  requestAnimationFrame(loop);
+}
+
+/* ---------- modes ---------- */
+function renderModes(){
+  $('modes').innerHTML=S.modes.map((m,i)=>open(i)
+    ?`<button class="mode${S.tut===1&&S.prompted&&i===1&&S.sel===0?' pulse':''}" data-m="${i}" aria-pressed="${i===S.sel}">${svg(ICON[i]||PEN)}<span class="no">${NO[i]}</span><span class="mn">${esc(m.n)}</span><span class="md">${m.r.length?esc(m.d):'空白'}</span></button>`
+    :`<button class="mode lock" data-m="${i}" disabled>${svg(LOCK)}<span class="no">${NO[i]}</span><span class="mn">未解鎖</span><span class="md">Lv ${UNLOCK[i]} 開放</span></button>`).join('');
+}
+$('modes').onclick=e=>{
+  const b=e.target.closest('[data-m]');if(!b||b.disabled)return;const i=+b.dataset.m;if(i===S.sel)return;
+  S.sel=i;if(F.t>0&&!F.over)say(F,'sys',`赤切換到${NO[i]}「${S.modes[i].n}」`);
+  if(S.tut===1&&paused&&i===1){paused=false;tip('遠刺用劍長先刺，搶在蒼劈下來之前出手。');go()}
+  else if(!F.t&&!F.over)idle();
+  save();renderAll();
+};
+
+/* ---------- editor ---------- */
+$('preset').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');
+$('apply').onclick=()=>{if(locked())return;const k=$('preset').value,m=toMode('','',PRESETS[k].r);S.modes[S.sel].r=m.r;S.modes[S.sel].els=m.els;renderAll();save();tutTip()};
+document.querySelector('#acts tbody').innerHTML=Object.values(ACT).map(a=>`<tr><td>${a.n}</td><td>${a.d}</td><td>${a.cd?a.cd+' 秒':'—'}</td></tr>`).join('')+Object.values(FALLS).map(a=>`<tr><td>跌倒：${a.n}</td><td>${a.d}</td><td>—</td></tr>`).join('')+'<tr><td>擊倒</td><td>劈砍沒被擋住會把對手打飛、落地倒地；撞到牆會反彈</td><td>—</td></tr>';
+$('fall').innerHTML=Object.entries(FALLS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('fall').onchange=e=>{S.fall=e.target.value;F.f[0].fall=S.fall;save()};
+const opt=(obj,sel,f=v=>v.n)=>Object.entries(obj).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${f(v)}</option>`).join('');
+const condName=c=>(CONDS[c.c]||CONDS.always).n;
+function condHTML(c,j){
+  const num=(CONDS[c.c]||{}).num;
+  return `<span class="cc" data-j="${j}">${esc(condName(c))}${num?`<select data-k="op" aria-label="比較">${opt(OPS,c.op,v=>v)}</select><input type="number" inputmode="numeric" data-k="a" value="${+c.a||0}" aria-label="數值">${c.op==='bt'?`<span>到</span><input type="number" inputmode="numeric" data-k="b" value="${+c.b||0}" aria-label="數值上限">`:''}`:''}<button data-x="delc" aria-label="刪除條件">✕</button></span>`;
+}
+function ruleHTML(r,i){
+  const cs=r.cs.length?r.cs.map(condHTML).join('<span class="and">且</span>'):'<span class="and">一律</span>';
+  return `<li class="rule" data-i="${i}">
+    <div class="ln c">${cs}<button class="addc" data-x="addc">＋條件</button></div>
+    <div class="ln a"><select data-k="act" aria-label="動作">${opt(ACT,r.act)}</select><button data-x="up" aria-label="上移">↑</button><button data-x="dn" aria-label="下移">↓</button><button data-x="del" aria-label="刪除規則">✕</button></div>
+  </li>`;
+}
+function renderEditor(){
+  const ed=$('editor');ed.hidden=!S.edit;
+  if(!S.edit)return;
+  $('edTitle').textContent=`編輯${NO[S.sel]}`;$('mname').value=S.modes[S.sel].n;
+  $('rules').innerHTML=cur().map(ruleHTML).join('');
+  $('els').innerHTML=opt(ACT,S.modes[S.sel].els||'idle');
+  const lk=locked();$('ed').disabled=lk;$('lock').hidden=!lk;
+  $('fall').value=FALLS[S.fall]?S.fall:'stand';
+}
+function openEditor(){S.edit=true;save();renderEditor();tutTip()}
+function closeEditor(){S.edit=false;$('picker').hidden=true;save();renderEditor();renderModes();tutTip()}
+$('editBtn').onclick=openEditor;
+$('edClose').onclick=closeEditor;
+$('editor').addEventListener('click',e=>{if(e.target.id==='editor')closeEditor()});
+$('mname').addEventListener('input',e=>{if(locked())return;S.modes[S.sel].n=e.target.value.trim()||'新模式';save();renderModes()});
+$('els').onchange=e=>{if(locked())return;S.modes[S.sel].els=e.target.value;save();tutTip()};
+const changed=()=>{save();tutTip();renderModes()};
+$('rules').addEventListener('change',e=>{
+  if(locked())return;const li=e.target.closest('.rule'),k=e.target.dataset.k;if(!li||!k)return;
+  const r=cur()[+li.dataset.i],cc=e.target.closest('.cc');
+  if(cc){const c=r.cs[+cc.dataset.j];c[k]=e.target.type==='number'?+e.target.value:e.target.value;if(k==='op'&&c.op==='bt'&&!(+c.b))c.b=(+c.a||0)+50;if(k==='op')renderEditor()}
+  else r[k]=e.target.value;
+  changed();
+});
+$('rules').addEventListener('input',e=>{if(locked()||e.target.type!=='number')return;const li=e.target.closest('.rule'),cc=e.target.closest('.cc');if(li&&cc){cur()[+li.dataset.i].cs[+cc.dataset.j][e.target.dataset.k]=+e.target.value;save()}});
+let pickFor=null;
+$('rules').addEventListener('click',e=>{
+  const m=e.target.dataset.x;if(!m||locked())return;const L=cur(),i=+e.target.closest('.rule').dataset.i;
+  if(m==='addc'){pickFor=i;openPicker();return}
+  if(m==='delc'){L[i].cs.splice(+e.target.closest('.cc').dataset.j,1)}
+  else if(m==='del')L.splice(i,1);
+  else{const j=m==='up'?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}
+  renderEditor();changed();
+});
+$('add').onclick=()=>{if(locked())return;pickFor='new';openPicker()};
+/* condition picker: common chips, then a categorized menu */
+$('quick').innerHTML=QUICK.map(([l],i)=>`<button data-q="${i}">${l}</button>`).join('');
+$('cats').innerHTML=CATS.map(([t,ks])=>`<div class="cat"><h3>${t}</h3><div class="chips">${ks.map(k=>`<button data-c="${k}">${CONDS[k].n}</button>`).join('')}</div></div>`).join('');
+function openPicker(){$('picker').hidden=false;$('cats').hidden=true;$('moreBtn').hidden=false;$('pkTitle').textContent=pickFor==='new'?'新規則：先選一個條件':'再加一個條件（要同時成立）'}
+$('moreBtn').onclick=()=>{$('cats').hidden=false;$('moreBtn').hidden=true};
+$('pkClose').onclick=()=>{$('picker').hidden=true};
+$('picker').addEventListener('click',e=>{
+  if(e.target.id==='picker'){$('picker').hidden=true;return}
+  const b=e.target.closest('[data-q],[data-c]');if(!b||locked())return;
+  const c=b.dataset.q!=null?clone(QUICK[+b.dataset.q][1]):C(b.dataset.c,'le',CONDS[b.dataset.c].num?(b.dataset.c==='dist'?100:b.dataset.c==='time'?20:50):0);
+  const L=cur();if(pickFor==='new')L.push({cs:[c],act:'idle'});else if(L[pickFor])L[pickFor].cs.push(c);
+  $('picker').hidden=true;renderEditor();changed();
+  const last=$('rules').lastElementChild;if(pickFor==='new'&&last)last.scrollIntoView?.({block:'nearest'});
+});
+/* ---------- foe ---------- */
+const ruleText=r=>{const c=CONDS[r.c]||CONDS.always;const cond=c.num?`${c.n} ${r.op==='bt'?`介於 ${+r.a} 到 ${+r.b}`:`${OPS[r.op]} ${+r.a}`}`:c.n;return `如果 ${esc(cond)}，就 <em>${esc(ACT[r.act]?.n||'')}</em>`};
+function renderFoe(){
+  $('foeName').textContent='蒼・'+S.blue.style;$('foeDesc').textContent=S.blue.desc;$('foeTag').textContent='蒼・'+S.blue.style;
+  $('foeRules').innerHTML=S.blue.r.map(r=>`<li>${ruleText(r)}</li>`).join('');
+  const show=S.peek||!!F.over;$('foeCard').classList.toggle('covered',!show);
+  $('peek').textContent=S.peek?'蓋起來':'偷看規則';
+}
+$('menuBtn').onclick=()=>{$('menu').hidden=false};$('mnClose').onclick=()=>{$('menu').hidden=true};$('menu').addEventListener('click',e=>{if(e.target.id==='menu')$('menu').hidden=true});
+$('peek').onclick=()=>{S.peek=!S.peek;save();renderFoe()};
+
+function renderAll(){
+  $('lv').textContent='Lv '+S.lvl;renderModes();renderEditor();renderFoe();
+  $('newFoe').disabled=!!S.tut;$('sim').disabled=!!S.tut;if(S.tut&&!running)tutTip();
+}
+function speedUI(){document.querySelectorAll('#speed button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.speed))}
+$('speed').onclick=e=>{const s=+e.target.dataset.s;if(s){S.speed=s;speedUI();save()}};
+$('sim').onclick=()=>{
+  const n=100,w={A:0,B:0,D:0};let tsum=0;
+  for(let i=0;i<n;i++){const G=newFight(true);G.f[0].fall=FALLS[S.fall]?S.fall:'stand';while(!G.over)step(G,rules(),Math.random);w[G.over]++;tsum+=G.t}
+  const p=k=>w[k]/n*100;
+  $('stats').innerHTML=`${NO[S.sel]}「${esc(S.modes[S.sel].n)}」對這個蒼打 100 場：赤贏 ${w.A}、蒼贏 ${w.B}、平手 ${w.D}<div class="w"><i style="width:${p('A')}%;background:var(--red)"></i><i style="width:${p('D')}%;background:#666"></i><i style="width:${p('B')}%;background:var(--blue)"></i></div>`;
+};
+$('tutBtn').onclick=()=>{const keep={speed:S.speed,modes:S.modes,fall:S.fall};S=fresh();S.speed=keep.speed;S.fall=keep.fall;S.modes=keep.modes;S.modes[0]=clone(MODES[0]);S.modes[1]=clone(MODES[1]);S.modes[2]=blank();$('menu').hidden=true;save();speedUI();reset()};
+
+const h=window.claude?.hot;
+h?.snapshot(()=>S);
+const boot=d=>{if(d&&d.v===7)S={...S,...d};$('sndBtn').textContent='音效：'+(S.snd?'開':'關');speedUI();reset();requestAnimationFrame(t=>{last=t;loop(t)})};
+h?.ready?h.ready(boot):boot(h?.data);
+}
+</script>
+</body>
+</html>

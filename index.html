@@ -1,8 +1,170 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    </head>
-  <body>
-    <a href="TurnLightsOn.html">Turn lights on game</a>
-    </body>
-  </html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5eee3">
+<title>遊戲間</title>
+<meta name="description" content="隨手做的小遊戲：筆劍、慢慢收、有規則的電梯、雨滴小園、規則格鬥。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5eee3;--paper:#fffaf2;--ink:#2d2a32;--soft:#7b7469;--line:rgba(45,42,50,.09);
+  --shadow:0 1px 0 rgba(255,255,255,.8) inset,0 6px 18px -10px rgba(70,50,30,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(circle at 15% 10%,#fff6e6 0,transparent 45%),radial-gradient(circle at 90% 95%,#efe3d1 0,transparent 50%);
+  display:flex;flex-direction:column;height:100dvh;
+  padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);
+}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 4px 10px;flex:none}
+h1{font-size:clamp(22px,4.2vh,30px);font-weight:400;letter-spacing:.04em}
+h1 b{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#f2a65a;margin-left:.15em;vertical-align:.1em;box-shadow:.7em 0 0 #7cb7d9,1.4em 0 0 #8cc08a}
+header small{font-size:clamp(11px,1.7vh,13px);color:var(--soft);white-space:nowrap}
+main{
+  flex:1;min-height:0;display:grid;gap:10px;
+  grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr));
+  max-width:980px;width:100%;margin:0 auto;
+}
+@media (min-aspect-ratio:1/1){main{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}}
+.card{
+  position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  background:var(--paper);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);
+  color:inherit;text-decoration:none;
+  transition:transform .18s ease,box-shadow .18s ease;
+  animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}
+.card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}.card:nth-child(6){animation-delay:.25s}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.card:active{transform:scale(.97)}
+@media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:var(--shadow),0 14px 26px -14px rgba(70,50,30,.45)}}
+.art{flex:1;min-height:0;pointer-events:none;display:flex;align-items:center;justify-content:center;background:var(--tint);position:relative}
+.art svg{width:100%;height:100%;display:block}
+.txt{flex:none;padding:7px 11px 9px}
+.txt h2{font-size:clamp(15px,2.5vh,19px);font-weight:400;line-height:1.25;display:flex;align-items:center;gap:6px}
+.txt p{font-size:clamp(11px,1.6vh,13px);color:var(--soft);line-height:1.35;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10px;padding:1px 6px;border-radius:99px;background:var(--tint);color:var(--ink);opacity:.85}
+.vers{display:flex;gap:5px;margin-top:6px}
+.vers a{
+  flex:1;text-align:center;font-size:clamp(11px,1.6vh,13px);padding:clamp(3px,.7vh,6px) 4px;border-radius:99px;
+  background:var(--tint);color:var(--ink);text-decoration:none;border:1px solid rgba(0,0,0,.05);white-space:nowrap;
+}
+.vers a:active{filter:brightness(.92)}
+.card>a.cover{position:absolute;inset:0;z-index:0}
+.card .txt,.card .vers{position:relative;z-index:1;pointer-events:none}
+.card .vers a{pointer-events:auto}
+@media (max-height:600px){.txt p{display:none}}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1f1d22;--paper:#2a272e;--ink:#f1ebe2;--soft:#a79f95;--line:rgba(255,255,255,.06);--shadow:0 8px 20px -12px rgba(0,0,0,.7)}
+  body{background-image:none}
+  .art{filter:saturate(.9) brightness(.92)}
+  .vers a,.tag{color:#2d2a32}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>遊戲間<b></b></h1>
+  <small>stanley522 · 隨手做的小遊戲</small>
+</header>
+<main>
+
+  <!-- 筆劍 -->
+  <div class="card" style="--tint:#f6dccd">
+    <a class="cover" href="pen-blade-fp/" aria-label="筆劍"></a>
+    <div class="art"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path d="M28 92 C60 70 92 58 120 38 C134 28 150 22 172 20" fill="none" stroke="#2d2a32" stroke-width="9" stroke-linecap="round" opacity=".88"/>
+      <path d="M40 98 C80 84 120 80 166 64" fill="none" stroke="#d9573b" stroke-width="5" stroke-linecap="round" opacity=".8" stroke-dasharray="2 9"/>
+      <g transform="translate(150 70) rotate(-35)"><rect x="-4" y="-46" width="8" height="58" rx="3" fill="#e9eef2" stroke="#2d2a32" stroke-width="2.5"/><rect x="-14" y="12" width="28" height="6" rx="3" fill="#2d2a32"/><rect x="-3.5" y="18" width="7" height="18" rx="3" fill="#a5523a"/></g>
+      <circle cx="40" cy="34" r="5" fill="#d9573b" opacity=".55"/><circle cx="54" cy="24" r="3" fill="#2d2a32" opacity=".35"/>
+    </svg></div>
+    <div class="txt"><h2>筆劍</h2><p>畫一筆就出一招的即時劍鬥</p>
+      <div class="vers"><a href="pen-blade-fp/">第一人稱</a><a href="pen-blade/">側面</a></div></div>
+  </div>
+
+  <!-- 慢慢收 -->
+  <div class="card" style="--tint:#e6e0d0">
+    <a class="cover" href="tidy-room-fp/" aria-label="慢慢收"></a>
+    <div class="art"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <rect x="20" y="96" width="160" height="6" rx="3" fill="#b99c7a"/>
+      <g><rect x="34" y="56" width="62" height="40" rx="4" fill="#d6b58a" stroke="#8a6a46" stroke-width="2.5"/><path d="M34 66 H96" stroke="#8a6a46" stroke-width="2"/><path d="M58 56 L62 66 L70 66 L74 56" fill="#c7a172" stroke="#8a6a46" stroke-width="2"/></g>
+      <g><rect x="112" y="80" width="56" height="16" rx="6" fill="#8fb1cf"/><rect x="116" y="66" width="48" height="15" rx="6" fill="#f2c7a6"/><rect x="120" y="53" width="40" height="14" rx="6" fill="#a9c99c"/><path d="M126 60 h28" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/></g>
+      <path d="M46 40 q6 -14 18 -6 q8 -12 18 0" fill="none" stroke="#8a6a46" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+      <circle cx="150" cy="30" r="9" fill="#fff4c9" stroke="#e2c56a" stroke-width="2"/>
+    </svg></div>
+    <div class="txt"><h2>慢慢收</h2><p>不趕時間，一件一件把房間收好</p>
+      <div class="vers"><a href="tidy-room-fp/">第一人稱</a><a href="tidy-room/">俯視</a></div></div>
+  </div>
+
+  <!-- 電梯 -->
+  <div class="card" style="--tint:#d9e5f0">
+    <a class="cover" href="elevator/" aria-label="有規則的電梯"></a>
+    <div class="art"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <rect x="62" y="14" width="76" height="96" rx="6" fill="#f7f9fb" stroke="#2d2a32" stroke-width="2.5"/>
+      <rect x="72" y="30" width="27" height="72" rx="2" fill="#b8c9d8"/><rect x="101" y="30" width="27" height="72" rx="2" fill="#a7bccf"/>
+      <rect x="84" y="18" width="32" height="9" rx="4" fill="#2d2a32"/><text x="100" y="25.5" font-size="8" text-anchor="middle" fill="#f2a65a" font-family="monospace">5 ▲</text>
+      <g transform="translate(150 50)"><circle r="9" fill="#fff" stroke="#2d2a32" stroke-width="2"/><path d="M-4 2 L0 -3 L4 2" fill="none" stroke="#3d8b5a" stroke-width="2.5" stroke-linecap="round"/></g>
+      <g transform="translate(150 74)"><circle r="9" fill="#fff" stroke="#2d2a32" stroke-width="2"/><path d="M-4 -2 L0 3 L4 -2" fill="none" stroke="#c0574a" stroke-width="2.5" stroke-linecap="round"/></g>
+      <g transform="translate(40 80)"><circle cy="-16" r="7" fill="#f2c7a6"/><rect x="-8" y="-9" width="16" height="22" rx="7" fill="#e58c6a"/></g>
+      <g transform="translate(26 86)" opacity=".8"><circle cy="-13" r="5.5" fill="#f2c7a6"/><rect x="-6" y="-7" width="12" height="17" rx="6" fill="#7cb7d9"/></g>
+    </svg></div>
+    <div class="txt"><h2>有規則的電梯</h2><p>寫規則，讓電梯不再那麼笨</p></div>
+  </div>
+
+  <!-- 雨滴小園 -->
+  <div class="card" style="--tint:#d8ead2">
+    <a class="cover" href="rain/" aria-label="雨滴小園"></a>
+    <div class="art"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g fill="#7cb7d9"><path d="M50 18 q5 8 0 12 q-5 -4 0 -12z"/><path d="M84 8 q5 8 0 12 q-5 -4 0 -12z"/><path d="M120 22 q5 8 0 12 q-5 -4 0 -12z"/><path d="M152 10 q5 8 0 12 q-5 -4 0 -12z"/></g>
+      <path d="M30 58 H90 V76 H150" fill="none" stroke="#a5784f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M30 58 H90 V76 H150" fill="none" stroke="#7cb7d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+      <ellipse cx="160" cy="98" rx="30" ry="8" fill="#9a7a58"/>
+      <path d="M160 96 V80" stroke="#5c9a57" stroke-width="3"/><path d="M160 86 q-10 -2 -12 -10 q10 0 12 10z M160 84 q10 -4 12 -12 q-10 0 -12 12z" fill="#7dbb6e"/>
+      <g transform="translate(160 76)"><circle r="5" fill="#f4b8c6"/><circle r="2" fill="#f2d36a"/></g>
+      <g transform="translate(48 100)"><ellipse rx="9" ry="6" fill="#c9a07a"/><path d="M-3 -6 q3 -6 6 0" fill="#a5d09a"/></g>
+    </svg></div>
+    <div class="txt"><h2>雨滴小園</h2><p>轉水道，讓雨水流到該去的地方</p></div>
+  </div>
+
+  <!-- 規則格鬥 -->
+  <div class="card" style="--tint:#efd9e6">
+    <a class="cover" href="rule-fight-classic/" aria-label="規則格鬥"></a>
+    <div class="art"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <rect x="20" y="100" width="160" height="4" rx="2" fill="#c9a9bb"/>
+      <g stroke="#3f6fb0" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="62" cy="40" r="8" fill="#3f6fb0" stroke="none"/><path d="M62 50 L58 74 L46 98 M58 74 L70 98 M60 56 L80 62"/></g>
+      <g stroke="#c74a4a" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="138" cy="40" r="8" fill="#c74a4a" stroke="none"/><path d="M138 50 L142 74 L130 98 M142 74 L154 98 M140 56 L120 60"/></g>
+      <path d="M80 62 L118 36" stroke="#2d2a32" stroke-width="3" stroke-linecap="round"/><path d="M120 60 L82 34" stroke="#2d2a32" stroke-width="3" stroke-linecap="round"/>
+      <path d="M100 40 l4 -8 m-4 8 l8 -2 m-8 2 l-6 -6" stroke="#f2a65a" stroke-width="2.5" stroke-linecap="round"/>
+      <g font-family="monospace" font-size="8" fill="#2d2a32" opacity=".55"><text x="22" y="18">if 距離&gt;100 前進</text><text x="122" y="18">else 防守</text></g>
+    </svg></div>
+    <div class="txt"><h2>規則格鬥</h2><p>寫好規則，看劍士自己打</p>
+      <div class="vers"><a href="rule-fight-classic/">自動版</a><a href="/rule-fight/">一刀版</a></div></div>
+  </div>
+
+  <!-- 點燈（舊作） -->
+  <div class="card" style="--tint:#f3e7b8">
+    <a class="cover" href="TurnLightsOn.html" aria-label="點燈"></a>
+    <div class="art"><svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g transform="translate(64 14)">
+        <rect width="72" height="92" rx="8" fill="#3a3640"/>
+        <g transform="translate(8 8)">
+          <rect x="0" y="0" width="16" height="16" rx="4" fill="#ffd968"/><rect x="20" y="0" width="16" height="16" rx="4" fill="#5b5662"/><rect x="40" y="0" width="16" height="16" rx="4" fill="#ffd968"/>
+          <rect x="0" y="20" width="16" height="16" rx="4" fill="#5b5662"/><rect x="20" y="20" width="16" height="16" rx="4" fill="#ffd968"/><rect x="40" y="20" width="16" height="16" rx="4" fill="#5b5662"/>
+          <rect x="0" y="40" width="16" height="16" rx="4" fill="#ffd968"/><rect x="20" y="40" width="16" height="16" rx="4" fill="#ffd968"/><rect x="40" y="40" width="16" height="16" rx="4" fill="#5b5662"/>
+          <rect x="0" y="60" width="16" height="16" rx="4" fill="#5b5662"/><rect x="20" y="60" width="16" height="16" rx="4" fill="#ffd968"/><rect x="40" y="60" width="16" height="16" rx="4" fill="#ffd968"/>
+        </g>
+      </g>
+      <g stroke="#e2b93b" stroke-width="2.5" stroke-linecap="round" opacity=".7"><path d="M46 30 l-10 -6 M44 50 h-12 M150 30 l10 -6 M152 50 h12"/></g>
+    </svg></div>
+    <div class="txt"><h2>點燈 <span class="tag">舊作</span></h2><p>把格子的燈全部點亮</p></div>
+  </div>
+
+</main>
+</body>
+</html>

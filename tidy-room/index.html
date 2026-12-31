@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>慢慢收</title>
+<meta name="claude:search" content="手機上的整理房間慢生活小遊戲：從俯視角看一間堆滿衣服和紙箱的小套房，把東西拖到垃圾桶、衣櫥、小衣櫃和書架，用手指拖曳對折衣服，用鑰匙或美工刀割開紙箱膠帶，在走廊流理台洗碗、刷馬桶。有體力、會弄丟的工具、用手機訂貨幾分鐘後送到，沒有固定完成，另有每日三分鐘挑戰。柔和手繪配色，類似 A Little to the Left、Unpacking 的整理遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4ecdf;--card:#fffaf2;--ink:#4f4034;--mute:#9a8a78;--line:#e3d5c2;--acc:#e98a5c;--acc2:#7bb0a6;--gold:#f0b545;--red:#d9675a;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Huninn","Noto Sans TC",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:16px;min-height:44px;padding:0 14px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.pri{background:var(--acc);border-color:#d0703f;color:#fff;box-shadow:0 3px 0 #c0653a}
+.page{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;position:relative}
+/* 首頁 */
+#home{justify-content:center;align-items:stretch;gap:12px}
+#home h1{font-size:clamp(40px,12vw,54px);line-height:1.05;margin:0;font-weight:400;letter-spacing:2px}
+#home .sub{color:var(--mute);margin:2px 0 0}
+#homeArt{width:100%;max-height:38vh;display:block}
+.menu{display:grid;gap:10px}
+.menu button{min-height:62px;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.25;padding:6px 16px}
+.menu small{color:var(--mute);font-size:13px}
+.menu .pri small{color:#ffe9dc}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:36px;font-size:14px;border-radius:12px;padding:0 10px;box-shadow:none}
+.lock{opacity:.5}
+/* 遊玩 */
+.hud{display:flex;align-items:center;gap:8px;height:44px}
+.stam{flex:1;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.bar{flex:1;height:12px;border-radius:8px;background:#eadfcd;overflow:hidden;border:1.5px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f3a86c,#f3c26c);border-radius:8px;transition:width .4s}
+.bar.low i{background:#e8826f}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:2px 10px;font-size:14px;white-space:nowrap}
+.ic{min-height:40px;width:40px;padding:0;border-radius:14px;display:grid;place-items:center;box-shadow:none}
+.ic svg{width:22px;height:22px}
+#stage{flex:1;position:relative;border-radius:22px;overflow:hidden;background:#efe3cf}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#scene .it,#scene .fu,#scene .zn{cursor:grab}
+#scene .lift{filter:drop-shadow(0 8px 6px rgba(80,55,30,.25))}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.glow{animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+.foot{display:flex;gap:8px;height:52px}
+.foot button{flex:1;min-height:48px;padding:0 6px;font-size:15px;position:relative}
+.badge{position:absolute;top:-6px;right:-4px;background:var(--red);color:#fff;font-size:11px;border-radius:9px;padding:1px 6px;line-height:16px}
+#tip{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;font-size:16px;background:rgba(255,250,242,.96);border:2px solid var(--line);border-radius:16px;padding:8px 12px;font-size:15px;pointer-events:none;box-shadow:0 4px 10px rgba(90,60,30,.1)}
+#toast{position:absolute;left:50%;top:12px;z-index:4;transform:translateX(-50%);background:#4f4034;color:#fff8ee;border-radius:14px;padding:8px 14px;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
+/* 小遊戲面板與彈窗 */
+.ovl{position:absolute;inset:0;background:rgba(244,236,223,.93);display:flex;flex-direction:column;padding:10px;gap:8px;z-index:5;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.ovl h2{margin:0;font-size:19px;font-weight:400;display:flex;align-items:center;gap:8px}
+.ovl h2 small{font-size:13px;color:var(--mute)}
+.ovl .hint{font-size:14px;color:var(--mute);min-height:20px}
+.ovl svg.mg{flex:1;min-height:0;width:100%;touch-action:none;border-radius:18px;background:#fbf6ee}
+.ovl .acts{display:flex;gap:8px}
+.ovl .acts button{flex:1}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px}
+.list{flex:1;overflow:hidden;display:grid;gap:6px;align-content:start}
+.li{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 10px;min-height:48px}
+.li .nm{flex:1;line-height:1.2}.li .nm small{display:block;color:var(--mute);font-size:12px}
+.li button{min-height:36px;font-size:14px;box-shadow:none;border-radius:12px}
+.tl{width:34px;height:34px;flex:none}
+.list.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.li.sh{flex-direction:column;align-items:stretch;gap:4px;padding:8px}
+.li.sh button{width:100%}
+.big{font-size:44px;line-height:1}
+#code{user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="home" class="page">
+  <svg id="homeArt" viewBox="0 0 360 230" aria-hidden="true"></svg>
+  <div><h1>慢慢收</h1><p class="sub">今天收一點，就好。</p></div>
+  <div class="menu">
+    <button id="bFree" class="pri"><span>我的房間</span><small id="freeSub">紐約的小套房，慢慢收，進度會留著</small></button>
+    <button id="bDaily"><span>每日房間・3 分鐘</span><small id="dailySub">每天一間隨機房間，收完跟朋友比分數</small></button>
+  </div>
+  <div class="row"><button class="chip" id="bTut">重看教學</button><button class="chip" id="bSnd">聲音：開</button><button class="chip" id="bReset">我的房間重來</button><span class="chip lock" style="display:inline-flex;align-items:center;border:2px dashed var(--line);border-radius:12px;padding:0 10px">更多房間之後開放</span></div>
+</div>
+
+<div id="play" class="page" hidden>
+  <div class="hud">
+    <button class="ic" id="bHome" aria-label="回首頁"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z" fill="none" stroke="#7a6654" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    <div class="stam"><span>體力</span><div class="bar" id="stBar"><i id="stFill"></i></div></div>
+    <span class="pill" id="tidyP">整潔 0%</span>
+    <span class="pill" id="moneyP">$30</span>
+  </div>
+  <div id="stage">
+    <svg id="scene" viewBox="0 0 360 600" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="tip" hidden></div>
+    <div id="toast"></div>
+    <div id="ovl" class="ovl" hidden></div>
+  </div>
+  <div class="foot">
+    <button id="bPhone">手機<span class="badge" id="phBadge" hidden></span></button>
+    <button id="bTools">工具</button>
+    <button id="bScene">去走廊</button>
+    <button id="bDone">收好了</button>
+  </div>
+</div>
+<script>
+const GRAIN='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';
+// ===== art.js：所有俯視角的手繪風 SVG =====
+// 每個函式回傳以 (0,0) 為中心的 SVG 字串
+const C={
+  ink:'#5b4a3a', line:'#b9a48a', floor:'#ead9bf', plank:'#dfcaa8', wall:'#f7f1e7', wallLine:'#cbb99f',
+  card:'#d6a76d', cardD:'#ab7f4a', tape:'#efdcae', tapeD:'#c8ac74',
+  bed:'#f9f7f3', bedD:'#d8d1c6', pillow:'#ffffff', desk:'#fbf9f5', deskD:'#d5cbbb',
+  lamp:'#ef7d48', lampD:'#c95a2b', bin:'#4e8a6c', binD:'#2f5f47', shelf:'#3c3a3f',
+  tile:'#eef3f2', tileD:'#d7e1df', water:'#bfe0ea'
+};
+const sh=(w,h,dx=2,dy=3)=>`<ellipse cx="${dx}" cy="${dy}" rx="${w}" ry="${h}" fill="rgba(90,65,40,.16)"/>`;
+const shR=(x,y,w,h,r=4)=>`<rect x="${x+2}" y="${y+3}" width="${w}" height="${h}" rx="${r}" fill="rgba(90,65,40,.15)"/>`;
+function shade(hex,k){ // k<0 變暗, k>0 變亮
+  const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
+  return '#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1);
+}
+function rr(x,y,w,h,r,fill,stroke,sw=1.4){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`}
+
+// ---- 物品 ----
+const ART={};
+// 衣服（皺成一團的樣子）
+ART.cloth=(it)=>{
+  const c=it.col, d=shade(c,-.28), l=shade(c,.25), s=it.big?1.25:1;
+  if(it.folded){
+    const f=it.folded;
+    if(f.style==='roll') return `${sh(13,9)}<g transform="scale(${s})"><rect x="-14" y="-9" width="28" height="18" rx="9" fill="${c}" stroke="${d}" stroke-width="1.4"/><path d="M-6 -9v18M2 -9v18" stroke="${d}" stroke-width="1" opacity=".45"/><circle cx="10" cy="0" r="5" fill="${l}" stroke="${d}" stroke-width="1"/></g>`;
+    const w=Math.min(34,10+f.w*4), h=Math.min(30,8+f.h*4);
+    return `${shR(-w/2,-h/2,w,h,4)}${rr(-w/2,-h/2,w,h,4,c,d)}<path d="M${-w/2+4} ${-h/2+5}h${w-8}" stroke="${l}" stroke-width="2" stroke-linecap="round"/><path d="M${-w/2+3} ${h/2-4}h${w-6}" stroke="${d}" stroke-width="1" opacity=".5"/>`;
+  }
+  const k=it.ck;
+  if(k==='sock') return `${sh(7,5)}<path d="M-3 -9h7v10q0 6-6 6h-6q-3 0-3-3t3-3h5z" fill="${c}" stroke="${d}" stroke-width="1.3" stroke-linejoin="round"/>`;
+  if(k==='jeans') return `${sh(16,14)}<g transform="scale(${s})"><path d="M-13 -14h26l2 6-4 22h-8l-3-15-3 15h-8l-4-22z" fill="${c}" stroke="${d}" stroke-width="1.4" stroke-linejoin="round" transform="rotate(-18)"/><path d="M-11 -9h22" stroke="${l}" stroke-width="1.6" transform="rotate(-18)"/></g>`;
+  if(k==='blanket') return `${sh(26,20)}<g transform="scale(${s})"><path d="M-26 -14q10-8 24-4t26 2q4 12 0 24t-14 12q-14 2-26-2t-12-14q-2-10 2-18z" fill="${c}" stroke="${d}" stroke-width="1.4"/><path d="M-18 -6q12 6 30 0M-20 6q14 6 34-2" stroke="${it.col2||d}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/></g>`;
+  if(k==='towel') return `${sh(14,10)}<path d="M-14 -10q8-3 16 0t12 1l1 18q-8 3-16 0t-13-1z" fill="${c}" stroke="${d}" stroke-width="1.3"/><path d="M-12 -4h26M-12 3h26" stroke="${l}" stroke-width="1.6"/>`;
+  // 上衣、外套、帽T：皺皺的一團
+  const sleeve=k==='tee'?7:12;
+  return `${sh(17,14)}<g transform="scale(${s})"><path d="M-9 -13q9 4 18 0l${sleeve} 7-4 7-5-3v16q-9 3-18 0v-16l-5 3-4-7z" fill="${c}" stroke="${d}" stroke-width="1.4" stroke-linejoin="round" transform="rotate(14)"/>${k==='down'?`<path d="M-8 -3h16M-8 3h16M-8 9h16" stroke="${d}" stroke-width="1" opacity=".55" transform="rotate(14)"/>`:''}${k==='hoodie'?`<path d="M-6 -12q6 8 12 0" fill="${d}" opacity=".5" transform="rotate(14)"/>`:''}<path d="M-6 -11q6 3 12 0" stroke="${l}" stroke-width="1.6" fill="none" transform="rotate(14)"/><path d="M-5 -2q4 3 9 -1M-3 6q5 -3 8 2" stroke="${d}" stroke-width="1.1" fill="none" opacity=".5" stroke-linecap="round" transform="rotate(14)"/></g>`;
+};
+// 紙箱
+ART.box=(it)=>{
+  const w=it.w,h=it.h,x=-w/2,y=-h/2;
+  if(it.flat) return `${shR(x,y,w,h,2)}${rr(x,y,w,h,2,C.card,C.cardD)}<path d="M${x} 0h${w}M0 ${y}v${h}" stroke="${C.cardD}" stroke-width="1" opacity=".5"/>`;
+  if(it.bk==='open') return `${shR(x,y,w,h,3)}${rr(x,y,w,h,3,shade(C.card,-.12),C.cardD)}${rr(x+5,y+5,w-10,h-10,2,shade(C.card,-.32),C.cardD,1)}<path d="M${x} ${y}l-8 ${h*.35}l8 ${h*.3}M${x+w} ${y}l8 ${h*.35}l-8 ${h*.3}" fill="${C.card}" stroke="${C.cardD}" stroke-width="1.2" stroke-linejoin="round"/>${it.label?`<path d="M${x+8} ${y+h-12}q${w/2-8} 6 ${w-16} 0" stroke="#3a3a3a" stroke-width="2" fill="none" stroke-linecap="round"/>`:''}`;
+  const pk=it.bk==='pkg';
+  return `${shR(x,y,w,h,3)}${rr(x,y,w,h,3,pk?'#d9b07c':C.card,C.cardD)}<path d="M${x} 0h${w}" stroke="${C.cardD}" stroke-width="1"/>`+
+   `<rect x="-5" y="${y}" width="10" height="${h}" fill="${C.tape}" stroke="${C.tapeD}" stroke-width=".8"/>`+
+   (it.note?`<path d="M${x+6} ${y+8}l10 4m-8 4l12-2" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/>`:'')+
+   (pk?`<rect x="${x+w-18}" y="${y+h-14}" width="13" height="9" rx="1.5" fill="#fff" stroke="${C.cardD}" stroke-width=".8"/><path d="M${x+w-15} ${y+h-11}h7M${x+w-15} ${y+h-8.5}h5" stroke="#999" stroke-width=".8"/>`:'');
+};
+// 碗盤
+ART.dish=(it)=>{
+  const k=it.dk;
+  if(k==='bottle') return `${sh(7,7)}<circle r="8" fill="#fbeff3" stroke="#d9a9b9" stroke-width="1.4"/><circle r="4.5" fill="#cde9de" stroke="#9ec4b6" stroke-width="1"/><rect x="2" y="-3" width="5" height="4" rx="1" fill="#f3d34a"/>`;
+  if(k==='mug') return `${sh(11,10)}<path d="M10 -4q7 0 7 4t-7 4" fill="none" stroke="#c9d3d6" stroke-width="3"/><circle r="11" fill="#f7fbfc" stroke="#b9c7cc" stroke-width="1.4"/><circle r="8" fill="#e9f1f4"/><circle r="6" fill="none" stroke="#b08a5e" stroke-width="2" opacity=".6"/><circle r="11" fill="none" stroke="#5f9fbf" stroke-width="2.5"/><path d="M-3 -9l9 14" stroke="#c8ccce" stroke-width="2" stroke-linecap="round"/>`;
+  if(k==='plate') return `${sh(15,13)}<circle r="15" fill="#fffdf9" stroke="#cfc4b3" stroke-width="1.4"/><circle r="10" fill="none" stroke="#e7dccb" stroke-width="1"/><path d="M-7 -3q4-6 10-2t2 8q-6 4-10 0z" fill="#d79a5c" opacity=".8"/>`;
+  return `${sh(16,14)}<circle r="16" fill="#fbf7ef" stroke="#cdbfa8" stroke-width="1.4"/><circle r="12" fill="#efe6d6" stroke="#ddcfb7" stroke-width="1"/><path d="M-9 -2q3-6 9-5t7 6q-1 7-8 7t-8-8z" fill="#d18b4d" opacity=".75"/><path d="M-12 -12l-4 -4" stroke="#999" stroke-width="2.2" stroke-linecap="round"/>`;
+};
+// 垃圾
+ART.trash=(it)=>{
+  const k=it.tk;
+  if(k==='tissue') return `${sh(10,8)}<path d="M-10 -5q3-7 10-4t8 5q3 7-4 10t-11 0q-6-4-3-11z" fill="#ffffff" stroke="#b9b1a4" stroke-width="1.4"/><path d="M-4 -2q3 3 7 0M-6 4q4 2 8-1" stroke="#d8d1c6" fill="none" stroke-width="1.2"/>`;
+  if(k==='bag') return `${sh(13,10)}<path d="M-13 -9l24 -2 3 18-25 3z" fill="rgba(255,240,236,.85)" stroke="#e39b8f" stroke-width="1.2"/><path d="M-9 -4h16M-9 1h12M-8 5h14" stroke="#e2675a" stroke-width="1.4" opacity=".6"/>`;
+  if(k==='paper') return `${sh(11,9)}<path d="M-11 -6l7 -5 9 2 7 6-1 9-8 5-10-2-5-7z" fill="#cfae84" stroke="#a7865e" stroke-width="1.2" stroke-linejoin="round"/><path d="M-4 -6l3 8 6-3M-7 4l6-1" stroke="#a7865e" fill="none" stroke-width="1"/>`;
+  if(k==='tea') return `${sh(12,8)}<rect x="-12" y="-7" width="24" height="14" rx="2" fill="#f7d649" stroke="#c9a827" stroke-width="1.3"/><rect x="-12" y="-7" width="9" height="14" rx="2" fill="#e5503f"/>`;
+  // 氣泡紙
+  const p=it.popped;
+  let b='';for(let i=0;i<4;i++)for(let j=0;j<3;j++)b+=`<circle cx="${-9+i*6}" cy="${-6+j*6}" r="2.4" fill="${p?'none':'rgba(255,255,255,.9)'}" stroke="#c6d2d8" stroke-width=".7"/>`;
+  return `${sh(14,11)}<path d="M-14 -10q14-4 28 0q3 10 0 20q-14 4-28 0q-3-10 0-20z" fill="rgba(226,238,243,.8)" stroke="#b5c6ce" stroke-width="1.2" transform="scale(${p?.7:1})"/>${p?'':b}`;
+};
+ART.trashbag=()=>`${sh(20,17)}<path d="M-18 -4q-2-14 14-16q16-1 20 10q6 14-4 22q-12 8-24 2q-9-6-6-18z" fill="#f6f6f3" stroke="#cfcfca" stroke-width="1.4"/><path d="M-6 -12q4 6 2 14M6 -10q-2 8 4 14" stroke="#e2e2dd" stroke-width="1.4" fill="none"/><path d="M-4 -19q4-6 8 0l-4 4z" fill="#d9534f" stroke="#a93b37" stroke-width="1"/>`;
+ART.misc=(it)=>{
+  const k=it.mk;
+  if(k==='backpack'){const c=it.col,d=shade(c,-.35);return `${shR(-15,-17,30,34,9)}${rr(-15,-17,30,34,9,c,d)}${rr(-10,2,20,12,4,shade(c,.12),d,1.1)}<path d="M-8 -17q8-7 16 0" stroke="${d}" stroke-width="2.4" fill="none"/>`}
+  if(k==='plush'){const c=it.col,d=shade(c,-.3);return `${sh(11,9)}<circle cx="0" cy="3" r="9" fill="${c}" stroke="${d}" stroke-width="1.3"/><circle cx="0" cy="-7" r="7" fill="${c}" stroke="${d}" stroke-width="1.3"/><ellipse cx="-5" cy="-14" rx="2.5" ry="4.5" fill="${c}" stroke="${d}" stroke-width="1.1"/><ellipse cx="5" cy="-14" rx="2.5" ry="4.5" fill="${c}" stroke="${d}" stroke-width="1.1"/><circle cx="-2.5" cy="-7" r="1" fill="#3a2d22"/><circle cx="2.5" cy="-7" r="1" fill="#3a2d22"/>`}
+  if(k==='cap') return `${sh(12,10)}<circle r="11" fill="#7e807a" stroke="#565853" stroke-width="1.3"/><path d="M-11 2q11 14 22 0q-4 9-11 9t-11-9z" fill="#65675f"/><rect x="-6" y="-5" width="12" height="7" rx="2" fill="#b58b5c" stroke="#8a6a44" stroke-width=".8"/>`;
+  if(k==='folder') return `${shR(-14,-11,28,22,2)}${rr(-14,-11,28,22,2,'#3f4148','#24262b')}<rect x="-9" y="-6" width="14" height="10" fill="#fff" opacity=".9"/>`;
+  if(k==='book') return `${shR(-11,-14,22,28,2)}${rr(-11,-14,22,28,2,it.col,shade(it.col,-.35))}<rect x="-11" y="-14" width="4" height="28" fill="${shade(it.col,-.25)}"/><rect x="-4" y="-8" width="11" height="5" rx="1" fill="#fff" opacity=".85"/>`;
+  if(k==='lego') return `${shR(-12,-8,24,16,2)}${rr(-12,-8,24,16,2,'#e5533d','#a8382a')}${[-6,0,6].map(x=>`<circle cx="${x}" cy="-2" r="2.4" fill="#f06b55" stroke="#a8382a" stroke-width=".7"/><circle cx="${x}" cy="4" r="2.4" fill="#f06b55" stroke="#a8382a" stroke-width=".7"/>`).join('')}`;
+  if(k==='puzzle') return `${shR(-13,-10,26,20,2)}${rr(-13,-10,26,20,2,'#8fb6e0','#5a84b0')}<path d="M-6 -10v6q4 0 4 3t-4 3v8M2 -10v20" stroke="#5a84b0" fill="none" stroke-width="1"/>`;
+  if(k==='sunscreen') return `${sh(6,10)}${rr(-5,-12,10,24,4,'#7fb6e6','#4d86b8')}<rect x="-5" y="-12" width="10" height="6" rx="2" fill="#fff"/>`;
+  if(k==='cable') return `${sh(10,8)}<path d="M-10 0q0-9 10-9t10 9-10 8-8-6 6-5 6 3" stroke="#2f2f33" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="6" y="2" width="7" height="5" rx="1" fill="#555"/>`;
+  return `${shR(-10,-13,20,26,2)}${rr(-10,-13,20,26,2,'#fff','#bbb')}<path d="M-6 -7h12M-6 -3h12M-6 1h8" stroke="#aaa"/>`;
+};
+ART.tool=(it)=>{
+  const t=it.tool;
+  if(t==='cutter') return `${sh(13,5)}<g transform="rotate(-25)"><rect x="-14" y="-4" width="20" height="8" rx="3" fill="#f2c230" stroke="#b58c12" stroke-width="1.2"/><path d="M6 -3l9 3-9 3z" fill="#d7dde2" stroke="#8d969e" stroke-width="1"/><rect x="-8" y="-2" width="6" height="4" rx="1" fill="#b58c12"/></g>`;
+  if(t==='scissors') return `${sh(12,8)}<g transform="rotate(-20)"><circle cx="-8" cy="-5" r="4.5" fill="none" stroke="#e5533d" stroke-width="2.6"/><circle cx="-8" cy="5" r="4.5" fill="none" stroke="#e5533d" stroke-width="2.6"/><path d="M-4 -3l16 5M-4 3l16 -5" stroke="#9aa3ab" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  return '';
+};
+ART.item=(it)=>(ART[it.k]||ART.misc)(it);
+
+// ---- 家具（俯視） ----
+const FURN={};
+FURN.bed=(f)=>{const w=f.w,h=f.h;return `${shR(0,0,w,h,8)}${rr(0,0,w,h,8,'#e2dbd0',C.bedD)}${rr(4,4,w-8,h-8,6,C.bed,C.bedD)}`+
+  `${rr(12,10,w-24,34,10,C.pillow,'#ddd6ca')}<path d="M${w/2} 14v26" stroke="#ece6dc" stroke-width="1.5"/>`+
+  `<path d="M6 58q${w/2} 10 ${w-12} 0" stroke="#e6dfd4" stroke-width="1.6" fill="none"/><path d="M14 ${h*.55}q${w/3} -8 ${w-30} 6M18 ${h*.78}q${w/3} 6 ${w-40} -4" stroke="#ebe5db" stroke-width="1.6" fill="none"/>`};
+FURN.desk=(f)=>{const w=f.w,h=f.h;return `${shR(0,0,w,h,4)}${rr(0,0,w,h,4,C.desk,C.deskD)}`+
+  (f.pc?`<path d="M${w*.15} 14q${w*.35} -12 ${w*.7} 0" stroke="#2c2d33" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="${w/2-4}" y="15" width="8" height="8" fill="#55565c"/>${rr(w*.22,h-28,w*.46,12,3,'#3a3b41','#26272b',1)}<ellipse cx="${w*.8}" cy="${h-22}" rx="5" ry="7" fill="#3a3b41"/>`
+   :`${rr(w-42,h-34,36,26,3,'#3f4249','#2a2c31')}<rect x="${w-39}" y="${h-31}" width="30" height="16" rx="1" fill="#55606b"/>`)};
+FURN.rack=()=>`${sh(18,18,3,4)}<circle r="17" fill="none" stroke="#d9d4cc" stroke-width="3"/><circle r="4" fill="#efece7" stroke="#bdb6aa" stroke-width="1.4"/><path d="M0 0L-13 -11M0 0L13 -11M0 0L0 16" stroke="#cfc8bd" stroke-width="2.6" stroke-linecap="round"/>`;
+FURN.bin=(f)=>`${sh(15,15,2,3)}<circle r="15" fill="${C.binD}" stroke="#244b38" stroke-width="1.4"/><circle r="12" fill="${f.full?'#f2f1ec':'#3b6f56'}"/>${f.full?'<path d="M-7 -3q4-5 9-1t3 6M-4 5q4 2 8-2" stroke="#d6d5cf" fill="none" stroke-width="1.6"/>':`<path d="M-12 0h24M0 -12v24M-8 -8l16 16M8 -8l-16 16" stroke="#2f5f47" stroke-width=".8"/>`}<circle r="15" fill="none" stroke="#6fa889" stroke-width="2.2"/>`;
+FURN.lamp=()=>`${sh(13,13,2,3)}<circle r="12" fill="${C.lamp}" stroke="${C.lampD}" stroke-width="1.4"/><circle r="8" fill="#fff8e6" stroke="#f0d9a8" stroke-width="1.2"/><circle r="8" fill="#fff3c4" opacity=".6"/>`;
+FURN.night=(f)=>`${shR(0,0,f.w,f.h,3)}${rr(0,0,f.w,f.h,3,'#fbfaf7','#d3cbbd')}<rect x="5" y="6" width="14" height="10" rx="2" fill="#d8ccb8" stroke="#b6a688" stroke-width=".8"/><path d="M9 6q3-5 6 0" fill="#fff" stroke="#ddd" stroke-width=".8"/>`;
+FURN.rug=(f)=>`<ellipse cx="0" cy="0" rx="${f.rx}" ry="${f.ry}" fill="#f2d5c4" stroke="#e5bea8" stroke-width="2"/><ellipse cx="0" cy="0" rx="${f.rx-9}" ry="${f.ry-8}" fill="none" stroke="#f8e6dc" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+
+// ===== cloth.js：2D 摺衣服（點格網，沿手指拖的線對折） =====
+const CLOTH_KIND={
+  tee:{name:'棉T',tex:'soft',texName:'軟',mask:['.###..###.','##########','##########','##########','..######..','..######..','..######..','..######..','..######..','..######..']},
+  hoodie:{name:'帽T',tex:'soft',texName:'軟',mask:['..###..###..','############','############','##.######.##','##.######.##','##.######.##','##.######.##','##.######.##','...######...','...######...','...######...']},
+  jacket:{name:'外套',tex:'stiff',texName:'有點硬',mask:['..###..###..','############','############','##.######.##','##.######.##','##.######.##','##.######.##','##.######.##','...######...','...######...','...######...']},
+  down:{name:'羽絨外套',tex:'puffy',texName:'蓬',mask:['..###..###..','############','############','##.######.##','##.######.##','##.######.##','##.######.##','...######...','...######...','...######...']},
+  jeans:{name:'牛仔褲',tex:'stiff',texName:'硬',mask:['########','########','########','###..###','###..###','###..###','###..###','###..###','###..###','###..###','###..###']},
+  blanket:{name:'毯子',tex:'soft',texName:'軟',mask:Array(10).fill('##########')},
+  towel:{name:'毛巾',tex:'soft',texName:'軟',mask:Array(8).fill('######')},
+  sock:{name:'襪子',tex:'soft',texName:'軟',mask:['.##','.##','.##','.##','###','##.']}
+};
+function clothCells(ck){
+  const m=CLOTH_KIND[ck].mask,cells=[];
+  m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='#')cells.push({x,y,z:0,g:0,back:false,col:false})}));
+  return cells;
+}
+// 依拖曳算出摺線：dir 'v' 表示垂直線（左右對折），B 為格線位置
+function foldLine(sx,sy,cx,cy,tex){
+  const k=tex==='stiff'?.6:1;
+  const ex=sx+(cx-sx)*k, ey=sy+(cy-sy)*k;
+  const dx=ex-sx,dy=ey-sy;
+  if(Math.hypot(dx,dy)<.6) return null;
+  if(Math.abs(dx)>=Math.abs(dy)) return {dir:'v',B:Math.round((sx+ex)/2),flapLow:dx>0};
+  return {dir:'h',B:Math.round((sy+ey)/2),flapLow:dy>0};
+}
+function isFlap(c,L){const v=L.dir==='v'?c.x:c.y;return L.flapLow?v<L.B:v>=L.B}
+function validFold(cells,L){let a=0,b=0;for(const c of cells)isFlap(c,L)?a++:b++;return a>0&&b>0}
+function applyFold(cells,L,gen){
+  const flap=cells.filter(c=>isFlap(c,L));
+  const maxZ=Math.max(...cells.map(c=>c.z)), fMax=Math.max(...flap.map(c=>c.z));
+  for(const c of flap){
+    if(L.dir==='v')c.x=2*L.B-1-c.x;else c.y=2*L.B-1-c.y;
+    c.z=maxZ+1+(fMax-c.z);c.back=!c.back;c.g=gen;
+  }
+}
+function clothStats(cells){
+  const xs=cells.map(c=>c.x),ys=cells.map(c=>c.y);
+  const w=Math.max(...xs)-Math.min(...xs)+1,h=Math.max(...ys)-Math.min(...ys)+1;
+  const m={};for(const c of cells){const k=c.x+','+c.y;m[k]=(m[k]||0)+1}
+  const stack=Math.max(...Object.values(m)),foot=Object.keys(m).length;
+  return {w,h,stack,foot};
+}
+// 收進小衣櫃要佔幾格
+function clothSpace(st,rolled){
+  if(rolled) return 1;
+  if(Math.min(st.w,st.h)<=3&&st.stack>=4) return 1; // 可以直立收
+  return Math.max(1,Math.ceil(st.w*st.h/14));
+}
+// 畫衣服：格子先畫出來，再用濾鏡把邊角揉圓、描邊、加陰影，看起來像布
+function clothFilter(id,base){
+  const d=shade(base,-.34);
+  return `<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="b"/>
+<feColorMatrix in="b" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -10" result="g"/>
+<feComposite in="SourceGraphic" in2="g" operator="atop" result="s"/>
+<feMorphology in="g" operator="dilate" radius="1.5" result="d"/>
+<feFlood flood-color="${d}"/><feComposite in2="d" operator="in" result="o"/>
+<feOffset in="d" dx="2" dy="4" result="so"/><feFlood flood-color="rgba(90,65,40,.2)"/><feComposite in2="so" operator="in" result="sh"/>
+<feMerge><feMergeNode in="sh"/><feMergeNode in="o"/><feMergeNode in="s"/></feMerge></filter>`;
+}
+function clothSVG(cells,base,cs,opt={}){
+  const xs=cells.map(c=>c.x),ys=cells.map(c=>c.y);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const ox=opt.ox??-(minx+maxx+1)/2*cs, oy=opt.oy??-(miny+maxy+1)/2*cs;
+  const top={},cnt={};
+  for(const c of cells){const k=c.x+','+c.y;cnt[k]=(cnt[k]||0)+1;if(!top[k]||c.z>top[k].z)top[k]=c}
+  const d=shade(base,-.3),inside=shade(base,-.1),lite=shade(base,.2);
+  const fid='cf'+(opt.fid||'0');
+  let s='',seams='',tex='';
+  for(const k in top){const c=top[k],n=cnt[k];
+    const f=c.back?inside:base;
+    s+=`<rect x="${ox+c.x*cs-.4}" y="${oy+c.y*cs-.4}" width="${cs+.8}" height="${cs+.8}" fill="${n>1?shade(f,Math.min(.07*(n-1),.22)):f}"/>`;
+    if(opt.tex==='puffy') tex+=`<path d="M${ox+c.x*cs+3} ${oy+c.y*cs+cs/2}h${cs-6}" stroke="${d}" stroke-width="1" opacity=".3" stroke-linecap="round"/>`;
+    else if(opt.tex==='stiff'&&!c.back&&(c.x*7+c.y*3)%5===0) tex+=`<path d="M${ox+c.x*cs+4} ${oy+c.y*cs+cs-4}l${cs-8} ${-(cs-8)}" stroke="${lite}" stroke-width="1" opacity=".45" stroke-linecap="round"/>`;
+    else if((c.x*5+c.y*11)%7===0) tex+=`<circle cx="${ox+c.x*cs+cs/2}" cy="${oy+c.y*cs+cs/2}" r="1" fill="${lite}" opacity=".5"/>`;
+  }
+  const at=(x,y)=>top[x+','+y];
+  for(const k in top){const c=top[k],x0=ox+c.x*cs,y0=oy+c.y*cs;
+    [[1,0,x0+cs,y0+3,x0+cs,y0+cs-3],[0,1,x0+3,y0+cs,x0+cs-3,y0+cs]].forEach(([dx,dy,a,b,e,f])=>{
+      const n=at(c.x+dx,c.y+dy);
+      if(n&&n.g!==c.g) seams+=`M${a} ${b}L${e} ${f}`;
+    });
+  }
+  return `<defs>${clothFilter(fid,base)}</defs><g filter="url(#${fid})">${s}</g>${tex}<path d="${seams}" stroke="${d}" stroke-width="1.6" stroke-linecap="round" opacity=".5" fill="none"/>`;
+}
+if(typeof module!=='undefined')module.exports={CLOTH_KIND,clothCells,foldLine,validFold,applyFold,clothStats,clothSpace,isFlap};
+
+// ===== game.js：慢慢收 主程式 =====
+{
+const $=id=>document.getElementById(id);
+const now=()=>Date.now();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// ---------- 亂數（seed 生成房間，之後做每日房間與比對） ----------
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const todayKey=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
+
+// ---------- 聲音（WebAudio 合成，柔和的小音效） ----------
+const SND={on:true,ctx:null,last:{}};
+try{SND.on=localStorage.getItem('mms-snd')!=='off'}catch(e){}
+function au(){if(!SND.on)return null;if(!SND.ctx){try{SND.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
+function tone(f,d,type='sine',v=.12,slide=0,delay=0){const a=au();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,v,fq,q=1,delay=0){const a=au();if(!a)return;const t=a.currentTime+delay,n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;f.Q.value=q;g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start(t)}
+function throttle(k,ms){const t=now();if(SND.last[k]&&t-SND.last[k]<ms)return false;SND.last[k]=t;return true}
+const sfx={
+  pick:()=>tone(520,.09,'sine',.07,180),
+  drop:()=>tone(200,.14,'sine',.16,-70),
+  place:()=>{tone(660,.12,'triangle',.09);tone(990,.18,'triangle',.07,0,.07)},
+  fold:()=>noise(.2,.18,1500,1.2),
+  rip:()=>{if(throttle('rip',55))noise(.07,.14,2800,2.5)},
+  pop:()=>tone(1100,.05,'square',.04,-600),
+  scrub:()=>{if(throttle('scrub',90))noise(.08,.06,2400+Math.random()*800,1.5)},
+  bell:()=>{tone(784,.35,'sine',.13);tone(622,.55,'sine',.12,0,.28)},
+  thud:()=>{tone(85,.22,'sine',.28,-25);noise(.08,.08,400,.8)},
+  boing:()=>tone(260,.3,'sine',.12,340),
+  no:()=>tone(240,.14,'triangle',.07,-60),
+  sparkle:()=>{[1320,1660,1980].forEach((f,i)=>tone(f,.16,'sine',.05,0,i*.06))},
+  zzz:()=>{tone(330,.6,'sine',.06,-80);tone(262,.8,'sine',.05,-60,.5)}
+};
+
+// ---------- 版面（俯視，viewBox 360x600） ----------
+const FIX={
+  room:{
+    dresser:{x:12,y:100,w:40,h:94,name:'小衣櫃'},
+    toolbox:{x:16,y:104,w:32,h:24,name:'工具盒'},
+    closet:{x:12,y:262,w:46,h:170,name:'衣櫥'},
+    shelf:{x:246,y:12,w:100,h:40,name:'書架'},
+    night:{x:322,y:150,w:26,h:38},
+    hall:{x:236,y:560,w:110,h:40,name:'走廊'}
+  },
+  hall:{
+    room:{x:236,y:0,w:110,h:44,name:'房間'},
+    sink:{x:18,y:96,w:58,h:76,name:'流理台'},
+    drying:{x:18,y:186,w:58,h:62},
+    toilet:{x:270,y:290,w:60,h:70,name:'馬桶'},
+    towelbar:{x:330,y:380,w:18,h:80,name:'毛巾架'},
+    door:{x:24,y:548,w:100,h:52,name:'大門'},
+    recycle:{x:138,y:538,w:48,h:50,name:'回收'}
+  }
+};
+const FURN_DEF={bed:{w:126,h:216,cost:14,name:'床'},desk:{w:132,h:64,cost:8,name:'書桌'},pc:{w:124,h:84,cost:8,name:'電腦桌',pc:true},rack:{round:1,r:18,cost:2,name:'衣帽架'},bin:{round:1,r:15,cost:1,name:'垃圾桶'},lamp:{round:1,r:12,cost:1,name:'立燈'}};
+const SHOP=[
+  {id:'cutter',name:'美工刀',desc:'割膠帶最快',price:8,tool:1},
+  {id:'scissors',name:'剪刀',desc:'割膠帶普通快',price:6,tool:1},
+  {id:'sponge',name:'海綿',desc:'洗碗快很多',price:3},
+  {id:'soap',name:'洗碗精',desc:'起泡泡，再快一點',price:4},
+  {id:'brush',name:'馬桶刷',desc:'不用再拿衛生紙刷',price:9},
+  {id:'bags',name:'垃圾袋 5 個',desc:'垃圾桶要套袋子',price:3},
+  {id:'hangers',name:'衣架 6 支',desc:'衣櫥多掛 6 件',price:5},
+  {id:'organizer',name:'收納盒',desc:'小衣櫃多 8 格',price:12}
+];
+const TOOL_NAME={key:'鑰匙',scissors:'剪刀',cutter:'美工刀'};
+const TOOL_MULT={key:.3,scissors:.65,cutter:1};
+const TOOL_COST={key:6,scissors:3.5,cutter:2.2};
+
+// ---------- 房間生成 ----------
+const CLOTH_COLORS=['#b98a52','#b8453f','#7fb3b1','#c8a27c','#8a8d93','#e9a3a8','#6f8fc8','#f2efe9','#9bb57a','#d98e5f'];
+function gen(seedStr,daily){
+  const R=mulberry(hashStr(seedStr)),rnd=(a,b)=>a+(b-a)*R(),pick=a=>a[Math.floor(R()*a.length)];
+  const J=daily?8:2;
+  const S={v:1,mode:daily?'daily':'free',seed:seedStr,scene:'room',items:[],zc:1,
+    furn:{bed:{x:192,y:150},desk:{x:16,y:14},pc:{x:14,y:500},rack:{x:86,y:226},bin:{x:334,y:214},lamp:{x:228,y:34}},
+    bin:{n:0,cap:6,bag:true,spare:1},closet:{n:0,hang:4},dresser:{used:0,cap:12},shelf:{n:0,cap:14},rack:{n:2,cap:3},
+    towel:0,dishes:0,recycled:0,out:0,tools:{scissors:'none',cutter:'none'},sup:{sponge:false,soap:false,brush:false},
+    orders:[],money:daily?20:30,moneyT:now(),stam:daily?100:85,stats:{acts:0,t0:now()},tut:0,nid:1,toilet:[]};
+  const add=o=>{o.id=S.nid++;o.r=o.r??rnd(-18,18);o.sc=o.sc||'room';if(o.z==null)o.z=5+(S.zc++)*1e-4;S.items.push(o);return o};
+  const j=v=>v+rnd(-J,J);
+  // 床上的衣服
+  let clothes=[{ck:'jacket',col:'#b98a52'},{ck:'tee',col:'#b8453f'},{ck:'hoodie',col:'#7fb3b1'},{ck:'blanket',col:'#f2c94c',col2:'#3a3a3a'},{ck:'jeans',col:'#5b7bb0'},{ck:'down',col:'#c8a27c'}];
+  if(daily){const ks=['tee','tee','hoodie','jacket','jeans','down','blanket','sock'];clothes=Array.from({length:4+Math.floor(R()*4)},()=>({ck:pick(ks),col:pick(CLOTH_COLORS),col2:'#3a3a3a'}))}
+  const bedSpots=[[232,222],[282,236],[246,282],[292,300],[236,336],[280,342],[262,262]];
+  clothes.forEach((c,i)=>{const p=bedSpots[i%bedSpots.length];add({k:'cloth',...c,big:c.ck==='blanket',x:j(p[0]),y:j(p[1]),z:20+i*.01})});
+  // 書桌上
+  add({k:'dish',dk:'bowl',x:j(40),y:j(40),z:20.1});
+  add({k:'trash',tk:'bag',x:j(46),y:j(36),z:20.2,r:-12});
+  add({k:'dish',dk:'bottle',x:j(98),y:j(62),z:20.3});
+  add({k:'trash',tk:'wrap',x:j(86),y:j(34),z:20.4});
+  add({k:'trash',tk:'tissue',x:j(66),y:j(50),z:20.5,tut:1,r:0});
+  add({k:'trash',tk:'tea',x:j(108),y:j(28),z:20.6});
+  // 電腦桌上
+  add({k:'dish',dk:'mug',x:j(116),y:j(536),z:20.7});
+  add({k:'misc',mk:'plush',col:'#f4d35e',x:j(30),y:j(552),z:20.8});
+  add({k:'misc',mk:'cable',x:j(64),y:j(566),z:20.9});
+  // 紙箱：封著的三個，裡面有東西
+  const contents=[[{k:'cloth',ck:'jeans',col:'#46618f'},{k:'misc',mk:'book',col:'#6d9bc3'}],[{k:'cloth',ck:'tee',col:'#e9a3a8'},{k:'misc',mk:'lego'}],[{k:'tool',tool:'scissors'},{k:'misc',mk:'puzzle'}]];
+  if(daily){for(const c of contents)c.sort(()=>R()-.5)}
+  [[94,122,54,44],[102,170,50,42],[150,128,46,40]].forEach((b,i)=>{if(daily&&i===2&&R()<.3)return;add({k:'box',bk:'sealed',x:j(b[0]),y:j(b[1]),w:b[2],h:b[3],r:rnd(-6,6),inside:contents[i],note:i===0})});
+  // 地上
+  const floor=[
+    {k:'box',bk:'open',w:46,h:40,label:1,x:156,y:278,r:8},
+    {k:'box',flat:true,w:46,h:30,x:262,y:396,r:-10},
+    {k:'misc',mk:'backpack',col:'#3a3b40',x:126,y:440},
+    {k:'misc',mk:'backpack',col:'#6b6e74',x:170,y:476},
+    {k:'trashbag',x:214,y:528},
+    {k:'trash',tk:'paper',x:178,y:352},
+    {k:'misc',mk:'cap',x:66,y:470},
+    {k:'misc',mk:'folder',x:98,y:330},
+    {k:'misc',mk:'plush',col:'#b39270',x:74,y:410},
+    {k:'misc',mk:'booklet',x:222,y:452},
+    {k:'misc',mk:'lego',x:300,y:420},
+    {k:'misc',mk:'sunscreen',x:278,y:462},
+    {k:'misc',mk:'book',col:'#c98a5b',x:312,y:480}
+  ];
+  const spots=[[126,440],[170,476],[214,528],[178,352],[66,470],[98,330],[74,410],[222,452],[300,420],[278,462],[312,480],[156,278],[262,396],[140,520],[190,410],[300,520],[120,380]];
+  if(daily)spots.sort(()=>R()-.5);
+  floor.forEach((o,i)=>{if(daily&&o.k!=='trashbag'&&R()<.22)return;const p=daily?spots[i%spots.length]:[o.x,o.y];add({...o,x:j(p[0]),y:j(p[1])})});
+  // 床底下（要把床推開才看得到）
+  add({k:'cloth',ck:'sock',col:'#e6e1d8',x:j(232),y:j(300),z:2});
+  add({k:'misc',mk:'book',col:'#8fae8b',x:j(286),y:j(250),z:2.1});
+  // 走廊、浴室
+  add({k:'cloth',ck:'towel',col:'#a9c8d8',x:j(250),y:j(440),sc:'hall'});
+  add({k:'dish',dk:'plate',x:j(48),y:j(300),sc:'hall'});
+  const ns=daily?3+Math.floor(R()*4):5;
+  for(let i=0;i<ns;i++){const a=R()*Math.PI*2,d=rnd(4,17);S.toilet.push({x:Math.cos(a)*d*2.6,y:Math.sin(a)*d*3.1+6,r:rnd(9,16),hp:1})}
+  S.mess0=messOf(S,true);
+  return S;
+}
+const W8={cloth:it=>it.folded?.5:1,box:it=>it.flat?.6:(it.bk==='open'?1.3:2),dish:()=>1,trash:()=>.6,trashbag:()=>1,misc:()=>.8,tool:()=>.3};
+function messOf(S,withInside){let m=0;for(const it of S.items){m+=(W8[it.k]||(()=>1))(it);if(withInside&&it.inside)for(const c of it.inside)m+=(W8[c.k]||(()=>1))(c)}
+  m+=S.toilet.reduce((a,s)=>a+(s.hp>0?.6:0),0);if(S.bin.n>=S.bin.cap)m+=1;return m}
+const tidyPct=()=>clamp(Math.round(100*(1-messOf(S,true)/S.mess0)),0,100);
+
+// ---------- 狀態 ----------
+let S=null,mode='free',timer=null,dailyEnd=0;
+const KEY='mms-ny-v1';
+function save(){if(!S||S.mode!=='free')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,300)}
+window.claude?.hot?.snapshot?.(()=>({S:S&&S.mode==='free'?S:null}));
+
+// ---------- 幾何 ----------
+function furnRect(n){const f=S.furn[n],d=FURN_DEF[n];return d.round?{x:f.x-d.r,y:f.y-d.r,w:d.r*2,h:d.r*2}:{x:f.x,y:f.y,w:d.w,h:d.h}}
+const inR=(r,x,y,p=0)=>x>=r.x-p&&x<=r.x+r.w+p&&y>=r.y-p&&y<=r.y+r.h+p;
+function zoneList(){
+  if(S.scene==='room'){const F=FIX.room;return[['toolbox',F.toolbox],['bin',furnRect('bin')],['rack',furnRect('rack')],['dresser',F.dresser],['closet',F.closet],['shelf',F.shelf],['hall',F.hall]]}
+  const F=FIX.hall;return[['sink',F.sink],['towelbar',F.towelbar],['recycle',F.recycle],['door',F.door],['room',F.room]];
+}
+function zoneAt(x,y){for(const [n,r] of zoneList())if(inR(r,x,y,6))return n;return null}
+function surfaceAt(x,y){if(S.scene!=='room')return false;return ['bed','desk','pc'].some(n=>inR(furnRect(n),x,y))}
+
+// ---------- 畫場景 ----------
+const scene=$('scene');
+function label(x,y,t,a='middle'){return `<text x="${x}" y="${y}" text-anchor="${a}" font-size="10" fill="#a8957c" style="pointer-events:none">${t}</text>`}
+function roomBG(){
+  const F=FIX.room;let s='';
+  s+=`<defs><linearGradient id="win" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cfe3ef"/><stop offset="1" stop-color="rgba(207,227,239,0)"/></linearGradient><radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(90,60,30,.12)"/></radialGradient></defs>`;
+  s+=`<rect width="360" height="600" fill="${C.floor}"/>`;
+  for(let x=12;x<350;x+=28)s+=`<path d="M${x} 12V588" stroke="${C.plank}" stroke-width="1.2"/>`;
+  for(let i=0;i<14;i++){const x=12+((i*53)%12)*28,y=30+((i*97)%540);s+=`<path d="M${x} ${y}h28" stroke="${C.plank}" stroke-width="1"/>`}
+  s+=`<rect x="20" y="12" width="230" height="70" fill="url(#win)" opacity=".7"/>`;
+  s+=FURN.rug({rx:72,ry:50}).replace('<ellipse','<ellipse transform="translate(128 392)"').replace(/<ellipse cx="0" cy="0" rx="(\d+)" ry="(\d+)" fill="none"/,'<ellipse cx="128" cy="392" rx="$1" ry="$2" fill="none"');
+  // 牆
+  s+=`<path d="M0 0H360V600H346V12H12V600H0Z" fill="${C.wall}" stroke="${C.wallLine}" stroke-width="1.5"/><rect x="0" y="588" width="236" height="12" fill="${C.wall}" stroke="${C.wallLine}" stroke-width="1.5"/>`;
+  s+=`<rect x="22" y="3" width="216" height="7" rx="2" fill="#dcebf3" stroke="#b9cfdb" stroke-width="1"/>`;
+  // 小衣櫃 + 工具盒
+  s+=`<g data-z="dresser">${shR(F.dresser.x,F.dresser.y,F.dresser.w,F.dresser.h,3)}${rr(F.dresser.x,F.dresser.y,F.dresser.w,F.dresser.h,3,'#fbf8f2','#d3c8b6')}${[0,1,2].map(i=>`<rect x="${F.dresser.x+F.dresser.w-5}" y="${F.dresser.y+38+i*18}" width="4" height="10" rx="1.5" fill="#cdbfa8"/>`).join('')}${label(F.dresser.x+20,F.dresser.y+F.dresser.h-8,'小衣櫃')}</g>`;
+  const tb=F.toolbox;s+=`<g data-z="toolbox">${rr(tb.x,tb.y,tb.w,tb.h,4,'#e56f5a','#b24c3b')}<rect x="${tb.x+10}" y="${tb.y+3}" width="12" height="5" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M${tb.x} ${tb.y+12}h${tb.w}" stroke="#b24c3b" stroke-width="1"/></g>`;
+  // 衣櫥
+  const cl=F.closet;s+=`<g data-z="closet">${shR(cl.x,cl.y,cl.w,cl.h,3)}${rr(cl.x,cl.y,cl.w,cl.h,3,'#efe6d8','#cdbea6')}<path d="M${cl.x+cl.w-8} ${cl.y+6}V${cl.y+cl.h-6}" stroke="#d9cbb4" stroke-width="2"/><path d="M${cl.x+6} ${cl.y+cl.h/2}h${cl.w-12}" stroke="#d9cbb4"/>`;
+  for(let i=0;i<Math.min(S.closet.n,12);i++)s+=`<path d="M${cl.x+8} ${cl.y+12+i*12}h${cl.w-20}" stroke="${CLOTH_COLORS[i%CLOTH_COLORS.length]}" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`${label(cl.x+cl.w/2-4,cl.y+cl.h-8,'衣櫥')}</g>`;
+  // 書架
+  const sf=F.shelf;s+=`<g data-z="shelf">${shR(sf.x,sf.y,sf.w,sf.h,2)}${rr(sf.x,sf.y,sf.w,sf.h,2,'#fafafa',C.shelf,2)}`;
+  const bc=['#c98a5b','#6d9bc3','#8fae8b','#e3b04b','#b56b6b','#7c6fa0'];
+  for(let i=0;i<10;i++)s+=`<rect x="${sf.x+6+i*6.5}" y="${sf.y+5}" width="5" height="16" rx="1" fill="${bc[i%6]}"/>`;
+  for(let i=0;i<Math.min(S.shelf.n,12);i++)s+=`<rect x="${sf.x+6+i*7.5}" y="${sf.y+24}" width="6" height="10" rx="1.5" fill="${bc[(i+3)%6]}" opacity=".9"/>`;
+  s+=`<circle cx="${sf.x+86}" cy="${sf.y+12}" r="7" fill="#f4d35e" stroke="#c9a52e"/>${label(sf.x+sf.w/2,sf.y+sf.h+12,'書架')}</g>`;
+  // 床頭櫃
+  s+=`<g>${FURN.night(F.night).replace(/<rect x="(\d+)"/g,(m,a)=>m)}</g>`.replace('<g>',`<g transform="translate(${F.night.x} ${F.night.y})">`);
+  // 走廊門口
+  const hl=F.hall;s+=`<g data-z="hall"><rect x="${hl.x}" y="586" width="${hl.w}" height="14" fill="#e6d4b6"/><path d="M${hl.x} 588q${hl.w/2} -26 ${hl.w} 0" fill="none" stroke="#d6c3a2" stroke-width="1.5" stroke-dasharray="3 4"/>${label(hl.x+hl.w/2,hl.y+18,'往走廊 →')}</g>`;
+  return s;
+}
+function hallBG(){
+  const F=FIX.hall;let s='';
+  s+=`<rect width="360" height="600" fill="#e9dcc6"/>`;
+  for(let x=12;x<350;x+=28)s+=`<path d="M${x} 12V588" stroke="#ddcdb2" stroke-width="1.2"/>`;
+  // 浴室磁磚
+  s+=`<rect x="196" y="250" width="152" height="338" fill="${C.tile}"/>`;
+  for(let x=196;x<348;x+=19)s+=`<path d="M${x} 250V588" stroke="${C.tileD}"/>`;
+  for(let y=250;y<588;y+=19)s+=`<path d="M196 ${y}H348" stroke="${C.tileD}"/>`;
+  s+=`<path d="M196 250H348" stroke="#c9d6d4" stroke-width="3"/><rect x="190" y="250" width="8" height="200" fill="${C.wall}" stroke="${C.wallLine}"/>`;
+  s+=`${rr(262,476,82,108,6,'#dfeef3','#b8d0d8')}<circle cx="303" cy="530" r="4" fill="#9fb8c1"/>${label(303,500,'淋浴')}`;
+  s+=`${rr(212,262,44,32,8,'#ffffff','#c8d2d4')}<ellipse cx="234" cy="278" rx="13" ry="8" fill="${C.water}" stroke="#a9c6cf"/>`;
+  s+=`<rect x="220" y="400" width="50" height="34" rx="8" fill="#cfe3d8" stroke="#a9c7b6"/>`;
+  // 牆
+  s+=`<path d="M0 0H236V12H12V588H346V12H346V0H360V600H0Z" fill="${C.wall}" stroke="${C.wallLine}" stroke-width="1.5"/>`;
+  // 回房間
+  const rm=F.room;s+=`<g data-z="room"><rect x="${rm.x}" y="0" width="${rm.w}" height="12" fill="#e6d4b6"/>${label(rm.x+rm.w/2,rm.y+30,'← 回房間')}</g>`;
+  // 流理台
+  const sk=F.sink;s+=`<g data-z="sink">${shR(12,70,70,200,3)}${rr(12,70,70,200,3,'#f4f1ec','#cbc2b4')}${rr(sk.x+4,sk.y+6,sk.w-8,sk.h-14,10,'#d9e2e4','#a9b7ba')}<circle cx="${sk.x+sk.w/2}" cy="${sk.y+sk.h/2}" r="4" fill="#9aa9ac"/><path d="M${sk.x+sk.w-6} ${sk.y+12}h10" stroke="#9aa9ac" stroke-width="3" stroke-linecap="round"/>${S.sup.sponge?`<rect x="${sk.x+4}" y="${sk.y-4}" width="14" height="8" rx="2" fill="#f2d24f" stroke="#c9a92a"/>`:''}${S.sup.soap?`<rect x="${sk.x+40}" y="${sk.y-8}" width="9" height="14" rx="3" fill="#7cc4a8" stroke="#4f9a7e"/>`:''}${label(sk.x+sk.w/2,sk.y+sk.h+2,'流理台')}</g>`;
+  s+=`<g>${[0,1].map(i=>`<circle cx="47" cy="${266+i*0}" r="0"/>`).join('')}</g>`;
+  const dr=F.drying;s+=`<g>${rr(dr.x,dr.y,dr.w,dr.h,4,'#e8e6e1','#c2bcb1')}`;for(let i=0;i<Math.min(S.dishes,6);i++)s+=`<circle cx="${dr.x+12+(i%3)*17}" cy="${dr.y+18+Math.floor(i/3)*24}" r="8" fill="#fffdf9" stroke="#cfc4b3"/>`;s+=`</g>`;
+  s+=`${rr(12,290,70,78,5,'#f7f7f5','#c9c9c4')}<path d="M74 302v22" stroke="#bbb" stroke-width="3" stroke-linecap="round"/><rect x="20" y="298" width="26" height="9" rx="3" fill="#f3c9b8"/><circle cx="58" cy="304" r="4" fill="#f4d35e"/>${label(47,382,'冰箱')}`;
+  s+=`<circle cx="47" cy="66" r="0"/>`;
+  s+=`<rect x="98" y="150" width="70" height="300" rx="14" fill="#d9c3a3" opacity=".55"/><rect x="104" y="156" width="58" height="288" rx="11" fill="none" stroke="#efe1cb" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  s+=`<g transform="translate(150 500) rotate(-12)"><ellipse cx="0" cy="0" rx="7" ry="13" fill="#f2efe9" stroke="#c9c3b8" stroke-width="1.3"/><ellipse cx="0" cy="-3" rx="4" ry="6" fill="#e2ddd3"/></g><g transform="translate(166 506) rotate(8)"><ellipse cx="0" cy="0" rx="7" ry="13" fill="#f2efe9" stroke="#c9c3b8" stroke-width="1.3"/><ellipse cx="0" cy="-3" rx="4" ry="6" fill="#e2ddd3"/></g>`;
+  s+=`<g transform="translate(108 520)"><circle r="9" fill="#5b6b8c" stroke="#3e4b66" stroke-width="1.3"/><path d="M0 -9V9M-9 0H9" stroke="#3e4b66" stroke-width=".8"/></g>`;
+  s+=`<path d="M12 86h70" stroke="#cbc2b4"/><circle cx="34" cy="80" r="0"/>`;
+  // 馬桶
+  const tl=F.toilet,dirty=S.toilet.some(t=>t.hp>0);s+=`<g data-z="toilet">${sh(26,30,302,330)}${rr(tl.x+6,tl.y-26,48,22,5,'#ffffff','#c7d0d2')}<ellipse cx="${tl.x+30}" cy="${tl.y+30}" rx="26" ry="32" fill="#fff" stroke="#c7d0d2" stroke-width="1.5"/><ellipse cx="${tl.x+30}" cy="${tl.y+33}" rx="17" ry="22" fill="${C.water}" stroke="#a9c6cf"/>${dirty?S.toilet.filter(t=>t.hp>0).map(t=>`<circle cx="${tl.x+30+t.x*.6}" cy="${tl.y+33+t.y*.6}" r="${t.r*.35}" fill="#b08a4e" opacity="${.5*t.hp}"/>`).join(''):''}${label(tl.x+30,tl.y+82,'馬桶')}</g>`;
+  if(S.sup.brush)s+=`<g transform="translate(250 330)"><circle r="6" fill="#ddd" stroke="#aaa"/><rect x="-1.5" y="-18" width="3" height="16" fill="#4b8fd1"/></g>`;
+  const tb=F.towelbar;s+=`<g data-z="towelbar"><rect x="${tb.x+6}" y="${tb.y}" width="5" height="${tb.h}" rx="2" fill="#bfc8cb"/>${S.towel?`<rect x="${tb.x}" y="${tb.y+8}" width="14" height="60" rx="3" fill="#a9c8d8" stroke="#7fa3b5"/>`:''}</g>`;
+  // 大門、回收
+  const dr2=F.door;s+=`<g data-z="door"><rect x="${dr2.x}" y="588" width="${dr2.w}" height="12" fill="#8d6b4c"/><path d="M${dr2.x} 588a${dr2.w} ${dr2.w} 0 0 1 ${dr2.w*.7} -${dr2.w*.7}" fill="none" stroke="#c7b291" stroke-dasharray="3 4"/><rect x="${dr2.x+16}" y="552" width="68" height="30" rx="4" fill="#cdb28d" opacity=".7"/>${label(dr2.x+dr2.w/2,dr2.y+22,'大門・倒垃圾')}</g>`;
+  const rc=F.recycle;s+=`<g data-z="recycle">${shR(rc.x,rc.y,rc.w,rc.h,6)}${rr(rc.x,rc.y,rc.w,rc.h,6,'#5d8fc9','#3d6ca3')}<path d="M${rc.x+16} ${rc.y+30}l8-12 8 12z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>${Array.from({length:Math.min(S.recycled,5)},(_,i)=>`<rect x="${rc.x+6}" y="${rc.y+6+i*3}" width="${rc.w-12}" height="3" fill="${C.card}"/>`).join('')}${label(rc.x+rc.w/2,rc.y-4,'回收')}</g>`;
+  return s;
+}
+function furnSVG(n){
+  const f=S.furn[n],d=FURN_DEF[n];
+  if(d.round){let extra='';if(n==='rack'){const cols=['#8a8d93','#6f6a63','#b98a52','#7fb3b1','#3a3b40'];for(let i=0;i<S.rack.n;i++){const a=-2.2+i*1.5;extra+=`<ellipse cx="${Math.cos(a)*11}" cy="${Math.sin(a)*11}" rx="9" ry="6" transform="rotate(${a*57} ${Math.cos(a)*11} ${Math.sin(a)*11})" fill="${cols[i%5]}" stroke="${shade(cols[i%5],-.3)}" stroke-width="1.2"/>`}}return `<g class="fu" data-f="${n}" transform="translate(${f.x} ${f.y})">${FURN[n]({full:S.bin.n>=S.bin.cap})}${extra}</g>`}
+  return `<g class="fu" data-f="${n}" transform="translate(${f.x} ${f.y})">${FURN[n==='pc'?'desk':n]({w:d.w,h:d.h,pc:d.pc})}</g>`;
+}
+function itemSVG(it,cls=''){return `<g class="it" data-id="${it.id}" transform="translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${(it.r||0).toFixed(1)})"><circle r="19" fill="rgba(0,0,0,0)"/><g class="in ${cls}">${ART.item(it)}</g></g>`}
+let popId=null,hlZones=[];
+function render(){
+  if(!S)return;
+  let s=S.scene==='room'?roomBG():hallBG();
+  const draw=[];
+  if(S.scene==='room')for(const n of ['bed','desk','pc','rack','bin','lamp'])draw.push({z:n==='bed'||n==='desk'||n==='pc'?10:(n==='lamp'?12:11),svg:furnSVG(n)});
+  for(const it of S.items)if(it.sc===S.scene)draw.push({z:it.z,svg:itemSVG(it,it.id===popId?'pop':'')});
+  draw.sort((a,b)=>a.z-b.z);
+  s+=draw.map(d=>d.svg).join('');
+  if(S.scene==='room')s+=`<rect width="360" height="600" fill="url(#vig)" style="pointer-events:none"/>`;
+  s+=`<defs><pattern id="grain" width="96" height="96" patternUnits="userSpaceOnUse"><image href="data:image/png;base64,${GRAIN}" width="96" height="96"/></pattern></defs><rect width="360" height="600" fill="url(#grain)" style="pointer-events:none"/>`;
+  s+=`<g id="hl" style="pointer-events:none">${hlZones.map(([n,r])=>`<rect class="glow" x="${r.x-4}" y="${r.y-4}" width="${r.w+8}" height="${r.h+8}" rx="10" fill="rgba(255,236,190,.35)" stroke="#f0b545" stroke-width="2.5" stroke-dasharray="6 5"/>`).join('')}</g>`;
+  s+=tutRing();
+  s+=`<g id="fx" style="pointer-events:none"></g>`;
+  scene.innerHTML=s;popId=null;
+  hud();
+}
+function fx(x,y,kind='spark'){
+  const g=$('fx')||scene;const id='f'+Math.random().toString(36).slice(2,7);
+  let s='';for(let i=0;i<7;i++){const a=i/7*Math.PI*2,d=14+Math.random()*8;s+=`<circle cx="${x}" cy="${y}" r="2.6" fill="${kind==='spark'?'#f5c451':'#ffffff'}"><animate attributeName="cx" to="${x+Math.cos(a)*d}" dur=".45s" fill="freeze"/><animate attributeName="cy" to="${y+Math.sin(a)*d}" dur=".45s" fill="freeze"/><animate attributeName="r" to="0" dur=".45s" fill="freeze"/></circle>`}
+  g.insertAdjacentHTML('beforeend',`<g id="${id}">${s}</g>`);setTimeout(()=>document.getElementById(id)?.remove(),600);
+}
+
+// ---------- HUD ----------
+function hud(){
+  if(!S)return;
+  $('stFill').style.width=S.stam+'%';$('stBar').classList.toggle('low',S.stam<20);
+  $('tidyP').textContent='整潔 '+tidyPct()+'%';
+  if(S.mode==='daily'){const left=Math.max(0,Math.ceil((dailyEnd-now())/1000));$('moneyP').textContent=`$${S.money}・${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`}
+  else $('moneyP').textContent='$'+S.money;
+  const pend=S.orders.length;$('phBadge').hidden=!pend;$('phBadge').textContent=pend;
+  $('bScene').textContent=S.scene==='room'?'去走廊':'回房間';
+}
+let toastT=0;function toast(t,ms=1900){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
+function spend(n){if(S.stam>=n){S.stam=clamp(S.stam-n,0,100);return true}sfx.no();toast('好累…去床上躺一下吧');return false}
+function act(){S.stats.acts++;saveSoon()}
+
+// ---------- 教學（一課一件事，只開放那一件） ----------
+const TUT=[null,
+  {tip:'按住亮起來的衛生紙，拖進右邊的垃圾桶',ok:(k,it)=>k==='item'&&it&&it.tut},
+  {tip:'點一下床上的紅色 T 恤，用手指拖過去摺起來',ok:(k,it)=>k==='item'&&it&&it.k==='cloth'&&it.ck==='tee'&&it.sc==='room'},
+  {tip:'摺好了！按住它，拖進左邊的小衣櫃',ok:(k,it)=>k==='item'&&it&&it.k==='cloth'&&it.folded},
+  {tip:'點一下封著的紙箱，用鑰匙沿膠帶割開',ok:(k,it)=>k==='item'&&it&&it.k==='box'&&it.bk==='sealed'}
+];
+function tutTarget(){
+  if(!S||S.tut<1)return null;
+  if(S.tut===1)return S.items.find(i=>i.tut);
+  if(S.tut===2)return S.items.find(i=>i.k==='cloth'&&i.ck==='tee'&&!i.folded&&i.sc==='room');
+  if(S.tut===3)return S.items.find(i=>i.k==='cloth'&&i.folded);
+  if(S.tut===4)return S.items.find(i=>i.k==='box'&&i.bk==='sealed');
+}
+function tutRing(){
+  const t=tutTarget();if(!t||t.sc!==S.scene)return '';
+  const dest=S.tut===1?furnRect('bin'):S.tut===3?FIX.room.dresser:null;
+  const up=t.y<90; // 太靠上時箭頭放下面往上指
+  let s=`<defs><mask id="spot"><rect width="360" height="600" fill="#fff"/><circle cx="${t.x}" cy="${t.y}" r="32" fill="#000"/>${dest?`<rect x="${dest.x-8}" y="${dest.y-8}" width="${dest.w+16}" height="${dest.h+16}" rx="14" fill="#000"/>`:''}</mask></defs>`;
+  s+=`<rect width="360" height="600" fill="rgba(55,38,22,.42)" mask="url(#spot)" style="pointer-events:none"/>`;
+  s+=`<circle cx="${t.x}" cy="${t.y}" r="30" fill="none" stroke="#ffd36b" stroke-width="4" style="pointer-events:none"><animate attributeName="r" values="26;34;26" dur="1.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.45;1" dur="1.1s" repeatCount="indefinite"/></circle>`;
+  if(dest)s+=`<rect x="${dest.x-6}" y="${dest.y-6}" width="${dest.w+12}" height="${dest.h+12}" rx="12" fill="none" stroke="#ffd36b" stroke-width="3" stroke-dasharray="7 6" style="pointer-events:none"/>`;
+  const ay=up?t.y+52:t.y-52;
+  s+=`<g transform="translate(${t.x} ${ay}) rotate(${up?180:0})" style="pointer-events:none"><g><animateTransform attributeName="transform" type="translate" values="0 -6;0 4;0 -6" dur=".9s" repeatCount="indefinite"/><path d="M-8 -20h16v12h9l-17 18-17-18h9z" fill="#ffd36b" stroke="#c98a1f" stroke-width="2" stroke-linejoin="round"/></g></g>`;
+  if(dest){const dx=dest.x+dest.w/2,dy=dest.y+dest.h/2,path=`M${t.x} ${t.y} Q${(t.x+dx)/2} ${Math.max(t.y,dy)+60} ${dx} ${dy}`;
+    s+=`<path d="${path}" fill="none" stroke="#fff3cf" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" style="pointer-events:none"/>`;
+    s+=`<g style="pointer-events:none"><circle r="11" fill="rgba(255,255,255,.9)" stroke="#c98a1f" stroke-width="2"><animateMotion dur="1.8s" repeatCount="indefinite" path="${path}"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="1.8s" repeatCount="indefinite"/></circle></g>`}
+  else s+=`<circle cx="${t.x}" cy="${t.y}" r="10" fill="rgba(255,255,255,.85)" style="pointer-events:none"><animate attributeName="r" values="6;14;6" dur=".9s" repeatCount="indefinite"/><animate attributeName="opacity" values=".95;.2;.95" dur=".9s" repeatCount="indefinite"/></circle>`;
+  return s;
+}
+function tutShow(){const tip=$('tip');if(S&&S.tut>0&&TUT[S.tut]){tip.hidden=false;tip.textContent=TUT[S.tut].tip}else tip.hidden=true}
+function tutAllow(kind,it){if(!S||S.tut<1)return true;const ok=TUT[S.tut].ok(kind,it);if(!ok){toast('先做這一步就好');sfx.no()}return ok}
+function tutNext(step){if(S.tut===step){S.tut++;if(S.tut>4){S.tut=-1;try{localStorage.setItem('mms-tut','done')}catch(e){};setTimeout(()=>{$('tip').hidden=false;$('tip').textContent='剩下的隨你慢慢收。累了躺床上，缺工具用手機訂。';setTimeout(tutShow,5200)},400)}tutShow();render()}}
+
+// ---------- 放東西的規則 ----------
+const MISC_NAME={backpack:'背包',plush:'布偶',cap:'帽子',folder:'資料夾',book:'書',lego:'積木',puzzle:'拼圖',sunscreen:'防曬乳',cable:'電線',booklet:'說明書'};
+const HANG=['tee','hoodie','jacket','down'];
+function accept(it,z){
+  switch(z){
+    case 'bin':{if(it.k!=='trash')return{no:it.k==='trashbag'?'這包要拿去走廊大門外':'這個不是垃圾'};const u=it.tk==='wrap'&&!it.popped?2:1;if(!S.bin.bag)return{no:'垃圾桶沒套袋子，用手機訂垃圾袋'};if(S.bin.n+u>S.bin.cap)return{no:'垃圾桶滿了，點一下把袋子綁起來'};return{ok:1,cost:.4,run:()=>{S.bin.n+=u}}}
+    case 'recycle':if(it.k==='box'&&it.flat)return{ok:1,cost:1,run:()=>{S.recycled++}};if(it.k==='box')return{no:'要先拆開壓扁才能回收'};return{no:'回收只收壓扁的紙箱'};
+    case 'door':if(it.k==='trashbag')return{ok:1,cost:5,run:()=>{S.out++},msg:'垃圾拿出去了'};return{no:'大門外只放垃圾袋'};
+    case 'sink':if(it.k==='dish')return{ok:1,wash:1};return{no:'流理台是洗碗盤的'};
+    case 'towelbar':if(it.k==='cloth'&&it.ck==='towel')return{ok:1,cost:.4,run:()=>{S.towel++}};return{no:'毛巾架只掛毛巾'};
+    case 'closet':if(it.k==='cloth'&&it.folded)return{no:'摺好的放小衣櫃'};if(it.k==='cloth'&&HANG.includes(it.ck)){if(S.closet.n>=S.closet.hang)return{no:'衣架不夠了，可以用手機訂'};return{ok:1,cost:.6,run:()=>{S.closet.n++},msg:'掛進衣櫥了'}}if(it.k==='cloth')return{no:'這件摺好放小衣櫃比較好'};return{no:'衣櫥是掛衣服的'};
+    case 'dresser':if(it.k==='cloth'){if(!it.folded&&it.ck!=='sock')return{no:'先點一下摺好再放'};const sp=it.folded?it.folded.space:1;if(S.dresser.used+sp>S.dresser.cap)return{no:`小衣櫃放不下了（還剩 ${S.dresser.cap-S.dresser.used} 格）`};return{ok:1,cost:.5,run:()=>{S.dresser.used+=sp},msg:`收進小衣櫃，佔 ${sp} 格（${S.dresser.used+sp}/${S.dresser.cap}）`}}return{no:'小衣櫃放衣服'};
+    case 'rack':if((it.k==='cloth'&&['jacket','hoodie','down'].includes(it.ck)&&!it.folded)||(it.k==='misc'&&['cap','backpack'].includes(it.mk))){if(S.rack.n>=S.rack.cap)return{no:'衣帽架掛滿了'};return{ok:1,cost:.5,run:()=>{S.rack.n++}}}return{no:'衣帽架掛外套、帽子、背包'};
+    case 'shelf':if(it.k==='misc'){if(S.shelf.n>=S.shelf.cap)return{no:'書架滿了'};return{ok:1,cost:it.mk==='backpack'?1:.4,run:()=>{S.shelf.n++},msg:'放上書架'}}return{no:'書架放書和小東西'};
+    case 'toolbox':if(it.k==='tool')return{ok:1,cost:.2,run:()=>{S.tools[it.tool]='box'},msg:TOOL_NAME[it.tool]+'收好了，下次就找得到'};return{no:'工具盒只放工具'};
+    case 'hall':case 'room':return{ok:1,move:1};
+  }
+  return{no:''};
+}
+function hintFor(it){
+  switch(it.k){
+    case 'dish':return '拿去走廊的流理台洗';case 'trash':return it.tk==='wrap'&&!it.popped?'丟垃圾桶，或點兩下先捏泡泡':'丟進垃圾桶';
+    case 'trashbag':return '拿去走廊，從大門拿出去';case 'tool':return '收回小衣櫃上的紅色工具盒，不然會弄丟';
+    case 'misc':return (MISC_NAME[it.mk]||'')+(['cap','backpack'].includes(it.mk)?'：放書架或衣帽架':'：放書架');
+    case 'box':return it.flat?'壓扁了，帶去走廊回收':'點一下拆開';
+    case 'cloth':return it.folded?'放進小衣櫃':(HANG.includes(it.ck)?'點一下摺，或直接掛進衣櫥':'點一下摺起來');
+  }
+  return '';
+}
+
+// ---------- 拖曳 ----------
+let drag=null;
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
+const getIt=id=>S.items.find(i=>i.id===+id);
+scene.addEventListener('pointerdown',e=>{
+  if(!S||drag)return;au();
+  const t=e.target.closest('[data-id],[data-f],[data-z]');if(!t)return;
+  const p=svgPt(scene,e);
+  drag={el:t,p0:p,moved:false,pid:e.pointerId,t0:now()};
+  if(t.dataset.id){const it=getIt(t.dataset.id);if(!it){drag=null;return}drag.kind='item';drag.it=it;drag.off={x:it.x-p.x,y:it.y-p.y}}
+  else if(t.dataset.f){drag.kind='furn';drag.f=t.dataset.f;const f=S.furn[drag.f];drag.f0={x:f.x,y:f.y}}
+  else{drag.kind='zone';drag.z=t.dataset.z}
+  scene.setPointerCapture(e.pointerId);
+});
+scene.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  const p=svgPt(scene,e),dx=p.x-drag.p0.x,dy=p.y-drag.p0.y;
+  if(!drag.moved&&Math.hypot(dx,dy)>6){
+    if(drag.kind==='item'){if(!tutAllow('item',drag.it)){drag=null;return}if(S.tut===2||S.tut===4){toast('點一下就好');drag=null;render();return}drag.moved=true;sfx.pick();drag.el.classList.add('lift');drag.el.parentNode.appendChild(drag.el);
+      hlZones=zoneList().filter(([n])=>{const a=accept(drag.it,n);return a.ok&&!a.move});const hl=$('hl');if(hl)hl.innerHTML=hlZones.map(([n,r])=>`<rect class="glow" x="${r.x-4}" y="${r.y-4}" width="${r.w+8}" height="${r.h+8}" rx="10" fill="rgba(255,236,190,.35)" stroke="#f0b545" stroke-width="2.5" stroke-dasharray="6 5"/>`).join('');hlZones=[]}
+    else if(drag.kind==='furn'){if(S.tut>0){toast('先做這一步就好');drag=null;return}drag.moved=true;sfx.pick();
+      const r=furnRect(drag.f);drag.carry=S.items.filter(i=>i.sc==='room'&&i.z>=20&&inR(r,i.x,i.y)).map(i=>({it:i,x:i.x,y:i.y,el:scene.querySelector(`[data-id="${i.id}"]`)}))}
+    else return;
+  }
+  if(!drag.moved)return;
+  if(drag.kind==='item'){const x=p.x+drag.off.x,y=p.y+drag.off.y-10;drag.el.setAttribute('transform',`translate(${x} ${y}) rotate(${drag.it.r||0}) scale(1.08)`)}
+  else if(drag.kind==='furn'){drag.el.setAttribute('transform',`translate(${drag.f0.x+dx} ${drag.f0.y+dy})`);for(const c of drag.carry)c.el?.setAttribute('transform',`translate(${c.x+dx} ${c.y+dy}) rotate(${c.it.r||0})`)}
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.pid)return;
+  const d=drag;drag=null;const p=svgPt(scene,e);
+  if(!d.moved){tap(d);return}
+  if(d.kind==='item')dropItem(d.it,p.x+d.off.x,p.y+d.off.y-10,p.x,p.y);
+  else if(d.kind==='furn')dropFurn(d,p.x-d.p0.x,p.y-d.p0.y);
+}
+scene.addEventListener('pointerup',endDrag);scene.addEventListener('pointercancel',e=>{if(drag){drag=null;render()}});
+
+function placeLoose(it,x,y){
+  it.x=clamp(x,22,338);it.y=clamp(y,22,578);
+  it.z=surfaceAt(it.x,it.y)?20+(S.zc++)*1e-5:5+(S.zc++)*1e-5;
+}
+function dropItem(it,x,y,fx0,fy0){
+  const z=zoneAt(fx0,fy0);
+  if(z){const a=accept(it,z);
+    if(a.ok){
+      if(a.move&&S.tut>0){placeLoose(it,x,y);toast('先做這一步就好');render();return}
+      if(a.move){const to=z==='hall'?'hall':'room';it.sc=to;it.x=to==='hall'?280+Math.random()*40-20:290+Math.random()*30-15;it.y=to==='hall'?78+Math.random()*20:520+Math.random()*20;it.z=5+(S.zc++)*1e-5;popId=it.id;sfx.drop();toast(to==='hall'?'拿到走廊了':'拿回房間了');revealUnder(it);render();saveSoon();return}
+      if(a.wash){openWash(it);return}
+      if(!spend(a.cost||0)){placeLoose(it,x,y);render();return}
+      a.run&&a.run();removeItem(it);sfx.place();act();
+      const r=zoneList().find(q=>q[0]===z)[1];render();fx(r.x+r.w/2,r.y+r.h/2);if(a.msg)toast(a.msg);
+      if(S.tut===1&&z==='bin')tutNext(1);
+      if(S.tut===3&&z==='dresser')tutNext(3);
+      return;
+    }
+    if(a.no){toast(a.no);sfx.no()}
+  }
+  placeLoose(it,x,y);sfx.drop();revealUnder(it);popId=it.id;render();saveSoon();
+}
+function removeItem(it){S.items=S.items.filter(i=>i!==it);revealUnder(it)}
+// 被蓋住的工具：把上面的東西移開就找到
+function revealUnder(mov){
+  for(const t of S.items)if(t.k==='tool'&&t.cover===mov.id){t.cover=null;S.tools[t.tool]='out';t.outT=now();t.z=mov.z+1e-6;setTimeout(()=>{sfx.sparkle();toast('找到'+TOOL_NAME[t.tool]+'了！');render();fx(t.x,t.y)},150)}
+}
+function dropFurn(d,dx,dy){
+  const n=d.f,def=FURN_DEF[n],f=S.furn[n],r=furnRect(n);
+  let nx=d.f0.x+dx,ny=d.f0.y+dy;
+  if(def.round){nx=clamp(nx,12+def.r,348-def.r);ny=clamp(ny,12+def.r,588-def.r)}else{nx=clamp(nx,12,348-def.w);ny=clamp(ny,12,588-def.h)}
+  const mdx=nx-d.f0.x,mdy=ny-d.f0.y;
+  if(Math.hypot(mdx,mdy)<4){render();return}
+  if(!spend(def.cost)){render();return}
+  f.x=nx;f.y=ny;for(const c of d.carry){c.it.x=c.x+mdx;c.it.y=c.y+mdy}
+  if(def.cost>=8){sfx.thud();toast(`搬${def.name}好累（體力 -${def.cost}）`)}else sfx.drop();
+  act();render();
+}
+
+// ---------- 點一下 ----------
+function tap(d){
+  if(d.kind==='item'){const it=d.it;if(!tutAllow('item',it))return;
+    if(it.k==='cloth'&&!it.folded&&it.ck!=='sock'){openFold(it);return}
+    if(it.k==='box'&&!it.flat){openCut(it);return}
+    if(it.k==='trash'&&it.tk==='wrap'&&!it.popped){openPop(it);return}
+    toast(S.tut===1||S.tut===3?'按住不放，拖過去':hintFor(it));sfx.pick();return}
+  if(S.tut>0){toast('先做這一步就好');return}
+  if(d.kind==='furn'){
+    if(d.f==='bed'){const r=furnRect('bed');const on=S.items.filter(i=>i.sc==='room'&&i.z>=20&&inR(r,i.x,i.y)&&i.k==='cloth');if(on.length){toast('床上都是衣服，躺不下');sfx.no();return}nap();return}
+    if(d.f==='bin'){tieBin();return}
+    toast(`${FURN_DEF[d.f].name}：按住拖曳可以搬（體力 -${FURN_DEF[d.f].cost}）`);return}
+  const z=d.z;
+  if(z==='hall'||z==='room'){goScene(z==='hall'?'hall':'room');return}
+  if(z==='toilet'){openToilet();return}
+  const info={dresser:`小衣櫃 ${S.dresser.used}/${S.dresser.cap} 格，放摺好的衣服`,closet:`衣櫥掛了 ${S.closet.n}/${S.closet.hang} 件（衣架數）`,shelf:`書架 ${S.shelf.n}/${S.shelf.cap}`,toolbox:'工具盒：用完的工具收這裡',sink:'把碗盤拖到這裡洗',recycle:`回收了 ${S.recycled} 個紙箱`,door:'垃圾袋拖到這裡拿出去',towelbar:'毛巾掛這裡'};
+  toast(info[z]||'');
+}
+function goScene(sc){S.scene=sc;sfx.drop();render();saveSoon()}
+function tieBin(){
+  if(S.bin.n===0){toast(S.bin.bag?'垃圾桶還是空的':'沒有垃圾袋了，用手機訂');return}
+  if(!spend(1))return;
+  const b=S.furn.bin;const bag={id:S.nid++,k:'trashbag',x:clamp(b.x-30,22,338),y:clamp(b.y+26,22,578),r:0,sc:'room',z:5+(S.zc++)*1e-5};
+  S.items.push(bag);popId=bag.id;S.bin.n=0;
+  if(S.bin.spare>0){S.bin.spare--;S.bin.bag=true;toast('綁好了，換上新袋子')}else{S.bin.bag=false;toast('綁好了。垃圾袋用完了，可以用手機訂')}
+  sfx.fold();act();render();
+}
+
+// ---------- 小遊戲面板 ----------
+const ovl=$('ovl');
+function panel(o){
+  ovl.hidden=false;
+  ovl.innerHTML=`<h2>${o.title}${o.sub?` <small>${o.sub}</small>`:''}</h2>${o.top||''}<div class="hint" id="pHint">${o.hint||''}</div><svg class="mg" id="mg" viewBox="0 0 320 360" preserveAspectRatio="xMidYMid meet"></svg><div class="acts" id="pActs"></div>`;
+  const svg=$('mg');let down=false;
+  svg.addEventListener('pointerdown',e=>{down=true;svg.setPointerCapture(e.pointerId);o.down&&o.down(svgPt(svg,e))});
+  svg.addEventListener('pointermove',e=>{if(down)o.move&&o.move(svgPt(svg,e))});
+  const up=e=>{if(!down)return;down=false;o.up&&o.up(svgPt(svg,e))};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  setActs(o.acts||[]);window.__lastPanel=o;
+  return svg;
+}
+function setActs(acts){const a=$('pActs');if(!a)return;a.innerHTML='';for(const x of acts){const b=document.createElement('button');b.textContent=x.t;if(x.pri)b.className='pri';if(x.dis)b.disabled=true;b.onclick=x.fn;a.appendChild(b)}}
+function closePanel(){ovl.hidden=true;ovl.innerHTML='';render()}
+const hint=t=>{const h=$('pHint');if(h)h.textContent=t};
+
+// --- 摺衣服 ---
+function openFold(it){
+  const K=CLOTH_KIND[it.ck];let cells=clothCells(it.ck),gen=0,rolled=false,anim=null;
+  const cols=Math.max(...K.mask.map(r=>r.length)),rows=K.mask.length;
+  const cs=Math.min(26,Math.floor(270/Math.max(cols,rows)));
+  let ox,oy;const center=()=>{const st=bbox();ox=160-(st.x0+st.x1+1)/2*cs;oy=175-(st.y0+st.y1+1)/2*cs};
+  const bbox=()=>{const xs=cells.map(c=>c.x),ys=cells.map(c=>c.y);return{x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}};
+  center();
+  const texHint={soft:'手指從衣服一邊拖向另一邊，就會沿中間對折',stiff:'布料比較硬，要拖遠一點才摺得動',puffy:'很蓬，拖到位後手指停住一下再放，不然會彈回來'};
+  let st0=null,pv=null,lastMv=0,pvKey='',lastQ=null;
+  const g=(p)=>({x:(p.x-ox)/cs,y:(p.y-oy)/cs});
+  function stats(){return clothStats(cells)}
+  function draw(extra=''){
+    let body;
+    if(rolled){body=`<g transform="translate(160 175)"><rect x="-60" y="-26" width="120" height="52" rx="26" fill="${it.col}" stroke="${shade(it.col,-.3)}" stroke-width="2"/><path d="M-30 -26v52M0 -26v52M30 -26v52" stroke="${shade(it.col,-.3)}" opacity=".4"/><circle cx="46" cy="0" r="18" fill="${shade(it.col,.15)}" stroke="${shade(it.col,-.3)}" stroke-width="2"/><path d="M46 0m-10 0a10 10 0 1 0 10 -10" fill="none" stroke="${shade(it.col,-.3)}" stroke-width="1.5"/></g>`}
+    else if(pv){const stay=cells.filter(c=>!isFlap(c,pv)),flap=cells.filter(c=>isFlap(c,pv)).map(c=>{const n={...c};if(pv.dir==='v')n.x=2*pv.B-1-c.x;else n.y=2*pv.B-1-c.y;n.z=999;n.back=!c.back;n.g=-1;return n});
+      body=clothSVG(stay.length?stay:cells,it.col,cs,{ox,oy,tex:K.tex})+`<g opacity=".85">${clothSVG(flap,it.col,cs,{ox,oy,tex:K.tex,fid:'p'})}</g>`+lineSVG(pv)}
+    else if(anim)body=anim;
+    else body=clothSVG(cells,it.col,cs,{ox,oy,tex:K.tex});
+    const st=stats(),sp=clothSpace(st,rolled);
+    $('mg').innerHTML=`<rect x="10" y="10" width="300" height="340" rx="18" fill="#f3ebdd"/><rect x="18" y="18" width="284" height="324" rx="14" fill="none" stroke="#e6d9c4" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>${body}${extra}<text x="160" y="342" text-anchor="middle" font-size="13" fill="#9a8a78">${rolled?'捲好了，放小衣櫃只佔 1 格':`放小衣櫃要佔 ${sp} 格${Math.min(st.w,st.h)<=3&&st.stack>=4?'（可以直立收）':''}`}</text>`;
+  }
+  function lineSVG(L){if(L.dir==='v'){const x=ox+L.B*cs;return `<path d="M${x} 20V330" stroke="#e98a5c" stroke-width="2" stroke-dasharray="6 6"/>`}const y=oy+L.B*cs;return `<path d="M20 ${y}H300" stroke="#e98a5c" stroke-width="2" stroke-dasharray="6 6"/>`}
+  function flipAnim(L,dur,back,done){
+    const t0=performance.now();const flap=cells.filter(c=>isFlap(c,L)),stay=cells.filter(c=>!isFlap(c,L));
+    const step=()=>{let t=clamp((performance.now()-t0)/dur,0,1);let k=back?Math.sin(t*Math.PI)*.62:(1-Math.cos(t*Math.PI))/2;
+      const cosv=Math.cos(Math.PI*k);
+      const fl=flap.map(c=>{const n={...c};if(L.dir==='v'){n.x=L.B+(c.x+.5-L.B)*cosv-.5}else{n.y=L.B+(c.y+.5-L.B)*cosv-.5}n.back=cosv<0?!c.back:c.back;n.z=999;n.g=-2;return n});
+      // 翻轉時寬度變窄
+      const sc=Math.max(.06,Math.abs(cosv));
+      let fs='';const d=shade(it.col,-.3),inside=shade(it.col,-.12);
+      for(const c of fl){const w=pv0.dir==='v'?cs*sc:cs,h=pv0.dir==='v'?cs:cs*sc;const cx=ox+(c.x+.5)*cs,cy=oy+(c.y+.5)*cs;fs+=`<rect x="${cx-w/2-.3}" y="${cy-h/2-.3}" width="${w+.6}" height="${h+.6}" fill="${c.back?inside:it.col}"/>`}
+      anim=clothSVG(stay.length?stay:cells,it.col,cs,{ox,oy,tex:K.tex})+`<g filter="url(#cf0)">${fs}</g>`;draw();
+      if(t<1)requestAnimationFrame(step);else{anim=null;done()}};
+    const pv0=L;requestAnimationFrame(step);
+  }
+  const svg=panel({title:`摺${K.name}`,sub:`質地：${K.texName}`,hint:texHint[K.tex],
+    down(p){if(anim||rolled)return;const q=g(p);if(!cells.some(c=>Math.abs(c.x+.5-q.x)<1.6&&Math.abs(c.y+.5-q.y)<1.6))return;st0=q;lastMv=now();lastQ=q;pvKey=''},
+    move(p){if(!st0)return;const q=g(p);const L=foldLine(st0.x,st0.y,q.x,q.y,K.tex);const np=L&&validFold(cells,L)?L:null;
+      const key=np?np.dir+np.B+np.flapLow:'';if(key!==pvKey||!lastQ||Math.hypot(q.x-lastQ.x,q.y-lastQ.y)>.35){lastMv=now();lastQ=q}pvKey=key;pv=np;
+      draw(pv&&K.tex==='puffy'?holdRing(p):'');if(K.tex==='puffy'&&pv)ringFollow(p)},
+    up(){if(!st0)return;st0=null;stopRing();const L=pv;pv=null;if(!L){draw();return}
+      const cost=K.tex==='soft'?.8:1.6;
+      if(K.tex==='puffy'&&now()-lastMv<380){sfx.boing();hint('彈回來了！拖到位後手指停住一下');flipAnim(L,420,true,()=>draw());return}
+      if(!spend(cost)){draw();return}
+      sfx.fold();flipAnim(L,K.tex==='stiff'?330:240,false,()=>{gen++;applyFold(cells,L,gen);center();draw();refresh()})},
+    acts:[]});
+  let ringT=null,ringP=null;
+  function holdRing(p){const held=clamp((now()-lastMv)/380,0,1);return `<circle cx="${p.x}" cy="${p.y-34}" r="12" fill="rgba(255,255,255,.8)" stroke="#e6d9c4" stroke-width="3"/><circle cx="${p.x}" cy="${p.y-34}" r="12" fill="none" stroke="${held>=1?'#7bb0a6':'#f0b545'}" stroke-width="3" stroke-dasharray="${75.4*held} 80" transform="rotate(-90 ${p.x} ${p.y-34})"/>`}
+  function ringFollow(p){ringP=p;if(!ringT)ringT=setInterval(()=>{if(pv&&ringP)draw(holdRing(ringP))},60)}
+  function stopRing(){clearInterval(ringT);ringT=null;ringP=null}
+  function refresh(){const st=stats();setActs([
+    {t:'還原',fn:()=>{cells=clothCells(it.ck);gen=0;rolled=false;center();draw();refresh()},dis:gen===0&&!rolled},
+    {t:'捲起來',fn:()=>{if(!spend(1))return;rolled=true;sfx.fold();draw();refresh()},dis:rolled||!(st.w<=5&&gen>=1)},
+    {t:'摺好了',pri:1,fn:finish,dis:gen===0&&!rolled},
+    {t:'先不摺',fn:closePanel}
+  ]);if(gen>=1&&!rolled&&st.w<=5)hint(texHint[K.tex]+'。也可以捲起來');}
+  function finish(){const st=stats(),sp=clothSpace(st,rolled);it.folded={w:rolled?5:st.w,h:rolled?2:st.h,space:sp,style:rolled?'roll':(sp===1&&!rolled?'up':'flat')};it.r=0;popId=it.id;act();sfx.place();closePanel();toast(`摺好了，放小衣櫃佔 ${sp} 格`);if(S.tut===2)tutNext(2)}
+  draw();refresh();
+}
+
+// --- 拆紙箱 ---
+function toolState(t){if(t==='key')return 'pocket';return S.tools[t]}
+function openCut(it){
+  const avail=t=>t==='key'||['box','out'].includes(S.tools[t]);
+  let tool=['cutter','scissors','key'].find(avail);
+  let prog=it.cut||0,opened=prog>=1,stomps=0,lastY=null;
+  const tapeLen=190,X=160,Y0=88;
+  const chips=()=>`<div class="row" id="tchips">${['key','scissors','cutter'].map(t=>{const s=toolState(t);const lab=s==='pocket'?'口袋':s==='box'?'工具盒':s==='out'?'地上':s==='lost'?'不見了':'沒有';return `<button class="chip" data-t="${t}" ${avail(t)?'':'disabled'} style="${t===tool?'border-color:#e98a5c;background:#fff1e8':''}">${TOOL_NAME[t]}・${lab}</button>`}).join('')}</div>`;
+  function draw(){
+    const w=230,h=200,x=X-w/2,y=Y0-10;let s=`<rect x="10" y="10" width="300" height="340" rx="18" fill="#f3ebdd"/>`;
+    if(it.flat){s+=`<g transform="translate(160 185)">${rr(-130,-50,260,100,4,C.card,C.cardD)}</g>`}
+    else if(opened){
+      const sq=1-stomps*.22;
+      s+=`<g transform="translate(160 185) scale(1 ${sq})">${shR(-w/2,-h/2,w,h,4)}${rr(-w/2,-h/2,w,h,4,shade(C.card,-.12),C.cardD,2)}${rr(-w/2+12,-h/2+12,w-24,h-24,3,shade(C.card,-.35),C.cardD)}`+
+        `<path d="M${-w/2} ${-h/2}l-34 30v${h-60}l34 30M${w/2} ${-h/2}l34 30v${h-60}l-34 30" fill="${C.card}" stroke="${C.cardD}" stroke-width="2" stroke-linejoin="round"/>`+
+        ((it.inside||[]).length&&stomps===0?(it.inside.map((c,i)=>`<g transform="translate(${-40+i*70} 0) scale(1.6)">${ART.item({...c,x:0,y:0,r:0})}</g>`).join('')):'')+`</g>`;
+    } else {
+      const cut=prog*tapeLen;
+      s+=`<g>${shR(x,y,w,h,4)}${rr(x,y,w,h,4,it.bk==='pkg'?'#d9b07c':C.card,C.cardD,2)}<path d="M${x} ${y+h/2}h${w}" stroke="${C.cardD}" stroke-width="1.5"/>`+
+        `<rect x="${X-13}" y="${y}" width="26" height="${h}" fill="${C.tape}" stroke="${C.tapeD}"/>`+
+        (cut>0?`<path d="M${X} ${y}V${y+cut*(h/tapeLen)}" stroke="#7a5a35" stroke-width="2.5"/><path d="M${X-3} ${y}V${y+cut*(h/tapeLen)}M${X+3} ${y}V${y+cut*(h/tapeLen)}" stroke="#fff6de" stroke-width="1.5"/>`:'')+
+        `<g opacity=".5"><path d="M${X} ${y+cut*(h/tapeLen)+14}v20" stroke="#e98a5c" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/><path d="M${X-7} ${y+cut*(h/tapeLen)+30}l7 8 7-8" fill="none" stroke="#e98a5c" stroke-width="3" stroke-linecap="round"/></g></g>`;
+    }
+    s+=`<text x="160" y="342" text-anchor="middle" font-size="13" fill="#9a8a78">${opened?(stomps<2?'點紙箱踩扁它':'好了'):`割開 ${Math.round(prog*100)}%`}</text>`;
+    $('mg').innerHTML=s;
+  }
+  panel({title:it.bk==='pkg'?'拆包裹':'拆紙箱',top:chips(),hint:'',
+    down(p){lastY=p.y;if(opened&&stomps<2){stomps++;sfx.thud();if(!spend(1)){stomps--;return}draw();if(stomps>=2)setTimeout(finishBox,280);}},
+    move(p){if(opened||lastY==null)return;if(Math.abs(p.x-X)>44){lastY=p.y;return}const dy=Math.abs(p.y-lastY);lastY=p.y;if(dy<.5)return;
+      const add=dy/tapeLen*TOOL_MULT[tool];const c=add*TOOL_COST[tool];if(S.stam<c){toast('好累…去床上躺一下吧');return}S.stam-=c;
+      prog=Math.min(1,prog+add);it.cut=prog;sfx.rip();if(prog>=1){opened=true;noise(.25,.16,1200,1);hint('開了！點紙箱兩下把它踩扁');setTimeout(()=>{(it.inside||[]).length&&sfx.sparkle()},150)}draw();hud()},
+    up(){lastY=null},
+    acts:[{t:'先放著',fn:()=>{closePanel()}}]});
+  function setHint(){hint(tool==='key'?'用鑰匙沿著膠帶上下刮，比較慢（工具可以用手機訂）':tool==='scissors'?'用剪刀沿著膠帶往下劃':'美工刀一劃就開')}
+  $('tchips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;tool=b.dataset.t;$('tchips').outerHTML=chips();bindChips();setHint()});
+  function bindChips(){$('tchips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;tool=b.dataset.t;$('tchips').outerHTML=chips();bindChips();setHint()})}
+  if(S.tut===4&&tool!=='key'){tool='key'}
+  setHint();if(opened)hint('點紙箱兩下把它踩扁');draw();
+  function finishBox(){
+    const pos={x:it.x,y:it.y};
+    // 東西跑出來
+    const out=it.inside||[];it.inside=[];
+    out.forEach((c,i)=>{const a=-Math.PI/2+i*1.9;const n={...c,id:S.nid++,x:clamp(pos.x+Math.cos(a)*44,24,336),y:clamp(pos.y+Math.sin(a)*40,24,576),r:Math.random()*30-15,sc:it.sc,z:5+(S.zc++)*1e-5};
+      if(n.k==='tool'){S.tools[n.tool]='out';n.outT=now()}
+      if(n.k==='supply'){applySupply(n.sup);return}
+      S.items.push(n)});
+    // 用過的工具放在旁邊
+    if(tool!=='key'){let t=S.items.find(i=>i.k==='tool'&&i.tool===tool);if(!t){t={id:S.nid++,k:'tool',tool,sc:it.sc};S.items.push(t)}t.sc=it.sc;t.x=clamp(pos.x+30,24,336);t.y=clamp(pos.y+26,24,576);t.r=Math.random()*40-20;t.z=5+(S.zc++)*1e-5;S.tools[tool]='out';t.outT=now();t.cover=null}
+    it.flat=true;it.w=Math.round(it.w*1.3);it.h=Math.round(it.h*.75);it.r=Math.random()*16-8;popId=it.id;act();
+    closePanel();
+    if(out.some(c=>c.k==='tool'))toast('箱子裡有'+out.filter(c=>c.k==='tool').map(c=>TOOL_NAME[c.tool]).join('、')+'！');
+    else if(tool!=='key')toast(TOOL_NAME[tool]+'用完放旁邊了，記得收回工具盒');
+    else toast(it.bk==='pkg'?'拆好了':'壓扁了，之後帶去走廊回收');
+    if(S.tut===4)tutNext(4);
+  }
+}
+
+// --- 洗碗 ---
+function openWash(it){
+  if(!spend(.5)){placeLoose(it,60,250);render();return}
+  const R=mulberry(it.id*977+7);const blobs=Array.from({length:5+Math.floor(R()*3)},()=>{const a=R()*Math.PI*2,d=R()*62;return{x:160+Math.cos(a)*d,y:180+Math.sin(a)*d,r:12+R()*12,hp:1}});
+  const mult=(S.sup.sponge?1:.45)*(S.sup.soap?1.5:1);let foam=[],lp=null;
+  function draw(){let s=`<rect x="10" y="10" width="300" height="340" rx="18" fill="#dfe8ea"/><circle cx="160" cy="180" r="118" fill="#cfdadd"/>`;
+    s+=`<circle cx="160" cy="184" r="96" fill="rgba(60,80,90,.12)"/><circle cx="160" cy="180" r="96" fill="#fffdf9" stroke="#cfc4b3" stroke-width="2.5"/><circle cx="160" cy="180" r="70" fill="none" stroke="#efe6d6" stroke-width="2"/>`;
+    if(it.dk==='mug')s+=`<circle cx="160" cy="180" r="74" fill="#5f9fbf" opacity=".35"/>`;
+    for(const b of blobs)if(b.hp>0)s+=`<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="#c8894c" opacity="${.15+.7*b.hp}"/>`;
+    for(const f of foam)s+=`<circle cx="${f.x}" cy="${f.y}" r="${f.r}" fill="rgba(255,255,255,.85)" stroke="#d6e6ea"/>`;
+    const left=blobs.filter(b=>b.hp>0).length;s+=`<text x="160" y="342" text-anchor="middle" font-size="13" fill="#7f8f92">${left?`還有 ${left} 塊髒污`:'洗好了！'}</text>`;
+    $('mg').innerHTML=s}
+  panel({title:'洗碗',sub:S.sup.sponge?(S.sup.soap?'海綿＋洗碗精':'海綿'):'沒有海綿，用手搓',hint:'手指在髒的地方來回搓',
+    down(p){lp=p},
+    move(p){if(!lp)return;const d=Math.hypot(p.x-lp.x,p.y-lp.y);lp=p;if(d<1)return;const c=d/260*(S.sup.sponge?1:1.6);if(S.stam<c){toast('好累…去床上躺一下吧');return}S.stam-=c;sfx.scrub();
+      for(const b of blobs)if(b.hp>0&&Math.hypot(b.x-p.x,b.y-p.y)<b.r+16){b.hp=Math.max(0,b.hp-d*mult/150)}
+      if(S.sup.soap&&Math.random()<.5){foam.push({x:p.x+Math.random()*16-8,y:p.y+Math.random()*16-8,r:3+Math.random()*5});if(foam.length>40)foam.shift()}
+      draw();hud();if(blobs.every(b=>b.hp<=0)&&!it._done){it._done=1;sfx.sparkle();setTimeout(()=>{removeItem(it);S.dishes++;act();closePanel();toast('洗好了，放在瀝水架');fx(47,215)},450)}},
+    up(){lp=null},
+    acts:[{t:'先不洗',fn:()=>{placeLoose(it,60,300);closePanel()}}]});
+  draw();
+}
+// --- 刷馬桶 ---
+function openToilet(){
+  if(!S.toilet.some(t=>t.hp>0)){toast('馬桶很乾淨');return}
+  const mult=S.sup.brush?1:.3;let lp=null;
+  function draw(){let s=`<rect x="10" y="10" width="300" height="340" rx="18" fill="#e6eff0"/><rect x="90" y="16" width="140" height="56" rx="10" fill="#fff" stroke="#c7d0d2" stroke-width="2"/><ellipse cx="160" cy="200" rx="110" ry="130" fill="#fff" stroke="#c7d0d2" stroke-width="2.5"/><ellipse cx="160" cy="210" rx="76" ry="96" fill="#cfe7ee" stroke="#a9c6cf" stroke-width="2"/>`;
+    for(const t of S.toilet)if(t.hp>0)s+=`<circle cx="${160+t.x*2}" cy="${210+t.y*2}" r="${t.r*1.4}" fill="#a98348" opacity="${.12+.6*t.hp}"/>`;
+    const left=S.toilet.filter(t=>t.hp>0).length;s+=`<text x="160" y="345" text-anchor="middle" font-size="13" fill="#7f8f92">${left?`還有 ${left} 塊`:'亮晶晶！'}</text>`;$('mg').innerHTML=s}
+  panel({title:'刷馬桶',sub:S.sup.brush?'用馬桶刷':'沒有刷子，用衛生紙擦',hint:S.sup.brush?'來回刷髒的地方':'沒有馬桶刷很慢又累，可以用手機訂',
+    down(p){lp=p},
+    move(p){if(!lp)return;const d=Math.hypot(p.x-lp.x,p.y-lp.y);lp=p;if(d<1)return;const c=d/420*(S.sup.brush?1:1.8);if(S.stam<c){toast('好累…去床上躺一下吧');return}S.stam-=c;sfx.scrub();
+      for(const t of S.toilet)if(t.hp>0&&Math.hypot(160+t.x*2-p.x,210+t.y*2-p.y)<t.r*1.4+14)t.hp=Math.max(0,t.hp-d*mult/170);
+      draw();hud();if(S.toilet.every(t=>t.hp<=0)&&!openToilet._d){openToilet._d=1;sfx.sparkle();act();setTimeout(()=>{openToilet._d=0;closePanel();toast('馬桶刷乾淨了');fx(300,323)},450)}},
+    up(){lp=null},acts:[{t:'先這樣',fn:()=>{saveSoon();closePanel()}}]});
+  draw();
+}
+// --- 捏氣泡紙 ---
+function openPop(it){
+  const B=[];for(let y=0;y<6;y++)for(let x=0;x<5;x++)B.push({x:60+x*50+(y%2)*0,y:58+y*46,p:false});
+  function draw(){let s=`<rect x="10" y="10" width="300" height="340" rx="18" fill="#eef2f3"/><rect x="34" y="32" width="252" height="290" rx="14" fill="rgba(226,238,243,.9)" stroke="#b5c6ce" stroke-width="2"/>`;
+    for(const b of B)s+=b.p?`<circle cx="${b.x}" cy="${b.y}" r="16" fill="none" stroke="#c6d2d8" stroke-width="1.5" stroke-dasharray="3 3"/>`:`<circle cx="${b.x}" cy="${b.y}" r="17" fill="rgba(255,255,255,.95)" stroke="#bccbd2" stroke-width="1.5"/><circle cx="${b.x-5}" cy="${b.y-6}" r="4" fill="#fff"/>`;
+    s+=`<text x="160" y="345" text-anchor="middle" font-size="13" fill="#7f8f92">捏一個回一點點體力</text>`;$('mg').innerHTML=s}
+  panel({title:'捏泡泡',hint:'點泡泡把它捏破，捏完比較好丟',
+    down(p){for(const b of B)if(!b.p&&Math.hypot(b.x-p.x,b.y-p.y)<22){b.p=true;sfx.pop();S.stam=Math.min(100,S.stam+.6);hud();draw();if(B.every(q=>q.p)){it.popped=true;act();setTimeout(()=>{closePanel();toast('全部捏完了，好療癒')},300)}break}},
+    acts:[{t:'好了',pri:1,fn:()=>{if(B.filter(b=>b.p).length>=15)it.popped=true;closePanel()}}]});
+  draw();
+}
+// --- 睡一下 ---
+function nap(){
+  ovl.hidden=false;sfx.zzz();
+  ovl.innerHTML=`<div style="flex:1;display:grid;place-items:center;text-align:center"><div><div class="big" style="letter-spacing:6px;color:#9a8a78">Z z z</div><p>躺一下，體力慢慢回來</p><div class="bar" style="width:220px;margin:0 auto"><i id="napF" style="width:${S.stam}%"></i></div></div></div><div class="acts"><button id="napX">起床</button></div>`;
+  const iv=setInterval(()=>{S.stam=Math.min(100,S.stam+(S.mode==='daily'?4:6));const f=$('napF');if(f)f.style.width=S.stam+'%';hud();if(S.stam>=100){clearInterval(iv);setTimeout(()=>{if(!ovl.hidden)closePanel()},400)}},250);
+  $('napX').onclick=()=>{clearInterval(iv);closePanel()};
+}
+
+// ---------- 手機（訂東西） ----------
+function applySupply(id){
+  if(id==='sponge')S.sup.sponge=true;if(id==='soap')S.sup.soap=true;if(id==='brush')S.sup.brush=true;
+  if(id==='bags'){S.bin.spare+=5;if(!S.bin.bag){S.bin.bag=true;S.bin.spare--}}
+  if(id==='hangers')S.closet.hang+=6;if(id==='organizer')S.dresser.cap+=8;
+  const nm=SHOP.find(s=>s.id===id).name;toast(nm+(id==='sponge'||id==='soap'?'放到流理台了':id==='brush'?'放到浴室了':'拆好了'));
+}
+function openPhone(){
+  const own=s=>s.tool?['box','out'].includes(S.tools[s.id]):(s.id==='sponge'||s.id==='soap'||s.id==='brush')?S.sup[s.id]:false;
+  const pend=s=>S.orders.some(o=>o.id===s.id);
+  const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+  function body(){return `<h2>手機購物 <small>錢包 $${S.money}${S.mode==='free'?'・每小時零用錢 +$10':''}</small></h2>
+    ${S.orders.length?`<div class="card" style="font-size:14px">${S.orders.map(o=>`${SHOP.find(s=>s.id===o.id).name}・還要 ${fmt(o.eta-now())} 送到`).join('<br>')}</div>`:''}
+    <div class="list two">${SHOP.map(s=>`<div class="li sh"><div class="nm">${s.name}<small>${s.desc}</small></div><button data-buy="${s.id}" ${own(s)||pend(s)||S.money<s.price?'disabled':''}>${own(s)?'已經有了':pend(s)?'送貨中':(S.tools[s.id]==='lost'?'再買・':'訂・')+'$'+s.price}</button></div>`).join('')}</div>
+    <div class="acts"><button id="phX">關掉</button></div>`}
+  ovl.hidden=false;ovl.innerHTML=body();
+  const bind=()=>{ovl.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const s=SHOP.find(x=>x.id===b.dataset.buy);if(S.money<s.price)return;S.money-=s.price;
+    const eta=S.mode==='daily'?20000:(90+Math.random()*150)*1000;S.orders.push({id:s.id,eta:now()+eta});sfx.place();toast(`訂好了，大約 ${Math.round(eta/60000)||1} 分鐘後送到`);act();ovl.innerHTML=body();bind()});$('phX').onclick=closePanel};
+  bind();
+  const iv=setInterval(()=>{if(ovl.hidden||!$('phX')){clearInterval(iv);return}ovl.innerHTML=body();bind()},1000);
+}
+function openTools(){
+  const st=t=>({pocket:'在口袋，割膠帶很慢',box:'在工具盒',out:'放在地上，記得收回工具盒',lost:'不見了，翻翻看雜物底下',none:'還沒有'}[toolState(t)]);
+  ovl.hidden=false;
+  ovl.innerHTML=`<h2>工具</h2><div class="list">
+    ${['key','scissors','cutter'].map(t=>`<div class="li"><svg class="tl" viewBox="-20 -20 40 40">${t==='key'?'<circle cx="-6" cy="0" r="6" fill="none" stroke="#c9a227" stroke-width="3"/><path d="M0 0h14M10 0v5M14 0v4" stroke="#c9a227" stroke-width="3"/>':ART.tool({tool:t})}</svg><div class="nm">${TOOL_NAME[t]}<small>${st(t)}</small></div></div>`).join('')}
+    <div class="li"><div class="nm">海綿・洗碗精<small>${S.sup.sponge?'有海綿':'沒有海綿'}・${S.sup.soap?'有洗碗精':'沒有洗碗精'}</small></div></div>
+    <div class="li"><div class="nm">馬桶刷<small>${S.sup.brush?'在浴室':'還沒有，只能用衛生紙'}</small></div></div>
+    <div class="li"><div class="nm">垃圾袋<small>${S.bin.bag?'垃圾桶有套':'垃圾桶沒套'}・備用 ${S.bin.spare} 個</small></div></div>
+    <div class="li"><div class="nm">收納空間<small>衣櫥 ${S.closet.n}/${S.closet.hang}・小衣櫃 ${S.dresser.used}/${S.dresser.cap} 格・書架 ${S.shelf.n}/${S.shelf.cap}</small></div></div>
+  </div><div class="acts"><button onclick="">關掉</button></div>`;
+  ovl.querySelector('.acts button').onclick=closePanel;
+}
+
+// ---------- 收好了 ----------
+function done(timeUp){
+  const p=tidyPct(),mins=Math.max(1,Math.round((now()-S.stats.t0)/60000));
+  ovl.hidden=false;
+  if(S.mode==='daily'){
+    S.ended=true;clearInterval(timer);const d=S.seed.slice(6);let best=0;try{best=+(localStorage.getItem('mms-best-'+d)||0)}catch(e){}if(p>best)try{localStorage.setItem('mms-best-'+d,p)}catch(e){}
+    const code=`慢慢收・每日房間 ${d.slice(0,4)}/${d.slice(4,6)}/${d.slice(6)}｜整潔 ${p}%｜${S.stats.acts} 個動作`;
+    ovl.innerHTML=`<div style="flex:1;display:grid;place-items:center;text-align:center"><div><p style="color:#9a8a78;margin:0">${timeUp?'時間到！':'收好了'}</p><div class="big">${p}%</div><p>整潔度・${S.stats.acts} 個動作${best?`<br><small style="color:#9a8a78">今天最好 ${Math.max(best,p)}%</small>`:''}</p><div class="card" style="font-size:14px;text-align:left" id="code">${code}</div><p style="font-size:13px;color:#9a8a78">同一天大家拿到的房間一樣，複製這行貼給朋友比</p></div></div><div class="acts"><button id="cp">複製成績</button><button id="again">再一次</button><button class="pri" id="hm">回首頁</button></div>`;
+    $('cp').onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>toast('複製好了'),()=>toast('沒辦法複製，長按上面那行'))}catch(e){toast('沒辦法複製，長按上面那行')}};
+    $('again').onclick=()=>startDaily();$('hm').onclick=goHome;
+  } else {
+    save();
+    ovl.innerHTML=`<div style="flex:1;display:grid;place-items:center;text-align:center"><div><p style="color:#9a8a78;margin:0">今天收到這裡就好</p><div class="big">${p}%</div><p>整潔度<br><small style="color:#9a8a78">這次 ${S.stats.acts} 個動作・進度存好了，下次接著收</small></p></div></div><div class="acts"><button id="cont">繼續收</button><button class="pri" id="hm">回首頁</button></div>`;
+    $('cont').onclick=closePanel;$('hm').onclick=goHome;
+  }
+}
+
+// ---------- 時間流動 ----------
+function tick(){
+  if(!S)return;const t=now();let dirty=false;
+  // 體力慢慢回來
+  S.stam=Math.min(100,S.stam+(S.mode==='daily'?.3:.15));
+  // 零用錢
+  if(S.mode==='free'){const h=Math.floor((t-S.moneyT)/3.6e6);if(h>=1){S.money=Math.min(150,S.money+h*10);S.moneyT+=h*3.6e6}}
+  // 包裹送到
+  const arrived=S.orders.filter(o=>o.eta<=t);
+  if(arrived.length){S.orders=S.orders.filter(o=>o.eta>t);for(const o of arrived){const s=SHOP.find(x=>x.id===o.id);
+      S.items.push({id:S.nid++,k:'box',bk:'pkg',w:36,h:30,x:40+Math.random()*60,y:500+Math.random()*20,r:Math.random()*20-10,sc:'hall',z:5+(S.zc++)*1e-5,inside:[s.tool?{k:'tool',tool:s.id}:{k:'supply',sup:s.id}]});}
+    sfx.bell();toast('叮咚！包裹送到大門口了',2600);dirty=true}
+  // 工具放著太久會被埋起來
+  const lose=S.mode==='daily'?25000:90000;
+  for(const tl of S.items.filter(i=>i.k==='tool'&&S.tools[i.tool]==='out'&&!i.cover)){
+    if(t-(tl.outT||t)>lose&&(!drag||drag.it!==tl)){
+      const cand=S.items.filter(i=>i.sc===tl.sc&&i.k!=='tool'&&!(i.k==='box'&&i.bk==='pkg')).map(i=>({i,d:Math.hypot(i.x-tl.x,i.y-tl.y)})).filter(o=>o.d<170).sort((a,b)=>a.d-b.d)[0];
+      if(cand){tl.cover=cand.i.id;tl.x=cand.i.x+(Math.random()*6-3);tl.y=cand.i.y+(Math.random()*6-3);tl.z=cand.i.z-1e-6;S.tools[tl.tool]='lost';dirty=true}
+      else tl.outT=t;
+    }
+  }
+  if(S.mode==='daily'&&t>=dailyEnd&&!S.ended){done(true);return}
+  if(dirty&&!drag)render();else hud();
+  if(S.mode==='free'&&t%5000<500)save();
+}
+
+// ---------- 畫面切換 ----------
+function show(id){$('home').hidden=id!=='home';$('play').hidden=id!=='play'}
+function startFree(fresh){
+  let s=null;if(!fresh){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!s&&window.claude?.hot?.data?.S)s=window.claude.hot.data.S}
+  S=s&&s.v===1?s:gen('ny-home',false);S.stats.t0=now();
+  if(!s){let td=null;try{td=localStorage.getItem('mms-tut')}catch(e){}S.tut=td==='done'?-1:1}
+  show('play');closePanelQuiet();render();tutShow();startTimer();
+}
+function startDaily(){const k=todayKey();S=gen('daily-'+k,true);S.tut=-1;dailyEnd=now()+180000;show('play');closePanelQuiet();render();tutShow();startTimer();toast('三分鐘，能收多少收多少！',2400)}
+function startTimer(){clearInterval(timer);timer=setInterval(tick,500)}
+function closePanelQuiet(){ovl.hidden=true;ovl.innerHTML=''}
+function goHome(){if(S&&S.mode==='free')save();clearInterval(timer);closePanelQuiet();S=null;homeRefresh();show('home')}
+function homeRefresh(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(s){const tmp=S;S=s;$('freeSub').textContent=`繼續收・目前整潔 ${tidyPct()}%`;S=tmp}
+  let b=0;try{b=+(localStorage.getItem('mms-best-'+todayKey())||0)}catch(e){}$('dailySub').textContent=b?`今天最好 ${b}%・再挑戰一次`:'每天一間隨機房間，收完跟朋友比分數';
+  $('bSnd').textContent='聲音：'+(SND.on?'開':'關');
+  // 首頁插圖
+  const items=[{k:'box',bk:'sealed',w:70,h:56,x:70,y:150,r:-6,note:1},{k:'box',bk:'sealed',w:58,h:46,x:92,y:100,r:8},{k:'cloth',ck:'tee',col:'#b8453f',folded:{w:3,h:3},x:196,y:168,r:0},{k:'cloth',ck:'tee',col:'#7fb3b1',folded:{w:3,h:3},x:198,y:150,r:3},{k:'cloth',ck:'tee',col:'#f2c94c',folded:{w:3,h:3},x:195,y:132,r:-2},{k:'misc',mk:'plush',col:'#f4d35e',x:262,y:150,r:6},{k:'dish',dk:'mug',x:300,y:178,r:0},{k:'tool',tool:'cutter',x:150,y:196,r:0},{k:'cloth',ck:'jacket',col:'#b98a52',x:286,y:96,r:-12}];
+  $('homeArt').innerHTML=`<ellipse cx="180" cy="150" rx="168" ry="70" fill="#efdcc0"/><ellipse cx="180" cy="150" rx="150" ry="56" fill="none" stroke="#f6e7d2" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`+items.map(it=>`<g transform="translate(${it.x} ${it.y}) rotate(${it.r}) scale(1.5)">${ART.item(it)}</g>`).join('');
+}
+$('bFree').onclick=()=>{au();startFree(false)};
+$('bDaily').onclick=()=>{au();startDaily()};
+$('bTut').onclick=()=>{try{localStorage.removeItem('mms-tut')}catch(e){};let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(s){toast2('教學會在「我的房間重來」時出現')}else startFree(true)};
+function toast2(t){const b=$('bTut');const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2200)}
+$('bReset').onclick=()=>{const b=$('bReset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='再按一次確定重來';setTimeout(()=>{b.dataset.c='';b.textContent='我的房間重來'},2500);return}try{localStorage.removeItem(KEY);localStorage.removeItem('mms-tut')}catch(e){};b.dataset.c='';b.textContent='我的房間重來';homeRefresh();startFree(true)};
+$('bSnd').onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('mms-snd',SND.on?'on':'off')}catch(e){};$('bSnd').textContent='聲音：'+(SND.on?'開':'關')};
+$('bHome').onclick=goHome;
+$('bPhone').onclick=()=>{if(S.tut>0){toast('先做完這一步');return}openPhone()};
+$('bTools').onclick=()=>{if(S.tut>0){toast('先做完這一步');return}openTools()};
+$('bScene').onclick=()=>{if(S.tut>0){toast('先做完這一步');return}goScene(S.scene==='room'?'hall':'room')};
+$('bDone').onclick=()=>{if(S.tut>0){toast('先做完這一步');return}done(false)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+homeRefresh();
+window.__mms={get S(){return S},gen,tidyPct,render,dropItem,tap,tieBin,tick,accept,openFold,openCut,openWash,openToilet,openPop,openPhone,openTools,done,goScene,dropFurn,applySupply,startDaily,startFree};
+}
+
+</script>
+</body>
+</html>
