@@ -429,6 +429,7 @@ function decal(svg,vb,size,y=.004){const m=new T.MeshStandardMaterial({map:svgTe
 function tag(o,data){o.traverse(c=>{c.userData=Object.assign({},c.userData,data)});return o}
 const blobTex=canvasTex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);gr.addColorStop(0,'rgba(70,45,25,.55)');gr.addColorStop(.55,'rgba(70,45,25,.22)');gr.addColorStop(1,'rgba(70,45,25,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
 function blob(sx,sz){const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,opacity:.9}));m.rotation.x=-Math.PI/2;m.position.y=.002;m.scale.set(sx,sz,1);m.renderOrder=-1;m.userData.blob=1;return m}
+function contentMesh(rec,sc){const g=itemMesh(Object.assign({id:0},rec));const rm=[];g.traverse(o=>{if(o.userData.hit||o.userData.blob)rm.push(o)});rm.forEach(o=>o.parent.remove(o));g.traverse(o=>{o.userData={};if(o.isMesh){o.castShadow=false}});g.scale.setScalar(sc||1);return g}
 function hitBall(r){const o=new T.Mesh(new T.SphereGeometry(r,8,6),new T.MeshBasicMaterial({visible:false}));o.userData.hit=1;return o}
 
 // ---------- 家具 ----------
@@ -453,7 +454,7 @@ function buildRoom(){
   // 小衣櫃（靠西牆）+ 工具盒
   const dr=new T.Group();dr.add(box(.4,.9,.94,mat('#fbf8f2'),0,.45,0));tag(dr,{zone:'dresser'});
   for(let i=0;i<3;i++){const d=new T.Group();d.add(box(.03,.25,.88,mat('#efe8dc'),.215,0,0),box(.04,.035,.18,mat('#b99d74'),.245,.03,0),box(.36,.02,.84,mat('#e9e0d1'),.03,-.1,0),box(.36,.18,.02,mat('#e9e0d1'),.03,-.02,.41),box(.36,.18,.02,mat('#e9e0d1'),.03,-.02,-.41));
-    d.position.set(0,.17+i*.29,0);tag(d,{zone:'dresser',part:'drawer'+i});dr.add(d);W3.parts['drawer'+i]={g:d,kind:'slide',a:0,t:0,base:0}}
+    const inn=new T.Group();d.add(inn);d.position.set(0,.17+i*.29,0);tag(d,{zone:'dresser',part:'drawer'+i});dr.add(d);W3.parts['drawer'+i]={g:d,kind:'slide',a:0,t:0,base:0,inn}}
   dr.position.set(.32,0,1.47);g.add(dr);zoneM.dresser=dr;
   const tb=new T.Group(),tred=mat('#e2483a',{roughness:.45,emissive:'#e2483a',emissiveIntensity:.12});tb.add(box(.38,.17,.26,tred,0,.085,0));tb.add(box(.36,.012,.24,mat('#5a2a22'),0,.168,0));
   const lid=box(.38,.02,.26,tred,0,.0,0);const lg=new T.Group();lg.position.set(0,.17,-.13);lid.position.set(0,0,.13);lg.add(lid);lg.rotation.x=-1.15;tb.add(lg);
@@ -461,7 +462,9 @@ function buildRoom(){
   W3.tbTools=new T.Group();W3.tbTools.position.set(0,.18,0);tb.add(W3.tbTools);
   tb.position.set(.3,.9,1.18);tag(tb,{zone:'toolbox'});g.add(tb);zoneM.toolbox=tb;
   // 衣櫥
-  const cl=new T.Group();cl.add(box(.48,2.0,1.7,mat('#efe6d8'),0,1.0,0));cl.add(box(.01,1.86,1.6,mat('#7d6b55'),.236,1.0,0));cl.add(cyl(.012,.012,1.5,mat('#bfc4c7',{metalness:.5,roughness:.3}),.12,1.72,0));cl.children[cl.children.length-1].rotation.x=Math.PI/2;
+  const cl=new T.Group(),cw=mat('#efe6d8'),cin=mat('#e3d6c2');cl.add(box(.03,2.0,1.7,cin,-.225,1.0,0),box(.48,2.0,.03,cw,0,1.0,-.835),box(.48,2.0,.03,cw,0,1.0,.835),box(.48,.04,1.7,cw,0,1.98,0),box(.48,.06,1.7,cw,0,.03,0),box(.44,.02,1.64,cin,0,1.82,0));
+  {const rod=cyl(.012,.012,1.6,mat('#bfc4c7',{metalness:.5,roughness:.3}),0,1.72,0);rod.rotation.x=Math.PI/2;cl.add(rod)}
+  W3.closetIn=new T.Group();cl.add(W3.closetIn);
   tag(cl,{zone:'closet'});
   for(const s of [-1,1]){const d=new T.Group();d.position.set(.25,0,s*.83);d.add(box(.02,1.9,.82,mat(s<0?'#e8dccb':'#f3ebde'),0,1.0,-s*.41),box(.03,.3,.03,mat('#bfae92'),.02,1.0,-s*.77));tag(d,{zone:'closet',part:s<0?'closetL':'closetR'});cl.add(d);W3.parts[s<0?'closetL':'closetR']={g:d,kind:'swing',sgn:s,a:0,t:0,max:1.9}}
   cl.position.set(.36,0,3.47);g.add(cl);zoneM.closet=cl;
@@ -471,7 +474,7 @@ function buildRoom(){
   const bc=['#c98a5b','#6d9bc3','#8fae8b','#e3b04b','#b56b6b','#7c6fa0'];
   for(let i=0;i<4;i++){sh.add(box(1.0,.025,.38,wh,0,.3+i*.45,0));for(let k=0;k<(i===3?9:6);k++)sh.add(box(.05,.22+Math.random()*.06,.22,mat(bc[(k+i)%6]),-.42+k*.075,.43+i*.45,-.02))}
   const pl=new T.Group();pl.add(new T.Mesh(new T.SphereGeometry(.07,16,12),mat('#f4d35e')));pl.position.set(.3,1.67,0);sh.add(pl);
-  sh.position.set(2.96,0,.32);tag(sh,{zone:'shelf'});g.add(sh);zoneM.shelf=sh;
+  W3.shelfIn=new T.Group();sh.add(W3.shelfIn);sh.position.set(2.96,0,.32);tag(sh,{zone:'shelf'});g.add(sh);zoneM.shelf=sh;
   // 床頭櫃
   const ns=new T.Group();ns.add(box(.28,.55,.4,mat('#fbfaf7'),0,.275,0));ns.add(box(.16,.1,.12,mat('#d8ccb8'),0,.6,0));ns.position.set(3.34,0,1.7);g.add(ns);
   // 走廊門框
@@ -493,7 +496,7 @@ function buildHall(){
   const sk=new T.Group();sk.add(box(.62,.88,2.0,mat('#f4f1ec'),0,.44,0));sk.add(box(.66,.04,2.04,mat('#e2ddd4'),0,.9,0));
   const basin=box(.44,.02,.56,mat('#c9d4d6'),0,.915,-.5);sk.add(basin);sk.add(cyl(.015,.015,.28,mat('#9aa9ac'),-.24,1.04,-.5));sk.add(box(.14,.02,.02,mat('#9aa9ac'),-.17,1.18,-.5));
   sk.add(box(.4,.12,.5,mat('#e8e6e1'),0,.98,.45));W3.spongeM=box(.1,.04,.06,mat('#f2d24f'),.05,.94,-.12);W3.spongeM.visible=false;sk.add(W3.spongeM);W3.soapM=cyl(.03,.03,.16,mat('#7cc4a8'),-.2,1.0,-.15);W3.soapM.visible=false;sk.add(W3.soapM);
-  sk.position.set(.43,0,Z+1.7);tag(sk,{zone:'sink'});g.add(sk);zoneM.sink=sk;
+  W3.rackIn=new T.Group();W3.rackIn.position.set(0,1.04,.45);sk.add(W3.rackIn);sk.position.set(.43,0,Z+1.7);tag(sk,{zone:'sink'});g.add(sk);zoneM.sink=sk;
   const fr=box(.72,1.75,.72,mat('#f7f7f5'),.48,.875,Z+3.3);g.add(fr);g.add(box(.02,.5,.04,mat('#bbbbbb'),.85,1.1,Z+3.05));
   // 馬桶
   const to=new T.Group();to.add(box(.44,.4,.18,mat('#ffffff',{roughness:.3}),0,.62,-.3));const bowl=cyl(.2,.16,.42,mat('#ffffff',{roughness:.3}),0,.21,0,28);bowl.scale.z=1.25;to.add(bowl);
@@ -507,7 +510,9 @@ function buildHall(){
   const tb=new T.Group();tb.add(box(.04,.04,.8,mat('#bfc8cb'),0,1.2,0));W3.towelOn=box(.03,.6,.6,mat('#a9c8d8'),0,.92,0);W3.towelOn.visible=false;tb.add(W3.towelOn);tb.position.set(3.46,0,Z+4.2);tag(tb,{zone:'towelbar'});g.add(tb);zoneM.towelbar=tb;
   // 大門、回收
   const dr=new T.Group();dr.add(box(1.0,2.1,.06,mat('#8d6b4c'),0,1.05,0));dr.add(cyl(.03,.03,.08,mat('#d0b27a'),.38,1.0,-.05));dr.position.set(.74,0,Z+5.86);tag(dr,{zone:'door'});g.add(dr);zoneM.door=dr;
-  const rc=new T.Group();rc.add(box(.48,.7,.5,mat('#5d8fc9'),0,.35,0));rc.add(box(.5,.03,.52,mat('#3d6ca3'),0,.71,0));rc.position.set(1.62,0,Z+5.6);tag(rc,{zone:'recycle'});g.add(rc);zoneM.recycle=rc;
+  const rc=new T.Group(),rb=mat('#5d8fc9'),rbd=mat('#3d6ca3');rc.add(box(.48,.04,.5,rbd,0,.02,0),box(.03,.7,.5,rb,-.225,.35,0),box(.03,.7,.5,rb,.225,.35,0),box(.48,.7,.03,rb,0,.35,-.235),box(.48,.7,.03,rb,0,.35,.235));
+  for(const [x,z,w,d] of [[0,-.24,.5,.04],[0,.24,.5,.04],[-.24,0,.04,.5],[.24,0,.04,.5]])rc.add(box(w,.03,d,rbd,x,.71,z));
+  W3.recycleIn=new T.Group();rc.add(W3.recycleIn);rc.position.set(1.62,0,Z+5.6);tag(rc,{zone:'recycle'});g.add(rc);zoneM.recycle=rc;
   // 鞋子
   for(const [x,r] of [[1.4,.2],[1.55,-.1]]){const s=box(.11,.06,.26,mat('#f2efe9'),x,.03,Z+5.0);s.rotation.y=r;g.add(s)}
   return g;
@@ -523,7 +528,7 @@ function furnMesh(n){
   else if(n==='rack'){const w=mat('#e7e2da');g.add(cyl(.18,.2,.03,w,0,.015,0),cyl(.015,.015,1.7,w,0,.85,0));for(let i=0;i<4;i++){const h=box(.16,.015,.015,w,Math.cos(i*1.57)*.08,1.62,Math.sin(i*1.57)*.08);h.rotation.y=-i*1.57;g.add(h)}
     W3.rackHang=new T.Group();g.add(W3.rackHang);tag(g,{furn:'rack',zone:'rack'})}
   else if(n==='bin'){g.add(cyl(.16,.14,.42,mat('#3f7a5c',{side:T.DoubleSide,wireframe:false,transparent:true,opacity:.92}),0,.21,0,24,true));g.add(cyl(.165,.165,.03,mat('#6fa889'),0,.42,0,24,true));g.add(cyl(.14,.14,.01,mat('#2f5f47'),0,.01,0));
-    W3.binFill=new T.Mesh(new T.SphereGeometry(.15,16,10,0,Math.PI*2,0,Math.PI/2),mat('#f2f1ec'));W3.binFill.position.y=.3;g.add(W3.binFill);const hb=hitBall(.24);hb.position.y=.25;g.add(hb);tag(g,{furn:'bin',zone:'bin'})}
+    W3.binFill=new T.Mesh(new T.SphereGeometry(.15,16,10,0,Math.PI*2,0,Math.PI/2),mat('#f2f1ec'));W3.binFill.position.y=.3;W3.binFill.visible=false;W3.binIn=new T.Group();g.add(W3.binIn);const hb=hitBall(.24);hb.position.y=.25;g.add(hb);tag(g,{furn:'bin',zone:'bin'})}
   else if(n==='lamp'){const o=mat('#ef7d48');g.add(cyl(.15,.16,.03,o,0,.015,0),cyl(.012,.012,1.5,o,0,.75,0));const gl=new T.Mesh(new T.SphereGeometry(.12,20,14),new T.MeshStandardMaterial({color:'#fff6e0',emissive:'#ffdca0',emissiveIntensity:.9}));gl.position.y=1.58;g.add(gl);
     const L=new T.PointLight('#ffc98a',.55,4.5,2);L.position.y=1.58;g.add(L);tag(g,{furn:'lamp'})}
   return g;
@@ -807,9 +812,29 @@ W3.sync=function(S,heldId){
   W3._synced=true;
   for(const n in furnM){const f=S.furn[n],d=W3.FD[n];if(d.round)furnM[n].position.set(f.x/100,0,f.y/100);else furnM[n].position.set(f.x/100,0,f.y/100)}
   // 垃圾桶滿不滿、衣帽架、毛巾、馬桶
-  if(W3.binFill){W3.binFill.visible=S.bin.n>0;W3.binFill.position.y=.08+.3*Math.min(1,S.bin.n/S.bin.cap)}
+  // 垃圾桶裡的垃圾：一件一件疊起來，快滿就看得出來
+  if(W3.binIn){const bl=S.binList||Array.from({length:S.bin.n},()=>({k:'trash',tk:'paper'}));const sig=JSON.stringify(bl)+S.bin.bag;if(sig!==W3._bsig){W3._bsig=sig;W3.binIn.children.length=0;
+    if(S.bin.bag){const bag=cyl(.15,.135,.38,mat('#f6f6f3',{roughness:.6,transparent:true,opacity:.55,side:T.DoubleSide}),0,.21,0,20,true);bag.castShadow=false;W3.binIn.add(bag)}
+    bl.forEach((r,k)=>{const m=contentMesh(r,.6);const a=k*2.4,rr=k%3?.06:0;m.position.set(Math.cos(a)*rr,.04+k*.045,Math.sin(a)*rr);m.rotation.set(Math.sin(k)*.5,k*1.3,Math.cos(k)*.4);W3.binIn.add(m)})}}
+  // 書架上放的東西
+  if(W3.shelfIn){const sl=S.shelfList||[];const sig=JSON.stringify(sl.map(r=>[r.k,r.mk,r.col,r.cells?1:0]));if(sig!==W3._ssig){W3._ssig=sig;W3.shelfIn.children.length=0;
+    sl.forEach((r,k)=>{const m=contentMesh(r,.8);const lvl=k%4,slot=Math.floor(k/4);m.position.set(.06+slot*.11,.315+lvl*.45,0);m.rotation.y=Math.PI/2+Math.sin(k)*.15;tag(m,{zone:'shelf',slot:k,part:null});W3.shelfIn.add(m)})}}
+  // 回收桶、瀝水架
+  if(W3.recycleIn){const rl=S.recycleList||[];const sig=JSON.stringify(rl);if(sig!==W3._rsig){W3._rsig=sig;W3.recycleIn.children.length=0;
+    rl.slice(-14).forEach((r,k)=>{const m=r.k==='pet'?contentMesh(r,.9):box(.4,.02,.36,mat('#c99a60',{map:cardMap()}),0,0,0);if(r.k==='pet'){m.rotation.z=Math.PI/2;m.position.set(-.1+(k%3)*.1,.06+k*.03,0)}else{m.position.set(Math.sin(k)*.02,.05+k*.025,Math.cos(k)*.02);m.rotation.y=Math.sin(k*3)*.2}W3.recycleIn.add(m)});tag(W3.recycleIn,{zone:'recycle'})}}
+  if(W3.rackIn){const dl=(S.rackList||[]).slice(-8);const sig=JSON.stringify(dl);if(sig!==W3._ksig){W3._ksig=sig;W3.rackIn.children.length=0;
+    dl.forEach((r,k)=>{const m=contentMesh({k:'dish',dk:r.dk,dirt:[]},1);m.rotation.x=-Math.PI/2.4;m.position.set(0,.06,-.2+k*.055);W3.rackIn.add(m)});tag(W3.rackIn,{zone:'sink'})}}
   if(W3.rackHang){W3.rackHang.children.length=0;const cols=['#8a8d93','#6f6a63','#b98a52','#7fb3b1','#3a3b40'];for(let i=0;i<S.rack.n;i++){const a=i*2.1;const c=box(.22,.55,.08,mat(cols[i%5]),Math.cos(a)*.13,1.3,Math.sin(a)*.13);c.rotation.y=-a;W3.rackHang.add(c)}}
   if(W3.towelOn)W3.towelOn.visible=S.towel>0;
+  // 衣櫥裡掛著的衣服、抽屜裡疊著的衣服
+  if(W3.closetIn){const list=S.closetList||Array.from({length:S.closet.n},(_,i)=>({col:['#8a8d93','#b8453f','#7fb3b1','#c8a27c'][i%4],ck:'tee'}));const sig=JSON.stringify(list);
+    if(sig!==W3._csig){W3._csig=sig;W3.closetIn.children.length=0;const n=list.length,gap=Math.min(.09,1.4/Math.max(1,n));
+      list.forEach((c,i)=>{const g=new T.Group();const zz=-.7+gap*.5+i*gap;const long=c.ck==='down'||c.ck==='jacket';const L=long?.82:.66;const col=mat(c.col,{roughness:1});
+        const body=box(.36,L,.035,col,0,1.66-L/2,0);g.add(body);g.add(box(.42,.14,.04,col,0,1.6,0));const hg=new T.Mesh(new T.TorusGeometry(.02,.004,6,12),mat('#d9d4cc'));hg.position.set(0,1.735,0);hg.rotation.y=Math.PI/2;g.add(hg);g.add(box(.36,.006,.008,mat('#d9d4cc'),0,1.67,0));
+        g.position.z=zz;g.rotation.y=(Math.sin(i*7.1)*.06);tag(g,{zone:'closet',slot:i});W3.closetIn.add(g)})}}
+  {const dl=S.drawerList||[];const sig=JSON.stringify(dl);if(sig!==W3._dsig){W3._dsig=sig;for(let i=0;i<3;i++){const P=W3.parts['drawer'+i];if(!P||!P.inn)continue;P.inn.children.length=0;
+      const mine=dl.map((c,gi)=>Object.assign({gi},c)).filter(c=>c.d===i);mine.forEach((c,k)=>{const col=k%3,row=Math.floor(k/3)%3,lay=Math.floor(k/9);const sp=c.sp||1;const w=.1,dd=.16+Math.min(.1,(sp-1)*.03),h=.018+Math.min(.04,sp*.008);
+        const m=box(w,h,dd,mat(c.col,{roughness:1}),-.1+col*.115,-.09+h/2+lay*h+(row%2)*.002,-.27+row*.27);m.rotation.y=Math.sin(k*3.3)*.08;tag(m,{zone:'dresser',part:null,slot:c.gi});P.inn.add(m)})}}}
   if(W3.tbTools){const sig=['cutter','scissors'].filter(k=>S.tools[k]==='box').join();if(sig!==W3._tbs){W3._tbs=sig;W3.tbTools.children.length=0;sig.split(',').filter(Boolean).forEach((k,i)=>{const m=toolMesh(k);m.scale.setScalar(1.3);m.position.set(-.06+i*.12,.01,0);m.rotation.set(-.5,0,0);W3.tbTools.add(m)})}}
   if(zoneM.toilet){const sig=S.toilet.map(t=>Math.round(t.hp*6)).join();if(sig!==W3._tsig){W3._tsig=sig;if(W3._stains)zoneM.toilet.remove(W3._stains);const sg=new T.Group();for(const t of S.toilet)if(t.hp>0){const d=new T.Mesh(new T.CircleGeometry(t.r*.0034,16),new T.MeshStandardMaterial({color:'#9c7a43',transparent:true,opacity:.2+.65*t.hp,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(t.x*.0026,.428,t.y*.0026);sg.add(d)}W3._stains=sg;zoneM.toilet.add(sg)}
     if(W3.brushM)W3.brushM.visible=S.sup.brush;if(W3.spongeM)W3.spongeM.visible=S.sup.sponge;if(W3.soapM)W3.soapM.visible=S.sup.soap;}
@@ -849,6 +874,7 @@ W3.turnTo=function(X,Z,Y=.4){const dx=X-cam.x,dz=Z-cam.z;const yaw=Math.atan2(-d
 // 點螢幕：找最近的東西
 function hitInfo(h){const u=h.object.userData;if(u.hand)return null;if(u.blob&&!u.item)return null;if(!h.object.visible&&!u.hit)return null;
   if(u.part==='door')return{kind:'zone',z:h.point.z>5.96?'room':'hall',part:'door',wp:h.point.clone()};
+  if(u.slot!=null&&u.zone)return{kind:'zone',z:u.zone,slot:u.slot,wp:h.point.clone()};
   if(u.part&&u.zone)return{kind:'zone',z:u.zone,part:u.part,wp:h.point.clone()};
   if(u.item)return{kind:'item',id:u.item,wp:h.point.clone()};
   if(u.surface)return{kind:'surface',surface:u.surface,furn:u.furn,sc:u.sc,wp:h.point.clone(),...toPlan(h.point,u.sc)};
@@ -889,7 +915,10 @@ W3.carryPlan=function(){if(!carry)return null;const sc=carry.cur.z>HALL_Z?'hall'
 // 放下：從現在的位置慢慢落到最後的位置
 W3.carryDrop=function(){if(!carry)return;const m=meshes[carry.id];if(m&&m.g.userData.blobM)m.g.userData.blobM.visible=true;if(m){m.land={from:carry.cur.clone(),to:carry.cur.clone(),t0:performance.now(),dur:320}}carry=null;for(const h of hands)if(h)h.visible=false};
 // 收進去：慢慢飛進那個地方，變小
-W3.carryInto=function(z){if(!carry)return;const m=meshes[carry.id];const to=W3.zoneTop(z)||carry.cur.clone();to.y-=.05;if(m){delete meshes[carry.id];ghosts.push({g:m.g,from:carry.cur.clone(),to,t0:performance.now(),dur:380,s0:m.g.scale.x})}carry=null;for(const h of hands)if(h)h.visible=false};
+W3.intoPoint=function(z){const v=new T.Vector3();if(z==='closet'&&zoneM.closet){zoneM.closet.localToWorld(v.set(0,1.35,0));return v}
+  if(z==='dresser'){let best=null;for(let i=0;i<3;i++){const P=W3.parts['drawer'+i];if(P&&(!best||P.t>best.t))best=P}if(best&&best.t>.05){best.g.localToWorld(v.set(.05,-.02,0));return v}}
+  if(z==='bin'&&furnM.bin){const b=new T.Box3().setFromObject(furnM.bin);b.getCenter(v);v.y=b.max.y-.12;return v}return null};
+W3.carryInto=function(z){if(!carry)return;const m=meshes[carry.id];let to=W3.intoPoint(z);if(!to){to=W3.zoneTop(z)||carry.cur.clone();to.y-=.05}if(m){delete meshes[carry.id];ghosts.push({g:m.g,from:carry.cur.clone(),to,t0:performance.now(),dur:380,s0:m.g.scale.x})}carry=null;for(const h of hands)if(h)h.visible=false};
 W3.wiggle=function(id){const m=meshes[id];if(m)m.wig=performance.now()};
 W3.ghostAt=function(id){const m=meshes[id];if(!m)return;delete meshes[id];const p=m.g.position.clone();ghosts.push({g:m.g,from:p,to:p.clone().add(new T.Vector3(0,.06,0)),t0:performance.now(),dur:300,s0:m.g.scale.x})};
 // ---------- 重力：放下的東西會掉、會倒、會滾，碰到的東西也會被推動 ----------
@@ -1279,15 +1308,15 @@ W3.onFrame=function(){
 const HANG=['tee','hoodie','jacket','down'];
 function accept(it,z){
   switch(z){
-    case 'bin':{if(it.k==='pet')return{no:'寶特瓶要倒乾淨拿去回收'};if(it.k!=='trash')return{no:it.k==='trashbag'?'這包要拿去走廊大門外':'這個不是垃圾'};const u=it.tk==='wrap'&&!it.popped?2:1;if(!S.bin.bag)return{no:'垃圾桶沒套袋子，用手機訂垃圾袋'};if(S.bin.n+u>S.bin.cap)return{no:'垃圾桶滿了，點一下把袋子綁起來'};return{ok:1,cost:.4,run:()=>{S.bin.n+=u}}}
-    case 'recycle':if(it.k==='pet'){if(!it.capOff)return{no:'瓶蓋還沒轉開'};if(it.water>0)return{no:'裡面還有水，先到流理台倒掉'};return{ok:1,cost:.4,run:()=>{S.recycled++},msg:'寶特瓶回收了'}}if(it.k==='box'&&it.flat&&it.loose)return{no:'紙箱還鬆鬆的，按住壓好再回收'};if(it.k==='box'&&it.flat)return{ok:1,cost:1,run:()=>{S.recycled++}};if(it.k==='box')return{no:'要先拆開壓扁才能回收'};return{no:'回收收壓扁的紙箱和倒乾淨的寶特瓶'};
+    case 'bin':{if(it.k==='pet')return{no:'寶特瓶要倒乾淨拿去回收'};if(it.k!=='trash')return{no:it.k==='trashbag'?'這包要拿去走廊大門外':'這個不是垃圾'};const u=it.tk==='wrap'&&!it.popped?2:1;if(!S.bin.bag)return{no:'垃圾桶沒套袋子，用手機訂垃圾袋'};if(S.bin.n+u>S.bin.cap)return{no:'垃圾桶滿了，點一下把袋子綁起來'};return{ok:1,cost:.4,run:()=>{S.bin.n+=u;(S.binList=S.binList||[]).push({k:'trash',tk:it.tk,popped:it.popped})}}}
+    case 'recycle':if(it.k==='pet'){if(!it.capOff)return{no:'瓶蓋還沒轉開'};if(it.water>0)return{no:'裡面還有水，先到流理台倒掉'};return{ok:1,cost:.4,run:()=>{S.recycled++;(S.recycleList=S.recycleList||[]).push({k:'pet',col:it.col,cc:it.cc,capOff:true,water:0})},msg:'寶特瓶回收了'}}if(it.k==='box'&&it.flat&&it.loose)return{no:'紙箱還鬆鬆的，按住壓好再回收'};if(it.k==='box'&&it.flat)return{ok:1,cost:1,run:()=>{S.recycled++;(S.recycleList=S.recycleList||[]).push({k:'box'})}};if(it.k==='box')return{no:'要先拆開壓扁才能回收'};return{no:'回收收壓扁的紙箱和倒乾淨的寶特瓶'};
     case 'door':if(it.k==='trashbag')return{ok:1,cost:5,run:()=>{S.out++},msg:'垃圾拿出去了'};return{no:'大門外只放垃圾袋'};
     case 'sink':if(it.k==='pet'){if(!it.capOff)return{no:'瓶蓋還沒轉開，放下來用兩根手指轉'};if(it.water<=0)return{no:'已經倒乾淨了，拿去藍色回收桶'};return{ok:1,pour:1}}if(it.k==='dish')return{ok:1,wash:1};return{no:'流理台是洗碗盤的'};
     case 'towelbar':if(it.k==='cloth'&&it.ck==='towel')return{ok:1,cost:.4,run:()=>{S.towel++}};return{no:'毛巾架只掛毛巾'};
-    case 'closet':if(it.k==='cloth'&&!closetOpen())return{no:'先把衣櫥門拉開'};if(it.k==='cloth'&&it.folded)return{no:'摺好的放小衣櫃'};if(it.k==='cloth'&&HANG.includes(it.ck)){if(S.closet.n>=S.closet.hang)return{no:'衣架不夠了，可以用手機訂'};return{ok:1,cost:.6,run:()=>{S.closet.n++},msg:'掛進衣櫥了'}}if(it.k==='cloth')return{no:'這件摺好放小衣櫃比較好'};return{no:'衣櫥是掛衣服的'};
-    case 'dresser':if(it.k==='cloth'&&!drawerOpen())return{no:'先把抽屜拉開'};if(it.k==='cloth'){if(!it.folded&&it.ck!=='sock')return{no:'先點一下摺好再放'};const sp=it.folded?it.folded.space:1;if(S.dresser.used+sp>S.dresser.cap)return{no:`小衣櫃放不下了（還剩 ${S.dresser.cap-S.dresser.used} 格）`};return{ok:1,cost:.5,run:()=>{S.dresser.used+=sp},msg:`收進小衣櫃，佔 ${sp} 格（${S.dresser.used+sp}/${S.dresser.cap}）`}}return{no:'小衣櫃放衣服'};
+    case 'closet':if(it.k==='cloth'&&!closetOpen())return{no:'先把衣櫥門拉開'};if(it.k==='cloth'&&it.folded)return{no:'摺好的放小衣櫃'};if(it.k==='cloth'&&HANG.includes(it.ck)){if(S.closet.n>=S.closet.hang)return{no:'衣架不夠了，可以用手機訂'};return{ok:1,cost:.6,run:()=>{S.closet.n++;(S.closetList=S.closetList||[]).push(keepRec(it))},msg:'掛進衣櫥了'}}if(it.k==='cloth')return{no:'這件摺好放小衣櫃比較好'};return{no:'衣櫥是掛衣服的'};
+    case 'dresser':if(it.k==='cloth'&&!drawerOpen())return{no:'先把抽屜拉開'};if(it.k==='cloth'){if(!it.folded&&it.ck!=='sock')return{no:'先點一下摺好再放'};const sp=it.folded?it.folded.space:1;if(S.dresser.used+sp>S.dresser.cap)return{no:`小衣櫃放不下了（還剩 ${S.dresser.cap-S.dresser.used} 格）`};return{ok:1,cost:.5,run:()=>{S.dresser.used+=sp;(S.drawerList=S.drawerList||[]).push(Object.assign(keepRec(it),{sp,d:openDrawer()}))},msg:`收進小衣櫃，佔 ${sp} 格（${S.dresser.used+sp}/${S.dresser.cap}）`}}return{no:'小衣櫃放衣服'};
     case 'rack':if((it.k==='cloth'&&['jacket','hoodie','down'].includes(it.ck)&&!it.folded)||(it.k==='misc'&&['cap','backpack'].includes(it.mk))){if(S.rack.n>=S.rack.cap)return{no:'衣帽架掛滿了'};return{ok:1,cost:.5,run:()=>{S.rack.n++}}}return{no:'衣帽架掛外套、帽子、背包'};
-    case 'shelf':if(it.k==='misc'||it.k==='board'){if(S.shelf.n>=S.shelf.cap)return{no:'書架滿了'};return{ok:1,cost:it.mk==='backpack'?1:.4,run:()=>{S.shelf.n++},msg:'放上書架'}}return{no:'書架放書和小東西'};
+    case 'shelf':if(it.k==='misc'||it.k==='board'){if(S.shelf.n>=S.shelf.cap)return{no:'書架滿了'};return{ok:1,cost:it.mk==='backpack'?1:.4,run:()=>{S.shelf.n++;(S.shelfList=S.shelfList||[]).push(keepRec(it))},msg:'放上書架'}}return{no:'書架放書和小東西'};
     case 'toolbox':if(it.k==='tool')return{ok:1,cost:.2,run:()=>{S.tools[it.tool]='box'},msg:TOOL_NAME[it.tool]+'收好了，下次就找得到'};return{no:'工具盒只放工具'};
     case 'hall':case 'room':return{ok:1,move:1};
     case 'bin_full':return{no:''};
@@ -1296,6 +1325,16 @@ function accept(it,z){
 }
 const closetOpen=()=>{const P=W3.parts||{};return (P.closetL&&P.closetL.t>.6)||(P.closetR&&P.closetR.t>.6)};
 const drawerOpen=()=>{const P=W3.parts||{};return [0,1,2].some(i=>P['drawer'+i]&&P['drawer'+i].t>.14)};
+const keepRec=it=>{const r=Object.assign({},it);for(const k of ['hidden','py','q','inSink','cover','_done','sx0','sy0'])delete r[k];return r};
+// 從衣櫥、抽屜、書架拿出來：變回房間裡的東西
+function takeOut(z,slot,wp){
+  let rec=null;
+  if(z==='closet'&&S.closetList&&S.closetList[slot]){rec=S.closetList.splice(slot,1)[0];S.closet.n=Math.max(0,S.closet.n-1)}
+  else if(z==='dresser'&&S.drawerList&&S.drawerList[slot]){rec=S.drawerList.splice(slot,1)[0];S.dresser.used=Math.max(0,S.dresser.used-(rec.sp||1));delete rec.sp;delete rec.d}
+  else if(z==='shelf'&&S.shelfList&&S.shelfList[slot]){rec=S.shelfList.splice(slot,1)[0];S.shelf.n=Math.max(0,S.shelf.n-1)}
+  if(!rec)return null;if(rec.k==null)rec.k='cloth';if(rec.id==null||S.items.some(i=>i.id===rec.id))rec.id=S.nid++;
+  const p=W3.toPlanW(wp.x,wp.z);rec.sc=p.sc;rec.x=p.x;rec.y=p.y;rec.z=20+(S.zc++)*1e-5;rec.r=rec.r||0;S.items.push(rec);return rec}
+const openDrawer=()=>{const P=W3.parts||{};let b=0,bt=-1;for(let i=0;i<3;i++){const t=P['drawer'+i]?P['drawer'+i].t:0;if(t>bt){bt=t;b=i}}return b};
 const doorOpen=()=>{const P=W3.parts||{};return !P.door||Math.abs(P.door.t)>.9};
 function hintFor(it){
   switch(it.k){
@@ -1314,7 +1353,7 @@ function tieBin(){
   if(S.bin.n===0){toast(S.bin.bag?'垃圾桶還是空的':'沒有垃圾袋了，用手機訂');return}
   if(!spend(1))return;
   const b=S.furn.bin;const bag={id:S.nid++,k:'trashbag',x:clamp(b.x+34,22,338),y:clamp(b.y+30,22,578),r:0,sc:'room',z:5+(S.zc++)*1e-5};
-  S.items.push(bag);S.bin.n=0;
+  S.items.push(bag);S.bin.n=0;S.binList=[];
   if(S.bin.spare>0){S.bin.spare--;S.bin.bag=true;toast('綁好了，換上新袋子')}else{S.bin.bag=false;toast('綁好了。垃圾袋用完了，可以用手機訂')}
   sfx.fold();act();render();
 }
@@ -1491,13 +1530,15 @@ glWrap.addEventListener('pointercancel',e=>{const f=ptr&&ptr.id===e.pointerId?pt
 
 // ---------- 拿：按住拖起來，跟著手指走，放開就放下 ----------
 function carryable(hit){
-  if(!hit)return false;if(hit.kind==='zone'&&hit.z==='toolbox')return true;
+  if(!hit)return false;if(hit.kind==='zone'&&hit.z==='toolbox')return true;if(hit.kind==='zone'&&hit.slot!=null)return true;
   if(hit.kind!=='item')return false;const it=getIt(hit.id);if(!it)return false;
   if(it.k==='box'&&it.bk==='pkg'&&!it.opened&&!it.flat)return true;return true}
 const canRoll=it=>it&&it.k==='cloth'&&it.cells&&it.gen>=1&&!it.rolled;
 function beginCarry(f,preview){
   if(f.carry||S.hand!=null)return;let it,from;
-  if(f.hit.kind==='zone'){const zp=W3.zonePlan('toolbox');if(zp&&distTo(zp.sc,zp.x,zp.y)>REACH+.3){toast('太遠了，用左下角的圓盤走近一點');f.dead=true;return}
+  if(f.hit.kind==='zone'&&f.hit.slot!=null){const zp=W3.zonePlan(f.hit.z);if(zp&&distTo(zp.sc,zp.x,zp.y)>REACH+.3){toast('太遠了，用左下角的圓盤走近一點');f.dead=true;return}
+    if(S.tut>0){f.dead=true;return}it=takeOut(f.hit.z,f.hit.slot,f.hit.wp);if(!it){f.dead=true;return}from=f.hit.wp.clone();render()}
+  else if(f.hit.kind==='zone'){const zp=W3.zonePlan('toolbox');if(zp&&distTo(zp.sc,zp.x,zp.y)>REACH+.3){toast('太遠了，用左下角的圓盤走近一點');f.dead=true;return}
     const t=['cutter','scissors'].find(k=>S.tools[k]==='box');if(!t){toast(['cutter','scissors'].some(k=>S.tools[k]==='out'||S.tools[k]==='lost')?'工具盒是空的，工具沒收回來':'工具盒是空的，可以用手機訂美工刀');f.dead=true;return}
     it=S.items.find(i=>i.k==='tool'&&i.tool===t);if(!it){it={id:S.nid++,k:'tool',tool:t,sc:'room',x:32,y:120,z:5};S.items.push(it)}it.hidden=false;it.cover=null;S.tools[t]='out';it.outT=now();from=W3.zoneTop('toolbox')}
   else{it=getIt(f.hit.id);if(!it)return;if(it.inSink&&f.obj&&f.obj.m==='wash'&&!preview){}
@@ -1647,7 +1688,7 @@ function objMove(p,x,y){
     const c=d*5*(S.sup.sponge?1:1.6);S.stam-=c;sfx.scrub();
     const mult=(S.sup.sponge?1:.45)*(S.sup.soap?1.5:1);
     for(const b of it.dirt)if(b.hp>0&&Math.hypot(b.x-l.x,b.z-l.z)<b.r+.035)b.hp=Math.max(0,b.hp-d*mult*7);
-    if(it.dirt.every(b=>b.hp<=0)&&!it._done){it._done=1;sfx.sparkle();setTimeout(()=>{W3.gestureEnd();removeItem(it);S.dishes++;act();W3.sparkle('hall',43,150,1.0);toast('洗好了，放在瀝水架');render()},300)}
+    if(it.dirt.every(b=>b.hp<=0)&&!it._done){it._done=1;sfx.sparkle();setTimeout(()=>{W3.gestureEnd();removeItem(it);S.dishes++;(S.rackList=S.rackList||[]).push({dk:it.dk});act();W3.sparkle('hall',43,150,1.0);toast('洗好了，放在瀝水架');render()},300)}
     render();return}
   if(o.m==='scrub'){
     const l=W3.toiletLocal(x,y);W3.gestureMove(true);if(!l||!o.last){o.last=l;return}const d=Math.hypot(l.x-o.last.x,l.z-o.last.z);o.last=l;if(d<.001)return;
