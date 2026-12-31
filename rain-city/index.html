@@ -440,7 +440,7 @@ SH.mainFS=`
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uRefl,uRip,uGround;
-uniform float uA,uT,uHpx,uP,uGrass,uVivid,uSat;uniform vec3 uUmb,uFog;
+uniform float uA,uT,uHpx,uP,uGrass,uVivid,uSat,uBri;uniform vec3 uUmb,uFog;
 NOISE
 float umbD(vec2 p){vec2 d=p-uUmb.xy;float th=atan(d.y,d.x),r=uUmb.z*(1.-.035*(1.-abs(cos(th*8.))));return length(d)-r;}
 vec3 sky(vec2 p){
@@ -499,6 +499,7 @@ void main(){
  col=mix(col,uFog,smoothstep(.35,.9,mi)*.035+(1.-uv.y)*.02);
  float l0=dot(col,vec3(.3,.59,.11));col=mix(vec3(l0),col,1.3);col=(col-.33)*1.2+.33;
  float ls=dot(col,vec3(.3,.59,.11));col=mix(vec3(ls),col,uSat);
+ col=mix(col*uBri,col,0.)+vec3(.02,.025,.03)*(1.-uBri);
  float l1=dot(col,vec3(.3,.59,.11));col=mix(col,mix(vec3(l1),col,1.2)*1.05,uVivid);
  float lu=dot(col,vec3(.3,.59,.11));col*=mix(vec3(.95,.99,1.06),vec3(1.04,1.,.95),smoothstep(.18,.7,lu));
  vec2 q=(uv-.5)*vec2(uA,1.);col*=1.-.32*smoothstep(.3,1.,length(q)*1.15);
@@ -819,7 +820,7 @@ function render(T){
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,Wpx,Hpx);gl.disable(gl.BLEND);
   let pr=P.main;gl.useProgram(pr.p);attribs(pr,quadBuf,[['p',2]],2);
   [[reflTex,'uRefl'],[ripTex,'uRip'],[gFbo.t,'uGround']].forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(pr.u[n],i)});
-  gl.uniform1f(pr.u.uA,A);gl.uniform1f(pr.u.uT,T);gl.uniform1f(pr.u.uHpx,Hpx);gl.uniform3f(pr.u.uUmb,0,U.cy,U.R);gl.uniform3fv(pr.u.uFog,FOG);gl.uniform1f(pr.u.uP,G.p);gl.uniform1f(pr.u.uGrass,G.grass);gl.uniform1f(pr.u.uVivid,G.vivid);gl.uniform1f(pr.u.uSat,Math.min(1,.12+.88*Math.pow(G.p,.8)+G.grass+G.vivid));
+  gl.uniform1f(pr.u.uA,A);gl.uniform1f(pr.u.uT,T);gl.uniform1f(pr.u.uHpx,Hpx);gl.uniform3f(pr.u.uUmb,0,U.cy,U.R);gl.uniform3fv(pr.u.uFog,FOG);gl.uniform1f(pr.u.uP,G.p);gl.uniform1f(pr.u.uGrass,G.grass);gl.uniform1f(pr.u.uVivid,G.vivid);gl.uniform1f(pr.u.uSat,Math.min(1,.06+.94*Math.pow(G.p,.9)+G.grass+G.vivid));gl.uniform1f(pr.u.uBri,Math.min(1,.62+.38*Math.pow(G.p,.7)+G.grass+G.vivid));
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   L.nc=L.ac=0;splashes.forEach(splashQuad);drawGame(T);
