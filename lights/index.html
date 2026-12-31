@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#221f27">
+<title>點燈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#221f27;--ink:#f4ede2;--soft:#a69d92;--off:#3a3540;--offEdge:#2c2831;--on:#ffd968;--onDeep:#f2b441;--panel:rgba(255,255,255,.06);--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{font-family:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(ellipse at 50% 38%,#3a3242 0,var(--bg) 62%);background-color:var(--bg);
+  display:flex;flex-direction:column;align-items:center;height:100dvh;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.top{width:100%;max-width:560px;display:flex;align-items:center;gap:8px;flex:none}
+.back{font-size:13px;color:var(--soft);padding:6px 10px 6px 4px;text-decoration:none}
+.title{flex:1;text-align:center;font-size:clamp(20px,3.6vh,26px);letter-spacing:.08em}
+.title b{color:var(--on);font-weight:400;text-shadow:0 0 14px rgba(255,217,104,.55)}
+.pill{font-size:13px;padding:6px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.info{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:flex-end;margin-top:clamp(8px,2vh,18px);flex:none}
+.lvName{font-size:clamp(16px,2.6vh,20px)}
+.lvSub{font-size:12px;color:var(--soft);margin-top:2px}
+.steps{text-align:right}
+.steps .n{font-size:clamp(26px,4.4vh,34px);line-height:1;font-variant-numeric:tabular-nums}
+.steps .m{font-size:12px;color:var(--soft)}
+.stars{display:flex;gap:3px;justify-content:flex-end;margin-bottom:4px}
+.stars i{width:12px;height:12px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#5a5361}
+.stars i.on{background:var(--on)}
+.stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.board{--n:4;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:calc(14px - var(--n)*1px);
+  width:min(92vw,calc(100dvh - 300px),540px);aspect-ratio:1;padding:calc(18px - var(--n)*1px);
+  background:#1a171e;border-radius:26px;box-shadow:0 0 0 1px var(--line),0 24px 50px -24px #000,inset 0 2px 10px rgba(0,0,0,.5)}
+.c{position:relative;border-radius:calc(22% - var(--n)*1%);background:var(--off);
+  box-shadow:inset 0 -4px 0 var(--offEdge),inset 0 2px 0 rgba(255,255,255,.04);
+  transition:background .22s ease,box-shadow .22s ease,transform .12s ease}
+.c::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06),transparent 70%);transition:opacity .22s}
+.c.on{background:radial-gradient(circle at 50% 42%,#fff3c4 0,var(--on) 45%,var(--onDeep) 100%);
+  box-shadow:inset 0 -4px 0 #d9962d,0 0 18px rgba(255,210,90,.55),0 0 42px rgba(255,200,80,.18)}
+.c.on::after{background:radial-gradient(circle,rgba(255,255,255,.75),transparent 65%)}
+.c.pop{transform:scale(.9)}
+.c.hint{animation:hint 1s ease-in-out infinite}
+@keyframes hint{50%{box-shadow:0 0 0 3px #8fd0ff,0 0 22px #8fd0ff}}
+.c.wave{animation:wave .6s ease both}
+@keyframes wave{40%{transform:scale(1.08);filter:brightness(1.25)}}
+.bar{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
+.bar button{padding:clamp(9px,1.6vh,13px) 0;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-size:14px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar button:disabled{opacity:.35}
+.bar button:active{transform:scale(.96)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:#f4ede2;color:#2d2a32;padding:8px 14px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.ov{position:fixed;inset:0;background:rgba(20,18,24,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.ov.show{display:flex}
+.sheet{width:100%;max-width:440px;max-height:100%;background:#2e2a34;border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;animation:up .3s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+.sheet h2{font-weight:400;font-size:20px;text-align:center}
+.sheet .sub{color:var(--soft);font-size:13px;text-align:center;margin-top:-6px;white-space:pre-line;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.lv{aspect-ratio:1;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;gap:2px}
+.lv small{font-size:8px;letter-spacing:1px;color:var(--on)}
+.lv.cur{border-color:var(--on)}
+.lv.done{background:rgba(255,217,104,.12)}
+.lv.cl{box-shadow:inset 0 0 0 1px rgba(143,208,255,.45)}
+.lv:disabled{opacity:.3}
+.sec{font-size:12px;color:var(--soft);display:flex;justify-content:space-between}
+.free{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.free button{padding:9px 0;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px}
+.row{display:flex;gap:8px}
+.row button{flex:1;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+.row button.pri{background:var(--on);color:#2d2a32;border-color:transparent}
+.bigstars{display:flex;justify-content:center;gap:8px}
+.bigstars i{width:38px;height:38px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#4a4450;transform:scale(.6);transition:transform .35s cubic-bezier(.2,.9,.3,1.6),background .2s}
+.bigstars i.on{background:var(--on);transform:scale(1);filter:drop-shadow(0 0 10px rgba(255,217,104,.7))}
+.legend{font-size:11px;color:var(--soft);text-align:center}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="../">‹ 遊戲間</a>
+  <div class="title">點<b>燈</b></div>
+  <button class="pill" id="lvBtn">關卡</button>
+</div>
+<div class="info">
+  <div><div class="lvName" id="lvName">第 1 關</div><div class="lvSub" id="lvSub">點一格，它和上下左右會一起切換</div></div>
+  <div class="steps"><div class="stars" id="stars"><i></i><i></i><i></i></div><div class="n" id="stepN">0</div><div class="m" id="stepM">最少 1 步</div></div>
+</div>
+<div class="stage"><div class="board" id="board"></div></div>
+<div class="bar">
+  <button id="undoB"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>復原</button>
+  <button id="resetB"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>重來</button>
+  <button id="hintB"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>提示</button>
+  <button id="sndB"><svg viewBox="0 0 24 24" id="sndI"></svg><span id="sndT">聲音</span></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="ov" id="pick"><div class="sheet">
+  <h2>選關卡</h2>
+  <div class="sec"><span>關卡</span><span id="starSum"></span></div>
+  <div class="grid" id="lvGrid"></div>
+  <div class="legend">藍框是「全暗」挑戰：從整片黑開始點亮</div>
+  <div class="sec"><span>自由玩（隨機一盤，一定有解）</span></div>
+  <div class="free" id="freeR"></div>
+  <div class="sec"><span>經典全暗（原本的玩法）</span></div>
+  <div class="free" id="freeD"></div>
+  <div class="row"><button id="pickClose">關掉</button></div>
+</div></div>
+
+<div class="ov" id="win"><div class="sheet">
+  <h2 id="winT">全亮了！</h2>
+  <div class="bigstars" id="winS"><i></i><i></i><i></i></div>
+  <div class="sub" id="winSub"></div>
+  <div class="row"><button id="winAgain">再玩一次</button><button class="pri" id="winNext">下一關</button></div>
+</div></div>
+
+<script>
+const LEVELS=[[3, "101000101", 1, 0], [3, "100011011", 2, 0], [3, "110101001", 3, 0], [3, "000000000", 5, 1], [4, "1000010101111001", 3, 0], [4, "1010100110011100", 4, 0], [4, "0000000000000000", 4, 1], [4, "0110000010001010", 5, 0], [4, "1110101011000001", 6, 0], [4, "1110011110110101", 7, 0], [5, "1111111010111000110100000", 5, 0], [5, "1001100110011101110101111", 6, 0], [5, "1101011001011011001001111", 8, 0], [5, "1000001110100100011010000", 9, 0], [5, "1110111011001010010100011", 11, 0], [5, "0000000000000000000000000", 15, 1], [6, "111011111101100111110010110001111011", 7, 0], [6, "111100100011100101010100111010000011", 9, 0], [6, "011011001110001110101010011101000011", 11, 0], [6, "101100111101011001000110110010000110", 12, 0], [6, "011100110001010110110101000001011110", 14, 0], [6, "000000000000000000000000000000000000", 28, 1], [7, "0101111110101100010111111100100011111000001100001", 9, 0], [7, "1111110110100111111010000111011101101001011110101", 11, 0], [7, "1110010000011110011010111100011111101011111110011", 13, 0], [7, "1010011000111000000000011000111011111010011111000", 15, 0], [7, "1110000010000100000000000001001101101111011111100", 17, 0], [7, "0000000000000000000000000000000000000000000000000", 33, 1]];
+const $=id=>document.getElementById(id);
+const KEY='lights1';
+let SV={best:{},snd:true};try{Object.assign(SV,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+
+/* ---------- solver: GF(2) elimination, min-press solution ---------- */
+function solve(n,need){ // need: array of 0/1, cells that must toggle
+  const N=n*n,A=[];
+  for(let c=0;c<N;c++){const r=new Uint8Array(N+1),i=c/n|0,j=c%n;
+    for(const[di,dj]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a>=0&&a<n&&b>=0&&b<n)r[a*n+b]=1}
+    r[N]=need[c];A.push(r)}
+  const piv=[];let r=0;
+  for(let col=0;col<N;col++){let p=-1;for(let k=r;k<N;k++)if(A[k][col]){p=k;break}if(p<0)continue;
+    [A[r],A[p]]=[A[p],A[r]];
+    for(let k=0;k<N;k++)if(k!==r&&A[k][col])for(let t=col;t<=N;t++)A[k][t]^=A[r][t];
+    piv.push(col);r++}
+  for(let k=r;k<N;k++)if(A[k][N])return null;
+  const ps=new Set(piv),free=[];for(let c=0;c<N;c++)if(!ps.has(c))free.push(c);
+  let best=null,bw=1e9;
+  for(let m=0;m<(1<<free.length);m++){const x=new Uint8Array(N);free.forEach((f,b)=>{if(m>>b&1)x[f]=1});
+    piv.forEach((col,k)=>{let v=A[k][N];for(const f of free)if(A[k][f]&&x[f])v^=1;x[col]=v});
+    let w=0;for(const v of x)w+=v;if(w<bw){bw=w;best=x}}
+  return best;
+}
+function pressState(n,st,c){const i=c/n|0,j=c%n,out=[];
+  for(const[di,dj]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a>=0&&a<n&&b>=0&&b<n){st[a*n+b]^=1;out.push(a*n+b)}}return out}
+
+/* ---------- sound ---------- */
+let AC=null;
+function ping(on,delay=0){if(!SV.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type='sine';
+  o.frequency.setValueAtTime(on?660:330,t);o.frequency.exponentialRampToValueAtTime(on?990:250,t+.12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.25)}catch(e){}}
+function chord(){if(!SV.snd)return;[523,659,784,1047].forEach((f,i)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+.08*i,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.75)}catch(e){}})}
+
+/* ---------- game state ---------- */
+let G=null; // {n,start,st,min,lv(index|-1),label,undo:[],steps,hints,won}
+const cells=[];
+function load(def){
+  const n=def.n,st=def.start.slice();
+  G={n,start:def.start.slice(),st,min:def.min,lv:def.lv,label:def.label,sub:def.sub,undo:[],steps:0,hints:0,won:false};
+  const b=$('board');b.style.setProperty('--n',n);b.innerHTML='';cells.length=0;
+  for(let c=0;c<n*n;c++){const d=document.createElement('div');d.className='c';d.dataset.c=c;b.appendChild(d);cells.push(d)}
+  render();
+}
+function levelDef(i){const[n,s,m,cl]=LEVELS[i];
+  const subs=['點中間那格，它和上下左右會一起切換','把所有燈都點亮','少一步是一步','全暗挑戰：從整片黑開始'];
+  return{n,start:[...s].map(Number),min:m,lv:i,label:`第 ${i+1} 關`,sub:cl?subs[3]:i===0?subs[0]:i===1?subs[1]:`${n}×${n}・${subs[2]}`}}
+function freeRandom(n){const N=n*n,st=new Array(N).fill(1),k=Math.max(3,Math.round(N*(.25+Math.random()*.15)));
+  const pick=[...Array(N).keys()].sort(()=>Math.random()-.5).slice(0,k);pick.forEach(c=>pressState(n,st,c));
+  if(st.every(v=>v))return freeRandom(n);
+  const sol=solve(n,st.map(v=>1-v));const min=sol.reduce((a,b)=>a+b,0);
+  return{n,start:st,min,lv:-1,label:`自由玩 ${n}×${n}`,sub:'隨機一盤，一定有解'}}
+function freeDark(n){const st=new Array(n*n).fill(0),sol=solve(n,st.map(v=>1-v));
+  return{n,start:st,min:sol.reduce((a,b)=>a+b,0),lv:-1,label:`經典全暗 ${n}×${n}`,sub:'原本的玩法：從整片黑點到全亮'}}
+
+function starsFor(steps,min){return steps<=min?3:steps<=min+Math.max(2,Math.ceil(min*.3))?2:1}
+function render(){
+  G.st.forEach((v,c)=>cells[c].classList.toggle('on',!!v));
+  $('lvName').textContent=G.label;$('lvSub').textContent=G.sub;
+  $('stepN').textContent=G.steps;$('stepM').textContent=`最少 ${G.min} 步`;
+  const s=G.steps===0?3:starsFor(G.steps,G.min);
+  [...$('stars').children].forEach((e,i)=>e.classList.toggle('on',i<s));
+  $('undoB').disabled=!G.undo.length||G.won;$('resetB').disabled=!G.steps;
+  sndIcon();
+}
+function clearHint(){cells.forEach(e=>e.classList.remove('hint'))}
+function tap(c){
+  if(G.won)return;clearHint();
+  G.undo.push(c);G.steps++;
+  const was=G.st[c];const hit=pressState(G.n,G.st,c);
+  const ci=c/G.n|0,cj=c%G.n;
+  hit.forEach(k=>{const d=Math.abs((k/G.n|0)-ci)+Math.abs(k%G.n-cj),e=cells[k];
+    setTimeout(()=>{e.classList.toggle('on',!!G.st[k]);e.classList.add('pop');setTimeout(()=>e.classList.remove('pop'),110)},d*45)});
+  ping(!was);if(navigator.vibrate)navigator.vibrate(6);
+  setTimeout(render,100);
+  if(G.st.every(v=>v))setTimeout(()=>win(c),260);
+}
+function win(last){
+  G.won=true;render();const n=G.n,li=last/n|0,lj=last%n;
+  cells.forEach((e,k)=>{const d=Math.abs((k/n|0)-li)+Math.abs(k%n-lj);e.style.animationDelay=d*60+'ms';e.classList.add('wave')});
+  chord();
+  const s=starsFor(G.steps,G.min);
+  if(G.lv>=0){const k=G.lv;SV.best[k]=Math.max(SV.best[k]||0,s);SV.cur=Math.min(k+1,LEVELS.length-1);save()}
+  setTimeout(()=>{
+    cells.forEach(e=>{e.classList.remove('wave');e.style.animationDelay=''});
+    $('winT').textContent=G.steps<=G.min?'全亮了，最少步數！':'全亮了！';
+    $('winSub').textContent=`用了 ${G.steps} 步，最少要 ${G.min} 步`+(G.hints?`・看了 ${G.hints} 次提示`:'')+(s<3?`\n${G.min+(s===1?Math.max(2,Math.ceil(G.min*.3)):0)} 步內可以多拿一顆星`:'');
+    const ws=[...$('winS').children];ws.forEach(e=>e.classList.remove('on'));ws.forEach((e,i)=>{if(i<s)setTimeout(()=>e.classList.add('on'),150+i*180)});
+    const last=G.lv===LEVELS.length-1;
+    $('winNext').textContent=G.lv<0?'再一盤':last?'選關卡':'下一關';
+    $('win').classList.add('show');
+  },700);
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+
+/* ---------- controls ---------- */
+$('board').addEventListener('pointerdown',e=>{const d=e.target.closest('.c');if(d){e.preventDefault();tap(+d.dataset.c)}});
+$('undoB').onclick=()=>{if(!G.undo.length||G.won)return;clearHint();const c=G.undo.pop();pressState(G.n,G.st,c);G.steps++;render();toast('復原也算一步')};
+$('resetB').onclick=()=>{clearHint();G.st=G.start.slice();G.undo=[];G.steps=0;G.won=false;render()};
+$('hintB').onclick=()=>{if(G.won)return;clearHint();const sol=solve(G.n,G.st.map(v=>1-v));
+  const left=sol.reduce((a,b)=>a+b,0);const opts=[];sol.forEach((v,c)=>{if(v)opts.push(c)});
+  const c=opts[Math.floor(Math.random()*opts.length)];cells[c].classList.add('hint');G.hints++;
+  toast(`從這裡還要 ${left} 步`)};
+function sndIcon(){$('sndI').innerHTML=SV.snd?'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>':'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 6M22 9l-5 6"/>';$('sndT').textContent=SV.snd?'聲音':'靜音'}
+$('sndB').onclick=()=>{SV.snd=!SV.snd;save();sndIcon()};
+
+function openPick(){
+  const g=$('lvGrid');g.innerHTML='';let sum=0;
+  const unlocked=Math.max(...Object.keys(SV.best).map(Number).map(k=>k+1),0);
+  LEVELS.forEach((L,i)=>{const b=document.createElement('button');b.className='lv';const s=SV.best[i]||0;sum+=s;
+    if(s)b.classList.add('done');if(L[3])b.classList.add('cl');if(G.lv===i)b.classList.add('cur');
+    b.disabled=i>unlocked;b.innerHTML=`${i+1}<small>${'★'.repeat(s)}</small>`;
+    b.onclick=()=>{load(levelDef(i));$('pick').classList.remove('show')};g.appendChild(b)});
+  $('starSum').textContent=`★ ${sum} / ${LEVELS.length*3}`;
+  $('pick').classList.add('show');
+}
+[3,4,5,6,7].forEach(n=>{
+  const a=document.createElement('button');a.textContent=`${n}×${n}`;a.onclick=()=>{load(freeRandom(n));$('pick').classList.remove('show')};$('freeR').appendChild(a);
+  const b=document.createElement('button');b.textContent=`${n}×${n}`;b.onclick=()=>{load(freeDark(n));$('pick').classList.remove('show')};$('freeD').appendChild(b)});
+$('lvBtn').onclick=openPick;$('pickClose').onclick=()=>$('pick').classList.remove('show');
+$('pick').onclick=e=>{if(e.target.id==='pick')$('pick').classList.remove('show')};
+$('winAgain').onclick=()=>{$('win').classList.remove('show');$('resetB').onclick()};
+$('winNext').onclick=()=>{$('win').classList.remove('show');
+  if(G.lv<0){load(G.label.startsWith('經典')?freeDark(G.n):freeRandom(G.n));return}
+  if(G.lv===LEVELS.length-1){openPick();return}load(levelDef(G.lv+1))};
+
+load(levelDef(SV.cur||0));
+</script>
+</body>
+</html>
