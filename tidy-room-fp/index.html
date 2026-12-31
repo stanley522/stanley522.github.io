@@ -386,7 +386,7 @@ const T=THREE;
 let renderer,scene,camera,root,itemsG,ray=new T.Raycaster(),hiTime=0;
 const meshes={},furnM={},zoneM={},surfM=[],hlZones=new Set(),texCache={};
 const SPOT={room:{x:1.25,z:2.05,yaw:0,pitch:-.42},hall:{x:1.25,z:HALL_Z+3.3,yaw:Math.PI*.15,pitch:-.32}};
-const cam={x:1.5,z:3.2,yaw:0,pitch:-.3,tw:null};
+const cam={x:1.5,z:3.2,yaw:0,pitch:-.3,tw:null,ey:1.55,onBed:false,climb:null};
 W3.cam=cam;
 const P=(sc,x,y)=>({X:x/100,Z:y/100+(sc==='hall'?HALL_Z:0)});
 
@@ -742,9 +742,14 @@ W3.resize=function(){if(!renderer)return;const el=renderer.domElement.parentNode
 W3.frame=function(){
   if(!renderer)return;const t=performance.now();const dt=Math.min(.05,(t-(W3._ft||t))/1000);W3._ft=t;animFrame(t,dt);
   if(cam.tw){const k=Math.min(1,(t-cam.tw.t0)/cam.tw.dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2;for(const p of ['x','z','yaw','pitch'])cam[p]=cam.tw.a[p]+(cam.tw.b[p]-cam.tw.a[p])*e;if(k>=1)cam.tw=null}
+  if(cam.climb){const c=cam.climb,k=Math.min(1,(t-c.t0)/c.dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2;
+    cam.x=c.a.x+(c.b.x-c.a.x)*e;cam.z=c.a.z+(c.b.z-c.a.z)*e;cam.ey=c.a.ey+(c.b.ey-c.a.ey)*e-(c.up?.28:.18)*Math.sin(k*Math.PI);cam.pitch=c.p0+(-.75-c.p0)*Math.sin(Math.min(1,k*1.4)*Math.PI*.5)*(1-k)+(c.p1-c.p0)*e*0;
+    if(k<.85&&!carry){const r=new T.Vector3(Math.cos(cam.yaw),0,-Math.sin(cam.yaw)),ed=c.edge;const h0=getHand(0),h1=getHand(1);h0.visible=h1.visible=true;setProp(h0,'');setProp(h1,'');
+      placeHand(h0,ed.clone().addScaledVector(r,.2),'',true,true);placeHand(h1,ed.clone().addScaledVector(r,-.2),'',true,true);curl(h0,.05);curl(h1,.05)}else if(!carry){for(const h of hands)if(h&&!h.userData.busy)h.visible=false}
+    if(k>=1){cam.onBed=c.up;cam.ey=c.b.ey;cam.climb=null;for(const h of hands)if(h)h.visible=false;W3.onClimb&&W3.onClimb(cam.onBed)}}
   // 低頭看東西：慢慢彎腰靠近（看床、桌面時比較好摺衣服），抬頭就站直
   const lk=Math.max(0,Math.min(1,(-cam.pitch-.45)/.55)),le=lk*lk*(3-2*lk);W3._lean=(W3._lean||0)+(le-(W3._lean||0))*Math.min(1,dt*6);const ln=W3._lean;
-  {const zb=cam.z>HALL_Z?HALL_Z:0;camera.position.set(Math.max(.18,Math.min(3.42,cam.x-Math.sin(cam.yaw)*.34*ln)),EYE-.42*ln,Math.max(zb+.18,Math.min(zb+5.82,cam.z-Math.cos(cam.yaw)*.34*ln)))}
+  {const zb=cam.z>HALL_Z?HALL_Z:0;camera.position.set(Math.max(.18,Math.min(3.42,cam.x-Math.sin(cam.yaw)*.34*ln*(cam.onBed?.6:1))),(cam.ey||EYE)-(cam.onBed?.22:.42)*ln,Math.max(zb+.18,Math.min(zb+5.82,cam.z-Math.cos(cam.yaw)*.34*ln)))}
   camera.rotation.order='YXZ';camera.rotation.y=cam.yaw;camera.rotation.x=cam.pitch;
   // 拿東西時，可以放的地方發亮
   const pulse=.25+.2*Math.sin(t/220);
@@ -848,14 +853,34 @@ function blocksNow(){const hall=cam.z>HALL_Z,z0=hall?HALL_Z:0,block=[];
   else block.push([.12,z0+.6,.9,z0+3.7],[2.1,z0+2.5,3.5,z0+3.8],[2.6,z0+4.7,3.5,z0+5.9]);return{block,z0}}
 // 小圓盤：連續轉頭、走路
 W3.look=function(dy,dp){cam.tw=null;cam.yaw+=dy;cam.pitch=Math.max(-1.35,Math.min(.25,cam.pitch+dp))};
-W3.move=function(fwd,side=0){cam.tw=null;const {block,z0}=blocksNow(),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),m=.12;
+function bedRectW(){if(!lastS)return null;const r=furnRectW(lastS,'bed');return[r.x/100,r.y/100,(r.x+r.w)/100,(r.y+r.h)/100]}
+const BED_EYE=SURF_H.bed+.74;
+function climbUp(nx,nz){const b=bedRectW();if(!b)return;const cl=(v,a,c)=>Math.max(a,Math.min(c,v));const dx=nx-cam.x,dz=nz-cam.z,L=Math.hypot(dx,dz)||1;
+  const tx=cl(cam.x+dx/L*.6,b[0]+.32,b[2]-.32),tz=cl(cam.z+dz/L*.6,b[1]+.32,b[3]-.32);
+  const ex=cl(cam.x+dx/L*.3,b[0],b[2]),ez=cl(cam.z+dz/L*.3,b[1],b[3]);
+  cam.climb={up:true,t0:performance.now(),dur:1100,a:{x:cam.x,z:cam.z,ey:cam.ey||EYE},b:{x:tx,z:tz,ey:BED_EYE},p0:cam.pitch,p1:cam.pitch,edge:new T.Vector3(ex,SURF_H.bed+.02,ez)};cam.tw=null}
+function climbDown(dx,dz){const b=bedRectW();if(!b)return false;const L=Math.hypot(dx,dz)||1;dx/=L;dz/=L;const {block,z0}=blocksNow();const m=.12;
+  for(let d=.5;d<1.6;d+=.1){let X=cam.x+dx*d,Z=cam.z+dz*d;if(X>b[0]-.2&&X<b[2]+.2&&Z>b[1]-.2&&Z<b[3]+.2)continue;if(X<.3||X>3.3||Z<z0+.3||Z>z0+5.7)return false;
+    if(block.some(([x0,y0,x1,y1])=>!(x0===b[0]&&y0===b[1])&&X>x0-m&&X<x1+m&&Z>y0-m&&Z<y1+m))continue;
+    const ex=Math.max(b[0],Math.min(b[2],cam.x+dx*.35)),ez=Math.max(b[1],Math.min(b[3],cam.z+dz*.35));
+    cam.climb={up:false,t0:performance.now(),dur:1000,a:{x:cam.x,z:cam.z,ey:cam.ey||BED_EYE},b:{x:X,z:Z,ey:EYE},p0:cam.pitch,p1:cam.pitch,edge:new T.Vector3(ex,SURF_H.bed+.02,ez)};cam.tw=null;return true}
+  return false}
+W3.onBed=()=>cam.onBed||(cam.climb&&cam.climb.up);
+W3.climbBed=function(X,Z){if(cam.onBed||cam.climb)return false;const b=bedRectW();if(!b)return false;const cx=Math.max(b[0],Math.min(b[2],cam.x)),cz=Math.max(b[1],Math.min(b[3],cam.z));if(Math.hypot(cx-cam.x,cz-cam.z)>.8)return false;climbUp(X,Z);return true};
+W3.move=function(fwd,side=0){cam.tw=null;if(cam.climb)return false;
+  if(cam.onBed){const b=bedRectW();const nx=cam.x-Math.sin(cam.yaw)*fwd*.6+Math.cos(cam.yaw)*side*.6,nz=cam.z-Math.cos(cam.yaw)*fwd*.6-Math.sin(cam.yaw)*side*.6,ins=.22;
+    if(b&&nx>b[0]+ins&&nx<b[2]-ins&&nz>b[1]+ins&&nz<b[3]-ins){cam.x=nx;cam.z=nz;W3._bout=0;return true}
+    W3._bout=(W3._bout||0)+Math.abs(fwd)+Math.abs(side);if(W3._bout>.1){W3._bout=0;climbDown(nx-cam.x,nz-cam.z)}return false}const {block,z0}=blocksNow(),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),m=.12;
   const tryAt=(X,Z)=>{X=cl(X,.3,3.3);Z=cl(Z,z0+.3,z0+5.7);for(const [x0,y0,x1,y1] of block)if(X>x0-m&&X<x1+m&&Z>y0-m&&Z<y1+m)return null;return[X,Z]};
   const nx=cam.x-Math.sin(cam.yaw)*fwd+Math.cos(cam.yaw)*side,nz=cam.z-Math.cos(cam.yaw)*fwd-Math.sin(cam.yaw)*side;
   // 門開著：可以從門口走過去
   const door=W3.parts&&W3.parts.door,open=!door||Math.abs(door.a)>.85;
   if(open&&nx>2.5&&nx<3.3&&(Math.abs(nz-HALL_Z)<.75||Math.abs(cam.z-HALL_Z)<.75)){const X=Math.max(2.55,Math.min(3.25,nx)),Z=Math.max(.45,Math.min(HALL_Z+5.5,nz));const nb=Math.abs(Z-HALL_Z)<.75;if(nb){cam.x=X;cam.z=Z;return true}}
+  {const b=bedRectW();if(b&&cam.z<HALL_Z&&nx>b[0]-.14&&nx<b[2]+.14&&nz>b[1]-.14&&nz<b[3]+.14&&fwd>0){W3._bpush=(W3._bpush||0)+fwd;if(W3._bpush>.14){W3._bpush=0;climbUp(nx,nz);return false}}else W3._bpush=0}
   const p=tryAt(nx,nz)||tryAt(nx,cam.z)||tryAt(cam.x,nz);if(p){cam.x=p[0];cam.z=p[1]}else if(!open&&nx>2.4&&nx<3.4&&Math.abs(nz-HALL_Z)<.8){W3.doorBump=performance.now()}return !!p};
 W3.walkTo=function(X,Z){
+  if(cam.climb)return 0;
+  if(cam.onBed){const b=bedRectW();if(b&&X>b[0]+.22&&X<b[2]-.22&&Z>b[1]+.22&&Z<b[3]-.22){const d=Math.hypot(X-cam.x,Z-cam.z);cam.tw={t0:performance.now(),dur:Math.max(400,d*1100),a:{x:cam.x,z:cam.z,yaw:cam.yaw,pitch:cam.pitch},b:{x:X,z:Z,yaw:cam.yaw,pitch:cam.pitch}};return d}climbDown(X-cam.x,Z-cam.z);return 0}
   const hall=cam.z>HALL_Z,z0=hall?HALL_Z:0,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   let dx=X-cam.x,dz=Z-cam.z,L=Math.hypot(dx,dz);if(L<.15)return 0;
   const st=Math.max(0,L-.22);X=cam.x+dx/L*st;Z=cam.z+dz/L*st;
@@ -870,7 +895,7 @@ W3.walkTo=function(X,Z){
 };
 W3.highlight=function(list){hlZones.clear();for(const z of list)hlZones.add(z)};
 function allZones(){const out=[];for(const n in zoneM)out.push({n,o:zoneM[n]});out.push({n:'bin',o:furnM.bin},{n:'rack',o:furnM.rack});return out}
-W3.goto=function(sc,instant){const b=SPOT[sc];if(instant){W3._synced=false;carry=null;Object.assign(cam,{x:b.x,z:b.z,yaw:b.yaw,pitch:b.pitch});return}cam.tw={t0:performance.now(),dur:700,a:{x:cam.x,z:cam.z,yaw:cam.yaw,pitch:cam.pitch},b:{x:b.x,z:b.z,yaw:nearestYaw(cam.yaw,b.yaw),pitch:b.pitch}}};
+W3.goto=function(sc,instant){const b=SPOT[sc];cam.onBed=false;cam.climb=null;cam.ey=EYE;if(instant){W3._synced=false;carry=null;Object.assign(cam,{x:b.x,z:b.z,yaw:b.yaw,pitch:b.pitch});return}cam.tw={t0:performance.now(),dur:700,a:{x:cam.x,z:cam.z,yaw:cam.yaw,pitch:cam.pitch},b:{x:b.x,z:b.z,yaw:nearestYaw(cam.yaw,b.yaw),pitch:b.pitch}}};
 const nearestYaw=(a,b)=>{let d=((b-a)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;return a+d};
 W3.turnTo=function(X,Z,Y=.4){const dx=X-cam.x,dz=Z-cam.z;const yaw=Math.atan2(-dx,-dz);const pitch=Math.max(-1.1,Math.min(.2,Math.atan2(Y-EYE,Math.hypot(dx,dz))));cam.tw={t0:performance.now(),dur:600,a:{x:cam.x,z:cam.z,yaw:cam.yaw,pitch:cam.pitch},b:{x:cam.x,z:cam.z,yaw:nearestYaw(cam.yaw,yaw),pitch}}};
 // 點螢幕：找最近的東西
@@ -1824,6 +1849,7 @@ function onTap(hit){
     if(distTo(it.sc,it.x,it.y)>REACH){walkTo(it.sc,it.x,it.y);return}
     toast(hintFor(it)||'按住拖過去放',1800);W3.wiggle(it.id);return}
   if(hit.kind==='surface'&&hit.surface==='floor'){walk(hit);return}
+  if((hit.kind==='surface'&&hit.furn==='bed')||(hit.kind==='furn'&&hit.f==='bed')){if(W3.onBed()){if(hit.x!=null)W3.walkTo(hit.x/100,hit.y/100);return}if(W3.climbBed(hit.x/100,hit.y/100))return;toast('走到床邊往前推，或靠近點床，就會爬上去');return}
   if(S.tut>0){toast('先做這一步就好');return}
   if(hit.kind==='zone'){
     if(hit.z==='bin'){tieBin();return}
@@ -1833,6 +1859,7 @@ function onTap(hit){
     const info={dresser:`小衣櫃 ${S.dresser.used}/${S.dresser.cap} 格，放摺好的衣服`,closet:`衣櫥掛了 ${S.closet.n}/${S.closet.hang} 件（看衣架數）`,shelf:`書架 ${S.shelf.n}/${S.shelf.cap}`,sink:'把碗盤拖到這裡放開',recycle:`回收了 ${S.recycled} 個`,door:'把垃圾袋拖到大門放開',towelbar:'毛巾掛這裡',rack:`衣帽架 ${S.rack.n}/${S.rack.cap}`};
     toast(info[hit.z]||'');return}
   if(hit.kind==='furn'){
+    if(hit.f==='bed'){if(W3.onBed())return;if(W3.climbBed(hit.x/100,hit.y/100))return;toast('走到床邊往前推，或點床，就會爬上去');return}
     toast(`${FURN_DEF[hit.f].name}：長按可以推開`);return}
 }
 function walkTo(sc,x,y){walk({sc,x,y})}
@@ -1844,7 +1871,7 @@ function longPress(hit){
   const f=hit.kind==='furn'?hit.f:(hit.kind==='surface'&&hit.furn)?hit.furn:(hit.kind==='zone'&&hit.furn)?hit.furn:null;
   if(f)pushFurn(f);
 }
-function pushFurn(n){
+function pushFurn(n){if(W3.onBed()){toast('在床上推不動家具，先下床');return}
   const def=FURN_DEF[n],f=S.furn[n],r=furnRect(n);
   const cx=r.x+r.w/2,cy=r.y+r.h/2;let dx=cx-W3.cam.x*100,dy=cy-W3.cam.z*100;const L=Math.hypot(dx,dy)||1;dx=dx/L*55;dy=dy/L*55;
   let nx=f.x+dx,ny=f.y+dy;
