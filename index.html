@@ -168,15 +168,15 @@ function dojo(cv){
     // sky
     const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141327');g.addColorStop(.55,'#2a2440');g.addColorStop(1,'#0c0b12');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     // moon
-    const mx=W*.72,my=H*.26,mr=Math.min(W,H)*.15;
+    const mx=W*.72,my=H*.19,mr=Math.min(W,H)*.14;
     const hg=ctx.createRadialGradient(mx,my,mr*.6,mx,my,mr*3.2);hg.addColorStop(0,'rgba(250,236,200,.35)');hg.addColorStop(1,'rgba(250,236,200,0)');ctx.fillStyle=hg;ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#f6ead0';ctx.beginPath();ctx.arc(mx,my,mr,0,7);ctx.fill();
     ctx.fillStyle='rgba(200,185,160,.25)';ctx.beginPath();ctx.arc(mx-mr*.3,my-mr*.2,mr*.18,0,7);ctx.arc(mx+mr*.25,my+mr*.3,mr*.12,0,7);ctx.fill();
     // mist bands
-    for(let k=0;k<3;k++){ctx.fillStyle=`rgba(180,170,210,${.05+k*.02})`;ctx.beginPath();const yy=H*(.45+k*.08);ctx.moveTo(0,yy);
+    for(let k=0;k<3;k++){ctx.fillStyle=`rgba(180,170,210,${.05+k*.02})`;ctx.beginPath();const yy=H*(.36+k*.07);ctx.moveTo(0,yy);
       for(let x=0;x<=W;x+=20)ctx.lineTo(x,yy+Math.sin(x*.01+t*.3+k)*8);ctx.lineTo(W,yy+40);ctx.lineTo(0,yy+40);ctx.fill()}
     // dojo silhouette
-    const gy=H*.78,bx=W*.08,bw=W*.5,rh=H*.12;
+    const gy=H*.6,bx=W*.04,bw=W*.48,rh=H*.1;
     ctx.fillStyle='#0b0a10';ctx.beginPath();ctx.moveTo(bx-bw*.08,gy-rh*1.6);ctx.quadraticCurveTo(bx+bw*.5,gy-rh*2.5,bx+bw*1.08,gy-rh*1.6);ctx.lineTo(bx+bw*.95,gy-rh*1.3);ctx.lineTo(bx+bw*.05,gy-rh*1.3);ctx.closePath();ctx.fill();
     ctx.fillRect(bx,gy-rh*1.35,bw,rh*1.35);
     ctx.fillStyle='rgba(255,190,110,.55)';for(let i=0;i<4;i++)ctx.fillRect(bx+bw*(.12+i*.21),gy-rh*1.05,bw*.12,rh*.7);
@@ -188,10 +188,11 @@ function dojo(cv){
     ctx.fillStyle='rgba(246,234,208,.08)';ctx.beginPath();ctx.ellipse(W*.62,gy+8,W*.35,6,0,0,7);ctx.fill();
     // fighters: standoff, then a clash every 5s
     const cyc=t%5,clash=cyc>3.6&&cyc<4.2,ph=clash?(cyc-3.6)/.6:0;
-    const s=Math.min(W,H)/320,close=cyc<3.6?Math.sin(cyc/3.6*Math.PI)*.02:cyc<4.2?.06:.06*(1-(cyc-4.2)/.8);
-    fighter(W*(.48+close),gy,s,1,clash?1:Math.sin(t*1.3)*.2,clash?-1:Math.sin(t*1.7)*.3,'#050407');
-    fighter(W*(.8-close),gy,s,-1,clash?1:Math.sin(t*1.1+1)*.2,clash?-1:Math.sin(t*1.5+2)*.3,'#050407');
-    if(cyc>3.55&&cyc<4.6){const p=(cyc-3.55)/1.05;slash(p,H*.62,H*.3,W*.3,W*.95);
+    const s=Math.min(W,H)/250,close=cyc<3.6?Math.sin(cyc/3.6*Math.PI)*.02:cyc<4.2?.06:.06*(1-(cyc-4.2)/.8);
+    const A=[W*(.5+close),gy,s,1,clash?1:Math.sin(t*1.3)*.2,clash?-1:Math.sin(t*1.7)*.3],B=[W*(.84-close),gy,s,-1,clash?1:Math.sin(t*1.1+1)*.2,clash?-1:Math.sin(t*1.5+2)*.3];
+    [A,B].forEach(f=>{ctx.save();ctx.translate(-1.6,-1.2);fighter(...f,'rgba(246,234,208,.45)');ctx.restore();fighter(...f,'#050407')});
+    ctx.save();ctx.globalAlpha=.18;ctx.translate(0,gy*2);ctx.scale(1,-1);[A,B].forEach(f=>fighter(...f,'#3a3550'));ctx.restore();
+    if(cyc>3.55&&cyc<4.6){const p=(cyc-3.55)/1.05;slash(p,H*.5,H*.2,W*.32,W*.97);
       if(p<.25){ctx.fillStyle=`rgba(255,250,235,${(.25-p)*1.6})`;ctx.fillRect(0,0,W,H)}}
     // petals
     ctx.fillStyle='rgba(240,200,210,.75)';petals.forEach(q=>{q.y+=q.v*.0015;q.x+=Math.sin(t+q.r)*.0006-.0004;if(q.y>1){q.y=-.05;q.x=Math.random()}if(q.x<-.05)q.x=1.05;
