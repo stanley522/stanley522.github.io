@@ -695,7 +695,7 @@ function update(dt){T0+=dt;game(dt);
 // ---------- 旅程：五個小章節，葉子 → 捲起 → 帽子 → 蹦出小精靈 → 草地 → 回到變鮮豔的街 ----------
 const CH=[
   {title:'一・一片葉子',motes:[[.45,.35],[-.5,.78]]},
-  {title:'二・水在流',flow:[.05,.014],motes:[[-.7,.2],[-.2,.85]]},
+  {title:'二・水在流',flow:[.028,.008],motes:[[-.7,.2],[-.2,.85]]},
   {title:'三・石頭',stones:true,motes:[[.1,.12],[-.6,.88]]},
   {title:'四・會飛的光',motes:[[0,.3,1],[0,.72,1]]},
   {title:'五・起風了',wind:true,motes:[[.2,.1]]},
@@ -725,8 +725,10 @@ function startChapter(i){
 function pushLeaf(u,v,k){
   if(G.phase!=='play'&&G.phase!=='between')return;
   const tx=(u-.5)*A,dx=G.x-tx,dy=(G.y-v)/(.62+.33*v),d=Math.hypot(dx,dy)+1e-4;
-  const mag=k*.5*Math.exp(-d/.22);if(mag<.01)return;
-  G.pushes.push({t:d/.32,dx:dx/d,dy:dy/d,mag});
+  // 溫柔的推：遠處只輕輕帶到，近處也不會一下彈飛（正下方的點反而小一點）
+  const near=.45+.55*Math.min(1,d/.07);
+  const mag=k*.18*near*Math.exp(-d/.2);if(mag<.002)return;
+  G.pushes.push({t:d/.32,dx:dx/d,dy:dy/d,mag,dur:.7+d*1.5,e:0});
 }
 function form(){return G.phase==='pop'||G.phase==='dream'||G.phase==='return'||G.phase==='end'?4:G.n>=6?3:G.n>=4?2:G.n>=2?1:0}
 function game(dt){
@@ -736,7 +738,10 @@ function game(dt){
   const target=['dream','return','end','pop'].includes(G.phase)?1:G.n/NEED;G.p+=(target-G.p)*Math.min(1,dt*.5);
   const c=CH[G.ch]||{};
   // 漣漪推
-  for(let i=G.pushes.length-1;i>=0;i--){const q=G.pushes[i];if((q.t-=dt)<=0){G.vx+=q.dx*q.mag;G.vy+=q.dy*q.mag;G.vr+=(Math.random()-.5)*q.mag*6;G.pushes.splice(i,1)}}
+  for(let i=G.pushes.length-1;i>=0;i--){const q=G.pushes[i];if((q.t-=dt)>0)continue;
+    // 水波慢慢湧過來：力道分散在一段時間裡，先輕後重再輕
+    const e0=q.e;q.e=Math.min(1,q.e+dt/q.dur);const w=(x=>x*x*(3-2*x));const f=q.mag*(w(q.e)-w(e0));
+    G.vx+=q.dx*f;G.vy+=q.dy*f;G.vr+=(Math.random()-.5)*f*4;if(q.e>=1)G.pushes.splice(i,1)}
   // 水流、風
   let fx=0,fy=0;
   if(G.phase==='play'&&c.flow){fx=c.flow[0]*(1+.3*Math.sin(G.t*.7));fy=c.flow[1]+.01*Math.sin(G.t*.5)}
@@ -744,7 +749,7 @@ function game(dt){
     if(!G.gust&&(G.gustT-=dt)<=0){const a=Math.PI/2+(Math.random()-.5)*1.2;G.gust={t:0,dx:Math.cos(a),dy:Math.sin(a)};AUD.whoosh&&AUD.whoosh()}
     if(G.gust){G.gust.t+=dt;const e=Math.sin(Math.min(1,G.gust.t/1.6)*Math.PI);G.vx+=G.gust.dx*.16*e*dt;G.vy+=G.gust.dy*.16*e*dt;if(G.gust.t>1.6){G.gust=null;G.gustT=2.5+Math.random()*2}}
   }
-  const sp=Math.hypot(G.vx,G.vy);if(sp>.45){G.vx*=.45/sp;G.vy*=.45/sp}
+  const sp=Math.hypot(G.vx,G.vy),VM=.22;if(sp>VM){const k2=(VM+(sp-VM)*Math.exp(-dt*5))/sp;G.vx*=k2;G.vy*=k2}
   if(G.phase!=='pop'){G.x+=(G.vx+fx+Math.sin(G.t*.31)*.004)*dt;G.y+=(G.vy+fy+Math.cos(G.t*.23)*.003)*dt}
   G.rot+=G.vr*dt;
   const dmp=Math.exp(-dt*.85);G.vx*=dmp;G.vy*=dmp;G.vr*=Math.exp(-dt*1.5);
