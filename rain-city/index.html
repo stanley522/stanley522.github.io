@@ -41,7 +41,7 @@ function paintRefl(cv,U,seed){
     const len=Math.hypot(B0[0]-A0[0],B0[1]-A0[1]),cw=H*.05/len;
     if(win)for(let hh=.05;hh<h-.04;hh+=.075)for(let u=cw*.4;u<1-cw*.8;u+=cw){
       const r=R();let c,a=1;
-      if(r<.08){c=[230,204,152];a=.6+R()*.35}else if(r<.11){c=[196,210,214];a=.6}else c=mix3(col,R()<.5?[60,66,74]:[130,138,146],.3+R()*.3);
+      if(r<.08){c=[230,204,152];a=.6+R()*.35}else if(r<.11){c=[196,210,214];a=.6}else c=mix3(col,R()<.5?[34,38,46]:[92,100,110],.25+R()*.3);
       poly([map(u,hh),map(u+cw*.62,hh),map(u+cw*.62,hh+.045),map(u,hh+.045)],rgba(c,a));
     }
     g.strokeStyle=rgba(mix3(col,[30,34,40],.5));g.lineWidth=Math.max(1.5,H*.003);
@@ -51,12 +51,12 @@ function paintRefl(cv,U,seed){
   }
   // 街對面的樓
   for(let x=-.7*W;x<1.7*W;){
-    const w=H*(.12+R()*.2),h=.25+R()*.6,c=mix3([66,74,86],[94,102,114],R());
+    const w=H*(.12+R()*.2),h=.25+R()*.6,c=mix3([46,52,62],[66,73,84],R());
     wall([x,Y0],[x+w,Y0],h,c,true,true);x+=w;
   }
   // 兩側的樓
   const side=(dir)=>{
-    const x=dir<0?-.05*W:1.05*W,A0=[x,Y0],B0=[x,1.15*H],h=.62,c=[54,60,70];
+    const x=dir<0?-.05*W:1.05*W,A0=[x,Y0],B0=[x,1.15*H],h=.62,c=[38,43,51];
     const map=wall(A0,B0,h,c,true,false);
     // 直式招牌：從牆面伸向街中間
     const cols=[[224,206,170],[196,98,84],[86,160,150],[214,166,82]];
@@ -396,43 +396,45 @@ void main(){
  gl_FragColor=vec4(.88,.91,.93,a);}`;
 if(typeof module!=='undefined')module.exports=SH;
 
-// 雨快停了：很輕的空氣聲 + 柔和圓潤的「咚」（像木琴、像繪本裡的雨）
-const AUD={ctx:null,master:null,wet:null,on:true,
-  notes:[392,440,523.25,587.33,659.25,783.99,880],
+// 聲音照雨滴小園的方向：柔和雨聲、小小的「滴」、木頭感的「咚」、偶爾一段很輕的五聲音階和鳥叫
+const AUD={ctx:null,master:null,on:true,step:0,
+  scale:[523.25,587.33,659.25,783.99,880,1046.5],
   init(){
     if(this.ctx)return;
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    const c=this.ctx=new AC(),m=this.master=c.createGain();m.gain.value=this.on?1:0;
-    const soft=c.createBiquadFilter();soft.type='lowpass';soft.frequency.value=2400;m.connect(soft);soft.connect(c.destination);
-    const dl=c.createDelay(1),fb=c.createGain(),wl=c.createBiquadFilter(),wg=c.createGain();
-    dl.delayTime.value=.21;fb.gain.value=.25;wl.type='lowpass';wl.frequency.value=1400;wg.gain.value=.22;
-    dl.connect(wl);wl.connect(fb);fb.connect(dl);wl.connect(wg);wg.connect(m);this.wet=dl;
-    const len=c.sampleRate*3,buf=c.createBuffer(2,len,c.sampleRate);
-    for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);let b=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b=.99*b+w*.01;d[i]=b*3}}
-    const s=c.createBufferSource();s.buffer=buf;s.loop=true;const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=600;
-    const g=c.createGain();g.gain.value=.1;s.connect(fl);fl.connect(g);g.connect(m);s.start();
-    const tick=()=>{if(this.on&&c.state==='running')this.plink(Math.random()*1.4-.7,.25+Math.random()*.25);setTimeout(tick,900+Math.random()*2200)};setTimeout(tick,1200);
+    const c=this.ctx=new AC(),m=this.master=c.createGain();m.gain.value=this.on?1:0;m.connect(c.destination);
+    const len=c.sampleRate*3,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    let b=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b=(b+.02*w)/1.02;d[i]=b*3.2+w*.12}
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
+    const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;
+    const rg=c.createGain();rg.gain.value=.075;src.connect(hp);hp.connect(lp);lp.connect(rg);rg.connect(m);src.start();
+    // 偶爾一段很輕的旋律
+    const phrase=()=>{if(this.on&&c.state==='running'&&!document.hidden){
+        const s=this.scale,k=Math.random()*3|0,seq=[s[k],s[k+2],s[k+1],s[k+3]].slice(0,3+(Math.random()*2|0));
+        seq.forEach((f,i)=>this.tone(f,i*.42+Math.random()*.05,1.8,.028,'sine',0,(Math.random()-.5)*.6))}
+      setTimeout(phrase,9000+Math.random()*9000)};setTimeout(phrase,4000);
+    // 雨後的鳥
+    const bird=()=>{if(this.on&&c.state==='running'&&!document.hidden){const p=Math.random()*1.4-.7,b0=3000+Math.random()*500;
+        this.tone(b0,0,.08,.016,'sine',b0*1.3,p);this.tone(b0+200,.13,.08,.016,'sine',b0*1.35,p);if(Math.random()<.5)this.tone(b0+80,.26,.1,.012,'sine',b0*1.25,p)}
+      setTimeout(bird,7000+Math.random()*14000)};setTimeout(bird,6000);
   },
-  out(node,pan){const c=this.ctx,p=c.createStereoPanner?c.createStereoPanner():null;if(p){p.pan.value=Math.max(-1,Math.min(1,pan));node.connect(p);p.connect(this.master);p.connect(this.wet)}else{node.connect(this.master);node.connect(this.wet)}},
-  tone(f,vol,dur,pan){
-    // 木琴一樣的音：基音 + 很快消失的泛音，起音柔
-    const c=this.ctx,t=c.currentTime,g=c.createGain();
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0004,t+dur);
-    const o1=c.createOscillator();o1.type='sine';o1.frequency.value=f;o1.connect(g);
-    const o2=c.createOscillator(),g2=c.createGain();o2.type='sine';o2.frequency.value=f*3.9;g2.gain.setValueAtTime(vol*.25,t);g2.gain.exponentialRampToValueAtTime(.0002,t+.08);o2.connect(g2);
-    this.out(g,pan);this.out(g2,pan);
-    o1.start(t);o2.start(t);o1.stop(t+dur+.05);o2.stop(t+.1);
+  tone(f,t0,dur,vol,type,f2,pan){
+    if(!this.ctx||!this.on)return;const c=this.ctx,t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*.6);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);
+    if(c.createStereoPanner&&pan){const p=c.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);p.connect(this.master)}else g.connect(this.master);
+    o.start(t);o.stop(t+dur+.05);
   },
-  plink(pan,vol){if(!this.ctx||!this.on)return;const n=this.notes[Math.random()*this.notes.length|0];this.tone(n,.05*vol,.55,pan)},
-  drip(pan,vol){this.plink(pan,vol*6)},
+  // 一滴雨：很小聲、往下滑的「滴」
+  plink(pan,vol){const f=1600+Math.random()*1800;this.tone(f,0,.09,.02*Math.max(.3,vol),'sine',f*.55,pan)},
+  drip(pan,vol){this.plink(pan,vol)},
+  // 點水面：木頭感的「咚」+ 音階上的下一個音，連著點會變成一小段旋律
   plop(pan,size){
-    if(!this.ctx||!this.on)return;const c=this.ctx,t=c.currentTime;
-    // 圓圓的「啵」：低音輕輕往上滑
-    const o=c.createOscillator(),g=c.createGain(),f0=180+Math.random()*50;o.type='sine';
-    o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*1.7,t+.12);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11*size,t+.015);g.gain.exponentialRampToValueAtTime(.0006,t+.35);
-    o.connect(g);this.out(g,pan*.6);o.start(t);o.stop(t+.4);
-    const n=this.notes[2+(Math.random()*4|0)];setTimeout(()=>this.tone(n,.045*size,.7,pan*.6),40);
+    this.tone(300,0,.09,.11*size,'triangle',170,pan*.6);
+    const s=this.scale,pat=[0,2,4,3,1,2,5,4];const f=s[pat[this.step++%pat.length]];
+    this.tone(f,.03,1.3,.045*size,'sine',0,pan*.6);
   },
   set(on){this.on=on;if(this.master)this.master.gain.setTargetAtTime(on?1:0,this.ctx.currentTime,.15);if(on&&this.ctx&&this.ctx.state!=='running')this.ctx.resume()}
 };
@@ -478,7 +480,7 @@ let W,H,dpr,Wpx,Hpx,A,U,S,PM,gFbo,rainN=0,splashes=[],tips=[];
 function resize(){
   W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,Q.dprMax);
   Wpx=Math.round(W*dpr);Hpx=Math.round(H*dpr);cv.width=Wpx;cv.height=Hpx;A=W/H;
-  U=A<1?{cy:1.12,R:.58}:{cy:1.22,R:.6};
+  U=A<1?{cy:1.33,R:.56}:{cy:1.42,R:.6};
   const rd=Math.min(dpr,1.5);reflCv.width=Math.round(W*rd);reflCv.height=Math.round(H*rd);paintRefl(reflCv,U,11);
   gl.bindTexture(gl.TEXTURE_2D,reflTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,reflCv);
   // 水窪 + 水波格子
