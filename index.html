@@ -28,10 +28,14 @@ h1 b{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:
 header small{font-size:clamp(11px,1.7vh,13px);color:var(--soft);white-space:nowrap}
 main{
   flex:1;min-height:0;display:grid;gap:10px;
-  grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,minmax(0,1fr));
   max-width:980px;width:100%;margin:0 auto;
 }
-@media (min-aspect-ratio:1/1){main{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}}
+@media (min-aspect-ratio:1/1){main{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}}
+.card.wide{grid-column:span 2}
+.card.wide .art{background:linear-gradient(180deg,#5d6672,#3b414b)}
+.card.wide .txt{display:flex;align-items:baseline;gap:10px}
+.card.wide .txt p{margin-top:0}
 .card{
   position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;
   background:var(--paper);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);
@@ -40,7 +44,7 @@ main{
   animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both;
 }
 .card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}
-.card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}.card:nth-child(6){animation-delay:.25s}
+.card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}.card:nth-child(6){animation-delay:.25s}.card:nth-child(7){animation-delay:.3s}
 @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .card:active{transform:scale(.97)}
 @media (hover:hover){.card:hover{transform:translateY(-3px);box-shadow:var(--shadow),0 14px 26px -14px rgba(70,50,30,.45)}}
@@ -59,7 +63,7 @@ main{
 .card>a.cover{position:absolute;inset:0;z-index:0}
 .card .txt,.card .vers{position:relative;z-index:1;pointer-events:none}
 .card .vers a{pointer-events:auto}
-@media (max-height:600px){.txt p{display:none}}
+@media (max-height:680px){.txt p{display:none}}
 @media (prefers-color-scheme:dark){
   :root{--bg:#1f1d22;--paper:#2a272e;--ink:#f1ebe2;--soft:#a79f95;--line:rgba(255,255,255,.06);--shadow:0 8px 20px -12px rgba(0,0,0,.7)}
   body{background-image:none}
@@ -74,6 +78,22 @@ main{
   <small>stanley522 · 隨手做的小遊戲</small>
 </header>
 <main>
+
+  <!-- 雨城 -->
+  <div class="card wide" style="--tint:#cfd6de">
+    <a class="cover" href="rain-city/" aria-label="雨城"></a>
+    <div class="art"><svg viewBox="0 0 400 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="#2f353e" opacity=".9"><rect x="20" y="18" width="46" height="60"/><rect x="72" y="4" width="34" height="74"/><rect x="250" y="12" width="40" height="66"/><rect x="296" y="26" width="58" height="52"/><rect x="360" y="8" width="30" height="70"/></g>
+      <g fill="#f4d58a" opacity=".55"><rect x="28" y="28" width="6" height="6"/><rect x="44" y="44" width="6" height="6"/><rect x="82" y="18" width="5" height="5"/><rect x="92" y="40" width="5" height="5"/><rect x="262" y="24" width="6" height="6"/><rect x="310" y="38" width="6" height="6"/><rect x="368" y="22" width="5" height="5"/></g>
+      <rect x="0" y="78" width="400" height="32" fill="#262b32"/>
+      <ellipse cx="200" cy="94" rx="150" ry="12" fill="#3e4855"/>
+      <g opacity=".35" transform="translate(0 172) scale(1 -1)"><rect x="72" y="70" width="34" height="18" fill="#5c6878"/><rect x="250" y="70" width="40" height="16" fill="#5c6878"/></g>
+      <g fill="none" stroke="#9fb0c2" stroke-width="1.2" opacity=".7"><ellipse cx="160" cy="94" rx="14" ry="3"/><ellipse cx="160" cy="94" rx="24" ry="5" opacity=".5"/><ellipse cx="240" cy="96" rx="9" ry="2"/></g>
+      <g transform="translate(200 52)"><path d="M-34 0 Q0 -30 34 0 Z" fill="#c4544a"/><path d="M-34 0 q8.5 -5 17 0 q8.5 -5 17 0 q8.5 -5 17 0 q8.5 -5 17 0" fill="#a8443c"/><path d="M0 0 V30 q0 5 -5 5" stroke="#2d2a32" stroke-width="2.5" fill="none"/></g>
+      <g stroke="#c9d4df" stroke-width="1.2" stroke-linecap="round" opacity=".55"><path d="M130 10 l-3 9"/><path d="M290 30 l-3 9"/><path d="M60 50 l-3 9"/><path d="M340 6 l-3 9"/></g>
+    </svg></div>
+    <div class="txt"><h2>雨城 <span class="tag">新</span></h2><p>陰天的街，雨點和水灘的倒影</p></div>
+  </div>
 
   <!-- 筆劍 -->
   <div class="card" style="--tint:#f6dccd">
