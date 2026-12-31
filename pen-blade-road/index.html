@@ -93,7 +93,7 @@ const SCENES={
     obst:[],slope:null,
     rail:{A:[300,950],B:[300,800],C:[300,650],L:[215,560],R:[410,560],D:[300,420],E:[300,260]},
     route:[['A','B'],['B','C'],['C','L|R'],['L','D'],['R','D'],['D','E']],
-    clear:[[410,545,95],[215,555,70],[300,420,50]]},
+    clear:[[410,545,95],[215,555,70],[300,420,80]]},
   beach:{n:'巖流島・河灘',w:640,h:640,
     ground(x,y){const sh=WATERX(y);return x>sh+120?'deep':x>sh?'water':x>sh-26?'wet':'sand'},
     obst:[{x:230,y:250,r:36,k:'rock'},{x:150,y:430,r:16,k:'rock'},{x:330,y:150,r:14,k:'rock'},{x:120,y:560,r:20,k:'rock'},{x:345,y:520,r:12,k:'rock'}],
@@ -104,7 +104,7 @@ const WATERX=y=>380+26*Math.sin(y/70)+10*Math.sin(y/23+1.3);
 function nearRail(sc,x,y){const S=SCENES[sc],P=S.rail;let m=1e9;for(const[a,b]of S.route)for(const bb of b.split('|')){m=Math.min(m,segD(x,y,[...P[a],...P[bb]]))}return m}
 (function(){ /* bamboo everywhere except the path, the clearings and the gaps the ronin step out of */
   const S=SCENES.bamboo,o=S.obst;let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
-  const gaps=[[300,800,300,700],[215,555,230,460],[215,555,150,510],[410,545,410,445],[410,545,505,560],[410,545,330,520],[300,420,300,330],[300,420,200,400]];
+  const gaps=[[300,800,300,700],[215,555,240,462],[215,555,185,470],[410,545,410,445],[410,545,505,560],[410,545,330,520],[300,420,300,320],[300,420,200,400],[300,420,400,410]];
   for(let y=30;y<S.h-20;y+=34)for(let x=20;x<S.w-10;x+=34){const px=x+(r()-.5)*24,py=y+(r()-.5)*24;
     if(nearRail('bamboo',px,py)<44)continue;if(S.clear.some(([cx,cy,cr])=>Math.hypot(px-cx,py-cy)<cr))continue;if(gaps.some(g=>segD(px,py,g)<26))continue;
     if(S.ground(px,py)==='water')continue;o.push({x:px,y:py,r:6+r()*6,k:'bamboo',ph:r()*6})}
@@ -133,9 +133,10 @@ function startAct(W,f,a,dir){
   if(f.hp<=0||W.over)return false;
   if(a==='parry'&&f.ph==='parry'&&(f.act==='strike'||f.act==='rec')){f.act='strike';f.t=0}else /* a second 撥 re-arms the first: the real cut after a feint can still be met */
   if(f.act!=='idle'&&!(f.act==='rec'&&f.t>(ACT[f.ph]?.r||0)*.7&&a==='parry'))return false;else{
-  f.act='wind';f.ph=a;f.t=0;f.hitDone=new Set();f.dir=dir||0;f.trail=[];}
+  f.act='wind';f.ph=a;f.t=0;f.hitDone=new Set();f.dir=dir||0;f.trail=[];
+  if(f.side===1&&f.kind==='evo'){f.wm0=f.wm0||f.wm;const me=W.me,b=Math.abs(angN(Math.atan2(f.y-me.y,f.x-me.x)-me.face));f.wm=b>.6?f.wm0*2:f.wm0;f.offView=b>.6}}
   if(a==='parry'||a==='dash'){f.act='strike';}
-  if(a==='parry'){f.pwin=ACT.parry.s;for(const o of W.f){if(o.side===f.side||o.hp<=0||o.act!=='wind'||!ACT[o.ph].reach)continue;if(dist(o,f)>ACT[o.ph].reach+BODY+24)continue;f.pwin=Math.max(f.pwin,Math.min(.65,ACT[o.ph].w*o.wm-o.t+.12))}} /* a parry made while a blade is visibly rising waits for it: reacting to what you see is enough */
+  if(a==='parry'){f.pwin=ACT.parry.s;for(const o of W.f){if(o.side===f.side||o.hp<=0||o.act!=='wind'||!ACT[o.ph].reach)continue;if(dist(o,f)>ACT[o.ph].reach+BODY+24)continue;f.pwin=Math.max(f.pwin,Math.min(1,ACT[o.ph].w*o.wm-o.t+.12))}} /* a parry made while a blade is visibly rising waits for it: reacting to what you see is enough */
   if(a==='dash'){const ang=f.face+(dir||0);f.dashv={x:Math.cos(ang)*330,y:Math.sin(ang)*330}}
   if(f.side===0)W.log.push({t:W.t,who:f.id,a});
   return true}
@@ -196,8 +197,8 @@ function step(W,dt){
 }
 function parried(W,o,f){ /* o deflected f's blade: f is thrown off balance, longer if something is behind */
   const away=Math.atan2(f.y-o.y,f.x-o.x),room=backRoom(W,f,away);
-  f.act='stun';f.t=0;f.stunT=room<16?1.05:.6;f.ph=null;
-  for(let i=0;i<6;i++)moveF(W,f,Math.cos(away)*3,Math.sin(away)*3);
+  f.act='stun';f.t=0;f.stunT=room<16?1.4:1.0;f.ph=null; /* long enough to see it and cut back: reaction + a 面 + a little */
+  for(let i=0;i<3;i++)moveF(W,f,Math.cos(away)*3,Math.sin(away)*3);
   if(o.act==='strike'&&o.ph==='parry'){o.act='idle';o.ph=null;o.t=0}
   W.fx.push({k:'spark',x:(o.x+f.x)/2,y:(o.y+f.y)/2,t:0,life:.4});
   W.ev&&W.ev({k:'parry',by:o,on:f,wall:room<16});
@@ -207,7 +208,7 @@ function kill(W,{o,f,d,back}){
   const vic=snapAt(W,o);
   o.hp=0;o.act='dead';o.deadT=0;o.killer=f;
   W.fx.push({k:'ink',x:o.x,y:o.y,a:Math.atan2(o.y-f.y,o.x-f.x),t:0,life:1.2});
-  W.slow=.35;
+  W.slow=.35;if(o.side===1)W.calmT=W.t+1.6;
   W.ev&&W.ev({k:'hit',by:f,on:o,a:f.ph,d:Math.round(d),fromBehind:back>1.9,side:back>1.1&&back<=1.9,vic})}
 function snapAt(W,o){return{terr:terrainAt(W,o.x,o.y),act:o.act,ph:o.ph,t:o.t,mvf:o.mv.f,mvs:o.mv.s,room:backRoom(W,o),wallT:o.wallT||0}}
 function snap(f,t){return{t,x:f.x,y:f.y,face:f.face,act:f.act,ph:f.ph,ft:f.t,mvf:f.mv.f,hp:f.hp}}
@@ -215,6 +216,10 @@ function snap(f,t){return{t,x:f.x,y:f.y,face:f.face,act:f.act,ph:f.ph,ft:f.t,mvf
 function seen(W,react){const h=W.hist,t=W.t-react;for(let i=h.length-1;i>=0;i--)if(h[i].t<=t)return h[i];return h[0]||snap(W.me,W.t)}
 
 /* ---------- AI ---------- */
+function canCut(W,f){ /* in a group fight only one blade is up at a time, with a pause between, and a breather after someone falls */
+  if(W.t<(W.calmT||0)||W.t<(W.gapT||0))return false;
+  return !W.f.some(o=>o!==f&&o.side===f.side&&o.hp>0&&(o.act==='wind'||o.act==='strike')&&ACT[o.ph]&&(ACT[o.ph].reach||o.ph==='feint'))}
+function groupCut(W,f,a){if(!canCut(W,f))return false;const n=foesOf(W,W.me).length;startAct(W,f,a);if(n>1)W.gapT=W.t+ACT[a].w*f.wm+(ACT[a].r||0)+.9;return true}
 function aiRonin(W,f,dt){
   const P=seen(W,f.react);if(P.hp<=0){f.mv={f:-.3,s:0};return}
   f.target=W.me;const d=Math.hypot(P.x-f.x,P.y-f.y)+(f.dMis||0); /* a poor sense of distance reads you nearer or farther than you are */
@@ -226,14 +231,14 @@ function aiRonin(W,f,dt){
   if(f.act!=='idle')return;
   if(f.aiT>0)return;
   /* you are recovering or thrown off balance in front of him */
-  if(f.punP&&(P.act==='rec'||P.act==='stun')&&d<ACT.men.reach+BODY+6&&RNG()<dt*12*f.punP){startAct(W,f,pickAtk(f));if(holder)f.didAtk=1;return}
+  if(f.punP&&(P.act==='rec'||P.act==='stun')&&d<ACT.men.reach+BODY+6&&RNG()<dt*12*f.punP&&groupCut(W,f,pickAtk(f))){if(holder)f.didAtk=1;return}
   /* you are walking in: meet you with a cut timed to land as you arrive */
-  if(P.mvf>.3&&d<118&&d>60&&RNG()<dt*(holder?22:12)*(f.meetK??1)){f.lungeStep=0;startAct(W,f,pickAtk(f));if(holder)f.didAtk=1;f.meet=1;return}
+  if(P.mvf>.3&&d<118&&d>60&&RNG()<dt*(holder?22:12)*(f.meetK??1)&&groupCut(W,f,pickAtk(f))){f.lungeStep=0;if(holder)f.didAtk=1;f.meet=1;return}
   if(holder){
     if(d>80){f.mv={f:1,s:Math.sin(W.t*1.3+f.ph0)*.2}}
-    else{f.mv={f:0,s:0};if(f.feintP&&RNG()<f.feintP&&!f.fed){f.fed=1;startAct(W,f,'feint');return}f.fed=0;startAct(W,f,pickAtk(f));f.didAtk=1}
+    else if(canCut(W,f)){f.mv={f:0,s:0};if(f.feintP&&RNG()<f.feintP&&!f.fed){f.fed=1;startAct(W,f,'feint');return}f.fed=0;groupCut(W,f,pickAtk(f));f.didAtk=1}else f.mv={f:0,s:0}
     if(f.didAtk&&f.act==='idle'&&f.t>0){}
-  }else if(d<84&&(P.mvf>.3?RNG()<dt*6:RNG()<dt*1.5)){startAct(W,f,pickAtk(f));f.didAtk=0 /* you walked up to one who was waiting: he cuts too */
+  }else if(d<84&&(P.mvf>.3?RNG()<dt*6:RNG()<dt*1.5)&&groupCut(W,f,pickAtk(f))){f.didAtk=0 /* you walked up to one who was waiting: he cuts too */
   }else{
     /* wait on the ring, drift toward the side the player is not looking at */
     const want=f.ring||120,ang=Math.atan2(f.y-P.y,f.x-P.x),behind=angN(ang-(P.face+Math.PI));
@@ -504,7 +509,10 @@ function drawOwnBlade(ctx,W,me,PR,cw,ch,time){if(me.hp<=0)return;
 /* ---------- 筆劍：行道 — map, tea house, lessons, fights, review ---------- */
 const KEY='penblade-road1';
 const store=Object.assign({tut:0,clues:{},cleared:{},souls:[],assist:1,snd:1},JSON.parse(localStorage.getItem(KEY)||'{}'));
-const save=()=>localStorage.setItem(KEY,JSON.stringify(store));
+/* souls brought home are shared with 筆劍：道館 on the same site: localStorage 'penblade.souls' = JSON array of hero keys */
+const SOULKEY='penblade.souls';
+try{const sh=JSON.parse(localStorage.getItem(SOULKEY)||'[]');if(Array.isArray(sh))for(const k of sh)if(!store.souls.includes(k))store.souls.push(k)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));const sh=JSON.parse(localStorage.getItem(SOULKEY)||'[]');localStorage.setItem(SOULKEY,JSON.stringify([...new Set([...(Array.isArray(sh)?sh:[]),...store.souls])]))}catch(e){}};
 const G={mode:'map',W:null,running:false,round:0,score:[0,0],lesson:0,manual:null,evs:[],toAfter:null};
 const cv=$('cv'),ctx=cv.getContext('2d'),mc=$('mc'),mx=mc.getContext('2d'),pad=$('pad'),pc=$('pc'),px=pc.getContext('2d');
 let AC=null;
@@ -609,9 +617,10 @@ function card(html,bind){const c=$('card');if(!html){c.hidden=true;return}c.inne
 const ROAD={
   bamboo:{start:'A',stops:{
     B:{kind:'fight',note:'窄路：兩邊都是竹子，只能從前面來',foes:[[0,300,700]]},
-    C:{kind:'fork',q:'岔路',opts:[['L','← 沿溪','溪邊兩個人，踩進水裡會變慢'],['R','竹林深處 →','三個人，一次上前一個']]},
-    L:{kind:'fight',note:'溪邊：左手邊是淺水，踩進去步伐只剩一半',foes:[[1,240,470],[0,185,478]]},
-    R:{kind:'fight',note:'竹林深處：三個人，看畫面兩邊的箭頭',foes:[[1,410,450],[0,500,560],[2,330,520]]},
+    C:{kind:'fork',q:'岔路',opts:[['L','← 沿溪','溪邊兩個人，踩進水裡會變慢'],['R','竹林深處 →','竹林裡兩個人，從兩邊來']]},
+    L:{kind:'fight',note:'溪邊：一打二。左手邊是淺水，踩進去步伐只剩一半',foes:[[1,240,470],[0,185,478]]},
+    R:{kind:'fight',note:'竹林深處：一打二。看畫面兩邊的箭頭',foes:[[1,410,450],[0,500,560]]},
+    D:{kind:'fight',note:'出口前的空地：一打三。他們一次只上前一個',foes:[[0,300,335],[1,210,405],[2,390,415]]},
     E:{kind:'end'}}},
   beach:{start:'A',stops:{
     B:{kind:'fight',note:'沙丘上有人下來',foes:[[4,130,470]]},
@@ -619,7 +628,7 @@ const ROAD={
 };
 function evoFighter(i,x,y,n){const e=EVO[Math.min(EVO.length-1,i)],a=e.ab;let h=0;for(const c of e.key)h=(h*31+c.charCodeAt(0))%997;
   const robes=['#55604f','#5a4b3c','#3f5468','#6a4a4a','#4c4a63','#5d5a3a'];
-  return fighter({id:'e'+n,kind:'evo',side:1,x,y,face:Math.PI/2,name:e.n,elo:e.r,evo:e,react:clamp(.30-.04*a.r,.14,.45),parryP:clamp(.12+.07*a.u+.03*e.parry,0,.6),punP:clamp(.35+.12*a.p,0,1),feintP:e.feint,mix:e.mix,dMis:(3-a.d)*4*(n%2?-1:1),meetK:clamp(.6+.15*e.press,.4,1.4),ring:118+n*8,flank:.45+n*.15,ph0:n*2,turn:5,
+  return fighter({id:'e'+n,kind:'evo',side:1,x,y,face:Math.PI/2,name:e.n,elo:e.r,evo:e,react:clamp(.30-.04*a.r,.14,.45),parryP:clamp(.12+.07*a.u+.03*e.parry,0,.6),punP:clamp(.35+.12*a.p,0,1),feintP:e.feint,mix:e.mix,dMis:(3-a.d)*2*(n%2?-1:1),meetK:clamp(.6+.15*e.press,.4,1.4),ring:118+n*8,flank:.45+n*.15,ph0:n*2,turn:5,
     look:{robe:robes[h%robes.length],hak:'#2a2e28',hair:['wild','top','loose'][h%3],skin:'#c99a6e'}})}
 function startRoad(scene){mcard(null);const R=ROAD[scene],S=SCENES[scene],p=S.rail[R.start],nx=S.rail[nextNode(scene,R.start)];
   G.mode='enc';const me=fighter({id:'me',kind:'me',side:0,x:p[0],y:p[1],face:Math.atan2(nx[1]-p[1],nx[0]-p[0])});
@@ -645,7 +654,7 @@ function arrive(n){const Rd=G.road,W=G.W,me=W.me,st=ROAD[Rd.scene].stops[n]||{};
   Rd.next=nextNode(Rd.scene,n);if(!Rd.next)roadEnd()}
 function pickFork(k){const Rd=G.road;if(Rd.state!=='fork')return;card(null);Rd.branch=k;Rd.next=k;Rd.state='walk';$('clock').textContent='行進';say(k==='L'?'往溪邊走':'往竹林深處走','#ffd98a')}
 function startStop(n){const Rd=G.road,W=G.W,me=W.me,st=ROAD[Rd.scene].stops[n],p=SCENES[Rd.scene].rail[n];
-  W.f=W.f.filter(f=>f===me||f.hp>0&&false||f.hp<=0&&dist(f,me)<400);Rd.foes=st.foes.map(([i,x,y],j)=>evoFighter(i,x,y,j));W.f.push(...Rd.foes);
+  W.f=W.f.filter(f=>f===me||f.hp>0&&false||f.hp<=0&&dist(f,me)<400);Rd.foes=st.foes.map(([i,x,y],j)=>evoFighter(i,x,y,j));for(const f of Rd.foes)f.leash={x:p[0],y:p[1],r:150};W.f.push(...Rd.foes);
   me.x=p[0];me.y=p[1];me.hp=1;me.act='idle';me.ph=null;me.leash={x:p[0],y:p[1],r:70};me.target=Rd.foes[0];G.manual=null;W.token=null;W.fightT=W.t;
   Rd.state='fight';Rd.stop=n;Rd.clearT=0;G.evs=[];G.running=true;$('clock').textContent=Rd.foes.length>1?`一打${'二三四'[Rd.foes.length-2]}`:'遭遇';
   say(st.note,'#ffd98a');$("tip").textContent=Rd.foes.map(f=>f.name).join("・")}
@@ -716,7 +725,7 @@ function review(W,evs,win){
   if(win){
     lines.push(`你用「${ACT[hit.a].n}」在 <em>${hit.d}</em> 的距離砍中他。`);
     const pr=evs.filter(e=>e.k==='parry'&&e.by===me&&hit.t-e.t<1.2).slice(-1)[0];
-    if(v.act==='stun'&&pr)lines.push(`前一刻你撥開了他的刀，他破勢 ${pr.wall?'1.05':'0.6'} 秒${pr.wall?'（他背後是岩石，退不開，所以更久）':''}，你在那時補上。`);
+    if(v.act==='stun'&&pr)lines.push(`前一刻你撥開了他的刀，他破勢 ${pr.wall?'1.4':'1.0'} 秒${pr.wall?'（他背後是岩石，退不開，所以更久）':''}，你在那時補上。`);
     else if(v.act==='rec')lines.push(`他的「${ACT[v.ph]?.n||'刀'}」收刀還要 ${Math.max(0,ACT[v.ph].r*k.wm-v.t).toFixed(2)} 秒，你就在這個空檔砍到。`);
     else if(v.act==='wind')lines.push(`他正在舉刀，你的「${ACT[hit.a].n}」比他早到。`);
     else if(hit.side||hit.fromBehind)lines.push('你繞到他側面才出手，他的撥擋不到。');
@@ -730,7 +739,7 @@ function review(W,evs,win){
   else if(v.act==='stun')lines.push('你的刀先被他撥開，破勢的時候他補上。他舉刀前你出手太早，他看得到你舉刀（大約慢你 0.13 秒），有時間撥。');
   else if(v.act==='rec'||why==='opening')lines.push(`你剛出完「${ACT[prevMine?.a]?.n||'刀'}」${prevMine?.a==='parry'?'——但他那刀是假的':'沒砍到'}，收刀時他踏進來。收刀時不能撥也不能閃。`);
   else if(why==='approach'||v.mvf>.3)lines.push(`你那時往前踏，正好踏進他等的距離，他出刀時又往前踏了半步${store.clues.owner?'——這就是老闆說的那一步':''}。下次：在邊緣等他先動，或先用短↓假動作騙他出手再撥。`);
-  else if(why==='initiative')lines.push(`你們對峙了一下，他就自己踏進來砍。他踏進來時地上會變紅約 ${(ACT[hit.a].w*k.wm).toFixed(2)} 秒：這時往上撥最划算，撥開後他破勢 0.6 秒；或往後退半步讓他砍空，再趁收刀上前。`);
+  else if(why==='initiative')lines.push(`你們對峙了一下，他就自己踏進來砍。他踏進來時地上會變紅約 ${(ACT[hit.a].w*k.wm).toFixed(2)} 秒：這時往上撥最划算，撥開後他破勢 1 秒；或往後退半步讓他砍空，再趁收刀上前。`);
   else if(why==='wall'||v.room<12)lines.push(`你背後只剩 <em>${v.room}</em> 的空間（${TERR[v.terr].n}／岩石），退不開，他就壓上來。往側面繞，別往後退。`);
   else lines.push(`他舉刀到砍下約 ${(ACT[hit.a].w*k.wm).toFixed(2)} 秒，地上會先變紅：看到就往上劃撥開。`);
   if(v.terr==='water')lines.push(`你站在淺水裡，步伐只剩 55%${store.clues.boat?'，船夫說的就是這個':''}。他會一直繞，讓海在你背後。`);
