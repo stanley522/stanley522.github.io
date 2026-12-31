@@ -473,6 +473,7 @@ function buildRoom(){
   for(const [x,z] of [[-.48,-.18],[.48,-.18],[-.48,.18],[.48,.18]])sh.add(box(.025,1.8,.025,blk,x,.9,z));
   const bc=['#c98a5b','#6d9bc3','#8fae8b','#e3b04b','#b56b6b','#7c6fa0'];
   for(let i=0;i<4;i++){sh.add(box(1.0,.025,.38,wh,0,.3+i*.45,0));for(let k=0;k<(i===3?9:6);k++)sh.add(box(.05,.22+Math.random()*.06,.22,mat(bc[(k+i)%6]),-.42+k*.075,.43+i*.45,-.02))}
+  sh.add(box(1.0,1.8,.012,mat('#ececea'),0,.9,-.186));
   const pl=new T.Group();pl.add(new T.Mesh(new T.SphereGeometry(.07,16,12),mat('#f4d35e')));pl.position.set(.3,1.67,0);sh.add(pl);
   W3.shelfIn=new T.Group();sh.add(W3.shelfIn);sh.position.set(2.96,0,.32);tag(sh,{zone:'shelf'});g.add(sh);zoneM.shelf=sh;
   // 床頭櫃
@@ -825,7 +826,7 @@ W3.sync=function(S,heldId){
     bl.forEach((r,k)=>{const m=contentMesh(r,.6);const a=k*2.4,rr=k%3?.06:0;m.position.set(Math.cos(a)*rr,.04+k*.045,Math.sin(a)*rr);m.rotation.set(Math.sin(k)*.5,k*1.3,Math.cos(k)*.4);W3.binIn.add(m)})}}
   // 書架上放的東西
   if(W3.shelfIn){const sl=S.shelfList||[];const sig=JSON.stringify(sl.map(r=>[r.k,r.mk,r.col,r.cells?1:0]));if(sig!==W3._ssig){W3._ssig=sig;W3.shelfIn.children.length=0;
-    sl.forEach((r,k)=>{const m=contentMesh(r,.8);const lvl=k%4,slot=Math.floor(k/4);m.position.set(.06+slot*.11,.315+lvl*.45,0);m.rotation.y=Math.PI/2+Math.sin(k)*.15;tag(m,{zone:'shelf',slot:k,part:null});W3.shelfIn.add(m)})}}
+    sl.forEach((r,k)=>{const m=contentMesh(r,r.lvl!=null?1:.8);if(r.lvl!=null){m.position.set(r.sx,.315+r.lvl*.45,0);m.rotation.y=Math.PI/2+Math.sin(k*2.3)*.12}else{const lvl=k%3,slot=Math.floor(k/3);m.position.set(.06+slot*.09,.315+lvl*.45,0);m.rotation.y=Math.PI/2+Math.sin(k)*.15}tag(m,{zone:'shelf',slot:k,part:null});W3.shelfIn.add(m)})}}
   // 回收桶、瀝水架
   if(W3.recycleIn){const rl=S.recycleList||[];const sig=JSON.stringify(rl);if(sig!==W3._rsig){W3._rsig=sig;W3.recycleIn.children.length=0;
     rl.slice(-14).forEach((r,k)=>{const m=r.k==='pet'?contentMesh(r,.9):box(.4,.02,.36,mat('#c99a60',{map:cardMap()}),0,0,0);if(r.k==='pet'){m.rotation.z=Math.PI/2;m.position.set(-.1+(k%3)*.1,.06+k*.03,0)}else{m.position.set(Math.sin(k)*.02,.05+k*.025,Math.cos(k)*.02);m.rotation.y=Math.sin(k*3)*.2}W3.recycleIn.add(m)});tag(W3.recycleIn,{zone:'recycle'})}}
@@ -917,35 +918,51 @@ W3.pick=function(cx,cy){
 // ---------- 拿著東西：跟著手指在空間裡移動（不跳到手上） ----------
 let carry=null;const ghosts=[];
 const inG=(o,g)=>{while(o){if(o===g)return true;o=o.parent}return false};
+W3.meshOf=id=>meshes[id]&&meshes[id].g;
 W3.itemWorld=function(id){const m=meshes[id];if(!m)return null;const v=new T.Vector3();m.g.getWorldPosition(v);return v};
 W3.zoneTop=function(z){const o=zoneM[z]||furnM[z];if(!o)return null;const b=new T.Box3().setFromObject(o),c=new T.Vector3();b.getCenter(c);c.y=b.max.y;return c};
-W3.carryStart=function(id,from,lift,slide){carry={id,cur:from.clone(),target:from.clone().add(new T.Vector3(0,lift==null?.04:lift,0)),last:from.clone(),tilt:0,tiltT:0,sway:0,top:.08,slide:!!slide,y0:from.y,w:.2};const m=meshes[id];if(m){m.land=null;m.appear=null;carry.q=m.g.quaternion.clone();if(m.g.userData.blobM)m.g.userData.blobM.visible=false;carry.w=Math.max(.12,new T.Box3().setFromObject(m.g).getSize(new T.Vector3()).x);const b=new T.Box3().setFromObject(m.g),sz=new T.Vector3();b.getSize(sz);carry.top=Math.min(.3,sz.y)}};
+W3.carryStart=function(id,from,lift,slide){carry={id,cur:from.clone(),target:from.clone().add(new T.Vector3(0,lift==null?.04:lift,0)),last:from.clone(),tilt:0,tiltT:0,sway:0,top:.08,slide:!!slide,y0:from.y,w:.2,off:new T.Vector3()};const m=meshes[id];if(m){m.land=null;m.appear=null;carry.q=m.g.quaternion.clone();if(m.g.userData.blobM)m.g.userData.blobM.visible=false;carry.w=Math.max(.12,new T.Box3().setFromObject(m.g).getSize(new T.Vector3()).x);const b=new T.Box3().setFromObject(m.g),sz=new T.Vector3();b.getSize(sz);carry.top=Math.min(.3,sz.y)}};
 W3.carrying=()=>carry?carry.id:null;
 W3.carryTilt=function(a){if(carry)carry.tiltT=a};
 W3.carryFeel=function(heavy,shake,two){if(carry){carry.heavy=heavy;carry.shake=shake;carry.two=two}};
 // 手指底下是什麼（不算拿著的東西），順便更新目標位置
+// 書架：手指指到哪一層、哪個空位，就放那裡（不是飛到書架頂上）
+const SHELF_XS=[.03,.12,.21,.30,.39];
+function shelfSpot(wp){const sh=zoneM.shelf;if(!sh)return null;sh.updateMatrixWorld(true);const l=sh.worldToLocal(wp.clone());const lv0=Math.max(0,Math.min(2,Math.floor((l.y-.3+.12)/.45)));
+  const list=(lastS&&lastS.shelfList)||[];const used=lv=>list.filter(r=>r.lvl===lv).map(r=>r.sx);
+  for(const lv of [lv0,...[0,1,2].filter(v=>v!==lv0).sort((a,b)=>Math.abs(a-lv0)-Math.abs(b-lv0))]){const u=used(lv);const free=SHELF_XS.filter(x=>u.every(v=>Math.abs(v-x)>.06));if(free.length){free.sort((a,b)=>Math.abs(a-l.x)-Math.abs(b-l.x));return{lvl:lv,sx:free[0]}}}
+  return null}
+function shelfWorld(sp,up=0){const v=new T.Vector3(sp.sx,.3125+sp.lvl*.45+up,0);zoneM.shelf.localToWorld(v);return v}
+W3.shelfSpot=()=>W3._shelfSpot||null;
 W3.carryAim=function(cx,cy,reach=2.3){
   if(!carry)return null;rayAt(cx,cy);const cm=meshes[carry.id];
   if(carry.slide){_pl.set(new T.Vector3(0,1,0),-carry.y0);const q=new T.Vector3();if(ray.ray.intersectPlane(_pl,q)){const dx=q.x-camera.position.x,dz=q.z-camera.position.z,d=Math.hypot(dx,dz);if(d>reach){q.x=camera.position.x+dx/d*reach;q.z=camera.position.z+dz/d*reach}
-    const lim=q.z>HALL_Z?[HALL_Z+.25,HALL_Z+5.75]:[.25,5.75];q.x=Math.max(.25,Math.min(3.35,q.x));q.z=Math.max(lim[0],Math.min(lim[1],q.z));q.y=carry.y0;carry.target.copy(q)}
+    const lim=q.z>HALL_Z?[HALL_Z+.25,HALL_Z+5.75]:[.25,5.75];q.x-=carry.off.x;q.z-=carry.off.z;q.x=Math.max(.25,Math.min(3.35,q.x));q.z=Math.max(lim[0],Math.min(lim[1],q.z));q.y=carry.y0;carry.target.copy(q)}
     const hits=ray.intersectObjects([itemsG,root],true);for(const h of hits){if(cm&&inG(h.object,cm.g))continue;const r=hitInfo(h);if(r)return Object.assign(r,{slide:true})}return{kind:'none',slide:true}}
   const hits=ray.intersectObjects([itemsG,root],true);let hit=null,pt=null;
   for(const h of hits){if(cm&&inG(h.object,cm.g))continue;const r=hitInfo(h);if(r){hit=r;pt=h.point.clone();break}}
   const t=pt?pt.clone():ray.ray.at(1.2,new T.Vector3());
-  if(hit&&hit.kind==='zone'){const zt=W3.zoneTop(hit.z);if(zt&&zt.y>t.y)t.y=zt.y}
+  W3._shelfSpot=null;
+  if(hit&&hit.kind==='zone'&&hit.z==='shelf'){const sp=shelfSpot(t);if(sp){W3._shelfSpot=sp;t.copy(shelfWorld(sp,.02))}}
+  else if(hit&&hit.kind==='zone'){const zt=W3.zoneTop(hit.z);if(zt&&zt.y>t.y)t.y=zt.y}
   t.y+=.05;
   const dx=t.x-camera.position.x,dz=t.z-camera.position.z,d=Math.hypot(dx,dz);
   if(d>reach){const k=reach/d;t.x=camera.position.x+dx*k;t.z=camera.position.z+dz*k;t.y=Math.max(.35,Math.min(1.2,t.y));if(hit)hit.far=true}
   else if(d<.4){const k=.4/Math.max(d,.01);t.x=camera.position.x+dx*k;t.z=camera.position.z+dz*k}
+  if(!(hit&&hit.kind==='zone')){t.x-=carry.off.x;t.z-=carry.off.z}
   carry.target.copy(t);return hit};
+// 按在東西的哪裡，那裡就是手抓的點：東西跟著那個點走，不會一抓就跳到手指正下方
+W3.carryGrab=function(wp){if(!carry||!wp)return;const o=wp.clone().sub(carry.cur);o.y=0;if(o.length()>.4)o.setLength(.4);carry.off.copy(o)};
+W3.heldWorld=function(){const o=heldM||holdHand;if(!o||!o.visible&&o!==heldM)return null;const v=new T.Vector3();o.getWorldPosition(v);return v};
 W3.carryPlan=function(){if(!carry)return null;const sc=carry.cur.z>HALL_Z?'hall':'room';return toPlan(carry.cur,sc)};
 // 放下：從現在的位置慢慢落到最後的位置
 W3.carryDrop=function(){if(!carry)return;const m=meshes[carry.id];if(m&&m.g.userData.blobM)m.g.userData.blobM.visible=true;if(m){m.land={from:carry.cur.clone(),to:carry.cur.clone(),t0:performance.now(),dur:320}}carry=null;for(const h of hands)if(h)h.visible=false};
 // 收進去：慢慢飛進那個地方，變小
 W3.intoPoint=function(z){const v=new T.Vector3();if(z==='closet'&&zoneM.closet){zoneM.closet.localToWorld(v.set(0,1.35,0));return v}
   if(z==='dresser'){let best=null;for(let i=0;i<3;i++){const P=W3.parts['drawer'+i];if(P&&(!best||P.t>best.t))best=P}if(best&&best.t>.05){best.g.localToWorld(v.set(.05,-.02,0));return v}}
-  if(z==='bin'&&furnM.bin){const b=new T.Box3().setFromObject(furnM.bin);b.getCenter(v);v.y=b.max.y-.12;return v}return null};
-W3.carryInto=function(z){if(!carry)return;const m=meshes[carry.id];let to=W3.intoPoint(z);if(!to){to=W3.zoneTop(z)||carry.cur.clone();to.y-=.05}if(m){delete meshes[carry.id];ghosts.push({g:m.g,from:carry.cur.clone(),to,t0:performance.now(),dur:380,s0:m.g.scale.x})}carry=null;for(const h of hands)if(h)h.visible=false};
+  if(z==='bin'&&furnM.bin){const b=new T.Box3().setFromObject(furnM.bin);b.getCenter(v);v.y=b.max.y-.12;return v}
+  if(z==='shelf'&&W3._shelfSpot&&zoneM.shelf)return shelfWorld(W3._shelfSpot,.04);return null};
+W3.carryInto=function(z){if(!carry)return;const m=meshes[carry.id];let to=W3.intoPoint(z);if(!to){to=W3.zoneTop(z)||carry.cur.clone();to.y-=.05}if(m){delete meshes[carry.id];ghosts.push({g:m.g,from:carry.cur.clone(),to,t0:performance.now(),dur:z==='shelf'?460:380,s0:m.g.scale.x,keep:z==='shelf'?1:.3,hop:z==='shelf'?.01:.08})}carry=null;for(const h of hands)if(h)h.visible=false};
 W3.wiggle=function(id){const m=meshes[id];if(m)m.wig=performance.now()};
 W3.ghostAt=function(id){const m=meshes[id];if(!m)return;delete meshes[id];const p=m.g.position.clone();ghosts.push({g:m.g,from:p,to:p.clone().add(new T.Vector3(0,.06,0)),t0:performance.now(),dur:300,s0:m.g.scale.x})};
 // ---------- 重力：放下的東西會掉、會倒、會滾，碰到的東西也會被推動 ----------
@@ -977,10 +994,12 @@ W3.physRun=function(dyn,done){
   const fl=new C.Body({mass:0});fl.addShape(new C.Plane());fl.quaternion.setFromAxisAngle(new C.Vec3(1,0,0),-Math.PI/2);w.addBody(fl);
   for(const z0 of [0,HALL_Z]){stat(-.1+.1,1.2,z0+3,.1,1.2,3.2);stat(3.6,1.2,z0+3,.1,1.2,3.2);stat(1.8,1.2,z0+.0,2,1.2,.1);stat(1.8,1.2,z0+6.0,2,1.2,.1)}
   if(lastS)for(const n of ['bed','desk','pc']){const r=furnRectW(lastS,n),h=SURF_H[n];stat((r.x+r.w/2)/100,h/2,(r.y+r.h/2)/100,r.w/200,h/2,r.h/200)}
-  for(const n of ['dresser','closet','shelf','sink','toilet','recycle']){const o=zoneM[n];if(!o)continue;const b=worldBox(o),c=new T.Vector3(),sz=new T.Vector3();b.getCenter(c);b.getSize(sz);stat(c.x,c.y,c.z,sz.x/2,sz.y/2,sz.z/2)}
+  // 書架：每根柱子、每片板子、背板、上面的書各自碰撞，格子是空的
+  if(zoneM.shelf){zoneM.shelf.updateMatrixWorld(true);zoneM.shelf.traverse(o=>{if(!o.isMesh||o.userData.hit||o.userData.blob||o.visible===false)return;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld),c=new T.Vector3(),sz=new T.Vector3();b.getCenter(c);b.getSize(sz);stat(c.x,c.y,c.z,sz.x/2,sz.y/2,sz.z/2)})}
+  for(const n of ['dresser','closet','sink','toilet','recycle']){const o=zoneM[n];if(!o)continue;const b=worldBox(o),c=new T.Vector3(),sz=new T.Vector3();b.getCenter(c);b.getSize(sz);stat(c.x,c.y,c.z,sz.x/2,sz.y/2,sz.z/2)}
   if(furnM.bin){const b=worldBox(furnM.bin),c=new T.Vector3(),sz=new T.Vector3();b.getCenter(c);b.getSize(sz);stat(c.x,c.y,c.z,sz.x/2,sz.y/2,sz.z/2)}
   const ids=new Set(dyn.map(d=>+d.id)),bodies=[];
-  for(const id in meshes){const m=meshes[id];if(ids.has(+id)||m.phys||(carry&&carry.id===+id))continue;const b=worldBox(m.g);if(b.isEmpty())continue;const c=new T.Vector3(),sz=new T.Vector3();b.getCenter(c);b.getSize(sz);stat(c.x,c.y,c.z,sz.x/2,sz.y/2,sz.z/2)}
+  for(const id in meshes){const m=meshes[id];if(ids.has(+id)||m.phys||(carry&&carry.id===+id)||!m.g.parent)continue;const b=worldBox(m.g);if(b.isEmpty())continue;const c=new T.Vector3(),sz=new T.Vector3();b.getCenter(c);b.getSize(sz);stat(c.x,c.y,c.z,sz.x/2,sz.y/2,sz.z/2)}
   for(const d of dyn){const m=meshes[d.id];if(!m)continue;const lb=localBox(m.g),c=new T.Vector3(),sz=new T.Vector3();lb.getCenter(c);lb.getSize(sz);
     const it=lastS&&lastS.items.find(i=>i.id===+d.id);const soft=it&&it.k==='cloth';
     const b=new C.Body({mass:soft?.3:Math.max(.15,Math.min(3,sz.x*sz.y*sz.z*400)),linearDamping:soft?.5:.08,angularDamping:soft?.9:.25,fixedRotation:!!soft});
@@ -992,7 +1011,9 @@ W3.physRun=function(dyn,done){
 };
 function physFrame(t,dt){
   for(let i=physRuns.length-1;i>=0;i--){const r=physRuns[i];r.w.step(1/60,dt,4);let all=true;
-    for(const o of r.bodies){const b=o.b;if(b.position.y<-.5){b.position.y=.05;b.velocity.set(0,0,0)}o.m.g.position.set(b.position.x,b.position.y,b.position.z);o.m.g.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);if(b.sleepState!==C_SLEEP())all=false}
+    for(const o of r.bodies){const b=o.b;if(b.position.y<-.5){b.position.y=.05;b.velocity.set(0,0,0)}
+      // 卡進東西裡也只會輕輕被推開，不會彈飛
+      {const v=b.velocity;if(v.y>.6)v.y=.6;const sp=Math.hypot(v.x,v.y,v.z);if(sp>2.2){v.x*=2.2/sp;v.y*=2.2/sp;v.z*=2.2/sp}const av=b.angularVelocity,as=Math.hypot(av.x,av.y,av.z);if(as>8){av.x*=8/as;av.y*=8/as;av.z*=8/as}}o.m.g.position.set(b.position.x,b.position.y,b.position.z);o.m.g.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);if(b.sleepState!==C_SLEEP())all=false}
     if(all||t-r.t0>3000){physRuns.splice(i,1);const res=r.bodies.map(o=>{o.m.phys=false;const p=o.b.position,q=o.b.quaternion;return{id:o.id,X:p.x,Y:p.y,Z:p.z,q:[q.x,q.y,q.z,q.w]}});r.done(res)}}
 }
 const C_SLEEP=()=>CANNON.Body.SLEEPING;
@@ -1008,7 +1029,7 @@ function animFrame(t,dt){
     carry.sway+=((Math.max(-.3,Math.min(.3,-v.dot(right)*9)))-carry.sway)*Math.min(1,dt*8);carry.tilt+=(carry.tiltT-carry.tilt)*Math.min(1,dt*5);
     if(m){m.g.position.copy(carry.cur);
       if(carry.q){const e=new T.Euler().setFromQuaternion(carry.q,'YXZ');const up=new T.Quaternion().setFromEuler(new T.Euler(0,e.y,0,'YXZ'));if(!carry.slide)carry.q.slerp(up,Math.min(1,dt*4));const zq=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),carry.slide?0:carry.sway+carry.tilt);m.g.quaternion.copy(carry.q).multiply(zq)}
-      const top=carry.cur.clone().add(new T.Vector3(0,carry.top*.9,0));
+      const top=carry.cur.clone().add(new T.Vector3(0,carry.top*.9,0)).add(carry.off);
       if(carry.two){const off=right.clone().multiplyScalar(carry.w*.45);W3.act=0;const h=getHand(0);h.visible=true;setProp(h,'');h.userData.kind='';placeHand(h,top.clone().add(off),'',true,false);curl(h,.55);const h2=getHand(1);h2.visible=true;setProp(h2,'');placeHand(h2,top.clone().sub(off),'',true,false);curl(h2,.55)}
       else{const h=getHand(0);h.visible=true;setProp(h,'');h.userData.kind='';placeHand(h,carry.slide?carry.cur.clone().add(new T.Vector3(0,carry.top,0)):top,'',carry.slide,carry.slide);curl(h,carry.slide?.05:.6)}}}
   for(const id in meshes){const m=meshes[id];
@@ -1016,7 +1037,7 @@ function animFrame(t,dt){
     if(m.appear){const k=Math.min(1,(t-m.appear)/320),e=1-(1-k)**3;m.g.scale.setScalar(.25+.75*e);if(k>=1){m.g.scale.setScalar(1);m.appear=null}}
     if(m.bounce){const k=Math.min(1,(t-m.bounce)/240),e=Math.sin(k*Math.PI)*(1-k);m.g.scale.set(1+e*.08,1-e*.12,1+e*.08);if(k>=1){m.g.scale.set(1,1,1);m.bounce=null}}
     if(m.wig){const k=Math.min(1,(t-m.wig)/380);m.g.rotation.z=Math.sin(k*Math.PI*4)*.06*(1-k);if(k>=1){m.g.rotation.z=0;m.wig=null}}}
-  for(let i=ghosts.length-1;i>=0;i--){const g=ghosts[i],k=Math.min(1,(t-g.t0)/g.dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2;g.g.position.lerpVectors(g.from,g.to,e);g.g.position.y+=Math.sin(k*Math.PI)*.08;g.g.scale.setScalar(g.s0*(1-.7*e));if(k>=1){itemsG.remove(g.g);ghosts.splice(i,1)}}
+  for(let i=ghosts.length-1;i>=0;i--){const g=ghosts[i],k=Math.min(1,(t-g.t0)/g.dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2;g.g.position.lerpVectors(g.from,g.to,e);g.g.position.y+=Math.sin(k*Math.PI)*(g.hop??.08);g.g.scale.setScalar(g.s0*(1-(1-(g.keep??.3))*e));if(k>=1){itemsG.remove(g.g);ghosts.splice(i,1)}}
 }
 
 function toPlan(p,sc){return{x:p.x*100,y:(p.z-(sc==='hall'?HALL_Z:0))*100,sc}}
@@ -1084,7 +1105,7 @@ const SHOP=[
   {id:'board',name:'摺衣板',desc:'墊在衣服下面，摺得整整齊齊',price:7,item:1}
 ];
 const TOOL_NAME={key:'鑰匙',scissors:'剪刀',cutter:'美工刀'};
-const TOOL_MULT={key:.3,scissors:.65,cutter:1};
+const TOOL_MULT={key:.4,scissors:.85,cutter:1.35};
 const TOOL_COST={key:6,scissors:3.5,cutter:2.2};
 // ---------- 房間生成 ----------
 const CLOTH_COLORS=['#b98a52','#b8453f','#7fb3b1','#c8a27c','#8a8d93','#e9a3a8','#6f8fc8','#f2efe9','#9bb57a','#d98e5f'];
@@ -1343,7 +1364,7 @@ function accept(it,z){
     case 'closet':if(it.k==='cloth'&&!closetOpen())return{no:'先把衣櫥門拉開'};if(it.k==='cloth'&&it.folded)return{no:'摺好的放小衣櫃'};if(it.k==='cloth'&&HANG.includes(it.ck)){if(S.closet.n>=S.closet.hang)return{no:'衣架不夠了，可以用手機訂'};return{ok:1,cost:.6,run:()=>{S.closet.n++;(S.closetList=S.closetList||[]).push(keepRec(it))},msg:'掛進衣櫥了'}}if(it.k==='cloth')return{no:'這件摺好放小衣櫃比較好'};return{no:'衣櫥是掛衣服的'};
     case 'dresser':if(it.k==='cloth'&&!drawerOpen())return{no:'先把抽屜拉開'};if(it.k==='cloth'){if(!it.folded&&it.ck!=='sock')return{no:'先點一下摺好再放'};const sp=it.folded?it.folded.space:1;if(S.dresser.used+sp>S.dresser.cap)return{no:`小衣櫃放不下了（還剩 ${S.dresser.cap-S.dresser.used} 格）`};return{ok:1,cost:.5,run:()=>{S.dresser.used+=sp;(S.drawerList=S.drawerList||[]).push(Object.assign(keepRec(it),{sp,d:openDrawer()}))},msg:`收進小衣櫃，佔 ${sp} 格（${S.dresser.used+sp}/${S.dresser.cap}）`}}return{no:'小衣櫃放衣服'};
     case 'rack':if((it.k==='cloth'&&['jacket','hoodie','down'].includes(it.ck)&&!it.folded)||(it.k==='misc'&&['cap','backpack'].includes(it.mk))){if(S.rack.n>=S.rack.cap)return{no:'衣帽架掛滿了'};return{ok:1,cost:.5,run:()=>{S.rack.n++}}}return{no:'衣帽架掛外套、帽子、背包'};
-    case 'shelf':if(it.k==='misc'||it.k==='board'){if(S.shelf.n>=S.shelf.cap)return{no:'書架滿了'};return{ok:1,cost:it.mk==='backpack'?1:.4,run:()=>{S.shelf.n++;(S.shelfList=S.shelfList||[]).push(keepRec(it))},msg:'放上書架'}}return{no:'書架放書和小東西'};
+    case 'shelf':if(it.k==='misc'||it.k==='board'){if(S.shelf.n>=S.shelf.cap)return{no:'書架滿了'};return{ok:1,cost:it.mk==='backpack'?1:.4,run:()=>{S.shelf.n++;const sp=W3.shelfSpot&&W3.shelfSpot();(S.shelfList=S.shelfList||[]).push(sp?{...keepRec(it),lvl:sp.lvl,sx:sp.sx}:keepRec(it))},msg:'放上書架'}}return{no:'書架放書和小東西'};
     case 'toolbox':if(it.k==='tool')return{ok:1,cost:.2,run:()=>{S.tools[it.tool]='box'},msg:TOOL_NAME[it.tool]+'收好了，下次就找得到'};return{no:'工具盒只放工具'};
     case 'hall':case 'room':return{ok:1,move:1};
     case 'bin_full':return{no:''};
@@ -1420,6 +1441,7 @@ glWrap.addEventListener('pointerdown',e=>{
   try{glWrap.setPointerCapture(e.pointerId)}catch(_){}
   if(!ptr){f.obj=objMode(hit);if(f.obj&&tooFar(f.obj))f.obj=null;ptr=f;
     if(hit&&hit.part){f.part=hit.part;f.obj=null;f.lp=0;return}
+    {const hd=heldItem();if(hd&&hd.k!=='tool'&&W3.carrying()==null){f.heldDrag=true;f.obj=null;f.cr=false;return}}
     f.cr=carryable(hit);if(f.cr&&f.obj&&S.tut===3){f.obj=null}if(f.cr&&!f.obj)f.instant=true;
     if(f.obj&&f.obj.m==='press'){f.instant=true;const o=f.obj;f.obj=null;pressStart(f,o.it);return}
     // 有其他動作的東西：按住一下會輕輕抬起來，再拖就是拿走
@@ -1435,11 +1457,11 @@ glWrap.addEventListener('pointermove',e=>{try{onMove(e)}catch(err){console.error
 function onMove(e){
   const f=ptr&&ptr.id===e.pointerId?ptr:ptr2&&ptr2.id===e.pointerId?ptr2:null;if(!f)return;
   const x=e.clientX,y=e.clientY,thr=TW&&!TW.active&&(TW.kind==='pin'||TW.kind==='hold')?16:8;
-  if(!f.moved&&Math.hypot(x-f.x,y-f.y)>thr){f.moved=true;clearTimeout(f.lp);clearTimeout(f.gt);if(f.carry)carryGo(f);else if(f.instant&&!ptr2&&f===ptr)beginCarry(f,false);else firstMove(f)}
+  if(!f.moved&&Math.hypot(x-f.x,y-f.y)>thr){f.moved=true;clearTimeout(f.lp);clearTimeout(f.gt);if(f.carry)carryGo(f);else if(f.heldDrag&&!ptr2&&f===ptr)beginHeldCarry(f);else if(f.instant&&!ptr2&&f===ptr)beginCarry(f,false);else firstMove(f)}
   if(f.part){if(f.moved){W3.partDrag(f.part,x,y,!f.pstart);f.pstart=1}f.lx=x;f.ly=y;return}
   if(TW&&TW.lift){f.lx=x;f.ly=y;if(ptr&&ptr.carry&&ptr2)carryMove(ptr,(ptr.lx+ptr2.lx)/2,(ptr.ly+ptr2.ly)/2);return}
   if(TW&&!TW.active&&!TW.lift&&TW.it.k==='box'&&ptr&&ptr2&&(TW.kind==='hold'||TW.kind==='pry'||TW.kind==='lift2')){const o=f===ptr?ptr2:ptr;const vf=[x-f.x,y-f.y],vo=[o.lx-o.x,o.ly-o.y],lf=Math.hypot(...vf),lo=Math.hypot(...vo);
-    if(lf>14&&lo>6&&(vf[0]*vo[0]+vf[1]*vo[1])/(lf*lo)>.6){f.lx=x;f.ly=y;startLift2();return}}
+    if(lf>14&&lo>(TW.kind==='hold'?22:6)&&(vf[0]*vo[0]+vf[1]*vo[1])/(lf*lo)>.6){f.lx=x;f.ly=y;startLift2();return}}
   if(f.carry){f.lx=x;f.ly=y;if(f.moved)carryMove(f,x,y);return}
   if(f.moved&&!f.dead){
     if(TW)twoMove(f,x,y);
@@ -1465,7 +1487,7 @@ function setRoles(act,pin){
 }
 function keepSupport(pin){setTimeout(()=>{if(TW&&TW.pin===pin&&alive(pin))supportAt(pin)},420)}
 function supportAt(f){const it=TW&&TW.it;if(!it)return;const H=W3.itemH(it.id)||.01;const p=W3.worldOn(it.id,f.lx,f.ly,it.k==='cloth'?.012:H);W3.support(p,{flat:1,press:1})}
-function itemNear(f,it){if(f.hit&&f.hit.kind==='item'&&f.hit.id===it.id)return true;const p=W3.screen({item:it.id});return !!p&&p.on&&Math.hypot(p.x-f.x,p.y-f.y)<(it.k==='pet'?170:120)}
+function itemNear(f,it){if(f.hit&&f.hit.kind==='item'&&f.hit.id===it.id)return true;if(it.k==='box'){const H=W3.itemH(it.id)||.01,l=W3.localOn(it.id,f.x,f.y,H,true);if(l&&Math.abs(l.x)<it.w/200+.18&&Math.abs(l.z)<it.h/200+.18)return true}const p=W3.screen({item:it.id});return !!p&&p.on&&Math.hypot(p.x-f.x,p.y-f.y)<(it.k==='pet'?170:it.k==='box'?230:120)}
 function twoStart(){
   const A=ptr,B=ptr2;
   if(A.dead||A.done||(A.moved&&(!A.obj||A.obj.off))){B.dead=true;return}
@@ -1547,7 +1569,7 @@ function liftFinger_(f,cancel){
 function tapAt(f){
   const h=f.hit,t=now();
   if(lastTap&&t-lastTap.t<340&&Math.hypot(f.x-lastTap.x,f.y-lastTap.y)<45&&h&&h.wp&&!(h.kind==='surface'&&h.surface==='floor')&&h.kind!=='item'){lastTap=null;W3.turnTo(h.wp.x,h.wp.z,h.wp.y);return}
-  lastTap={t,x:f.x,y:f.y};onTap(h);
+  lastTap={t,x:f.x,y:f.y};tapXY={x:f.x,y:f.y};onTap(h);
 }
 glWrap.addEventListener('pointerup',e=>{const f=ptr&&ptr.id===e.pointerId?ptr:ptr2&&ptr2.id===e.pointerId?ptr2:null;if(f)liftFinger(f,false)});
 glWrap.addEventListener('lostpointercapture',e=>{const id=e.pointerId;setTimeout(()=>{const f=ptr&&ptr.id===id?ptr:ptr2&&ptr2.id===id?ptr2:null;if(f)liftFinger(f,true)},150)});
@@ -1576,8 +1598,16 @@ function beginCarry(f,preview){
   S.hand=it.id;it.inSink=false;revealUnder(it);f.carry={it,t0:now(),slide,p0};W3.carryStart(it.id,from,slide?0:(preview?.035:.06),slide);
   W3.carryFeel(slide||it.k==='trashbag'||(it.k==='misc'&&it.mk==='backpack')||f.two,S.stam<35?(35-S.stam)/35*.006:0,!!f.two);
   if(slide&&!S.bigTip){S.bigTip=1;toast('箱子太大，一根手指只能推著走；兩根手指一起才拿得起來',2200)}
+  if(!slide&&f.hit&&f.hit.wp&&f.hit.kind==='item')W3.carryGrab(f.hit.wp);
   sfx.pick();if(!preview)carryGo(f);render();
 }
+// 手上拿著的東西：按住隨便一個地方拖，就從手上拿出來跟著手指走
+function beginHeldCarry(f){const it=heldItem();if(!it)return;const from=W3.heldWorld()||(W3.screenToFloor&&W3.screenToFloor(f.x,f.y));if(!from){f.dead=true;return}
+  f.carry={it,t0:now(),slide:false,p0:it.py};W3.carryStart(it.id,from,0,false);W3.carryFeel(it.k==='trashbag'||(it.k==='misc'&&it.mk==='backpack'),0,false);render();carryGo(f)}
+// 點一個地方：手把拿著的東西慢慢放過去
+function placeFromHand(it,x,y,hit){const from=W3.heldWorld();if(!from){return false}
+  const pf={x,y,lx:x,ly:y,hit,moved:true,carry:{it,t0:now(),slide:false,p0:it.py}};W3.carryStart(it.id,from,0,false);render();W3.carryAim(x,y);
+  setTimeout(()=>{if(W3.carrying()===it.id&&pf.carry)endCarry(pf)},320);return true}
 function carryGo(f){const it=f.carry.it;f.carry.go=1;settleAround(it,f.carry.p0);carryMove(f,f.lx,f.ly);if(S.tut<1&&!S.mode!=='practice'){const hf=hintFor(it);if(hf&&!f.carry.hinted){f.carry.hinted=1;toast(hf,1500)}}}
 function cancelCarry(f,asTap){
   const it=f.carry&&f.carry.it;W3.carryDrop();S.hand=null;f.carry=null;sfx.drop();render();
@@ -1594,7 +1624,7 @@ function carryMove(f,x,y){
   // 拿著美工刀／剪刀劃過紙箱的膠帶：割開
   if(it.k==='tool'&&(it.tool==='cutter'||it.tool==='scissors')&&hit&&hit.kind==='item'){const b=getIt(hit.id);
     if(b&&b.k==='box'&&!b.flat&&!b.opened&&b.bk!=='open'&&(b.cut||0)<1&&distTo(b.sc,b.x,b.y)<=REACH){const H=W3.itemH(b.id),l=W3.localOn(b.id,x,y,H,true);
-      if(l&&f.cutB===b.id&&f.cutL){const dz=Math.abs(l.z-f.cutL.z);if(Math.abs(l.x)<.08&&dz>.001){const len=b.h/100*1.1,add=dz/len*TOOL_MULT[it.tool],c=add*TOOL_COST[it.tool];if(S.stam>=c){S.stam-=c;b.cut=Math.min(1,(b.cut||0)+add);sfx.rip();if(b.cut>=1){sfx.place();act();toast('膠帶割開了！兩根手指放在箱蓋上往外掰開');tutShow()}render()}}}
+      if(l&&f.cutB===b.id&&f.cutL){const dz=Math.abs(l.z-f.cutL.z);if(Math.abs(l.x)<Math.max(.1,b.w/200*.8)&&Math.abs(l.z)<b.h/200+.12&&dz>.001&&dz>=Math.abs(l.x-f.cutL.x)*.6){const len=b.h/100*1.1,add=dz/len*TOOL_MULT[it.tool],c=add*TOOL_COST[it.tool];if(S.stam>=c){S.stam-=c;b.cut=Math.min(1,(b.cut||0)+add);sfx.rip();if(b.cut>=1){sfx.place();act();toast('膠帶割開了！兩根手指放在箱蓋上往外掰開');tutShow()}render()}}}
       f.cutB=b.id;f.cutL=l}else f.cutB=null}
 }
 function endCarry(f){
@@ -1656,7 +1686,7 @@ function setupPad(el,v){
 }
 const PADS=[$('padMove'),$('padLook')];
 setupPad($('padMove'),padV.move);setupPad($('padLook'),padV.look);
-let padT=0,stepAcc=0;
+let padT=0,stepAcc=0;const turnV={y:0,p:0};
 function padStep(){
   const t=performance.now(),dt=Math.min(.05,(t-(padT||t))/1000);padT=t;if(!S||!ovl.hidden)return;
   const dz=v=>Math.abs(v)<.14?0:(v-Math.sign(v)*.14)/.86;
@@ -1667,8 +1697,16 @@ function padStep(){
   // 手指拖到螢幕左右邊：慢慢轉過去（沒在操作東西時，或手上拿著東西）
   if(ptr&&ptr.carry&&ptr.moved){if(TW&&TW.lift&&ptr2)carryMove(ptr,(ptr.lx+ptr2.lx)/2,(ptr.ly+ptr2.ly)/2);else carryMove(ptr,ptr.lx,ptr.ly)}
   if(W3.doorBump&&performance.now()-W3.doorBump<100&&!S.doorTip2){S.doorTip2=1;toast('門關著，用手把門拉開就能走過去')}
-  if(ptr&&!ptr2&&!ptr.dead&&ptr.moved&&(ptr.carry||!(ptr.obj&&ptr.obj.started&&!ptr.obj.off))){const w=glWrap.clientWidth,r=glWrap.getBoundingClientRect(),x=ptr.lx-r.left,e=64;
-    if(x<e)W3.look((e-x)/e*1.6*dt,0);else if(x>w-e)W3.look(-(x-(w-e))/e*1.6*dt,0)}
+  // 拿著東西：手指離開畫面中間一段距離就開始轉，越外面轉越快；上下也會
+  {let ty=0,tp=0;const w=glWrap.clientWidth,h=glWrap.clientHeight,r=glWrap.getBoundingClientRect();
+    const carryF=ptr&&ptr.carry&&ptr.moved&&!ptr.dead&&(!ptr2||TW&&TW.lift)?ptr:null;
+    if(carryF&&!carryF.carry.slide){const cx=(TW&&TW.lift&&ptr2?(ptr.lx+ptr2.lx)/2:ptr.lx)-r.left,cy=(TW&&TW.lift&&ptr2?(ptr.ly+ptr2.ly)/2:ptr.ly)-r.top;
+      const nx=(cx/w-.5)*2,ny=(cy/h-.5)*2,ramp=(v,d)=>{const a=Math.max(0,Math.abs(v)-d)/(1-d);return Math.sign(v)*Math.pow(Math.min(1,a),1.4)};
+      const dx=(TW&&TW.lift&&ptr2?(ptr.lx+ptr2.lx-ptr.x-ptr2.x)/2:ptr.lx-ptr.x),dy=(TW&&TW.lift&&ptr2?(ptr.ly+ptr2.ly-ptr.y-ptr2.y)/2:ptr.ly-ptr.y);
+      // 往那個方向拖了一段、而且離開畫面中間，才開始轉（剛拿起來不會亂轉）
+      if(Math.abs(dx)>45&&Math.sign(dx)===Math.sign(nx))ty=-ramp(nx,.3)*1.9;if(Math.abs(dy)>45&&Math.sign(dy)===Math.sign(ny))tp=-ramp(ny,.4)*1.1}
+    else if(ptr&&!ptr2&&!ptr.dead&&ptr.moved&&!(ptr.obj&&ptr.obj.started&&!ptr.obj.off)){const x=ptr.lx-r.left,e=64;if(x<e)ty=(e-x)/e*1.6;else if(x>w-e)ty=-(x-(w-e))/e*1.6}
+    const k=Math.min(1,dt*7);turnV.y+=(ty-turnV.y)*k;turnV.p+=(tp-turnV.p)*k;if(Math.abs(turnV.y)>.002||Math.abs(turnV.p)>.002)W3.look(turnV.y*dt,turnV.p*dt)}
 }
 
 // --- 在東西上滑 ---
@@ -1685,7 +1723,7 @@ function objStart(p){
 }
 // 壓著的那根手指：在衣服上的格子位置
 function pinGrid(o,it){if(!o.pin||!alive(o.pin))return null;const l=W3.localOn(it.id,o.pin.lx,o.pin.ly,.01,true);if(!l)return null;const g=toGrid(it,l);return it.cells.some(c=>c.x===Math.floor(g.x)&&c.y===Math.floor(g.y))?g:null}
-function pinOnBox(o,it){if(!o.pin||!alive(o.pin))return false;const l=W3.localOn(it.id,o.pin.lx,o.pin.ly,o.H,true);if(!l)return false;return Math.abs(l.x)<it.w/100*.6&&Math.abs(l.z)<it.h/100*.6}
+function pinOnBox(o,it){if(!o.pin||!alive(o.pin))return false;if(o.pin.hit&&o.pin.hit.kind==='item'&&o.pin.hit.id===it.id)return true;const l=W3.localOn(it.id,o.pin.lx,o.pin.ly,o.H,true);if(!l)return false;return Math.abs(l.x)<it.w/200+.2&&Math.abs(l.z)<it.h/200+.2}
 function toGrid(it,l){const cs=W3.csOf(it.ck),m=CLOTH_KIND[it.ck].mask;return{x:l.x/cs+Math.max(...m.map(r=>r.length))/2,y:l.z/cs+m.length/2}}
 function objMove(p,x,y){
   const o=p.obj,it=o.it;
@@ -1702,7 +1740,9 @@ function objMove(p,x,y){
     const key=np?np.dir+np.B+np.flapLow:'';if(key!==o.key||Math.hypot(q.x-o.lastQ.x,q.y-o.lastQ.y)>.35){o.lastMv=now();o.lastQ=q}
     if(key!==o.key)W3.clothPreview(it,np);o.key=key;o.L=np;return}
   if(o.m==='cut'){
-    const l=W3.localOn(it.id,x,y,o.H);W3.gestureMove(true);if(!l||!o.last){o.last=l;return}const dz=Math.abs(l.z-o.last.z);const onTape=Math.abs(l.x)<.08;o.last=l;if(!onTape||dz<.001)return;
+    const l=W3.localOn(it.id,x,y,o.H);W3.gestureMove(true);if(!l||!o.last){o.last=l;return}const dz=Math.abs(l.z-o.last.z),dx=Math.abs(l.x-o.last.x);
+    // 大概沿著膠帶方向劃過箱子上面就算，不用很準
+    const onBox=Math.abs(l.x)<Math.max(.1,it.w/200*.8)&&Math.abs(l.z)<it.h/200+.12;o.last=l;if(!onBox||dz<.001||dz<dx*.6)return;
     if((it.cut||0)>=1)return;
     const held=pinOnBox(o,it);
     if(held&&!it._holdOk){it._holdOk=1;toast('壓住了，好割多了')}
@@ -1829,6 +1869,7 @@ function takeTool(){
   let it=S.items.find(i=>i.k==='tool'&&i.tool===t);if(!it){it={id:S.nid++,k:'tool',tool:t,sc:'room',x:32,y:120,z:5};S.items.push(it)}
   it.hidden=false;it.cover=null;S.tools[t]='out';it.outT=now();S.hand=it.id;sfx.pick();toast('拿了'+TOOL_NAME[t]+'，拿著它在紙箱膠帶上劃就會用它割');render();
 }
+let tapXY=null;
 function onTap(hit){
   if(!hit||!S)return;
   const held=heldItem();
@@ -1837,17 +1878,20 @@ function onTap(hit){
       if(hit.z==='hall'||hit.z==='room'){if(S.tut>0){toast('先做這一步就好');return}goScene(hit.z==='hall'?'hall':'room');return}
       if(hit.z==='toilet'){toast('手上拿著東西，先放下');return}
       const zp=W3.zonePlan(hit.z);if(zp&&distTo(zp.sc,zp.x,zp.y)>REACH+.4){walkTo(zp.sc,zp.x,zp.y);return}
-      putInto(held,hit.z);return}
-    if(hit.kind==='surface'&&hit.surface==='floor'){if(distTo(hit.sc,hit.x,hit.y)<1.6&&S.tut<1)placeHeld(held,hit.x,hit.y,hit.sc);else walk(hit);return}
-    if(hit.kind==='surface'||(hit.kind==='furn'&&['bed','desk','pc'].includes(hit.f))){if(distTo(hit.sc||'room',hit.x,hit.y)>REACH){walk(hit);return}placeHeld(held,hit.x,hit.y,hit.sc||'room');return}
-    if(hit.kind==='item'){const o=getIt(hit.id);if(!o)return;if(distTo(o.sc,o.x,o.y)>REACH){walkTo(o.sc,o.x,o.y);return}if(o.k==='board'&&held.k==='cloth'){placeHeld(held,o.x,o.y,o.sc);if(held.cells)toast('放在摺衣板上了，手指滑一下就會摺好');return}placeHeld(held,o.x+16,o.y+12,o.sc);return}
+      if(tapXY&&placeFromHand(held,tapXY.x,tapXY.y,hit))return;putInto(held,hit.z);return}
+    const smooth=(fb)=>{if(S.tut>0&&hit.kind!=='zone'){toast('先做這一步就好');sfx.no();return}if(tapXY&&placeFromHand(held,tapXY.x,tapXY.y,hit))return;fb()};
+    if(hit.kind==='surface'&&hit.surface==='floor'){if(distTo(hit.sc,hit.x,hit.y)<1.6&&S.tut<1)smooth(()=>placeHeld(held,hit.x,hit.y,hit.sc));else walk(hit);return}
+    if(hit.kind==='surface'||(hit.kind==='furn'&&['bed','desk','pc'].includes(hit.f))){if(distTo(hit.sc||'room',hit.x,hit.y)>REACH){walk(hit);return}smooth(()=>placeHeld(held,hit.x,hit.y,hit.sc||'room'));return}
+    if(hit.kind==='item'){const o=getIt(hit.id);if(!o)return;if(distTo(o.sc,o.x,o.y)>REACH){walkTo(o.sc,o.x,o.y);return}smooth(()=>placeHeld(held,o.x+16,o.y+12,o.sc));return}
     return;
   }
   if(hit.kind==='item'){const it=getIt(hit.id);if(!it)return;
     if(it.k==='box'&&(it.opened||it.bk==='open')&&!it.flat){toast('按住紙箱用力壓扁');W3.wiggle(it.id);return}
     if(it.inSink){toast('手指在碗上來回搓，把它洗乾淨');return}
     if(distTo(it.sc,it.x,it.y)>REACH){walkTo(it.sc,it.x,it.y);return}
-    toast(hintFor(it)||'按住拖過去放',1800);W3.wiggle(it.id);return}
+    if(isBig(it)){toast('箱子太大，一隻手拿不起來：兩根手指一起拖才抬得起來',2000);W3.wiggle(it.id);return}
+    if(it.k==='tool'||S.tut>0&&!tutAllow('pick',it)){toast(hintFor(it)||'按住拖過去放',1800);W3.wiggle(it.id);return}
+    pickUp(it);if(S.hand===it.id&&!S.tapTip){S.tapTip=1;toast('拿在手上了：可以走去別的地方，點想放的位置，或按住拖過去放',2400)}return}
   if(hit.kind==='surface'&&hit.surface==='floor'){walk(hit);return}
   if((hit.kind==='surface'&&hit.furn==='bed')||(hit.kind==='furn'&&hit.f==='bed')){if(W3.onBed()){if(hit.x!=null)W3.walkTo(hit.x/100,hit.y/100);return}if(W3.climbBed(hit.x/100,hit.y/100))return;toast('走到床邊往前推，或靠近點床，就會爬上去');return}
   if(S.tut>0){toast('先做這一步就好');return}
