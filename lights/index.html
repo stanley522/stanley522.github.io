@@ -164,7 +164,7 @@ function load(def){
   const n=def.n,st=def.start.slice();
   G={n,start:def.start.slice(),st,min:def.min,lv:def.lv,label:def.label,sub:def.sub,undo:[],steps:0,hints:0,won:false};
   const b=$('board');b.style.setProperty('--n',n);b.innerHTML='';cells.length=0;
-  for(let c=0;c<n*n;c++){const d=document.createElement('div');d.className='c';d.dataset.c=c;b.appendChild(d);cells.push(d)}
+  for(let c=0;c<n*n;c++){const d=document.createElement('div');d.className='c';d.dataset.c=c;d.setAttribute('role','button');d.setAttribute('aria-label',`第${(c/n|0)+1}列第${c%n+1}格`);b.appendChild(d);cells.push(d)}
   render();
 }
 function levelDef(i){const[n,s,m,cl]=LEVELS[i];
