@@ -100,6 +100,7 @@ ol.stack{list-style:none;margin:0;padding:0;display:grid;gap:5px;position:relati
 .tail{font-size:13px;color:var(--soft);padding:6px 10px;border:2px dashed var(--line);border-radius:14px;margin-top:5px}
 .lib{display:flex;flex-wrap:wrap;gap:6px}
 .lib button{min-height:38px;font-size:14px;padding:0 10px;border-radius:999px}
+.lib .lg{width:100%;font-size:12px;color:var(--soft);margin:4px 2px 0}
 .lib button.adv{border-color:#cfe5ec;background:#f1f8fa}
 @media(max-height:640px){.lv button{min-height:62px}.pill .num{font-size:21px}.grp{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -169,6 +170,10 @@ function useful(S,c){const f=c.f;if(c.ride.some(p=>p.to===f))return true;
 function nearestW(S,pos){let b=null,bd=1e9;for(let g=1;g<=S.L.floors;g++)if(S.w[g].length){const d=Math.abs(g-pos);if(d<bd){bd=d;b=g}}return b}
 function target(S,c,a){const N=S.L.floors;
   if(a==='lobby')return 1;
+  if(a==='mid')return Math.ceil(N/2);
+  if(a==='highest'){for(let g=N;g>=1;g--)if(S.w[g].length)return g;return null}
+  if(a==='lowest'){for(let g=1;g<=N;g++)if(S.w[g].length)return g;return null}
+  if(a==='near_low'||a==='near_high'){const h=N/2;let b=null,bd=1e9;for(let g=1;g<=N;g++)if(S.w[g].length&&(a==='near_low'?g<=h:g>h)){const d=Math.abs(g-c.f);if(d<bd){bd=d;b=g}}return b}
   if(a==='nearest')return nearestW(S,c.f);
   if(a==='busiest'){let b=null,n=0;for(let g=1;g<=N;g++)if(S.w[g].length>n){n=S.w[g].length;b=g}return b}
   if(a==='longest'){let b=null,o=1e9;for(let g=1;g<=N;g++){const q=S.w[g];if(q.length&&q[0].t0<o){o=q[0].t0;b=g}}return b}
@@ -193,7 +198,14 @@ const COND={
   long_wait:(S,c)=>S.w.some(q=>q.length&&S.t-q[0].t0>LONG),
   lobby_wait:(S,c)=>S.w[1].length>0,
   other_closer:(S,c)=>{const g=nearestW(S,c.f);if(g==null)return false;const d=Math.abs(g-c.pos);return S.cars.some(o=>o!==c&&o.ride.length<CAP&&Math.abs(g-o.pos)<d)},
-  peak:(S,c)=>(S.L.peak||[]).some(([a,b])=>S.t>=a&&S.t<b)
+  peak:(S,c)=>(S.L.peak||[]).some(([a,b])=>S.t>=a&&S.t<b),
+  crowded:(S,c)=>c.ride.length>=6,
+  here_up:(S,c)=>S.w[c.f].some(p=>p.to>c.f),
+  here_down:(S,c)=>S.w[c.f].some(p=>p.to<c.f),
+  low_wait:(S,c)=>anyW(S,1,Math.floor(S.L.floors/2)),
+  high_wait:(S,c)=>anyW(S,Math.floor(S.L.floors/2)+1,S.L.floors),
+  car_a:(S,c)=>c.id===0,
+  car_b:(S,c)=>c.id===1
 };
 function valid(S,c,a){const f=c.f,N=S.L.floors;
   if(a==='stop')return c.js!==f||useful(S,c);
@@ -234,22 +246,33 @@ return{CAP,LONG,gen,make,step,stats,run,COND,lamp}})();
 
 /* 規則卡：每張卡是一組內部規則，卡片由上往下排 */
 const CARDS={
- exit:{n:'有人要下就停',s:'要下停',d:'車上有人到了，就停下開門',r:[[['here_exit'],'stop']]},
- grab:{n:'看到有人等就停',s:'有人停',d:'經過的樓層有人在等，就停下來',r:[[['here_wait'],'stop']]},
- same:{n:'順路的人才接',s:'順路接',d:'只停下來接方向一樣的人',r:[[['here_same'],'stop']]},
- ride:{n:'先把車上的人送到',s:'先送人',d:'車上有人，就往他們要去的方向走',r:[[['going_up','ride_up'],'up'],[['going_down','ride_down'],'down'],[['ride_up'],'up'],[['ride_down'],'down']]},
- keep:{n:'同方向先跑完',s:'順向跑',d:'往上時上面還有人就繼續往上，往下也一樣',r:[[['going_up','above_wait'],'up'],[['going_down','below_wait'],'down']]},
- chase:{n:'哪裡有人往哪走',s:'往有人',d:'上面有人就往上，不然下面有人就往下',r:[[['above_wait'],'up'],[['below_wait'],'down']]},
- first:{n:'先去接最早按的人',s:'最早按',d:'空車時，往等最久的那個人走',r:[[['empty','any_wait'],'longest']]},
- near:{n:'先去接最近的人',s:'最近的',d:'空車時，往離自己最近、有人等的樓層走',r:[[['empty','any_wait'],'nearest']]},
- crowd:{n:'先去人最多的樓層',s:'人最多',d:'空車時，往排最多人的樓層走',r:[[['empty','any_wait'],'busiest']]},
- lobby:{n:'沒事就回 1 樓',s:'回1樓',d:'車上沒人、也沒人在等時，回大廳等',r:[[['empty','no_wait'],'lobby']]},
- idle:{n:'沒事就原地等',s:'原地等',d:'車上沒人、也沒人在等時，停在這層',r:[[['empty','no_wait'],'wait']]},
- share:{n:'另一台比較近就讓它去',s:'讓它去',d:'空車時，如果別台離等的人比較近，就原地等',adv:1,r:[[['empty','other_closer'],'wait']]},
- peak:{n:'尖峰時段空車回 1 樓',s:'尖峰回',d:'尖峰時段車上沒人，就回大廳',adv:1,r:[[['peak','empty'],'lobby']]},
- rescue:{n:'有人等太久先去救',s:'去救',d:'有人等超過 30 秒，空車就先去接他',adv:1,r:[[['long_wait','empty'],'longest']]}
+ /* g: 0 停車 1 先去哪 2 沒事時 3 兩台 */
+ exit:{g:0,n:'有人要下就停',s:'要下停',d:'車上有人到了，就停下開門',r:[[['here_exit'],'stop']]},
+ grab:{g:0,n:'看到有人等就停',s:'有人停',d:'經過的樓層有人在等，就停下來',r:[[['here_wait'],'stop']]},
+ same:{g:0,n:'順路的人才接',s:'順路接',d:'只停下來接方向一樣的人',r:[[['here_same'],'stop']]},
+ ride:{g:1,n:'先把車上的人送到',s:'先送人',d:'車上有人，就往他們要去的方向走',r:[[['going_up','ride_up'],'up'],[['going_down','ride_down'],'down'],[['ride_up'],'up'],[['ride_down'],'down']]},
+ keep:{g:1,n:'同方向先跑完',s:'順向跑',d:'往上時上面還有人就繼續往上，往下也一樣',r:[[['going_up','above_wait'],'up'],[['going_down','below_wait'],'down']]},
+ chase:{g:1,n:'哪裡有人往哪走',s:'往有人',d:'上面有人就往上，不然下面有人就往下',r:[[['above_wait'],'up'],[['below_wait'],'down']]},
+ first:{g:1,n:'先去接最早按的人',s:'最早按',d:'空車時，往等最久的那個人走',r:[[['empty','any_wait'],'longest']]},
+ near:{g:1,n:'先去接最近的人',s:'最近的',d:'空車時，往離自己最近、有人等的樓層走',r:[[['empty','any_wait'],'nearest']]},
+ crowd:{g:1,n:'先去人最多的樓層',s:'人最多',d:'空車時，往排最多人的樓層走',r:[[['empty','any_wait'],'busiest']]},
+ lobby:{g:2,n:'沒事就回 1 樓',s:'回1樓',d:'車上沒人、也沒人在等時，回大廳等',r:[[['empty','no_wait'],'lobby']]},
+ idle:{g:2,n:'沒事就原地等',s:'原地等',d:'車上沒人、也沒人在等時，停在這層',r:[[['empty','no_wait'],'wait']]},
+ share:{g:3,n:'另一台比較近就讓它去',two:1,s:'讓它去',d:'空車時，如果別台離等的人比較近，就原地等',r:[[['empty','other_closer'],'wait']]},
+ peak:{g:2,n:'尖峰時段空車回 1 樓',s:'尖峰回',d:'尖峰時段車上沒人，就回大廳',r:[[['peak','empty'],'lobby']]},
+ rescue:{g:1,n:'有人等太久先去救',s:'去救',d:'有人等超過 30 秒，空車就先去接他',r:[[['long_wait','empty'],'longest']]},
+ upOnly:{g:0,n:'只接要上樓的人',s:'接上樓',d:'這層有人要上樓才停',r:[[['here_up'],'stop']]},
+ downOnly:{g:0,n:'只接要下樓的人',s:'接下樓',d:'這層有人要下樓才停',r:[[['here_down'],'stop']]},
+ skip:{g:0,n:'快滿就只送不接',s:'只送',d:'車上 6 人以上就不停下來接人，先把人送完',r:[[['crowded','going_up','ride_up'],'up'],[['crowded','going_down','ride_down'],'down']]},
+ lobbyFirst:{g:1,n:'1 樓有人先去接',s:'先1樓',d:'空車時，1 樓有人就先下去接',r:[[['empty','lobby_wait'],'lobby']]},
+ high:{g:1,n:'先去最高樓有人的',s:'最高樓',d:'空車時，先去最高、有人在等的樓層',r:[[['empty','any_wait'],'highest']]},
+ low:{g:1,n:'先去最低樓有人的',s:'最低樓',d:'空車時，先去最低、有人在等的樓層',r:[[['empty','any_wait'],'lowest']]},
+ mid:{g:2,n:'沒事停在中間',s:'停中間',d:'車上沒人、也沒人在等時，去中間樓層等',r:[[['empty','no_wait'],'mid']]},
+ zone:{g:3,two:1,n:'兩台分上下兩半',s:'分兩半',d:'空車時，第一台只去接下半部，第二台只去接上半部',r:[[['car_a','empty','low_wait'],'near_low'],[['car_b','empty','high_wait'],'near_high']]},
+ spread:{g:3,two:1,n:'空車分開等',s:'分開等',d:'沒事時，第一台回 1 樓，第二台停中間',r:[[['car_a','empty','no_wait'],'lobby'],[['car_b','empty','no_wait'],'mid']]}
 };
-const BASIC=['exit','grab','same','ride','keep','chase','first','near','crowd','lobby','idle'];
+const BASIC=Object.keys(CARDS).filter(k=>!CARDS[k].two);
+const GROUPS=['停車','先去哪','沒事時','兩台電梯'];
 /* 一疊卡 -> 模擬器規則；map 記每條內部規則屬於第幾張卡 */
 const TAIL=[[['here_exit'],'stop'],[['ride_up'],'up'],[['ride_down'],'down']];
 function flatten(stack){const list=[],map=[];stack.forEach((c,i)=>{const r=typeof c==='string'?CARDS[c].r:c.r;r.forEach(([cs,a])=>{list.push({cs:cs.slice(),a});map.push(i)})});TAIL.forEach(([cs,a])=>{list.push({cs:cs.slice(),a});map.push(-1)});return{list,els:'wait',map}}
@@ -284,7 +307,7 @@ const LEVELS=[
   intro:'晚上有人回家，也有人下樓倒垃圾、出門買宵夜。'},
  {id:'b2',kind:'bld',name:'辦公大樓早上',floors:10,cars:2,cap:18,dur:240,race:true,seed:21,adv:true,
   traffic:[{t0:0,t1:60,rate:14,mix:{up:9,down:0,inter:1}},{t0:60,t1:180,rate:19,mix:{up:9,down:0,inter:1}},{t0:180,t1:240,rate:16,mix:{up:8,down:1,inter:1}}],peak:[[0,240]],clock:[8,30],
-  intro:'08:30 上班尖峰，人都從大廳湧進來。現在有兩台電梯，也多了三張進階卡。'},
+  intro:'08:30 上班尖峰，人都從大廳湧進來。現在有兩台電梯，也多了兩台專用的卡。'},
  {id:'b3',kind:'bld',name:'醫院',floors:12,cars:2,cap:16,dur:240,race:true,seed:45,adv:true,
   traffic:[{t0:0,t1:240,rate:22,mix:{up:3,down:3,inter:5}}],peak:[[60,180]],clock:[9,0],
   intro:'看診、檢查、探病，大家在各樓層之間跑來跑去。'}
@@ -296,7 +319,8 @@ const LEVELS=[
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clone=o=>JSON.parse(JSON.stringify(o));
-const CK=Object.keys(SIM.COND),ACTS=['stop','wait','up','down','lobby','nearest','longest','busiest'];
+const CK=Object.keys(SIM.COND),ACTS=['stop','wait','up','down','lobby','nearest','longest','busiest','mid','highest','lowest','near_low','near_high'];
+const okCard=k=>CARDS[k]&&(!CARDS[k].two||LV.cars>1);
 const STARS={b1:[31,29],b2:[30,29],b3:[46,43]};
 const C={ink:'#2f4038',soft:'#5d6f63',line:'#e3dccd',you:'#e98a7a',you2:'#d4685a',dumb:'#b8b2a5',dumb2:'#8f897d',wall:'#fbf3e4',shaft:'#efe3cd',wood:'#d9b98a',up:'#5ea7cc',down:'#8fb08a',angry:'#d4685a'};
 const SKIN=['#f6d2b0','#e8b88f','#c98f65','#f3dcc5','#dba57c'];
@@ -419,7 +443,7 @@ function draw(now){if(!LV||!W)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRe
 /* ---------- editor ---------- */
 function canDrag(i){const l=lock();if(!isTut())return true;const c=stack[i];if(l.move)return c===l.move;if(l.add)return c===l.add;return false}
 const canDel=i=>{const l=lock();if(!isTut())return true;return !!l.add&&stack[i]===l.add};
-function libList(){if(isTut())return LV.lib;return Object.keys(CARDS).filter(k=>!CARDS[k].adv||LV.adv)}
+function libList(){if(isTut())return LV.lib;return Object.keys(CARDS).filter(okCard)}
 function tutReady(){const l=lock();if(l.add==='grab'){const i=stack.indexOf('grab');return i>=0&&i<=1}if(l.move)return stack.indexOf('keep')<stack.indexOf('chase');if(l.add)return stack.includes(l.add);if(l.say)return SV._said===LV.id;return true}
 function openEd(){if(running){running=false;$('goB').textContent='繼續'}renderEd();$('ed').hidden=false}
 function renderEd(){const l=lock(),tut=isTut();
@@ -428,7 +452,8 @@ function renderEd(){const l=lock(),tut=isTut();
     return `<li class="cardr ${dr?'':'lockd'} ${typeof c==='string'?'':'cus'} ${pul?'pulse':''}" data-i="${i}"><span class="g">${dr?'≡':''}<small>${i+1}</small></span><span class="t"><b>${esc(d.n)}</b><small>${esc(d.d)}</small></span>${canDel(i)?`<button class="x" data-x="${i}" aria-label="拿掉這張卡">✕</button>`:'<span></span>'}</li>`}).join('');
   const lib=libList().filter(k=>!stack.includes(k));
   $('libLab').hidden=$('lib').hidden=!lib.length&&tut;
-  $('lib').innerHTML=lib.map(k=>`<button data-k="${k}" class="${CARDS[k].adv?'adv':''} ${tut?'pulse':''}" title="${esc(CARDS[k].d)}">＋ ${esc(CARDS[k].n)}</button>`).join('')||'<span style="font-size:13px;color:var(--soft)">卡片都用上了</span>'}
+  const b=k=>`<button data-k="${k}" class="${CARDS[k].two?'adv':''} ${tut?'pulse':''}" title="${esc(CARDS[k].d)}">＋ ${esc(CARDS[k].n)}</button>`;
+  $('lib').innerHTML=tut?lib.map(b).join(''):GROUPS.map((g,i)=>{const ks=lib.filter(k=>CARDS[k].g===i);return ks.length?`<div class="lg">${g}</div>${ks.map(b).join('')}`:''}).join('')||'<span style="font-size:13px;color:var(--soft)">卡片都用上了</span>'}
 function changed(msg){if(A&&(A.t>0||ended)){reset();hideMsg()}else{FL=flatten(stack);A=SIM.make(LV,FL,ps);renderStrip();draw()}
   if(isTut()&&tutReady())setTip('好了，按<b>完成</b>就開始跑。');else if(msg)setTip(msg);renderEd()}
 $('lib').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
@@ -456,25 +481,25 @@ $('stack').addEventListener('pointerup',endDrag);$('stack').addEventListener('po
 
 /* ---------- say -> cards ---------- */
 const KW=[[/(要下|下車|到了就停|讓人下)/,'exit'],[/(第一個|最早|最先|先按|先來|最久|等很久的人優先)/,'first'],[/(順路|同方向|順便|方向一樣)/,'same'],[/(最近)/,'near'],[/(最多人|人最多|排最長)/,'crowd'],
- [/(先送|車上的人|裡面的人)/,'ride'],[/(一路|跑完|不要回頭|同一個方向先)/,'keep'],[/(有人就停|每層都停|看到人就停|都接)/,'grab'],[/(另一台|分工|讓.*去|不要兩台)/,'share'],[/(尖峰|上班)/,'peak'],[/(等太久|超過|救)/,'rescue'],[/(回.?1.?樓|回一樓|大廳|回到一樓)/,'lobby'],[/(原地|不要動|待命)/,'idle']];
+ [/(先送|車上的人|裡面的人)/,'ride'],[/(一路|跑完|不要回頭|同一個方向先)/,'keep'],[/(有人就停|每層都停|看到人就停|都接)/,'grab'],[/(另一台|讓.*去|不要兩台)/,'share'],[/(分上下|分兩半|分區|分工)/,'zone'],[/(分開等|一台.*一台)/,'spread'],[/(快滿|滿了|只送不接)/,'skip'],[/(1\s*樓有人先|一樓有人先|大廳有人先)/,'lobbyFirst'],[/(最高)/,'high'],[/(最低)/,'low'],[/(中間)/,'mid'],[/(只接.*上樓|上樓的人優先)/,'upOnly'],[/(只接.*下樓|下樓的人優先)/,'downOnly'],[/(尖峰|上班)/,'peak'],[/(等太久|超過|救)/,'rescue'],[/(回.?1.?樓|回一樓|大廳|回到一樓)/,'lobby'],[/(原地|不要動|待命)/,'idle']];
 function kwParse(txt){const hits=[];for(const [re,k] of KW){const m=txt.match(re);if(m&&!hits.some(h=>h.k===k))hits.push({k,i:m.index})}hits.sort((a,b)=>a.i-b.i);
-  let cs=hits.map(h=>h.k).filter(k=>!CARDS[k].adv||LV.adv);if(cs.includes('same'))cs=cs.filter(k=>k!=='grab');
-  const go=cs.filter(k=>['first','near','crowd','lobby','idle'].includes(k)),st=cs.filter(k=>!go.includes(k));const out=[...st,...go];
+  let cs=hits.map(h=>h.k).filter(okCard);if(cs.includes('same'))cs=cs.filter(k=>k!=='grab');
+  const go=cs.filter(k=>['first','near','crowd','high','low','lobbyFirst','lobby','idle','mid','spread','zone'].includes(k)),st=cs.filter(k=>!go.includes(k));const out=[...st,...go];
   return{cards:out,note:out.length?'我用關鍵詞看懂成下面這幾張卡。':'這句我看不懂。可以用「順路才接」「最早按的人優先」「沒事回 1 樓」「先送車上的人」這類說法。'}}
-function fix(cards,txt){const out=[];const seen=new Set();for(const c of cards){if(typeof c==='string'){if(CARDS[c]&&!seen.has(c)&&(!CARDS[c].adv||LV.adv)){seen.add(c);out.push(c)}}
+function fix(cards,txt){const out=[];const seen=new Set();for(const c of cards){if(typeof c==='string'){if(okCard(c)&&!seen.has(c)){seen.add(c);out.push(c)}}
     else if(c&&Array.isArray(c.rules)){const r=c.rules.map(x=>[Array.isArray(x.if)?x.if.filter(k=>CK.includes(k)&&(k!=='other_closer'||LV.cars>1)):[],x.do]).filter(x=>ACTS.includes(x[1]));
       if(r.length)out.push({n:String(c.name||'自訂卡').slice(0,12),s:String(c.short||c.name||'自訂').slice(0,4),d:String(c.desc||'').slice(0,40),r})}}
   let added=false;if(!out.includes('exit')&&!/不要停|不停/.test(txt)){out.unshift('exit');added=true}
   return{cards:out.slice(0,8),added}}
 let sampler=null;(async()=>{try{sampler=await window.claude?.use?.('sample')}catch(e){sampler=null}})();
-async function convert(txt){const cat=Object.entries(CARDS).filter(([k,c])=>!c.adv||LV.adv).map(([k,c])=>`${k}：${c.n}（${c.d}）`).join('\n');
+async function convert(txt){const cat=Object.entries(CARDS).filter(([k])=>okCard(k)).map(([k,c])=>`${k}：${c.n}（${c.d}）`).join('\n');
   const prompt=`你把玩家對電梯的中文描述，轉成手機遊戲裡的一疊「規則卡」。
 電梯怎麼用規則卡：電梯每到一層、或停著沒事時，從最上面那張往下看，第一張「條件成立而且做得到」的就照做。所有卡都用不上時，會自動「車上有人就送他們到，都沒事就原地等」。
 可用的卡（id：名稱（意思））：
 ${cat}
 如果描述需要卡片庫沒有的行為，可以自己做卡：{"name":"最多8字","short":"最多3字","desc":"一句話","rules":[{"if":[條件id],"do":動作id}]}。一張自訂卡可以有好幾條規則（由上往下）。
-條件id：${CK.join(', ')}（here_exit 這層有人要下、here_wait 這層有人等、here_same 這層有順路的人、going_up/going_down/still 電梯方向、empty/has/full 車上、above_wait/below_wait 上下面有人等、ride_up/ride_down 車上有人要上下、any_wait/no_wait、long_wait 有人等超過30秒、lobby_wait、at_lobby、other_closer 另一台比較近、peak 尖峰時段）
-動作id：stop 停下開門、wait 原地待命、up 往上一層、down 往下一層、lobby 回1樓、nearest 去最近有人等的樓、longest 去等最久的人那層、busiest 去最多人等的樓
+條件id：${CK.join(', ')}（here_exit 這層有人要下、here_wait 這層有人等、here_same 這層有順路的人、going_up/going_down/still 電梯方向、empty/has/full 車上、above_wait/below_wait 上下面有人等、ride_up/ride_down 車上有人要上下、any_wait/no_wait、long_wait 有人等超過30秒、lobby_wait、at_lobby、other_closer 另一台比較近、peak 尖峰時段、crowded 車上6人以上、here_up/here_down 這層有人要上樓/下樓、low_wait/high_wait 下半部/上半部有人等、car_a/car_b 第一台/第二台電梯）
+動作id：stop 停下開門、wait 原地待命、up 往上一層、down 往下一層、lobby 回1樓、nearest 去最近有人等的樓、longest 去等最久的人那層、busiest 去最多人等的樓、mid 去中間樓層、highest 去最高有人等的樓、lowest 去最低有人等的樓、near_low 去下半部最近有人等的樓、near_high 去上半部最近有人等的樓
 注意：
 - 排出來要真的照玩家的意思跑，順序很重要。「順路才接」用 same，不要再放 grab。
 - exit（有人要下就停）通常放最上面，除非玩家明說不要。
