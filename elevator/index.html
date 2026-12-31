@@ -124,7 +124,7 @@ ol.stack{list-style:none;margin:0;padding:0;display:grid;gap:5px;position:relati
   <div class="prog"><i id="progI"></i></div>
   <div class="strip" id="strip"></div>
   <p id="tip"></p>
-  <div class="ctrl"><button id="rulesB">規則卡</button><button class="pri" id="goB">開始</button><div class="seg" id="spd"><button data-s="1">1×</button><button data-s="3">3×</button><button data-s="8">8×</button></div></div>
+  <div class="ctrl"><button id="rulesB">規則卡</button><button class="pri" id="goB">開始</button><div class="seg" id="spd"><button data-s="1">1×</button><button data-s="3">3×</button><button data-s="6">6×</button></div></div>
 </div>
 <div class="sheet" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edT"><div class="sheetIn">
   <div class="shHead"><h3 id="edT">規則卡</h3><button class="pri" id="edDone">完成</button></div>
@@ -259,25 +259,25 @@ const R=(cs,a)=>({cs,a});
 const DUMB={list:[R(['here_exit'],'stop'),R(['here_wait'],'stop'),R(['ride_up'],'up'),R(['ride_down'],'down'),R(['above_wait'],'up'),R(['below_wait'],'down')],els:'wait'};
 const TAUGHT=['exit','grab','ride','keep','chase','lobby'];
 const LEVELS=[
- {id:'t1',kind:'tut',name:'停下來',floors:5,cars:1,cap:99,dur:60,grace:5,race:false,
-  fixed:[[1,1,4],[4,3,1],[9,5,2],[16,1,5],[22,4,2],[30,2,5]],
+ {id:'t1',kind:'tut',name:'停下來',floors:5,cars:1,cap:99,dur:12,grace:25,race:false,
+  fixed:[[1,3,1],[2,1,4],[6,5,2],[9,2,5]],
   stack:['exit','ride','chase'],lib:['grab'],lock:{add:'grab'},goal:'all',
   intro:'電梯一直經過等的人，卻不停下來。',
   tip:'打開規則，把「看到有人等就停」拖進去，放在第 2 張。'},
- {id:'t2',kind:'tut',name:'順序',floors:8,cars:1,cap:99,dur:150,race:true,seed:7,
-  traffic:[{t0:0,t1:150,rate:13,mix:{up:2,down:3,inter:4}}],
+ {id:'t2',kind:'tut',name:'順序',floors:7,cars:1,cap:99,dur:40,race:true,seed:68,
+  traffic:[{t0:0,t1:40,rate:20,mix:{up:2,down:3,inter:4}}],
   stack:['exit','grab','ride','chase','keep'],lib:[],lock:{move:'keep'},goal:'beat',
-  intro:'規則卡由上往下看，第一張用得上的就照做。現在電梯一看到上面有人就往上跑，下面的人一直等。',
+  intro:'卡片由上往下看，第一張用得上的就照做。',
   tip:'把「同方向先跑完」往上拖，放到「哪裡有人往哪走」上面。'},
- {id:'t3',kind:'tut',name:'回 1 樓',floors:12,cars:1,cap:99,dur:170,race:true,
-  fixed:[[2,1,10],[36,1,12],[70,1,9],[104,1,11],[138,1,12]],
+ {id:'t3',kind:'tut',name:'回 1 樓',floors:12,cars:1,cap:99,dur:60,race:true,
+  fixed:[[2,1,12],[30,1,11],[58,1,12]],
   stack:['exit','grab','ride','keep','chase'],lib:['lobby'],lock:{add:'lobby'},goal:'beat',
-  intro:'早上大家都從 1 樓上去。電梯送完人就停在高樓發呆。',
+  intro:'早上大家從 1 樓上去，電梯送完人卻停在高樓發呆。',
   tip:'把「沒事就回 1 樓」拖到最下面：沒事做時先回大廳等。'},
- {id:'t4',kind:'tut',name:'用說的',floors:9,cars:1,cap:99,dur:150,race:true,seed:31,
-  traffic:[{t0:0,t1:150,rate:16,mix:{up:4,down:4,inter:2}}],
+ {id:'t4',kind:'tut',name:'用說的',floors:8,cars:1,cap:99,dur:45,race:true,seed:176,
+  traffic:[{t0:0,t1:45,rate:18,mix:{up:4,down:4,inter:2}}],
   stack:['exit','grab','chase'],lib:[],lock:{say:true},goal:'beat',say:'以第一個按的人優先，然後順路才接',
-  intro:'規則也可以用一句話說，我幫你轉成規則卡。',
+  intro:'規則也可以用說的。',
   tip:'打開規則，按「轉成規則」，看看轉出來的卡，再按「套用」。'},
  {id:'b1',kind:'bld',name:'住宅大樓',floors:9,cars:1,cap:16,dur:200,race:true,seed:11,
   traffic:[{t0:0,t1:200,rate:14,mix:{up:6,down:2,inter:1}}],clock:[19,0],
@@ -322,7 +322,7 @@ function home(){LV=null;running=false;$('play').hidden=true;$('home').hidden=fal
   $('skip').hidden=SV.skip||(SV.stars.t4||0)>0}
 function startStack(L){if(L.kind==='tut')return clone(L.stack);return clone(SV.stacks[L.id]||SV.last||TAUGHT)}
 function openLv(i){LV=LEVELS[i];stack=startStack(LV);pending=null;$('home').hidden=true;$('play').hidden=false;$('lvName').textContent=(isTut()?'第 '+(i+1)+' 課・':'')+LV.name;
-  $('oLab').textContent=LV.race?'笨電梯':'送到';ps=SIM.gen(LV);$('sayIn').value=LV.say||'';$('res').hidden=true;reset();intro()}
+  $('oLab').textContent=LV.race?'笨電梯':'送到';setSpd(isTut()?6:3);ps=SIM.gen(LV);$('sayIn').value=LV.say||'';$('res').hidden=true;reset();intro()}
 function reset(){FL=flatten(stack);A=SIM.make(LV,FL,ps);B=LV.race?SIM.make(LV,DUMB,ps):null;running=false;ended=false;acc=0;bub=[];
   $('goB').textContent='開始';updHud();renderStrip();draw();setTip()}
 function setTip(t){if(t){$('tip').innerHTML=t;return}
@@ -337,7 +337,7 @@ function updHud(){const a=SIM.stats(A);$('vYou').innerHTML=sec(a.avg);$('aYou').
   $('progI').style.width=Math.min(100,A.t/LV.dur*100)+'%'}
 function renderStrip(){$('strip').innerHTML='<i>規則</i>'+stack.map((c,i)=>`<span data-k="${i}">${i+1} ${esc(card(c).s)}</span>`).join('')}
 function liveStrip(){const on=new Set(A.cars.map(c=>c.last>=0?FL.map[c.last]:-9));for(const s of $('strip').children)if(s.dataset.k!=null)s.classList.toggle('on',on.has(+s.dataset.k))}
-function intro(){showMsg(`<h3>${esc(LV.name)}</h3><p>${esc(LV.intro)}</p>${isTut()?'':`<p style="color:var(--soft);font-size:14px">${LV.floors} 層樓、${LV.cars} 台電梯。同一批人，你的電梯跟笨電梯同時跑。</p>`}<div class="row">${isTut()?'<button class="pri" data-m="rules">打開規則卡</button>':'<button data-m="rules">看規則卡</button><button class="pri" data-m="go">開始</button>'}</div>`)}
+function intro(){showMsg(`<h3>${esc(LV.name)}</h3><p>${esc(LV.intro)}</p>${isTut()?'':`<p style="color:var(--soft);font-size:14px">${LV.floors} 層樓、${LV.cars} 台電梯。同一批人，你的電梯跟笨電梯同時跑。</p>`}<div class="row">${isTut()?'<button data-m="skip">跳過教學</button><button class="pri" data-m="rules">打開規則卡</button>':'<button data-m="rules">看規則卡</button><button class="pri" data-m="go">開始</button>'}</div>`)}
 function showMsg(h){$('msg').innerHTML=h;$('over').hidden=false}
 const hideMsg=()=>{$('over').hidden=true};
 
@@ -430,11 +430,11 @@ function renderEd(){const l=lock(),tut=isTut();
   $('libLab').hidden=$('lib').hidden=!lib.length&&tut;
   $('lib').innerHTML=lib.map(k=>`<button data-k="${k}" class="${CARDS[k].adv?'adv':''} ${tut?'pulse':''}" title="${esc(CARDS[k].d)}">＋ ${esc(CARDS[k].n)}</button>`).join('')||'<span style="font-size:13px;color:var(--soft)">卡片都用上了</span>'}
 function changed(msg){if(A&&(A.t>0||ended)){reset();hideMsg()}else{FL=flatten(stack);A=SIM.make(LV,FL,ps);renderStrip();draw()}
-  if(isTut()&&tutReady())setTip('好了，按<b>開始</b>看看。');else if(msg)setTip(msg);renderEd()}
+  if(isTut()&&tutReady())setTip('好了，按<b>完成</b>就開始跑。');else if(msg)setTip(msg);renderEd()}
 $('lib').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
   if(isTut()&&lock().add==='grab')stack.splice(1,0,k);else stack.push(k);changed()});
 $('stack').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;stack.splice(+b.dataset.x,1);changed()});
-$('edDone').onclick=()=>{$('ed').hidden=true};
+$('edDone').onclick=()=>{$('ed').hidden=true;if(LV&&isTut()&&tutReady()&&!running&&!ended&&A.t===0)go()};
 /* drag to reorder */
 let DG=null;
 $('stack').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const li=e.target.closest('.cardr');if(!li)return;const i=+li.dataset.i;if(!canDrag(i))return;
@@ -504,9 +504,9 @@ $('back').onclick=home;$('restart').onclick=()=>{reset();hideMsg()};
 $('goB').onclick=go;$('rulesB').onclick=openEd;
 $('msg').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
   if(m==='go')go();else if(m==='rules'){hideMsg();openEd()}else if(m==='again'){reset();go()}
-  else if(m==='next')openLv(LEVELS.indexOf(LV)+1);else if(m==='home')home()});
-$('spd').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;spd=+b.dataset.s;[...$('spd').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
-[...$('spd').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===spd));
+  else if(m==='next')openLv(LEVELS.indexOf(LV)+1);else if(m==='skip'){SV.skip=true;save();openLv(LEVELS.findIndex(L=>L.id==='b1'))}else if(m==='home')home()});
+function setSpd(s){spd=s;[...$('spd').children].forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===spd))}
+$('spd').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)setSpd(+b.dataset.s)};setSpd(3);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ed').hidden)$('edDone').click()});
 function start(d){load(d);home()}
 window.claude?.hot?.snapshot?.(()=>({save:SV}));
