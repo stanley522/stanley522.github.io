@@ -4,22 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>雨城</title>
-<meta name="claude:search" content="一個全螢幕下雨的陰天雨景畫面原型。撐著傘低頭看濕濕的柏油路，幾個小水窪倒映著灰灰的天空、往上收的大樓、招牌、電線和自己的傘底。手指點水窪會激起一圈圈水波，碰到水窪邊會彈回來，雨滴落下有漣漪和小水花，可以開關雨聲。像是療癒系雨景、水面倒影互動。">
+<meta name="claude:search" content="一個療癒系的雨天小旅程。撐著傘低頭看滿地的積水，水面倒映灰灰的天空、大樓和自己的傘。點水面激起水波，把浮著的葉子推向水面上的光點；收集越多，葉子慢慢長成小精靈，雨停、天轉晴，最後進到想像中的草地，再回到色彩變鮮豔的街道。像是水波物理、漂浮引導的放鬆遊戲。">
 <style>
 html,body{margin:0;height:100%;background:#4c545b;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #snd{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);width:44px;height:44px;border:0;border-radius:22px;background:rgba(40,46,52,.28);color:rgba(232,236,238,.82);display:grid;place-items:center;padding:0;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #snd:focus-visible{outline:2px solid rgba(240,240,240,.8);outline-offset:2px}
 #snd svg{width:20px;height:20px}
-#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9vh);text-align:center;font:400 15px/1.4 "PingFang TC","Noto Sans TC",system-ui,sans-serif;letter-spacing:.2em;color:rgba(236,240,242,.72);pointer-events:none;transition:opacity 2.4s ease;text-shadow:0 1px 8px rgba(30,34,38,.5)}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9vh);text-align:center;font:400 15px/1.4 "PingFang TC","Noto Sans TC",system-ui,sans-serif;letter-spacing:.12em;color:rgba(236,240,242,.72);pointer-events:none;transition:opacity 2.4s ease;text-shadow:0 1px 8px rgba(30,34,38,.5)}
 #hint.off{opacity:0}
+#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none;opacity:0;transition:opacity 2.5s ease}
+#end.on{opacity:1;pointer-events:auto}
+#end p{margin:0;font:300 26px/1.4 "PingFang TC","Noto Sans TC",system-ui,sans-serif;letter-spacing:.4em;color:#fff;text-shadow:0 2px 14px rgba(40,60,80,.45)}
+#again{min-height:44px;padding:0 22px;border:0;border-radius:22px;background:rgba(255,255,255,.82);color:#2d4a5a;font:500 16px system-ui,sans-serif;letter-spacing:.15em;cursor:pointer}
+#again:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #err{position:fixed;inset:0;display:none;place-items:center;color:#e8ecee;font:16px system-ui;padding:24px;text-align:center}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <button id="snd" aria-label="雨聲開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><g id="w"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g id="x" style="display:none"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg></button>
-<div id="hint">輕 點 水 面</div>
+<div id="hint">點水面，讓葉子漂向光</div>
+<div id="end"><p>雨 停 了</p><button id="again">再走一次</button></div>
 <div id="err">這台裝置的瀏覽器不支援 WebGL，畫面無法顯示。</div>
 <script>
 // 低頭看水窪時，倒影裡看到的「往上看」的世界：天空留透明（shader 畫雲），四周的樓往天頂收，下面是自己的傘。
@@ -149,6 +155,11 @@ function makeAtlas(cv){
   r.splash=[896,192,64,64];splash(g,896,192);
   r.splashTop=[960,192,64,64];splashTop(g,960,192);
   for(let k=0;k<4;k++){const x=(k%4)*256,y=512+Math.floor(k/4)*208;r['u'+k]=[x,y,256,208];umb(g,x,y,k)}
+  r.leaf=[0,720,128,128];leaf(g,64,784,false);
+  r.sprout=[128,720,128,128];leaf(g,192,784,true);
+  r.spirit=[256,720,128,128];spirit(g,320,784);
+  r.flower=[384,720,64,64];flower(g,416,752);
+  r.spark=[448,720,64,64];spark(g,480,752);
 }
 function rad(g,x,y,R,st){const gr=g.createRadialGradient(x,y,0,x,y,R);st.forEach(([o,a])=>gr.addColorStop(o,'rgba(255,255,255,'+a+')'));g.fillStyle=gr;g.beginPath();g.arc(x,y,R,0,7);g.fill()}
 function body(g,x,y,st,f){
@@ -187,6 +198,39 @@ function splash(g,x,y){
   g.fillStyle='rgba(255,255,255,.95)';[[-14,-26],[12,-30],[2,-38],[-5,-33]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,1.8,0,7);g.fill()});
   g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.6;g.beginPath();g.ellipse(0,0,16,4,0,0,7);g.stroke();
   g.restore();
+}
+function leaf(g,x,y,bud){
+  // 白色畫，著色在 shader 裡做；葉尖朝上
+  g.save();g.translate(x,y);
+  const lg=g.createLinearGradient(-30,0,30,0);lg.addColorStop(0,'rgb(205,205,205)');lg.addColorStop(.5,'rgb(255,255,255)');lg.addColorStop(1,'rgb(215,215,215)');
+  g.fillStyle=lg;g.beginPath();g.moveTo(0,-52);g.bezierCurveTo(34,-34,36,18,0,46);g.bezierCurveTo(-36,18,-34,-34,0,-52);g.fill();
+  g.strokeStyle='rgba(120,120,120,.55)';g.lineWidth=2.2;g.beginPath();g.moveTo(0,-46);g.lineTo(0,52);g.stroke();
+  g.lineWidth=1.3;for(let i=0;i<4;i++){const yy=-30+i*17;g.beginPath();g.moveTo(0,yy+8);g.quadraticCurveTo(10,yy+2,20-i*2,yy-4);g.moveTo(0,yy+8);g.quadraticCurveTo(-10,yy+2,-20+i*2,yy-4);g.stroke()}
+  g.strokeStyle='rgb(150,150,150)';g.lineWidth=3;g.beginPath();g.moveTo(0,46);g.quadraticCurveTo(3,56,-2,62);g.stroke();
+  if(bud){g.fillStyle='rgb(255,255,255)';g.beginPath();g.ellipse(0,-8,9,12,0,0,7);g.fill();g.fillStyle='rgb(235,235,235)';g.beginPath();g.ellipse(-7,-18,7,4,-.6,0,7);g.ellipse(7,-18,7,4,.6,0,7);g.fill()}
+  g.restore();
+}
+function spirit(g,x,y){
+  g.save();g.translate(x,y);
+  const bg=g.createRadialGradient(-10,-6,4,0,6,40);bg.addColorStop(0,'rgb(255,255,255)');bg.addColorStop(1,'rgb(206,214,210)');
+  g.fillStyle=bg;g.beginPath();g.moveTo(-34,28);g.bezierCurveTo(-40,-14,-22,-30,0,-30);g.bezierCurveTo(22,-30,40,-14,34,28);g.quadraticCurveTo(0,40,-34,28);g.fill();
+  // 頭上的葉子
+  g.fillStyle='rgb(150,150,150)';g.beginPath();g.moveTo(2,-28);g.bezierCurveTo(22,-58,40,-46,42,-40);g.bezierCurveTo(30,-30,14,-26,2,-28);g.fill();
+  g.strokeStyle='rgb(120,120,120)';g.lineWidth=2.5;g.beginPath();g.moveTo(0,-29);g.quadraticCurveTo(4,-40,2,-46);g.stroke();
+  g.fillStyle='rgb(40,40,40)';g.beginPath();g.ellipse(-11,2,3.6,5,0,0,7);g.ellipse(11,2,3.6,5,0,0,7);g.fill();
+  g.fillStyle='rgb(255,255,255)';g.beginPath();g.arc(-10,0,1.3,0,7);g.arc(12,0,1.3,0,7);g.fill();
+  g.fillStyle='rgba(230,150,150,.5)';g.beginPath();g.ellipse(-19,11,5,3,0,0,7);g.ellipse(19,11,5,3,0,0,7);g.fill();
+  g.strokeStyle='rgb(70,70,70)';g.lineWidth=1.8;g.beginPath();g.arc(0,9,4,.2,Math.PI-.2);g.stroke();
+  g.restore();
+}
+function flower(g,x,y){
+  g.save();g.translate(x,y);g.fillStyle='rgb(255,255,255)';
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;g.beginPath();g.ellipse(Math.cos(a)*11,Math.sin(a)*11,9,6.5,a,0,7);g.fill()}
+  g.fillStyle='rgb(255,226,120)';g.beginPath();g.arc(0,0,6,0,7);g.fill();g.restore();
+}
+function spark(g,x,y){
+  g.save();g.translate(x,y);rad(g,0,0,30,[[0,1],[.2,.6],[1,0]]);
+  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.moveTo(0,-26);g.quadraticCurveTo(2,-2,26,0);g.quadraticCurveTo(2,2,0,26);g.quadraticCurveTo(-2,2,-26,0);g.quadraticCurveTo(-2,-2,0,-26);g.fill();g.restore();
 }
 function splashTop(g,x,y){
   // 從上往下看的小水花：一圈亮點往外濺
@@ -321,15 +365,21 @@ SH.mainFS=`
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uRefl,uRip,uGround;
-uniform float uA,uT,uHpx;uniform vec3 uUmb,uFog;
+uniform float uA,uT,uHpx,uP,uGrass,uVivid;uniform vec3 uUmb,uFog;
 NOISE
 float umbD(vec2 p){vec2 d=p-uUmb.xy;float th=atan(d.y,d.x),r=uUmb.z*(1.-.035*(1.-abs(cos(th*8.))));return length(d)-r;}
 vec3 sky(vec2 p){
  vec2 d=p-uUmb.xy;float r=length(d);
- vec3 c=mix(vec3(.72,.75,.78),vec3(.52,.57,.62),smoothstep(.3,1.4,r));
+ float w=smoothstep(.25,.9,uP),b=max(uGrass,uVivid);
+ vec3 zen=mix(mix(vec3(.72,.75,.78),vec3(.86,.85,.82),w),vec3(.62,.78,.93),b);
+ vec3 hor=mix(mix(vec3(.52,.57,.62),vec3(.72,.73,.72),w),vec3(.84,.89,.94),b);
+ vec3 c=mix(zen,hor,smoothstep(.3,1.4,r));
  vec2 q=d/(.35+r*.6)*1.6;
  float cl=fbm(q*1.4+vec2(uT*.018,-uT*.01))*.65+.35*fbm(q*3.+vec2(-uT*.03,uT*.012));
- return c*(.86+.28*cl);
+ c*=mix(.86+.28*cl,.97+.12*cl,b);
+ float sun=smoothstep(.0,.9,uP)*(1.-length(p-vec2(-.12,.28))*2.2);
+ c+=vec3(1.,.9,.72)*max(sun,0.)*.35;
+ return c;
 }
 void main(){
  vec2 uv=vUv,p=vec2((uv.x-.5)*uA,uv.y);
@@ -341,20 +391,38 @@ void main(){
  vec2 ruv=uv+vec2(off.x/uA,off.y);
  vec4 rf=texture2D(uRefl,ruv)*.5+texture2D(uRefl,ruv+vec2(0.,.0025))*.25+texture2D(uRefl,ruv-vec2(0.,.0025))*.25;
  vec2 rp2=vec2((ruv.x-.5)*uA,ruv.y);
- vec3 R=mix(sky(rp2),rf.rgb,rf.a);
- float ud=umbD(p),sh=smoothstep(.018,-.025,ud);
+ float inU=step(umbD(rp2),0.);
+ float ra=rf.a*mix(1.-uGrass*.85,1.-smoothstep(.55,.9,uP),inU);
+ vec3 bc=rf.rgb;float bl=dot(bc,vec3(.3,.59,.11));bc=mix(bc,mix(vec3(bl),bc,1.5)*1.2+vec3(.04,.03,0.),uVivid*(1.-inU));
+ vec3 R=mix(sky(rp2),bc,ra);
+ float ud=umbD(p),sh=smoothstep(.018,-.025,ud)*(1.-smoothstep(.55,.9,uP));
  // 濕地面：很淡、很糊的天光
  vec3 wet=gs.rgb*.92+sky(p)*.06*(1.-sh*.7)*(.6+.4*(1.-uv.y));
  wet*=1.-sh*.48;
  vec3 pud=mix(gs.rgb*.55,R*vec3(.84,.90,.95),.76);
  vec3 col=mix(wet,pud,m);
  float rim=m*(1.-m)*4.;col*=1.-rim*.18;
+
+ // 想像中的草地：從四周長進來，中間留一個小池塘
+ if(uGrass>0.){
+  vec2 gq=gpos(uv,uA);
+  float e=max(abs(p.x)/(uA*.5),abs(uv.y-.45)*2.1)+(fbm(gq*.6)-.5)*.5;
+  float gm=smoothstep(1.35-uGrass*.75,1.4-uGrass*.75,e);
+  float bl=vn(gq*vec2(18.,6.)+vec2(sin(uT*.6+gq.y)*.3,0.))*.55+vn(gq*vec2(45.,14.))*.45;
+  vec3 gc=mix(vec3(.17,.31,.15),vec3(.42,.60,.27),bl)*(.82+.32*fbm(gq*.9));
+  vec2 fc=floor(gq*4.);float fr=h21(fc);
+  if(fr>.7){vec2 fp=fract(gq*4.)-.5+(vec2(h21(fc+3.),h21(fc+7.))-.5)*.4;float fd=length(fp);vec3 fcol=fr>.94?vec3(1.,.82,.9):fr>.88?vec3(1.,.95,.6):vec3(.98,.98,1.);gc=mix(gc,fcol,smoothstep(.16,.1,fd));gc=mix(gc,vec3(1.,.85,.35),smoothstep(.05,.02,fd));}
+  float gw=smoothstep(1.32-uGrass*.75,1.4-uGrass*.75,e);
+  col=mix(col,gc,gw*uGrass);
+  col=mix(col,col*1.12,(1.-gw)*smoothstep(.0,.04,gm)*uGrass);
+ }
  float lit=clamp(-g.y*2.2-g.x*.45,-1.,1.)*m;
  col+=vec3(.66,.70,.74)*.24*max(lit,0.);
  col*=1.+min(lit,0.)*.34+hh*.04*m;
  float mi=fbm2(vec2(uv.x*2.2-uT*.025,uv.y*3.2+uT*.012));
  col=mix(col,uFog,smoothstep(.35,.9,mi)*.035+(1.-uv.y)*.02);
  float l0=dot(col,vec3(.3,.59,.11));col=mix(vec3(l0),col,1.3);col=(col-.33)*1.2+.33;
+ float l1=dot(col,vec3(.3,.59,.11));col=mix(col,mix(vec3(l1),col,1.2)*1.05,uVivid);
  float lu=dot(col,vec3(.3,.59,.11));col*=mix(vec3(.95,.99,1.06),vec3(1.04,1.,.95),smoothstep(.18,.7,lu));
  vec2 q=(uv-.5)*vec2(uA,1.);col*=1.-.32*smoothstep(.3,1.,length(q)*1.15);
  col+=(h21(floor(uv*uHpx*vec2(uA,1.))+fract(uT*7.)*91.)-.5)*.02;
@@ -371,7 +439,7 @@ void main(){vec4 t=texture2D(uTex,vUv);gl_FragColor=vec4(mix(t.rgb*vCol.rgb,uFog
 // 雨：往下落進地面，從畫面上看是往天底（傘中心）收過去的細線
 SH.rainVS=`
 attribute vec4 aD;attribute vec2 aC;
-uniform float uT,uA,uPx;uniform vec3 uUmb;varying vec2 vC;varying float vAl;varying vec2 vP;
+uniform float uT,uA,uPx,uRainA;uniform vec3 uUmb;varying vec2 vC;varying float vAl;varying vec2 vP;
 void main(){
  float z=aD.w,sp=mix(.55,1.3,z)*(.8+.4*aD.z),s=fract(aD.z*7.31+uT*sp);
  vec2 N=uUmb.xy;
@@ -382,7 +450,7 @@ void main(){
  vec2 pos=mix(tail,head,aC.y);
  vec2 dir=normalize(head-tail+1e-5),nrm=vec2(-dir.y,dir.x);
  float wpx=mix(.9,2.6,z)*(1.15-s*.5)+step(.94,z)*2.5;
- vC=aC;vAl=mix(.12,.36,z)*sin(3.1416*s)*(1.-step(.94,z)*.5);vP=pos;
+ vC=aC;vAl=uRainA*mix(.12,.36,z)*sin(3.1416*s)*(1.-step(.94,z)*.5);vP=pos;
  vec2 clip=vec2(2.*pos.x/uA,1.-2.*pos.y);
  gl_Position=vec4(clip+nrm*vec2(1.,-1.)*aC.x*wpx*uPx*vec2(1.,uA),0.,1.);
 }`;
@@ -408,16 +476,16 @@ const AUD={ctx:null,master:null,on:true,step:0,
     const src=c.createBufferSource();src.buffer=buf;src.loop=true;
     const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
     const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;
-    const rg=c.createGain();rg.gain.value=.075;src.connect(hp);hp.connect(lp);lp.connect(rg);rg.connect(m);src.start();
+    const rg=this.rg=c.createGain();rg.gain.value=.075;src.connect(hp);hp.connect(lp);lp.connect(rg);rg.connect(m);src.start();
     // 偶爾一段很輕的旋律
     const phrase=()=>{if(this.on&&c.state==='running'&&!document.hidden){
         const s=this.scale,k=Math.random()*3|0,seq=[s[k],s[k+2],s[k+1],s[k+3]].slice(0,3+(Math.random()*2|0));
         seq.forEach((f,i)=>this.tone(f,i*.42+Math.random()*.05,1.8,.028,'sine',0,(Math.random()-.5)*.6))}
-      setTimeout(phrase,9000+Math.random()*9000)};setTimeout(phrase,4000);
+      setTimeout(phrase,(9000+Math.random()*9000)*(1-.6*(this.mood||0)))};setTimeout(phrase,4000);
     // 雨後的鳥
     const bird=()=>{if(this.on&&c.state==='running'&&!document.hidden){const p=Math.random()*1.4-.7,b0=3000+Math.random()*500;
         this.tone(b0,0,.08,.016,'sine',b0*1.3,p);this.tone(b0+200,.13,.08,.016,'sine',b0*1.35,p);if(Math.random()<.5)this.tone(b0+80,.26,.1,.012,'sine',b0*1.25,p)}
-      setTimeout(bird,7000+Math.random()*14000)};setTimeout(bird,6000);
+      setTimeout(bird,(7000+Math.random()*14000)*(1-.7*(this.mood||0)))};setTimeout(bird,6000);
   },
   tone(f,t0,dur,vol,type,f2,pan){
     if(!this.ctx||!this.on)return;const c=this.ctx,t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();
@@ -436,6 +504,10 @@ const AUD={ctx:null,master:null,on:true,step:0,
     const s=this.scale,pat=[0,2,4,3,1,2,5,4];const f=s[pat[this.step++%pat.length]];
     this.tone(f,.03,1.3,.045*size,'sine',0,pan*.6);
   },
+  // 收集光點：音階往上走
+  collect(n){const s=this.scale,f=s[(n-1)%s.length]*(n>6?2:1)*.5*2;this.tone(f,0,1.6,.06,'sine');this.tone(f*1.5,.12,1.4,.03,'sine')},
+  grow(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>this.tone(f,i*.16,2,.045,'sine'));setTimeout(()=>{this.tone(3200,0,.08,.02,'sine',4200);this.tone(3400,.12,.08,.02,'sine',4400)},900)},
+  setMood(p){if(this.rg)this.rg.gain.setTargetAtTime(.075*Math.pow(1-p,1.5)+.01,this.ctx.currentTime,1)},
   set(on){this.on=on;if(this.master)this.master.gain.setTargetAtTime(on?1:0,this.ctx.currentTime,.15);if(on&&this.ctx&&this.ctx.state!=='running')this.ctx.resume()}
 };
 
@@ -507,49 +579,128 @@ function resize(){
 }
 function inUmb(u,v){const dx=(u-.5)*A,dy=v-U.cy,th=Math.atan2(dy,dx),r=U.R*(1-.035*(1-Math.abs(Math.cos(th*8))));return Math.hypot(dx,dy)<r}
 // 水花
-const L={n:new Float32Array(9*6*200),nc:0};
+const L={n:new Float32Array(9*6*300),nc:0,a:new Float32Array(9*6*200),ac:0};
+// 一張圖：中心 (u,v)，寬高用畫面高為單位，可旋轉；sq 是透視壓扁
+function spr(key,rect,u,v,w,h,rot,c,al){
+  const arr=L[key],ck=key+'c';if((L[ck]+1)*54>arr.length)return;
+  const s0=(rect[0]+.5)/1024,s1=(rect[0]+rect[2]-.5)/1024,t0=(rect[1]+.5)/1024,t1=(rect[1]+rect[3]-.5)/1024;
+  const cs=Math.cos(rot),sn=Math.sin(rot),sq=.62+.33*v,P=(x,y)=>{const X=x*cs-y*sn,Y=x*sn+y*cs;return[u+X/A,v+Y*sq]};
+  const a=P(-w/2,-h/2),b=P(w/2,-h/2),cc=P(w/2,h/2),d=P(-w/2,h/2);
+  const V=[[a,s0,t0],[b,s1,t0],[d,s0,t1],[b,s1,t0],[cc,s1,t1],[d,s0,t1]];
+  let o=L[ck]*54;for(const q of V){arr[o++]=q[0][0];arr[o++]=q[0][1];arr[o++]=q[1];arr[o++]=q[2];arr[o++]=c[0];arr[o++]=c[1];arr[o++]=c[2];arr[o++]=al;arr[o++]=0}
+  L[ck]++;
+}
 function splashQuad(s){
-  const k=s.age/s.life,sc=(.55+.45*s.v)*s.size*(.7+.6*k),rh=sc*.013,hw=rh/A,hh=rh*(.62+.33*s.v),rect=ATLAS.r.splashTop;
-  if((L.nc+1)*54>L.n.length)return;
-  const s0=(rect[0]+.5)/1024,s1=(rect[0]+rect[2]-.5)/1024,t0=(rect[1]+.5)/1024,t1=(rect[1]+rect[3]-.5)/1024,a=(1-k)*.32*s.al;
-  const u0=s.u-hw,u1=s.u+hw,v0=s.v-hh,v1=s.v+hh;
-  const V=[[u0,v0,s0,t0],[u1,v0,s1,t0],[u0,v1,s0,t1],[u1,v0,s1,t0],[u1,v1,s1,t1],[u0,v1,s0,t1]];
-  let o=L.nc*54;for(const q of V){L.n.set([q[0],q[1],q[2],q[3],.9,.93,.95,a,0],o);o+=9}L.nc++;
+  const k=s.age/s.life,sc=(.55+.45*s.v)*s.size*(.7+.6*k),r=sc*.026;
+  spr('n',ATLAS.r.splashTop,s.u,s.v,r,r,0,s.c||[.9,.93,.95],(1-k)*.32*s.al);
 }
 function splash(u,v,size,al){if(splashes.length<90)splashes.push({u,v,size,al,age:0,life:.18+R()*.06})}
 let dropAcc=0,T0=0;
-function update(dt){T0+=dt;
+function update(dt){T0+=dt;game(dt);
   for(let i=splashes.length-1;i>=0;i--)if((splashes[i].age+=dt)>splashes[i].life)splashes.splice(i,1);
-  dropAcc+=dt*(4+3*Math.sin(T0*.21)*Math.sin(T0*.07));
+  const rain=Math.pow(1-G.p,2);dropAcc+=dt*(4+3*Math.sin(T0*.21)*Math.sin(T0*.07))*rain;
   while(dropAcc>=1){dropAcc--;
     const u=R(),v=R();if(inUmb(u,v))continue;
     const m=maskAt(S,u,v,PM.m);
     if(m>.55){simDrop(S,u,v,.3+.3*R());if(R()<.5)splash(u,v,.6,.6);AUD.ctx&&AUD.on&&AUD.plink((u-.5)*2,.4+.6*v)}
     else splash(u,v,.55+.5*R(),1);
   }
-  for(const t of tips){if((t.t-=dt)<=0){t.t=1.2+R()*3;
+  if(G.p<.6)for(const t of tips){if((t.t-=dt)<=0){t.t=1.2+R()*3;
     if(maskAt(S,t.u,t.v,PM.m)>.55){simTap(S,t.u,t.v,.35,10)}splash(t.u,t.v,1.1,1);AUD.plink((t.u-.5)*2,.45)}}
+}
+
+// ---------- 旅程：葉子 → 小精靈 → 草地 → 回到變鮮豔的街 ----------
+const NEED=9;
+const G={};
+function resetGame(){
+  Object.assign(G,{n:0,p:0,phase:'play',grass:0,vivid:0,t:0,x:0,y:.32,vx:0,vy:0,rot:.3,vr:0,pushes:[],mote:null,moteT:1.2,glow:0,hop:0});
+  document.getElementById('end').classList.remove('on');
+}
+const playTop=()=>.07,playBot=()=>Math.min(.86,U.cy-U.R-.05);
+function pushLeaf(u,v,k){
+  if(G.phase!=='play')return;
+  const tx=(u-.5)*A,dx=G.x-tx,dy=(G.y-v)/(.62+.33*v),d=Math.hypot(dx,dy)+1e-4;
+  const mag=k*.5*Math.exp(-d/.22);if(mag<.01)return;
+  G.pushes.push({t:d/.32,dx:dx/d,dy:dy/d,mag});
+}
+function newMote(){
+  const hw=A/2-.06;let x,y,k=0;
+  do{x=(Math.random()*2-1)*hw;y=playTop()+.04+Math.random()*(playBot()-playTop()-.08);k++}while(Math.hypot(x-G.x,y-G.y)<.28&&k<30);
+  G.mote={x,y,t:0};
+}
+function stage(){return G.n>=7?3:G.n>=5?2:G.n>=3?1:0}
+function game(dt){
+  G.t+=dt;AUD.mood=G.p;if(AUD.ctx&&((G.t*4)|0)!==((G.t*4-dt*4)|0))AUD.setMood(G.p);
+  const target=G.phase==='play'?G.n/NEED:1;G.p+=(target-G.p)*Math.min(1,dt*.6);
+  for(let i=G.pushes.length-1;i>=0;i--){const q=G.pushes[i];if((q.t-=dt)<=0){G.vx+=q.dx*q.mag;G.vy+=q.dy*q.mag;G.vr+=(Math.random()-.5)*q.mag*6;G.pushes.splice(i,1)}}
+  const sp=Math.hypot(G.vx,G.vy);if(sp>.45){G.vx*=.45/sp;G.vy*=.45/sp}
+  G.x+=(G.vx+Math.sin(G.t*.31)*.004)*dt;G.y+=(G.vy+Math.cos(G.t*.23)*.003)*dt;G.rot+=G.vr*dt;
+  const dmp=Math.exp(-dt*.85);G.vx*=dmp;G.vy*=dmp;G.vr*=Math.exp(-dt*1.5);
+  const hw=A/2-.04;
+  if(G.x<-hw){G.x=-hw;G.vx=Math.abs(G.vx)*.5}if(G.x>hw){G.x=hw;G.vx=-Math.abs(G.vx)*.5}
+  if(G.y<playTop()){G.y=playTop();G.vy=Math.abs(G.vy)*.5}if(G.y>playBot()){G.y=playBot();G.vy=-Math.abs(G.vy)*.5}
+  G.glow+=((stage()>=1?1:0)-G.glow)*Math.min(1,dt*1.5);
+  if(G.phase==='play'){
+    if(!G.mote&&(G.moteT-=dt)<=0)newMote();
+    if(G.mote){G.mote.t+=dt;
+      if(Math.hypot(G.mote.x-G.x,(G.mote.y-G.y)/(.62+.33*G.y))<.055){
+        const m=G.mote;G.mote=null;G.moteT=1.4;G.n++;
+        for(let i=0;i<7;i++)splash(.5+(m.x+(Math.random()-.5)*.06)/A,m.y+(Math.random()-.5)*.05,1.2,1);
+        AUD.collect&&AUD.collect(G.n);
+        if(G.n===3||G.n===5||G.n===7)AUD.grow&&AUD.grow();
+        if(G.n>=NEED){G.phase='dream';G.t2=0;AUD.grow&&AUD.grow()}
+      }}
+  }else{
+    G.t2+=dt;
+    if(G.phase==='dream'){
+      G.grass=Math.min(1,G.grass+dt/4);
+      // 小精靈慢慢漂到上面的草邊
+      G.vx+=(-G.x)*dt*.3;G.vy+=(.14-G.y)*dt*.4;
+      if(G.t2>9){G.phase='return';G.t2=0}
+    }else if(G.phase==='return'){
+      G.grass=Math.max(0,G.grass-dt/3.5);G.vivid=Math.min(1,G.vivid+dt/3.5);
+      if(G.t2>4.5&&G.phase!=='end'){G.phase='end';document.getElementById('end').classList.add('on')}
+    }
+  }
+}
+function drawGame(T){
+  const u=.5+G.x/A,v=G.y,st=stage(),bob=Math.sin(T*1.6)*.004;
+  // 光點
+  if(G.mote){const m=G.mote,mu=.5+m.x/A,a=Math.min(1,m.t*1.5),pl=.8+.2*Math.sin(T*3);
+    spr('a',ATLAS.r.glow,mu,m.y,.16*pl,.16*pl,0,[1,.86,.6],.55*a);
+    spr('a',ATLAS.r.spark,mu,m.y,.045,.045,T*.5,[1,.95,.85],.9*a);}
+  if(G.phase==='end'&&G.vivid>=1)return;
+  const fade=G.phase==='return'?Math.max(0,1-G.t2/3):1;
+  if(G.glow>.01)spr('a',ATLAS.r.glow,u,v+bob,.2,.2,0,st>=3?[.8,1,.85]:[1,.92,.6],.4*G.glow*fade);
+  const col=st===0?[.62,.56,.28]:st===1?[.66,.72,.32]:st===2?[.5,.76,.36]:[.92,1,.95];
+  const rect=st>=3?ATLAS.r.spirit:st===2?ATLAS.r.sprout:ATLAS.r.leaf;
+  const sz=st>=3?.085:.075,hop=st>=3?Math.abs(Math.sin(T*2.2))*.008:0;
+  spr('n',ATLAS.r.shadow,u+.004/A,v+.01,sz*.9,sz*.35,0,[0,0,0],.25*fade);
+  spr('n',rect,u,v+bob-hop,sz,sz,st>=3?Math.sin(T)*.12:G.rot,col,fade);
 }
 function render(T){
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,Wpx,Hpx);gl.disable(gl.BLEND);
   let pr=P.main;gl.useProgram(pr.p);attribs(pr,quadBuf,[['p',2]],2);
   [[reflTex,'uRefl'],[ripTex,'uRip'],[gFbo.t,'uGround']].forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(pr.u[n],i)});
-  gl.uniform1f(pr.u.uA,A);gl.uniform1f(pr.u.uT,T);gl.uniform1f(pr.u.uHpx,Hpx);gl.uniform3f(pr.u.uUmb,0,U.cy,U.R);gl.uniform3fv(pr.u.uFog,FOG);
+  gl.uniform1f(pr.u.uA,A);gl.uniform1f(pr.u.uT,T);gl.uniform1f(pr.u.uHpx,Hpx);gl.uniform3f(pr.u.uUmb,0,U.cy,U.R);gl.uniform3fv(pr.u.uFog,FOG);gl.uniform1f(pr.u.uP,G.p);gl.uniform1f(pr.u.uGrass,G.grass);gl.uniform1f(pr.u.uVivid,G.vivid);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  L.nc=0;splashes.forEach(splashQuad);
-  if(L.nc){pr=P.sprite;gl.useProgram(pr.p);gl.uniform2f(pr.u.uMap,.5,-2);gl.uniform3fv(pr.u.uFog,FOG);
-    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(pr.u.uTex,0);
-    gl.bindBuffer(gl.ARRAY_BUFFER,sprBuf);gl.bufferData(gl.ARRAY_BUFFER,L.n.subarray(0,L.nc*54),gl.DYNAMIC_DRAW);
-    attribs(pr,sprBuf,[['aPos',2],['aUv',2],['aCol',4],['aFog',1]],9);gl.drawArrays(gl.TRIANGLES,0,L.nc*6)}
+  L.nc=L.ac=0;splashes.forEach(splashQuad);drawGame(T);
+  pr=P.sprite;gl.useProgram(pr.p);gl.uniform2f(pr.u.uMap,.5,-2);gl.uniform3fv(pr.u.uFog,FOG);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(pr.u.uTex,0);
+  for(const[k,add]of[['a',1],['n',0]]){if(!L[k+'c'])continue;gl.blendFunc(gl.SRC_ALPHA,add?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindBuffer(gl.ARRAY_BUFFER,sprBuf);gl.bufferData(gl.ARRAY_BUFFER,L[k].subarray(0,L[k+'c']*54),gl.DYNAMIC_DRAW);
+    attribs(pr,sprBuf,[['aPos',2],['aUv',2],['aCol',4],['aFog',1]],9);gl.drawArrays(gl.TRIANGLES,0,L[k+'c']*6)}
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   pr=P.rain;gl.useProgram(pr.p);attribs(pr,rainBuf,[['aD',4],['aC',2]],6);
-  gl.uniform1f(pr.u.uT,T);gl.uniform1f(pr.u.uA,A);gl.uniform1f(pr.u.uPx,dpr/Wpx);gl.uniform3f(pr.u.uUmb,0,U.cy,U.R);
+  gl.uniform1f(pr.u.uT,T);gl.uniform1f(pr.u.uA,A);gl.uniform1f(pr.u.uPx,dpr/Wpx);gl.uniform3f(pr.u.uUmb,0,U.cy,U.R);gl.uniform1f(pr.u.uRainA,Math.pow(1-G.p,1.5));
   gl.drawArrays(gl.TRIANGLES,0,rainN*6);
 }
 // 互動
 const hint=document.getElementById('hint');let down=false,last=null,tapped=false;
 function wake(){AUD.init();if(AUD.ctx&&AUD.on&&AUD.ctx.state!=='running')AUD.ctx.resume()}
 function poke(u,v,big){
+  pushLeaf(u,v,big?1:.35);
   if(maskAt(S,u,v,PM.m)>.45){simTap(S,u,v,big?1:.4,big?40:14);if(big)AUD.plop(u*2-1,.55+.45*v);return true}
   if(big){splash(u,v,1.4,1);AUD.ctx&&AUD.on&&AUD.drip(u*2-1,.06,900+R()*500)}return false;
 }
@@ -570,7 +721,8 @@ snd.addEventListener('click',()=>{wake();AUD.set(!AUD.on);icon();try{localStorag
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault()});
 cv.addEventListener('webglcontextrestored',()=>location.reload());
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,120)});
-resize();
+resize();resetGame();
+document.getElementById('again').addEventListener('click',()=>{wake();resetGame()});
 let tPrev=performance.now(),acc=0,T=0,ema=.016,slow=0;
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-tPrev)/1000));tPrev=now;T+=dt;
@@ -583,6 +735,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+window.__rain={G,resetGame};
 }}
 
 </script>
