@@ -108,7 +108,7 @@ function renderStrip(){
     b.innerHTML=`${g.art}<span>${esc(g.title)}</span>${i===cur?'<em class="now">放大中</em>':''}`;
     b.setAttribute('aria-label','放大 '+g.title);b.onclick=()=>pick(i);s.appendChild(b)});
   const all=document.createElement('a');all.className='tile all';all.href='all/';
-  all.innerHTML=`<b>查看全部</b><small>${GAMES.filter(g=>!g.probe||g._ok).length} 款遊戲 ›</small>`;s.appendChild(all);
+  all.innerHTML=`<b>查看全部</b><small>${GAMES.filter(g=>!g.hidden&&(!g.probe||g._ok)).length} 款遊戲 ›</small>`;s.appendChild(all);
 }
 function markStrip(){[...$('strip').querySelectorAll('button.tile')].forEach((b,i)=>{b.classList.toggle('on',i===cur);const e=b.querySelector('em.now');if(i===cur&&!e)b.insertAdjacentHTML('beforeend','<em class="now">放大中</em>');if(i!==cur&&e)e.remove()})}
 function pick(i){i=(i+list.length)%list.length;if(i===cur)return;cur=i;renderStage();markStrip()}
