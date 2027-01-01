@@ -165,9 +165,9 @@ function fighter(id) {
   const navy = toon(0x34466e), navy2 = toon(0x24304f), black = toon(0x2a2024),  skin = toon(0xd9b48c), acc = toon(id === 'A' ? 0xc8322a : 0x2a7fcf);
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const hg = new THREE.CylinderGeometry(12, 21, 52, 36, 4, true); { const pa = hg.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), a = Math.atan2(z, x), t = (26 - y) / 52, pl = 1 + Math.sin(a * 12) * .05 * t, sp = Math.abs(Math.sin(a / 2)) < .09 ? 1 - .25 * t : 1; pa.setXYZ(i, x * pl * sp, y, z * pl) } hg.computeVertexNormals() }
-  const hak = new THREE.Mesh(hg, toon(0x28345a, { side: THREE.DoubleSide })); hak.position.y = 27; hak.castShadow = true; outl(hak, 1.04); body.add(hak);
+  const hak = new THREE.Mesh(hg, toon(0x28345a, { side: THREE.DoubleSide })); hak.position.y = 31; /* Jan 1: the hem sits at the ankles so the feet show */ hak.castShadow = true; outl(hak, 1.04); body.add(hak);
   const folds = new THREE.Group(); for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(.8, 50, .8), INKM); const a = -1 + i * .4; f.position.set(Math.cos(a) * 16, 27, Math.sin(a) * 16); f.rotation.z = -Math.cos(a) * .12; f.rotation.x = Math.sin(a) * .12; folds.add(f) } body.add(folds);
-  const feet = []; for (const z of [-6, 6]) { const f = M(new THREE.BoxGeometry(11, 3, 5), skin, 0); f.position.set(3, 1.5, z); body.add(f); feet.push(f) }
+  const feet = []; for (const z of [4.5, -5]) { const f = new THREE.Group(), sole = M(new THREE.BoxGeometry(13, 3, 5.6), skin, 1.08); sole.position.set(2.5, 1.5, 0); f.add(sole); const toe = M(new THREE.SphereGeometry(2.9, 8, 6), skin, 1.08); toe.scale.set(1, .6, 1); toe.position.set(8.6, 1.6, 0); f.add(toe); const ank = M(new THREE.CapsuleGeometry(2.3, 4, 3, 8), skin, 1.08); ank.position.set(-1.5, 6, 0); f.add(ank); f.position.set(0, 0, z); root.add(f); feet.push(f) } /* right foot ahead, left behind: they belong to the floor, not the body, so a step shows */
   const chest = new THREE.Group(); chest.position.y = 52; body.add(chest);
   const tare = M(new THREE.CylinderGeometry(12, 13.5, 12, 14, 1, true), navy2, 1.04); tare.material = tare.material.clone(); tare.material.side = THREE.DoubleSide; tare.position.y = 1; chest.add(tare);
   const gi = M(new THREE.CylinderGeometry(12.5, 10.5, 27, 14), navy); gi.scale.set(.85, 1, 1.1); gi.position.y = 16; chest.add(gi);
@@ -197,8 +197,54 @@ function fighter(id) {
     const th = M(new THREE.CapsuleGeometry(.85, 3.2, 3, 6), lea, 1.08); th.position.set(.6, 2.2, 2.0); th.rotation.set(.9, 0, -.5); h.add(th); /* thumb over the fingers */
     sword.add(h) }
   const blade = new THREE.Group(); sword.add(blade); const tsuka = null, tsuba = null; /* the sword model is put in per frame */
-  root.userData = { body, chest, head, hak, folds, feet, arms, sword, blade, tsuka, tsuba, id, trail: [], shake: 0 };
+  const armor = [tare, doo, doShine, men, grille, face, back, cord, mune, ...head.children.filter(c => c.geometry && c.geometry.type === 'BoxGeometry' && c !== back && c !== mune)];
+  root.userData = { body, chest, head, hak, folds, feet, arms, sword, blade, tsuka, tsuba, id, trail: [], shake: 0, armor, mats: { navy, navy2, hak: hak.material, gl: arms.map(a => a.gl.material), lea, palm, fin, skin }, look: '' };
   return root;
+}
+
+/* ---------- the masters' own looks (Jan 1, Stanley: 英雄們的造型咧): no kendo armour, their own hair, clothes and marks ---------- */
+const HLOOK = {
+  musashi: { gi: 0x5b4633, hak: 0x2c2824, hair: 0x141012, wild: 1, beard: 0x1e1816, second: 1 },           /* 宮本武藏: wild hair, a rough beard, a second sword */
+  kojiro: { gi: 0x3e3264, hak: 0x221e38, hair: 0x120f16, tail: 30, fringe: 1, haori: 0x8c79c4 },           /* 佐佐木小次郎: long hair down his back, a lavender haori */
+  bokuden: { gi: 0xdcd5c2, hak: 0x6b5236, hair: 0xeeeae2, knot: 1, beard: 0xf2efe8, long: 1 },              /* 塚原卜傳: the white-haired old master */
+  ittosai: { gi: 0x1d191b, hak: 0x5e1816, hair: 0x140e10, wild: 1, red: 1, beard: 0x1a1214, sash: 0xb3261c }, /* 伊藤一刀齋: black and red, wild */
+  nobutsuna: { gi: 0xe3dccb, hak: 0x3f3b2b, hair: 0x15120f, knot: 1, tache: 1, vest: 0x2e4a37, gold: 1 },   /* 上泉信綱: the upright general in a green war coat */
+  jubei: { gi: 0x17161b, hak: 0x232228, hair: 0x100e10, knot: 1, patch: 1 },                                /* 柳生十兵衛: the eye patch, all in black */
+  okita: { gi: 0xece8df, hak: 0x232a3c, hair: 0x130f12, tail: 16, band: 1, haori: 0x79b3dd, dandara: 1 }   /* 沖田總司: the pale blue 浅葱 haori with white teeth at the hem */
+};
+function heroParts(U, k) {
+  const L = HLOOK[k], skin = U.mats.skin, hairM = toon(L.hair), H = new THREE.Group(), C = new THREE.Group(), B = new THREE.Group();
+  const face = M(new THREE.SphereGeometry(6.8, 16, 12), skin, 1.05); face.scale.set(1, 1.12, .95); face.position.set(0, 8, 0); H.add(face);
+  for (const z of [-2.4, 2.4]) { const e = new THREE.Mesh(new THREE.BoxGeometry(.6, 1.1, 1.3), toon(0x0c0a0c)); e.position.set(6.4, 9, z); H.add(e); const br = new THREE.Mesh(new THREE.BoxGeometry(.7, .8, 2.6), L.long ? toon(0xf2efe8) : hairM); br.position.set(6.2, 10.9, z); br.rotation.x = z * .06; H.add(br) }
+  for (const z of [-6.5, 6.5]) { const ear = M(new THREE.SphereGeometry(1.6, 8, 6), skin, 1.05); ear.position.set(0, 8, z); H.add(ear) }
+  const cap = M(new THREE.SphereGeometry(7.3, 16, 10, 0, Math.PI * 2, 0, Math.PI * .52), hairM, 1.05); cap.position.set(-.6, 8.6, 0); cap.rotation.z = .18; H.add(cap);
+  if (L.knot) { const c = M(new THREE.CylinderGeometry(1.3, 1.1, 7, 8), hairM, 1.1); c.rotation.z = Math.PI / 2 - .25; c.position.set(.5, 16.2, 0); H.add(c) } /* the topknot */
+  if (L.wild) { let r = 7; for (let i = 0; i < 16; i++) { r = (r * 97 + 13) % 101; const a = -.4 + (i / 15) * 3.6, el = .2 + (r % 7) * .14, sp = M(new THREE.ConeGeometry(1.9, 8 + r % 5, 6), toon(L.red && i % 3 === 0 ? 0x8e1f18 : L.hair), 1.06); const dx = -Math.cos(a) * Math.cos(el), dy = Math.sin(el) + .25, dz = Math.sin(a) * Math.cos(el); sp.position.set(-1 + dx * 6.5, 10 + dy * 5, dz * 6.5); sp.quaternion.setFromUnitVectors(UP, new THREE.Vector3(dx, dy, dz).normalize()); H.add(sp) } } /* hair every which way */
+  if (L.tail) { const t = M(new THREE.CapsuleGeometry(2, L.tail, 4, 8), hairM, 1.06); t.position.set(-8, 13 - L.tail / 2, 0); t.rotation.z = -.18; H.add(t); const tie = new THREE.Mesh(new THREE.TorusGeometry(2.2, .6, 5, 10), toon(L.band ? 0xf4f1ea : 0x6b5a96)); tie.rotation.y = Math.PI / 2; tie.position.set(-7.6, 13.5, 0); H.add(tie) }
+  if (L.fringe) for (const z of [-3.5, 3.5]) { const f = M(new THREE.CapsuleGeometry(1.1, 9, 3, 6), hairM, 1.06); f.position.set(5.2, 7, z * 1.5); H.add(f) } /* locks falling past the face */
+  if (L.beard) { const b = M(new THREE.SphereGeometry(5.2, 12, 8, 0, Math.PI * 2, Math.PI * .5, Math.PI * .5), toon(L.beard), 1.05); b.position.set(2.2, 6.5, 0); b.scale.set(1, L.long ? 1.6 : 1, 1); H.add(b); if (L.long) { const g = M(new THREE.ConeGeometry(3, 12, 8), toon(L.beard), 1.05); g.rotation.z = Math.PI; g.position.set(4.6, -2.5, 0); H.add(g) } }
+  if (L.tache) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 6), hairM); m.position.set(6.8, 6.3, 0); H.add(m) }
+  if (L.patch) { const pt = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, .8, 12), toon(0x050405)); pt.rotation.z = Math.PI / 2; pt.position.set(6.5, 9.2, 2.4); H.add(pt); const st = new THREE.Mesh(new THREE.TorusGeometry(7.1, .35, 4, 24), toon(0x050405)); st.rotation.set(0, 0, -.35); st.position.set(-.3, 10.3, 0); st.rotation.x = Math.PI / 2; H.add(st) } /* the eye patch and its cord */
+  if (L.band) { const bd = new THREE.Mesh(new THREE.TorusGeometry(7.2, .9, 5, 24), toon(0xf4f1ea)); bd.rotation.x = Math.PI / 2; bd.position.set(-.2, 11, 0); H.add(bd) } /* white headband */
+  /* the collar of the kimono: a white V on the chest */
+  for (const z of [-1, 1]) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.2, 15, 2.6), toon(L.red ? 0xa0221a : 0xeeeadf)); c.position.set(10.4, 21, z * 2.6); c.rotation.x = z * .38; C.add(c) }
+  { const ob = M(new THREE.CylinderGeometry(11.4, 11.6, 4.5, 16), toon(L.sash || 0x2c2a30), 1.03); ob.scale.set(.86, 1, 1.1); ob.position.y = 4.5; C.add(ob) } /* the obi */
+  if (L.haori || L.vest) { const hm = toon(L.haori || L.vest, { side: THREE.DoubleSide }), hz = new THREE.Mesh(new THREE.CylinderGeometry(13.6, 15.5, L.vest ? 26 : 34, 18, 1, true, Math.PI * .62, Math.PI * 1.76), hm); hz.scale.set(.88, 1, 1.12); hz.position.y = L.vest ? 15 : 12; outl(hz, 1.03); C.add(hz); /* open at the front */
+    if (L.gold) for (const z of [-1, 1]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(.8, 26, 1.2), toon(0xc9a24a)); tr.position.set(9.4, 15, z * 5.6); C.add(tr) }
+    if (L.dandara) { const tooth = new THREE.ConeGeometry(1.7, 3.6, 3), wm = toon(0xf6f3ec); for (let i = 0; i < 22; i++) { const a = Math.PI * .62 + (i + .5) / 22 * Math.PI * 1.76, t = new THREE.Mesh(tooth, wm); t.position.set(Math.cos(a) * 15.3 * .88, -3, -Math.sin(a) * 15.5 * 1.12); t.rotation.z = Math.PI; C.add(t) } } } /* the white teeth along the hem */
+  if (L.second) { const w = swordModel('musashi', false).clone(); w.scale.setScalar(.62); w.position.set(-2, 48, 12.5); w.rotation.set(0, 0, 2.05); B.add(w); const sc = M(new THREE.CylinderGeometry(1.5, 1.7, 22, 8), toon(0x2a201a), 1.08); sc.position.set(-5, 44, -12.5); sc.rotation.z = 1.9; B.add(sc) } /* 二天: a second, shorter blade in his belt, and the sheath of the long one */
+  return { H, C, B };
+}
+function applyLook(root, f) {
+  const U = root.userData; let k = '';
+  try { if (!(G && G.mode === 'play' && f.id === 'A')) { const h = heroNow(f); if (h && HLOOK[h.k]) k = h.k } } catch (e) { }
+  if (U.look === k) return; U.look = k;
+  if (U.hp) { U.head.remove(U.hp.H); U.chest.remove(U.hp.C); U.body.remove(U.hp.B); U.hp = null }
+  const m = U.mats, L = HLOOK[k];
+  U.armor.forEach(o => o.visible = !L);
+  if (!L) { m.navy.color.set(0x34466e); m.navy2.color.set(0x24304f); m.hak.color.set(0x28345a); m.gl.forEach(g => g.color.set(0x1c2438)); m.lea.color.set(0x2a3450); return }
+  U.hp = heroParts(U, k); U.head.add(U.hp.H); U.chest.add(U.hp.C); U.body.add(U.hp.B);
+  const sleeve = L.haori || L.gi; m.navy.color.set(L.gi); m.navy2.color.set(sleeve); m.hak.color.set(L.hak); m.gl.forEach(g => g.color.set(sleeve)); m.lea.color.copy(m.skin.color); /* bare hands on the hilt, sleeves in the coat's colour */
 }
 
 /* pose tables in the fighter's own frame (x toward the foe, y up, z to his left): hands [x,y,z] and blade direction [x,y,z] */
@@ -211,7 +257,8 @@ const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 function poseOf(f, F) {
   if (f.bo) return { h: f.bo.h, d: f.bo.d, lean: f.bo.lean || 0, crouch: f.bo.crouch || 0, lunge: f.bo.lunge || 0 }; /* an outside driver (the blade-physics test) sets the hands and blade directly */
   let sw = { k: 0, A: null }; try { sw = swing(f) } catch (e) { }
-  const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k = sw.k;
+  const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k0s = sw.k; let k = k0s;
+  if (A && !A.fake && A.wind) { const T = A.wind * (f.wm || 1), kc = Math.max(.5, 1 - .12 / T); k = k0s <= kc ? k0s / kc : k0s <= 1 ? 1 + (k0s - kc) / (1 - kc) * .34 : k0s + .34 } /* plan A (Jan 1): the raise takes the long part, the blade comes down in the last 0.12 s and lands on contact */
   let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0;
   if (typ && A) {
     const real = !A.fake, lim = real ? 1 : 1 - (1 - A.wind / ((ACT[A.like] || A).wind || 1)) * .35 /* Jan 1: a feint winds up nearly as far as the real cut */, w = WP[typ], s = SP[typ];
@@ -231,19 +278,30 @@ function place(root, f, F, time, other) {
   const U = root.userData, dir = Math.sign(other.x - f.x) || (f.id === 'A' ? 1 : -1);
   const P = poseOf(f, F);
   const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
-  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); U.lx = dir * (K - 1) * gap * (P.str || 0); /* a cut leaps in over the extra ground */
+  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); { const tl = dir * (K - 1) * gap * (P.str || 0), tn = time, ld = Math.min(.1, Math.max(0, tn - (U.lxt ?? tn))); U.lxt = tn; if (U.lx == null || Math.abs(tl) >= Math.abs(U.lx) || Math.sign(tl) !== Math.sign(U.lx) && tl !== 0) U.lx = tl; else U.lx += (tl - U.lx) * (1 - Math.exp(-ld * 4.5)) } /* a cut leaps in over the extra ground, and walks back out instead of snapping (Jan 1: 做完會瞬移回原位置) */
   root.position.set(mid + (f.x + 20 - mid) * K + U.lx, 0, 0); root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
   /* dodge: a side step */
   let dz = 0; if (f.act === 'dodge') dz = Math.sin(Math.min(1, f.el / .3) * Math.PI) * 22 * (f.dside || 1);
   root.position.z = dz * (dir > 0 ? 1 : -1);
   const walk = f.mv ? time * 10 : 0, bob = f.mv ? Math.abs(Math.sin(walk)) * 1.6 : Math.sin(time * (f.breath ? 6 : 2.2)) * (f.breath ? .9 : .35);
-  U.body.position.set(P.lunge, -P.crouch * .6 + bob * .4, 0);
+  { const ld = Math.min(.1, Math.max(0, time - (U.lgt ?? time))); U.lgt = time; U.lg = U.lg == null || P.lunge > U.lg ? P.lunge : U.lg + (P.lunge - U.lg) * (1 - Math.exp(-ld * 7)) } U.body.position.set(U.lg, -P.crouch * .6 + bob * .4, 0); /* the body comes back from a lunge over a moment */
   U.body.rotation.z = -(P.lean + (f.wt || 0) * 4) * Math.PI / 180;
   U.chest.position.y = 52 - P.crouch * .3;
-  U.feet[0].position.x = 3 + (f.mv ? Math.sin(walk) * 5 : 4); U.feet[1].position.x = 3 + (f.mv ? -Math.sin(walk) * 5 : -5) + P.lunge * .6;
+  applyLook(root, f);
+  { const now = time, fdt = Math.min(.1, Math.max(0, now - (U.ft ?? now))); U.ft = now; const sx = dir > 0 ? 1 : -1, bxw = root.position.x, FR = 13 + P.lunge * .9, BK = -9;
+    if (!U.fw || Math.abs(U.fw[0] - (bxw + sx * FR)) > 90 || fdt === 0) { U.fw = [bxw + sx * FR, bxw + sx * BK]; U.fl = [0, 0]; U.px = bxw }
+    const vel = (bxw - U.px) / Math.max(fdt, 1e-3) * sx; U.px = bxw; /* + toward him */
+    const want = [bxw + sx * FR, bxw + sx * BK], err = [(want[0] - U.fw[0]) * sx, (want[1] - U.fw[1]) * sx], lead = vel > 8 ? 0 : vel < -8 ? 1 : (Math.abs(err[0]) > Math.abs(err[1]) ? 0 : 1), foll = 1 - lead;
+    const spd = 170 + Math.abs(vel) * 1.6, slide = (i, lim) => { const e = err[i]; if (Math.abs(e) < .6) { U.fl[i] = Math.max(0, U.fl[i] - fdt * 20); return 0 } const mv = Math.sign(e) * Math.min(Math.abs(e), spd * fdt); U.fw[i] += sx * mv; U.fl[i] = Math.min(1, U.fl[i] + fdt * 18); return 1 };
+    const stamp = P.lunge > 2 && P.str > .2; /* 踏み込み: the front foot comes down hard */
+    const gapF = (U.fw[0] - U.fw[1]) * sx;
+    if (lead === 0) { slide(0); if (Math.abs(err[0]) < 5 || gapF > 30) slide(1); else U.fl[1] = Math.max(0, U.fl[1] - fdt * 20) } /* front foot first, the back foot follows */
+    else { slide(1); if (Math.abs(err[1]) < 5 || gapF < 14) slide(0); else U.fl[0] = Math.max(0, U.fl[0] - fdt * 20) } /* going back: the back foot leads */
+    for (let i = 0; i < 2; i++) { const ft = U.feet[i]; ft.position.x = (U.fw[i] - bxw) * sx; ft.position.y = (i === 0 && stamp ? Math.max(0, 2.5 - P.lunge * .25) : U.fl[i] * .8); ft.rotation.z = i === 1 ? .18 + U.fl[1] * .1 : (stamp ? -.08 : 0) } /* the back heel stays up, as in kendo */
+    const moving = U.fl[0] + U.fl[1]; U.body.position.y += -moving * .9; U.body.position.x += (err[0] + err[1]) * .08; U.body.rotation.z -= Math.max(-.05, Math.min(.05, vel * .0004)); } /* weight dips on each slide and the body leans into the step */
   U.hak.scale.set(1, 1 - P.crouch * .012, 1 + (f.mv ? Math.abs(Math.sin(walk)) * .06 : 0)); U.folds.rotation.y = Math.sin(time * 2.3) * .04;
   /* falling down */
-  if (down) { const t = Math.min(1, (F.kill ? F.kill.t : 1) / .6); root.rotation.z = (dir > 0 ? 1 : -1) * 1.45 * eo(t) * (dir > 0 ? 1 : -1); U.body.rotation.z = 1.4 * eo(t); U.body.position.y = -eo(t) * 6 } else root.rotation.z = 0;
+  if (down) { const t = Math.min(1, (F.kill ? F.kill.t : 1) / .6); root.rotation.z = 1.45 * eo(t); root.position.y = 11 * eo(t); U.body.rotation.z = .12 * eo(t) } else { root.rotation.z = 0; root.position.y = 0 } /* Jan 1: lies on the floor instead of folding through it */
   /* the hands on the hilt and the blade: eased toward the pose, so a guard or parry turns smoothly instead of jumping */
   const dt = Math.min(.1, Math.max(0, time - (U.lt ?? time))); U.lt = time;
   let th = P.h.slice(), td = P.d;
@@ -327,7 +385,7 @@ function aim(k, F, time, W) {
   let p, l, fov = 40;
   A_.visible = B_.visible = true; hideFirst(null);
   if (k === 'A' || k === 'B' || k === 'C') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
-    const bk = D3.fpBack || 0; if (k === 'C') { p = [ax + dir * (2 + lu * .9 - bk), 90 + Math.abs(st) * 1.6 + bk * .3, -dir * 6 + st * .8]; l = [bx, 74, dir * 2]; fov = D3.fpFov ? D3.fpFov - 2 : 38 } /* 偏重心: a little to one side, your hands in view */
+    const bk = (D3.fpBack || 0) + Math.max(0, 112 - gap) * .6 /* Jan 1: up close the eye steps back instead of ending up inside him */; if (k === 'C') { p = [ax + dir * (2 + lu * .9 - bk), 90 + Math.abs(st) * 1.6 + bk * .3, -dir * 6 + st * .8]; l = [bx, 74, dir * 2]; fov = D3.fpFov ? D3.fpFov - 2 : 38 } /* 偏重心: a little to one side, your hands in view */
     else { p = [ax + dir * (2 + lu * .9 - bk), 97 + Math.abs(st) * 1.4 + bk * .3, st * .5]; l = [bx, 88 - bk * .4, 0]; fov = D3.fpFov || 40 } } /* D3.fpFov / D3.fpBack: a page can pull the eye back and widen the view */ /* 完全第一人稱: straight ahead from the eyes */ /* at the eyes: a narrower view makes him bigger, your steps bob the view, a cut carries you forward */
   else if (k === 'T') { p = [ax - dir * 80, 158, -34]; l = [ax + dir * (gap * .6 + 20), 58, 8]; fov = 56 } /* behind your shoulder, a little to the side, so he stays in view */
   else if (k === 'S') { const dr = Math.sin(time * .23) * 30; p = [ax - dir * 110, 175 + Math.sin(time * .31) * 10, 120 + dr]; l = [mid + dir * 20, 55, 0]; fov = 50 }
