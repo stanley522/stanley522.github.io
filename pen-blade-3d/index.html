@@ -959,6 +959,7 @@ function draw(F,time){
     fit();const f0=VH*1.3,d0=Math.abs(a0.x-b0.x);HZ=(ck==='T'?1.16:1.08)-f0*CAMH/(18+ZB)/VH; /* close behind your shoulder, your legs below the frame */ /* look down: your feet near the bottom edge */
     const s0=f0/(18+ZB),sf=f0/(d0*.9+18+ZB),xm=BLAT*s0,xf=-LATC*sf*.92;PANX=-(xm+xf)/2} /* 追尾: right behind you, above; 斜追尾: behind and off to your right, higher, looking down on both */
   const D3W=!!(window.D3&&D3.ok&&D3.cams.includes(ck))&&(fit(),D3.render(F,time,ck,W,VW,VH,{swing,TYPE,ACT,WOOD,heroNow,G,STAGES,shake})); /* 3D: one scene, the camera picks the view */
+  if(D3W){const q=D3.foePos(F.f[0].id);if(q)FOEPOS=q} /* the flat cues sit on his 3D figure */
   if(!D3W&&W&&'EFGH'.includes(G.camK)&&typeof SIDE!=='undefined'){if(INK()){SIDEINK.on=1;SIDEINK.bgOnly=1;SIDE.draw(F,time,G.camK);SIDEINK.bgOnly=0;SIDEINK.fig=1;inkLayer(()=>SIDE.draw(F,time,G.camK),0);SIDEINK.fig=0;SIDEINK.on=0;SIDE.fg();inkPaper()}else{SIDE.draw(F,time,G.camK);SIDE.fg()}return} /* E-H: third-person side cameras */
 
   fit();const rdt=Math.min(.1,Math.max(0,time-(draw.lt??time)));draw.lt=time;
@@ -2221,10 +2222,12 @@ function drawCueFP(F,time){const c=parryCue(),P=FOEPOS;if(!c||!P)return;const dv
     flickCue(ctx,dv,ox,oy,L,G2,time)
     ctx.restore();return}
   ctx.save();ctx.globalAlpha=full?.95:.45;const w=full?4:3,R='#ff6b5e';
-  if(c.k==='slash')arrowTo(ctx,cx,fy-80*sc,cx,fy-38*sc,R,w);else if(c.k==='kesa')arrowTo(ctx,cx-30*sc,fy-74*sc,cx+8*sc,fy-36*sc,R,w);else if(c.k==='do')arrowTo(ctx,cx+34*sc,fy-38*sc,cx-6*sc,fy-38*sc,R,w);else if(c.k==='sweep')arrowTo(ctx,cx+34*sc,fy-10*sc,cx-6*sc,fy-10*sc,R,w);
+  const ORG={slash:[0,-92,0,-72],kesa:[-28,-86,-14,-70],do:[28,-44,16,-44],sweep:[28,-14,16,-14]}[c.k]; /* Jan 1 (Stanley: 從哪裡砍來擋哪裡): red marks where the blade comes from, not where it goes, so it sits on the same side the gold flick points to */
+  if(ORG){const pl=.6+.4*Math.sin(time*12);ctx.strokeStyle=R;ctx.lineCap='round';ctx.lineWidth=w*2.2;ctx.shadowColor=R;ctx.shadowBlur=10*pl;ctx.beginPath();ctx.moveTo(cx+ORG[0]*sc,fy+ORG[1]*sc);ctx.lineTo(cx+ORG[2]*sc,fy+ORG[3]*sc);ctx.stroke();ctx.shadowBlur=0;
+    ctx.font='900 '+Math.round(12+4*sc)+'px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,6,10,.8)';const lx=cx+(ORG[0]*1.5)*sc,ly=fy+(ORG[1]-(c.k==='slash'?10:0)+(c.k==='slash'?0:-10))*sc;ctx.strokeText('來',lx,ly);ctx.fillStyle=R;ctx.fillText('來',lx,ly)}
   else{const t=(time*3)%1;ctx.strokeStyle=R;ctx.lineWidth=w;for(let i=0;i<2;i++){ctx.globalAlpha=(full?.95:.45)*(1-((t+i*.5)%1));ctx.beginPath();ctx.arc(cx,fy-45*sc,(6+((t+i*.5)%1)*22)*sc,0,7);ctx.stroke()}ctx.globalAlpha=full?.95:.45}
   if(full&&dv){const ox=VW/2,oy=VH*.58,L=Math.min(VW,VH)*.12,G2='#ffc94d';flickCue(ctx,dv,ox,oy,L,G2,time);
-    const tx=`${CUEWHY[c.k]}：紅色是來路，照金色箭頭撥＝${PDT[c.need]}`;let fz=13;ctx.font=`700 ${fz}px "Noto Sans TC",sans-serif`;while(ctx.measureText(tx).width>VW-24&&fz>9){fz--;ctx.font=`700 ${fz}px "Noto Sans TC",sans-serif`}const bw=Math.min(VW-8,ctx.measureText(tx).width+18);ctx.textAlign='center';ctx.fillStyle='rgba(8,10,24,.78)';ctx.beginPath();ctx.roundRect(ox-bw/2,VH-34,bw,24,8);ctx.fill();ctx.fillStyle='#fff';
+    const FROM={slash:'上面',kesa:'左上',do:'右邊',sweep:'右下'}[c.k],tx=FROM?`${CUEWHY[c.k]}：刀從${FROM}來，往那邊撥＝${PDT[c.need]}`:`${CUEWHY[c.k]}：往左或右撥開`;let fz=13;ctx.font=`700 ${fz}px "Noto Sans TC",sans-serif`;while(ctx.measureText(tx).width>VW-24&&fz>9){fz--;ctx.font=`700 ${fz}px "Noto Sans TC",sans-serif`}const bw=Math.min(VW-8,ctx.measureText(tx).width+18);ctx.textAlign='center';ctx.fillStyle='rgba(8,10,24,.78)';ctx.beginPath();ctx.roundRect(ox-bw/2,VH-34,bw,24,8);ctx.fill();ctx.fillStyle='#fff';
     ctx.fillText(tx,ox,VH-17)} /* fits the width on any phone */ /* at the bottom, clear of the range chips */
   ctx.restore()}
 /* ---------- parry drill: he only attacks, nobody dies; 練習 1 shows the arrows, 練習 2 does not ---------- */

@@ -176,7 +176,7 @@ function crack(v, hit) { if (!AC) return; const t = AC.currentTime, n = noise(Ma
 /* ---------- the game loop ---------- */
 let cam = 'A', last = performance.now();
 const X = { swing: () => ({ k: 0, A: null, ph: null }), TYPE: {}, ACT: {}, WOOD: () => true, heroNow: () => null, G: { mode: 'phx', camSide: 'A' }, STAGES: {}, shake: 0 };
-D3.noResolve = true; D3.fpFov = 60; D3.fpBack = 18; D3.sideMul = 1.55;
+D3.noResolve = true; D3.spread = 1; D3.fpFov = 60; D3.fpBack = 18; D3.sideMul = 1.55;
 function fighterView(w) { const b = w.b, h0 = hands(b), fp = w === S.A && cam === 'A', s = clamp((b.p - .2) / 1.1, 0, 1), h = fp ? [h0[0] + 10 + s * 12, h0[1] + s * 8, h0[2] + 5] : h0; /* first person: your hands a little further out, so a raised blade stays in front of the eyes, not through them */
   return { id: w.id, x: w.x, act: 'idle', hp: 1, mv: Math.abs(w.v) > 5 ? w.v : 0, bo: { h, d: dirOf(b), lunge: b.lunge, trail: b.trail && !!b.move, lean: b.move ? 4 : 0 } } }
 function frame(now) {

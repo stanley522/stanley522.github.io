@@ -203,8 +203,8 @@ function fighter(id) {
 
 /* pose tables in the fighter's own frame (x toward the foe, y up, z to his left): hands [x,y,z] and blade direction [x,y,z] */
 const GUARD = { h: [22, 56, 0], d: [1, .2, 0] }; /* 中段: the tip at his throat */
-const WP = { v: { h: [6, 104, 0], d: [-.55, .8, 0] }, d: { h: [4, 96, -13], d: [-.35, .75, -.55] }, h: { h: [10, 92, 14], d: [-.2, .8, .55] }, l: { h: [6, 50, 18], d: [-.55, -.2, .8] }, t: { h: [6, 56, 0], d: [1, .25, 0] } };
-const SP = { v: { h: [34, 66, 0], d: [1, -.08, 0] }, d: { h: [28, 44, 11], d: [.55, -.7, .45] }, h: { h: [28, 54, -10], d: [.35, -.05, -.94] }, l: { h: [26, 26, -14], d: [.45, -.55, -.7] }, t: { h: [48, 62, 0], d: [1, .12, 0] } };
+const WP = { v: { h: [6, 104, 0], d: [-.55, .8, 0] }, d: { h: [4, 96, 13], d: [-.35, .75, .55] }, h: { h: [10, 92, -14], d: [-.2, .8, -.55] }, l: { h: [6, 50, -18], d: [-.55, -.2, -.8] }, t: { h: [6, 56, 0], d: [1, .25, 0] } };
+const SP = { v: { h: [34, 66, 0], d: [1, -.08, 0] }, d: { h: [28, 44, -11], d: [.55, -.7, -.45] }, h: { h: [28, 54, 10], d: [.35, -.05, .94] }, l: { h: [26, 26, 14], d: [.45, -.55, .7] }, t: { h: [48, 62, 0], d: [1, .12, 0] } }; /* Jan 1 (Stanley: 從哪裡砍來擋哪裡): sides mirrored so a 胴 or 掃 comes from the defender's right and a 袈裟 from his upper left, as the parry arrows say */
 const lerp = (a, b, t) => a + (b - a) * t, L3 = (p, q, t) => p.map((v, i) => lerp(v, q[i], t)), eo = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3), ei = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t) };
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
@@ -212,26 +212,27 @@ function poseOf(f, F) {
   if (f.bo) return { h: f.bo.h, d: f.bo.d, lean: f.bo.lean || 0, crouch: f.bo.crouch || 0, lunge: f.bo.lunge || 0 }; /* an outside driver (the blade-physics test) sets the hands and blade directly */
   let sw = { k: 0, A: null }; try { sw = swing(f) } catch (e) { }
   const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k = sw.k;
-  let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0;
+  let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0;
   if (typ && A) {
     const real = !A.fake, lim = real ? 1 : (A.wind / ((ACT[A.like] || A).wind || 1)), w = WP[typ], s = SP[typ];
     const r = eo(Math.min(k, 1) * lim); h = L3(GUARD.h, w.h, r); d = L3(GUARD.d, w.d, r);
-    if (real && k > 1) { const t = eo((k - 1) * (typ === 't' ? 4 : 3)); h = L3(w.h, s.h, t); d = L3(w.d, s.d, t); lean = t * (typ === 't' ? 10 : 6); lunge = t * (typ === 't' ? 16 : 8);
-      if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, GUARD.h, u); d = L3(s.d, GUARD.d, u); lean *= 1 - u; lunge *= 1 - u } }
+    if (real && k > 1) { const t = eo((k - 1) * (typ === 't' ? 4 : 3)); h = L3(w.h, s.h, t); d = L3(w.d, s.d, t); lean = t * (typ === 't' ? 10 : 6); lunge = t * (typ === 't' ? 16 : 8); str = t;
+      if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, GUARD.h, u); d = L3(s.d, GUARD.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u } }
     if (!real && k > 1) { const u = Math.min(1, (k - 1) * 2.6); h = L3(h, GUARD.h, eo(u)); d = L3(d, GUARD.d, eo(u)) }
     if (typ === 'l') crouch = (k <= 1 ? Math.min(1, k) : Math.max(0, 1 - (k - 1) * 2)) * 9;
-  } else if (f.act === 'parry') { const pd = f.pdir || 'mid'; h = pd === 'up' ? [20, 92, 0] : pd === 'low' ? [22, 40, 0] : [22, 64, 0]; d = pd === 'up' ? [.35, .35, .87] : pd === 'low' ? [.4, -.6, .7] : [.3, .9, .3] }
+  } else if (f.act === 'parry') { const pd = f.pdir || 'mid'; h = pd === 'up' ? [20, 92, 0] : pd === 'low' ? [22, 40, 0] : [22, 64, 0]; d = pd === 'up' ? [.35, .35, -.87] : pd === 'low' ? [.4, -.6, .7] : [.3, .9, .3] }
   else if (f.act === 'guard') { h = [18, 70, 0]; d = [.2, 1, .2] }
   else if (f.act === 'stun') { h = [14, 46, 6]; d = [.6, -.5, .6]; lean = -6 }
   if (f.breath && !(F && F.over)) { d = L3(d, [1, -.2, 0], .5) }
-  return { h, d, lean, crouch, lunge };
+  return { h, d, lean, crouch, lunge, str };
 }
 
 function place(root, f, F, time, other) {
   const U = root.userData, dir = Math.sign(other.x - f.x) || (f.id === 'A' ? 1 : -1);
   const P = poseOf(f, F);
   const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
-  root.position.set(f.x + 20, 0, 0); root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
+  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); U.lx = dir * (K - 1) * gap * (P.str || 0); /* a cut leaps in over the extra ground */
+  root.position.set(mid + (f.x + 20 - mid) * K + U.lx, 0, 0); root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
   /* dodge: a side step */
   let dz = 0; if (f.act === 'dodge') dz = Math.sin(Math.min(1, f.el / .3) * Math.PI) * 22 * (f.dside || 1);
   root.position.z = dz * (dir > 0 ? 1 : -1);
@@ -322,7 +323,7 @@ function trails(figs) {
 const CS = { x: null, y: 0, z: 0, lx: 0, ly: 0, lz: 0 };
 function aim(k, F, time, W) {
   const [a, b] = F.f; /* the game hands the viewer over first */
-  const ax = a.x + 20, bx = b.x + 20, dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
+  const K = D3.spread == null ? 1.5 : D3.spread, m0 = (a.x + b.x) / 2 + 20, UA = (a.id === 'A' ? A_ : B_).userData, UB = (a.id === 'A' ? B_ : A_).userData, ax = m0 + (a.x + 20 - m0) * K + (UA.lx || 0), bx = m0 + (b.x + 20 - m0) * K + (UB.lx || 0), dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
   let p, l, fov = 40;
   A_.visible = B_.visible = true; hideFirst(null);
   if (k === 'A' || k === 'B' || k === 'C') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
@@ -370,5 +371,6 @@ D3.render = (F, time, k, W, w, h, X) => {
   trails([A_, B_]);
   R.render(scene, cam); D3.canvas = cvs; return true;
 };
+D3.foePos = (viewer) => { const o = (viewer === 'B' ? A_ : B_), x = o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y), z = o.position.z, a = D3.project(x, 0, z), b = D3.project(x, 95, z); if (a[2] > 1 || b[2] > 1) return null; return { cx: a[0], fy: a[1], s: Math.max(.2, (a[1] - b[1]) / 86) } };
 D3.project = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W0, (1 - v.y) / 2 * H0, v.z] };
 init();
