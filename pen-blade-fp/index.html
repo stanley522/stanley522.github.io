@@ -902,7 +902,7 @@ function killOver(F,rdt){const K=F.kill;if(!K)return;K.t=(K.t||0)+rdt;const t=K.
   else if(K.by==='A'){if(t<.25){ctx.fillStyle=`rgba(255,255,255,${.7*(1-t/.25)})`;ctx.fillRect(0,0,VW,VH)}
     ctx.strokeStyle=`rgba(255,240,200,${Math.max(0,1-t/.5)})`;ctx.lineWidth=VH*.02;ctx.beginPath();ctx.moveTo(VW*.15,VH*.15);ctx.lineTo(VW*.85,VH*.8);ctx.stroke()}
   else{ctx.fillStyle=`rgba(180,0,0,${Math.min(.45,t*.9)})`;ctx.fillRect(0,0,VW,VH)}
-  if(t>.15&&t<2.3){const a=Math.min(1,(t-.15)/.1)*Math.max(0,Math.min(1,(2.3-t)/.4)),sc=t<.35?2-fO((t-.15)/.2):1;ctx.save();ctx.translate(VW/2,VH*.4);ctx.scale(sc,sc);ctx.globalAlpha=a;ctx.font=`900 ${Math.round(VH*.2)}px ${FF()}`;ctx.textAlign='center';ctx.textBaseline='middle';if(INK()){ctx.font=`900 ${Math.round(VH*.22)}px InkKai,serif`;ctx.lineWidth=7;ctx.strokeStyle='rgba(246,234,208,.85)';ctx.strokeText('一本',0,0);ctx.fillStyle=K.by==='A'?'#0a080c':'#d9573b';ctx.fillText('一本',0,0)}else{ctx.lineWidth=10;ctx.strokeStyle='#1a0f08';ctx.strokeText('一本',0,0);ctx.fillStyle=COL[K.by];ctx.fillText('一本',0,0);}ctx.restore();ctx.globalAlpha=1}}
+  if(t>.15&&t<2.3){const a=Math.min(1,(t-.15)/.1)*Math.max(0,Math.min(1,(2.3-t)/.4)),sc=t<.35?2-fO((t-.15)/.2):1;ctx.save();ctx.translate(VW/2,VH*.4);ctx.scale(sc,sc);ctx.globalAlpha=a;ctx.font=`900 ${Math.round(VH*.2)}px ${FF()}`;ctx.textAlign='center';ctx.textBaseline='middle';if(INK()){ctx.font=`900 ${Math.round(VH*.22)}px InkKai,serif`;ctx.lineWidth=7;ctx.strokeStyle='rgba(246,234,208,.85)';ctx.strokeText('一本',0,0);ctx.fillStyle=K.by==='A'?'#a8321f':'#1f4f8e';ctx.fillText('一本',0,0)}else{ctx.lineWidth=10;ctx.strokeStyle='#1a0f08';ctx.strokeText('一本',0,0);ctx.fillStyle=COL[K.by];ctx.fillText('一本',0,0);}{let w='';try{w=G.mode==='watch'?(K.by==='A'?'赤・':'蒼・')+((K.by==='A'?LV[G.wA]:LV[G.lv])||{}).foe:K.by==='A'?'你得分':'對手得分'}catch(e){}if(w){ctx.font=`700 ${Math.round(VH*.055)}px ${FF()}`;ctx.lineWidth=5;ctx.strokeStyle='rgba(12,10,14,.85)';ctx.strokeText(w,0,VH*.15);ctx.fillStyle=K.by==='A'?'#ff9a86':'#9cc8ff';ctx.fillText(w,0,VH*.15)}}/* Jan 1: an AI tester read the opponent's 一本 as his own, so the ink is the scorer's colour and the scorer is named */ctx.restore();ctx.globalAlpha=1}}
 /* over the shoulder: the fighter nearest the camera, seen from behind. The sword is two-handed: hands move, the blade turns
    by angles (yaw: 0 straight at him, + to his right; pitch: + up), so the tip travels an arc. The waist turns with the cut. */
 const BKP={ /* hands [ahead, height, sideways], yaw, pitch, waist turn (deg) */
@@ -2010,7 +2010,7 @@ let sayT=0;function say2(t,c){const s=$('say');s.textContent=t;s.style.color=c||
 /* drawn moves wait in a short queue; each one waits at most ~0.5 s for its turn */
 let PQ=[];
 function queue(list){
-  if(NET&&NET.role==='guest'){if(NET.live)netSend({t:'in',list:list.map(r=>({act:r.act,q:r.q,big:r.big,side:r.side,pdir:r.pdir}))});trailCol('#ffc94d');say2(list.map(r=>`${r.g} ${SHORT[r.act]}`).join(' → '),'#fff');return}
+  if(NET&&NET.role==='guest'){if(NET.live)netSend({t:'in',list:list.map(r=>({act:r.act,q:r.q,big:r.big,side:r.side,pdir:r.pdir}))});trailCol('#ffc94d');say2(list.map(r=>SHORT[r.act]?`${r.g} ${SHORT[r.act]}`:r.g).join(' → '),'#fff');return}
   if(F.over&&G.pl&&list.some(r=>r.act==='parry')){const ev=G.pev&&[...G.pev].reverse().find(e=>e.res==='none'&&F.t-e.t<=.4);if(ev){ev.res='late';ev.off=F.t-ev.t;ev.got=list[0].pdir;ev.gt=list[0].gt||0}} /* a parry finished just after the blade landed: late, by how much */
   if(!running||F.over||G.mode==='watch')return;
   if(G.mode==='drill'&&list.some(r=>r.act!=='parry')){say2(FP?'練習只擋：照箭頭撥':'練習只擋：在右邊畫圈','#9aa3c4');trailCol('#6b7399');return}
@@ -2018,8 +2018,8 @@ function queue(list){
   if(G.tut){const ok=LES[G.tut].ok;if(list.some(r=>!ok.includes(r.act))){say2(`這一步只練${ok.map(a=>SHORT[a]).join('和')}`,'#9aa3c4');trailCol('#6b7399');return}}
   const now=performance.now();PQ=list.map((r,k)=>({act:r.act,q:r.q,g:r.g,big:r.big,side:r.side,pdir:r.pdir,gt:r.gt,at:now+k*1e5}));
   const atk=list.some(r=>ATK(r.act)),q0=list[0].q,tag=list.length>1?'連招 ':'';
-  let far='';if(atk&&F&&F.f){const me=F.f[0],d=Math.abs(F.f[0].x-F.f[1].x),a0=list.find(r=>ATK(r.act)).act,B=BAND[a0];if(B){const hi=B[1]+wr(me,a0);if(d<46)far='・太近，會變柄擊';else if(d>hi+6)far=`・太遠，差 ${Math.round(d-hi)}`}} /* a range problem, not a drawing problem */
-  say2(tag+list.map(r=>`${r.g} ${SHORT[r.act]}`).join(' → ')+(atk&&list.length===1?(q0>.7?'・快':q0<.35?'・慢':''):'')+far,atk?(q0>.7?'#ffc94d':q0<.35?'#c9a0ff':'#fff'):'#9fd3ff');
+  let far='';if(atk&&F&&F.f){const me=F.f[0],d=Math.abs(F.f[0].x-F.f[1].x),a0=list.find(r=>ATK(r.act)).act,B=BAND[a0];if(B){const hi=B[1]+wr(me,a0);if(d<46)far='・太近，會變柄擊';else if(d>hi+6)far=`・現在太遠，差 ${Math.round(d-hi)}`}} /* a range problem, not a drawing problem */
+  say2(tag+list.map(r=>SHORT[r.act]?`${r.g} ${SHORT[r.act]}`:r.g).join(' → ')+(atk&&list.length===1?(q0>.7?'・快':q0<.35?'・慢':''):'')+far,atk?(q0>.7?'#ffc94d':q0<.35?'#c9a0ff':'#fff'):'#9fd3ff');
   trailCol(atk?'#ffc94d':'#9fd3ff');
 }
 function trailCol(c){if(trail.length)trail[trail.length-1].c=c}
@@ -2083,7 +2083,7 @@ function newRound(){
   G.ai={plan:[],pd:100,pdT:0,threat:null,mem:G.mem};b.breath=0;if(G.mode!=='watch')a.react=0;PQ=[];JOY=0;acc=0;running=true;$('card').hidden=true;
   $('hint').innerHTML=G.mode==='drill'?drillHint():T?`${T.hint}<small>${T.sub}</small>`:G.mode==='watch'?'觀戰中<small>看他們換氣、假動作、柄擊、擋空</small>':'';
 }
-function startMatch(){G.fin=null;G.asst=!!(FP&&store.assist&&G.mode==='play');G.mem={ad:[]};G.rounds=[];G.sc={A:0,B:0};G.rd=0;G.wait=0;G.end=false;setFoe();pips();newRound()}
+function startMatch(){G.fin=null;$('say').style.opacity=0;G.asst=!!(FP&&store.assist&&G.mode==='play');G.mem={ad:[]};G.rounds=[];G.sc={A:0,B:0};G.rd=0;G.wait=0;G.end=false;setFoe();pips();newRound()}
 /* each frame: what red (you) and blue (computer) should do now */
 /* a player's drawn moves become actions; delay holds them back a little (the host waits as long as the guest's line) */
 function playerAct(a,Q,joy,now,delay=0){let A=[],used=0;
@@ -2094,14 +2094,14 @@ function playerAct(a,Q,joy,now,delay=0){let A=[],used=0;
     const nat=(COMBO[a.act]||[]).includes(h.act)||!!(ACT[a.act]&&ACT[a.act].fake),base=ATK(h.act)?(1+(1-h.q)*.6)*(h.big?1.08:1):1;
     a.wm=combo?base*(nat?.5:.75)*(1+.3*(1-h.q)):base; /* faster strokes, faster follow-ups; natural flows fastest */
     const step=(a.wt||0)>.35; /* weight forward: the cut carries farther (踏, in the engine) */
-    let act=h.act;if(act==='thrust'&&step&&!(a.cd.lunge>0)){act='lunge';F.fx.push({x:a.x,y:0,v:'突刺',w:1,life:.8})} /* move + stab = lunge */
+    let act=h.act;if(act==='thrust'&&step&&!window.AIM&&!(a.cd.lunge>0)){act='lunge';F.fx.push({x:a.x,y:0,v:'突刺',w:1,life:.8})} /* move + stab = lunge */
     a.rb=h.big?8:0;a.dside=h.side||1;a.arcNext=h.arcFrom||null;if(h.act==='parry'){a.pdir=h.pdir||'mid';if(a.id==='A'&&G.pl)G.pl.push({t:F.t,dir:a.pdir,gt:h.gt||0,qd:Math.max(0,(now-h.at)/1000)})}a.pside=h.side;h.act=act;
     if(combo)F.fx.push({x:a.x,y:0,v:'連',w:1,life:.8});
-    A=[{cs:[],act:h.act}];used=1}
+    A=[{cs:[],act:h.act}];used=1;h.done=1}
   else if(!h&&freeNow(a)&&joy&&G.mode!=='drill')A=[{cs:[],act:joy>=1?'fwd':joy>0?'creep':'back'}]; /* a short drag forward is 碎步: slow, keeps the stance */
   return{A,used}}
 function rulesNow(){
-  const a=red(),b=blue(),T=G.tut&&LES[G.tut],now=performance.now();
+  const a=red(),b=blue(),T=G.tut&&LES[G.tut],now=window.AIM?F.t*1000:performance.now(); /* AI mode: a queued move waits in game time, since the clock only runs when the AI asks */
   const P=playerAct(a,PQ,JOY,now,G.mode==='net'?NET.delay||0:0);let A=P.A;rulesNow.used=P.used;
   let B;
   if(G.mode==='drill')B=drillAct(b,a);
@@ -2116,7 +2116,7 @@ function pips(){for(const k of['A','B'])$('p'+k).innerHTML=Array.from({length:NE
 function roundOver(){
   const w=F.over;if(!G.tut)G.rounds.push({w,...explain(F),frames:G.rec,ev:G.evT,full:G.recAll||[]});if(w==='A'||w==='B')G.sc[w]++;G.rd++;pips();
   const done=G.sc.A>=NEED()||G.sc.B>=NEED()||G.rd>=(G.tut?1:5);if(G.mode==='net')netSend({t:'r',w,done,sc:G.sc});
-  G.wait=F.kill?2.1:1.2;G.end=done;
+  G.wait=F.kill?2.1:1.2;G.end=done;if(done)$('say').style.opacity=0;
   if(!done)say2(w==='T'?'時間到，平手':w==='D'?'相打':(G.mode==='watch'?(w==='A'?LV[G.wA].foe:LV[G.lv].foe):w==='A'?'你':G.mode==='net'?NET.foeName:'對手')+'拿下這回合',w==='A'?'#ff8a7f':'#7fc8ff');
 }
 /* ---------- 復盤: what decided each round, with a slow replay of its last moments ---------- */
@@ -2357,10 +2357,12 @@ function watch(){G.tut=0;G.mode='watch';G.lv=G.wB;audioOn();startMatch()}
 document.querySelectorAll('#wbar button[data-s]').forEach(x=>x.onpointerdown=e=>{e.stopPropagation();e.preventDefault();G.spd=+x.dataset.s;document.querySelectorAll('#wbar button[data-s]').forEach(y=>y.classList.toggle('on',y===x))});
 if(FP){const W=$('wbar'),KS=TEST?'ABCTSEGH':'ABCTSEG',CN={A:'第一人稱・赤',B:'第一人稱・蒼',C:'偏重心',T:'追尾',S:'斜追尾',E:'側面',G:'全景',H:'正投影'},CL={C:'偏重心第一人稱：從選手的眼睛稍微偏一邊，看得到自己握刀的手',A:'第一人稱：從赤的眼睛看',B:'第一人稱：從蒼的眼睛看',T:'追尾：在選手正後方稍高處',S:'斜追尾：背後偏側面，從高處往下看',E:'側面：稍微斜上的立體側面',G:'全景：看步法和距離',H:'正投影：沒有遠近，量距離和刀長（測試用）'};
   G.camK=KS.includes(store.camK)?store.camK:'T';G.camSide=store.camSide==='B'?'B':'A';W.style.flexWrap='wrap';W.style.rowGap='6px';W.style.columnGap='6px';W.style.top='30%';const br=document.createElement('div');br.style.flexBasis='100%';br.style.height='0';W.appendChild(br);
-  const lab=k=>'CTS'.includes(k)?CN[k]+'・'+(G.camSide==='B'?'蒼':'赤'):CN[k]; /* first-person and the chase cameras follow one fighter: tap again to switch */
-  const paint=()=>W.querySelectorAll('button[data-cam]').forEach(y=>{y.classList.toggle('on',y.dataset.cam===G.camK);y.textContent=lab(y.dataset.cam)});
-  for(const k of KS){const cb=document.createElement('button');cb.dataset.cam=k;cb.style.cssText='font-size:12px;padding:6px 0;width:31%';W.appendChild(cb);
-    cb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();if(G.camK===k&&'CTS'.includes(k))G.camSide=G.camSide==='B'?'A':'B';G.camK=k;store.camK=k;store.camSide=G.camSide;save();paint();say2(CL[k]+('CTS'.includes(k)?'（'+(G.camSide==='B'?'蒼':'赤')+'）':''),'#9fd3ff')}}
+  /* Jan 1 (Stanley: 第一人稱偏 追尾 斜追尾 蒼也給我): every camera that follows one fighter has its own 赤 and 蒼 button */
+  const BTN=[];for(const k of KS){if('CTS'.includes(k))BTN.push([k,'A'],[k,'B']);else BTN.push([k,''])}
+  const lab=(k,sd)=>sd?(k==='C'?'偏重心':CN[k])+'・'+(sd==='B'?'蒼':'赤'):CN[k];
+  const paint=()=>W.querySelectorAll('button[data-cam]').forEach(y=>{y.classList.toggle('on',y.dataset.cam===G.camK&&(!y.dataset.sd||y.dataset.sd===G.camSide));y.textContent=lab(y.dataset.cam,y.dataset.sd)});
+  for(const[k,sd]of BTN){const cb=document.createElement('button');cb.dataset.cam=k;cb.dataset.sd=sd;cb.style.cssText='font-size:11px;padding:6px 0;width:23%';W.appendChild(cb);
+    cb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();if(sd)G.camSide=sd;G.camK=k;store.camK=k;store.camSide=G.camSide;save();paint();say2(CL[k]+(sd?'（'+(sd==='B'?'蒼':'赤')+'）':''),'#9fd3ff')}}
   paint();
   /* playing: first person, or one of the two chase cameras */
   const PC={A:'第一人稱',C:'偏重心',T:'追尾',S:'斜追尾'},cb=document.createElement('button');cb.id='camBtn';store.pcam=PC[store.pcam]?store.pcam:'A';cb.textContent='視角・'+PC[store.pcam];document.querySelector('.stage').appendChild(cb);
@@ -2485,41 +2487,48 @@ const ALIAS={};for(const k in NAMES){ALIAS[k]=k;ALIAS[NAMES[k]]=k}Object.assign(
 const GROUPS=[['攻擊',['slash','kesa','do','sweep','thrust','lunge']],['假動作',['feintS','feintK','feintD','feintW','feint','feintL']],['防守',['parry up','parry mid','parry low','dodge']],['腳步',['creep','fwd','halfin','slidein','dash','stutter','halfout','back','slideout','dashb']]];
 const PD={up:'上',mid:'中',low:'下'};
 const look=o=>{const a=o.act;return ACT[a]&&ACT[a].fake?ACT[a].like:a};
+const rdTxt=()=>G.end&&F.over?`打完 ${G.rd} 回合｜比賽結束`:F.over?`第 ${G.rd} 回合結束，下一回合準備中`:`第 ${G.rd+1} 回合`;
 const phaseTxt=f=>f.stun>0?'硬直中':f.phase==='wind'?'起手中':f.phase==='rec'?'收招中':'';
 const QP=new URLSearchParams(location.search),WATCH=QP.get('watch');
-const CAMN={A:'第一人稱（赤）',B:'第一人稱（蒼）',C:'偏重心',T:'肩後追尾',S:'斜追尾',E:'側面',G:'全景'},CAMS=['T','A','C','S','E','G','B'];
+const CAMN={A:'第一人稱（赤）',B:'第一人稱（蒼）',C:'偏重心（赤）',C2:'偏重心（蒼）',T:'肩後追尾（赤）',T2:'肩後追尾（蒼）',S:'斜追尾（赤）',S2:'斜追尾（蒼）',E:'側面',G:'全景'},CAMS=['T','T2','A','B','C','C2','S','S2','E','G'];
 function wstate(){const a=F.f[0],b=F.f[1],d=Math.round(Math.abs(a.x-b.x)),LA=LV[G.wA]||{},LB=LV[G.wB]||{};
   const log=(F.log||[]).slice(-6).map(l=>`${l.t.toFixed(1)} 秒 ${l.who==='A'?'赤':l.who==='B'?'蒼':''}：${l.txt}`).join('\n');
   const over=F.over?(F.over==='A'?'這回合赤贏':F.over==='B'?'這回合蒼贏':'這回合平手'):'';
-  const txt=`觀戰：赤 ${LA.foe}（${LA.r} 分） 對 蒼 ${LB.foe}（${LB.r} 分）｜第 ${G.rd+1} 回合｜比分 ${G.sc.A} : ${G.sc.B}｜剩 ${Math.max(0,Math.ceil(MATCH_T-F.t))} 秒${G.end&&G.wait<=0?'｜比賽結束':''}
-視角：${CAMN[G.camK]||G.camK}｜距離 ${d}
+  const txt=`觀戰：赤 ${LA.foe}（${LA.r} 分） 對 蒼 ${LB.foe}（${LB.r} 分）｜${rdTxt()}｜比分 ${G.sc.A} : ${G.sc.B}${F.over?'':'｜剩 '+Math.max(0,Math.ceil(MATCH_T-F.t))+' 秒'}
+視角：${CAMN[G.camN||G.camK]||G.camK}｜距離 ${d}
 赤：${NAMES[a.act]||a.act}${phaseTxt(a)?' '+phaseTxt(a):''}｜崩 ${Math.round(a.pos||0)}/100
 蒼：${NAMES[b.act]||b.act}${phaseTxt(b)?' '+phaseTxt(b):''}｜崩 ${Math.round(b.pos||0)}/100
-${over}${over?'\n':''}最近：
+${over}${over?'\n':''}${result()?result()+'（按「換一組對手」再看一場）\n':''}最近（每行的距離是那一刻的）：
 ${log}`;
-  return {text:txt,watching:true,camera:G.camK,distance:d,red:{name:LA.foe,act:a.act,phase:a.phase||null},blue:{name:LB.foe,act:b.act,phase:b.phase||null},score:{...G.sc},matchOver:!!(G.end&&G.wait<=0)}}
-function setCam(k){G.camK=k;G.camSide='A';const cb=$('camBtn');if(cb)cb.textContent='視角・'+(CAMN[k]||k);return CAMN[k]||k}
+  return {text:txt,watching:true,camera:G.camN||G.camK,distance:d,red:{name:LA.foe,act:a.act,phase:a.phase||null},blue:{name:LB.foe,act:b.act,phase:b.phase||null},score:{...G.sc},matchOver:!!(G.end&&G.wait<=0)}}
+function setCam(k){k=String(k).replace('蒼','2').replace('赤','');if(!CAMN[k])k='T';G.camK=k[0];G.camSide=k[1]==='2'?'B':'A';G.camN=k;const cb=$('camBtn');if(cb)cb.textContent='視角・'+CAMN[k];return CAMN[k]}
 function state(){if(G.mode==='watch')return wstate();
   const a=F.f[0],b=F.f[1],d=Math.round(Math.abs(a.x-b.x)),L=LV[G.lv]||{};
   const rng=['thrust','do','kesa','slash','sweep','lunge'].map(k=>`${NAMES[k]} ${BAND[k][0]}–${BAND[k][1]}`).join('、');
   const who=w=>w==='A'?'你':w==='B'?'他':w;
   const log=(F.log||[]).slice(-5).map(l=>`${l.t.toFixed(1)} 秒 ${who(l.who)}：${l.txt}`).join('\n');
   const over=F.over?(F.over==='A'?'這回合你贏':F.over==='B'?'這回合他贏':'這回合平手'):'';
-  const txt=`對手 ${L.foe||''}（${L.r||''} 分）｜第 ${G.rd+1} 回合｜比分 你 ${G.sc.A} : ${G.sc.B} 他｜剩 ${Math.max(0,Math.ceil(MATCH_T-F.t))} 秒${G.end&&G.wait<=0?'｜比賽結束':''}
+  const txt=`對手 ${L.foe||''}（${L.r||''} 分）｜${rdTxt()}｜比分 你 ${G.sc.A} : ${G.sc.B} 他${F.over?'':'｜剩 '+Math.max(0,Math.ceil(MATCH_T-F.t))+' 秒'}
 距離 ${d}｜得分距離：${rng}（突刺含往前踏）
 你：${NAMES[a.act]||a.act}${phaseTxt(a)?' '+phaseTxt(a):''}｜崩 ${Math.round(a.pos||0)}/100${freeNow(a)?'｜可以下指令':'｜動作中'}
 他：${NAMES[look(b)]||look(b)}${phaseTxt(b)?' '+phaseTxt(b):''}｜崩 ${Math.round(b.pos||0)}/100
-${over}${over?'\n':''}最近：
+${over}${over?'\n':''}${result()?result()+'（按「再來一場」或「下一位」）\n':''}${fate()}最近（每行的距離是那一刻的）：
 ${log}`;
   return {text:txt,distance:d,you:{act:a.act,phase:a.phase||null,free:freeNow(a),posture:Math.round(a.pos||0)},him:{looks:look(b),phase:b.phase||null,stun:b.stun>0,posture:Math.round(b.pos||0)},score:{...G.sc},round:G.rd+1,timeLeft:+Math.max(0,MATCH_T-F.t).toFixed(1),over:F.over||null,matchOver:!!(G.end&&G.wait<=0)};
 }
+let LAST=null;
+function fate(){if(!LAST||F.over)return'';const e=LAST.e;if(e.done){LAST=null;return''}if(PQ.includes(e))return`指令「${LAST.n}」排隊中：等你能動就出（最多等 0.5 秒）\n`;
+  const t=`指令「${LAST.n}」沒有執行：${LAST.why||'等了 0.5 秒還不能動'}，已丟掉\n`;if(!LAST.shown)LAST.shown=F.t;if(F.t-LAST.shown>1.2)LAST=null;return t}
+function result(){if(!(G.end&&F.over))return'';const w=G.sc.A>G.sc.B?'A':G.sc.B>G.sc.A?'B':'T';return G.mode==='watch'?(w==='A'?'結果：赤贏':w==='B'?'結果：蒼贏':'結果：平手'):(w==='A'?'結果：你贏了':w==='B'?'結果：你輸了':'結果：平手')}
+function roster(){const o=[];for(let i=1;i<=NLV;i++)if(LV[i])o.push(`${i}. ${LV[i].foe}（${LV[i].r} 分）`);return o.join('\n')}
+function goLv(n){G.lv=Math.min(NLV,Math.max(1,n));G.tut=0;G.mode='play';G.aiB=0;LAST=null;const c=$('card');if(c)c.hidden=true;startMatch();return state().text}
 function act(cmd,sec){
   cmd=String(cmd||'').trim();const parts=cmd.split(/\s+/);let k=ALIAS[parts[0]]||parts[0];let pdir=ALIAS[parts[1]]||parts[1]||'mid';
   if(k==='格擋上'||k==='格擋中'||k==='格擋下'){pdir={'格擋上':'up','格擋中':'mid','格擋下':'low'}[k];k='parry'}
-  if(k!=='wait'){if(!ACT[k])return{error:'不認得這個指令：'+cmd,state:state().text};queue([{g:k,act:k,q:.6,pdir:['up','mid','low'].includes(pdir)?pdir:'mid'}])}
-  G.aiB=(G.aiB||0)+(sec||STEP);return{ok:k,state:state().text};
+  if(k!=='wait'){if(!ACT[k])return{error:'不認得這個指令：'+cmd,state:state().text};if(F.over)return{error:'這回合已經結束，等下一回合開始再出指令',state:state().text};const a=F.f[0],pd=['up','mid','low'].includes(pdir)?pdir:'mid';queue([{g:k==='parry'?'格擋'+PD[pd]:NAMES[k]||k,act:k,q:.6,pdir:pd}]);LAST={e:PQ[0],n:k==='parry'?'格擋'+PD[pd]:NAMES[k]||k,why:freeNow(a)?'':`你當時在${NAMES[a.act]||a.act}${phaseTxt(a)?'（'+phaseTxt(a)+'）':''}，等了 0.5 秒還不能動`};if(!freeNow(a)&&!ACT[k].wind&&!MOVES[k])LAST.why+='';}
+  G.aiB=(G.aiB||0)+(sec||STEP);return{ok:k,note:LAST&&!freeNow(F.f[0])?'你正在動作中，這個指令會排隊，能動才出（最多等 0.5 秒）':'',state:state().text};
 }
-window.AIPLAY={state,act,wait:s=>act('wait',s),camera:k=>{const c=CAMS.includes(k)?k:CAMS[(CAMS.indexOf(G.camK)+1)%CAMS.length];return setCam(c)},watch:(a,b)=>{G.wA=a;G.wB=b;watch();G.aiB=0;return wstate().text},help:'觀戰：?ai=1&watch=赤,蒼（對手編號）、AIPLAY.watch(a,b)、AIPLAY.wait(秒)、AIPLAY.camera("T"|"A"|"C"|"S"|"E"|"G"|"B")；對打：AIPLAY.state() 讀狀態；AIPLAY.act("面"|"袈裟"|"胴"|"掃腿"|"點刺"|"突刺"|"假面"…|"格擋 上/中/下"|"閃身"|"前進"|"後退"…)，每個指令後遊戲走 0.3 秒再停；AIPLAY.wait(0.3) 只等待'};
+window.AIPLAY={state,act,roster,rematch:()=>goLv(G.lv),next:()=>goLv(G.lv+1),play:n=>goLv(+n),wait:s=>act('wait',s),camera:k=>setCam(k==null?CAMS[(CAMS.indexOf(G.camN||G.camK)+1)%CAMS.length]:k),watch:(a,b)=>{const c=$('card');if(c)c.hidden=true;G.wA=Math.min(NLV,Math.max(1,+a||1));G.wB=Math.min(NLV,Math.max(1,+b||NLV));watch();G.aiB=0;return wstate().text},help:'對手編號 1～'+NLV+'（AIPLAY.roster() 列出全部）；AIPLAY.play(編號)、AIPLAY.rematch()、AIPLAY.next()；點刺永遠是點刺，要突刺請用突刺；觀戰：?ai=1&watch=赤,蒼（對手編號）、AIPLAY.watch(a,b)、AIPLAY.wait(秒)、AIPLAY.camera(\"T\"|\"T蒼\"|\"A\"|\"B\"|\"C\"|\"C蒼\"|\"S\"|\"S蒼\"|\"E\"|\"G\")；對打：AIPLAY.state() 讀狀態；AIPLAY.act("面"|"袈裟"|"胴"|"掃腿"|"點刺"|"突刺"|"假面"…|"格擋 上/中/下"|"閃身"|"前進"|"後退"…)，每個指令後遊戲走 0.3 秒再停；AIPLAY.wait(0.3) 只等待'};
 /* the panel over the drawing pad */
 const css=`#aip{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(10,10,16,.96);color:#e9e1cc;font:12px/1.45 "Noto Sans TC",sans-serif;padding:6px 8px 8px;border-top:1px solid rgba(255,255,255,.12);max-height:48vh;display:flex;flex-direction:column;gap:4px}
 #aip pre{margin:0;white-space:pre-wrap;font:11.5px/1.4 "Noto Sans TC",monospace;color:#f3ead5;flex:0 1 auto;overflow:hidden}
@@ -2530,18 +2539,18 @@ function buildW(){
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const p=document.createElement('div');p.id='aip';p.innerHTML='<pre id="aist"></pre><div class="row"><b>看</b><button class="w" data-w=".5">看 0.5 秒</button><button class="w" data-w="2">看 2 秒</button><button class="w" data-w="6">看 6 秒</button></div><div class="row"><b>視角</b>'+CAMS.map(k=>`<button data-k="${k}">${CAMN[k]}</button>`).join('')+'</div><div class="row"><b>換人</b><button data-n="1">換一組對手</button></div>';
   document.body.appendChild(p);
-  p.addEventListener('click',e=>{const t=e.target&&e.target.dataset;if(!t)return;if(t.w)G.aiB=(G.aiB||0)+(+t.w);if(t.k)setCam(t.k);if(t.n){const n=NLV;let a=1+Math.floor(Math.random()*n),b=1+Math.floor(Math.random()*n);if(a===b)b=b%n+1;G.wA=a;G.wB=b;watch();G.aiB=0}show()});
+  p.addEventListener('click',e=>{const t=e.target&&e.target.dataset;if(!t)return;if(t.w)G.aiB=(G.aiB||0)+(+t.w);if(t.k)setCam(t.k);if(t.n){const c=$('card');if(c)c.hidden=true;const n=NLV;let a=1+Math.floor(Math.random()*n),b=1+Math.floor(Math.random()*n);if(a===b)b=b%n+1;G.wA=a;G.wB=b;watch();G.aiB=0}show()});
 }
 function build(){
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  const p=document.createElement('div');p.id='aip';p.innerHTML='<pre id="aist"></pre>'+GROUPS.map(([n,l])=>`<div class="row"><b>${n}</b>${l.map(c=>{const q=c.split(' ');return `<button data-c="${c}">${q[0]==='parry'?'格擋'+PD[q[1]]:NAMES[c]}</button>`}).join('')}</div>`).join('')+'<div class="row"><button class="w" data-c="wait">等待 0.3 秒</button><input id="aiin" placeholder="也可以打指令，例如：面、格擋 上、後退"><button id="aigo">送出</button></div>';
+  const p=document.createElement('div');p.id='aip';p.innerHTML='<pre id="aist"></pre>'+GROUPS.map(([n,l])=>`<div class="row"><b>${n}</b>${l.map(c=>{const q=c.split(' ');return `<button data-c="${c}">${q[0]==='parry'?'格擋'+PD[q[1]]:NAMES[c]}</button>`}).join('')}</div>`).join('')+'<div class="row" id="aiend" style="display:none"><b>結束</b><button data-m="re">再來一場</button><button data-m="nx">下一位</button><button data-m="pv">上一位</button></div><div class="row"><button class="w" data-c="wait">等待 0.3 秒</button><input id="aiin" placeholder="也可以打指令，例如：面、格擋 上、後退"><button id="aigo">送出</button></div>';
   document.body.appendChild(p);
-  p.addEventListener('click',e=>{const c=e.target&&e.target.dataset&&e.target.dataset.c;if(c){act(c);show()}});
+  p.addEventListener('click',e=>{const d=e.target&&e.target.dataset||{};if(d.c){const r=act(d.c);show(r.error||r.note)}if(d.m){goLv(G.lv+(d.m==='nx'?1:d.m==='pv'?-1:0));show()}});
   const go=()=>{const v=document.getElementById('aiin').value;document.getElementById('aiin').value='';const r=act(v);show(r.error)};document.getElementById('aigo').onclick=go;document.getElementById('aiin').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
 }
-let lastTxt='';function show(err){const t=(err?err+'\n':'')+state().text;if(t!==lastTxt){document.getElementById('aist').textContent=t;lastTxt=t}}
-function begin(){if(WATCH!=null){const q=WATCH.split(',').map(Number);G.wA=q[0]||Math.max(1,NLV-3);G.wB=q[1]||NLV;G.aiB=0;watch();setCam(QP.get('cam')||'T');buildW();setInterval(show,150);show();return}
-  const lv=+(new URLSearchParams(location.search).get('lv'))||Math.min(NLV,Math.max(1,suggest()));G.tut=0;G.lv=lv;G.mode='play';G.aiB=0;store.ranked=store.ranked||0;startMatch();build();setInterval(show,150);show()}
+let lastTxt='';function show(err){const over=!!(G.end&&F.over),c=$('card');if(over&&c&&!c.hidden)c.hidden=true;const ae=document.getElementById('aiend');if(ae)ae.style.display=over?'flex':'none';const t=(err?err+'\n':'')+state().text;if(t!==lastTxt){document.getElementById('aist').textContent=t;lastTxt=t}}
+function begin(){if(WATCH!=null){const q=WATCH.split(',').map(Number);G.wA=Math.min(NLV,Math.max(1,q[0]||NLV-3));G.wB=Math.min(NLV,Math.max(1,q[1]||NLV));G.aiB=0;watch();setCam(QP.get('cam')||'T');buildW();setInterval(show,150);show();return}
+  const lv=Math.min(NLV,Math.max(1,+(new URLSearchParams(location.search).get('lv'))||suggest()));G.tut=0;G.lv=lv;G.mode='play';G.aiB=0;store.ranked=store.ranked||0;startMatch();build();setInterval(show,150);show()}
 if(document.readyState==='complete')setTimeout(begin,300);else addEventListener('load',()=>setTimeout(begin,300));
 })();
 
