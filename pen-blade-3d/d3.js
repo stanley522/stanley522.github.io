@@ -3,7 +3,7 @@
    Game units are used as scene units (about 1.6 cm each): a fighter stands about 106 tall. */
 import * as THREE from './three.module.min.js';
 
-const D3 = { ok: false, cams: 'ABTSEG' };
+const D3 = { ok: false, cams: 'ABCTSEG' };
 let swing, TYPE, ACT, WOOD, heroNow, G, STAGES, mySword, shake = 0; /* the game's own helpers, handed in on each frame */
 window.D3 = D3;
 let R, scene, cam, cvs, W0 = 0, H0 = 0;
@@ -90,9 +90,9 @@ function buildDojo() {
   /* lanterns */
   for (const x of [60, 640]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 20, 12), new THREE.MeshBasicMaterial({ color: 0xff6a3a })); l.position.set(x, 160, -235); ROOM.add(l); const pl = new THREE.PointLight(0xff7a40, 900, 420, 1.6); pl.position.set(x, 160, -215); ROOM.add(pl) }
   /* Gemini's layered dojo: the painted planks for the floor, the painted wall behind */
-  TL.load('art/lay/dojo_near.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1400 / 360, 700 / 202); t.anisotropy = 8; DOJOFL.material = toon(0xffffff, { map: t }); DOJOFL.material.emissive = new THREE.Color(0x20140a) });
+  TL.load('art/lay/dojo_near.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1400 / 360, 700 / 202); t.anisotropy = 8; DOJOFL.material = toon(0xd8ccb8, { map: t }) });
   TL.load('art/lay/dojo_wall.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; const h = 240, w = h * t.image.width / t.image.height;
-    const wall = (x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshToonMaterial({ map: t, gradientMap: grad, emissive: 0x3a2a18 })); m.position.set(x, h / 2, z); m.rotation.y = ry; ROOM.add(m) };
+    const wall = (x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshToonMaterial({ map: t, gradientMap: grad, color: 0xb8ad9c })); m.position.set(x, h / 2, z); m.rotation.y = ry; ROOM.add(m) };
     for (let x = -480; x < 1250; x += w - 1) wall(x + w / 2, -268, 0); /* the long wall behind */
     for (const [x, ry] of [[-360, Math.PI / 2], [1060, -Math.PI / 2]]) for (let z = -268; z < 300; z += w - 1) wall(x, z + w / 2, ry); /* the two end walls, which first person looks at */
     BACKW.forEach(m => m.visible = false) });
@@ -185,16 +185,24 @@ function fighter(id) {
   const tasuki = new THREE.Mesh(new THREE.BoxGeometry(2, 14, 2), acc); tasuki.position.set(-11, 18, 0); chest.add(tasuki);
   /* arms: upper arm and forearm, ending in a glove on the hilt */
   const arms = [];
-  for (const z of [-11, 11]) { const up = M(new THREE.CapsuleGeometry(3.6, 13, 4, 8), navy, 1.06), lo = M(new THREE.CapsuleGeometry(3.4, 12, 4, 8), navy2, 1.06), gl = M(new THREE.SphereGeometry(4, 10, 8), navy2, 1.08); body.add(up, lo, gl); arms.push({ z, up, lo, gl }) }
+  for (const z of [-11, 11]) { const up = M(new THREE.CapsuleGeometry(3.6, 13, 4, 8), navy, 1.06), lo = M(new THREE.CapsuleGeometry(3.4, 12, 4, 8), navy2, 1.06), gl = M(new THREE.CylinderGeometry(4.2, 3.6, 20, 12), toon(0x1c2438), 1.06); body.add(up, lo, gl); arms.push({ z, up, lo, gl }) }
   /* sword: bokken in the dojo, a katana against a master */
   const sword = new THREE.Group(); body.add(sword);
+  /* the two hands wrapped round the hilt: right hand just under the guard, left at the end; fingers curled, thumb over */
+  const lea = toon(0x2a3450), palm = toon(0xd9ccb0), fin = toon(0xcbbd9e);
+  for (const [y, big] of [[-3.4, 1], [-13.2, .95]]) { const h = new THREE.Group(); h.position.y = y; h.scale.setScalar(big * 1.25);
+    for (let i = 0; i < 4; i++) { const f = M(new THREE.TorusGeometry(2.05, .82, 6, 10, Math.PI * 1.45), fin, 1.1); f.rotation.x = Math.PI / 2; f.rotation.z = -Math.PI * .2; f.position.y = 1.9 - i * 1.55; h.add(f) } /* four curled fingers */
+    const back = M(new THREE.CapsuleGeometry(2.2, 2.6, 4, 10), lea, 1.06); back.scale.set(.75, 1, 1); back.position.set(-2.2, -.2, -.5); back.rotation.y = .25; h.add(back); const kn = new THREE.Group(); for (let i = 0; i < 4; i++) { const k = new THREE.Mesh(new THREE.SphereGeometry(.7, 6, 5), lea); k.position.set(-.6, 1.9 - i * 1.55, -2.3); kn.add(k) } h.add(kn); /* back of the hand, rounded, with knuckles */ /* back of the hand */
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(1.2, 5.6, 3.6), palm); pad.position.set(-1.1, -.2, .9); h.add(pad);
+    const th = M(new THREE.CapsuleGeometry(.85, 3.2, 3, 6), lea, 1.08); th.position.set(.6, 2.2, 2.0); th.rotation.set(.9, 0, -.5); h.add(th); /* thumb over the fingers */
+    sword.add(h) }
   const blade = new THREE.Group(); sword.add(blade); const tsuka = null, tsuba = null; /* the sword model is put in per frame */
   root.userData = { body, chest, head, hak, folds, feet, arms, sword, blade, tsuka, tsuba, id, trail: [], shake: 0 };
   return root;
 }
 
 /* pose tables in the fighter's own frame (x toward the foe, y up, z to his left): hands [x,y,z] and blade direction [x,y,z] */
-const GUARD = { h: [22, 58, 0], d: [1, .42, 0] };
+const GUARD = { h: [22, 56, 0], d: [1, .2, 0] }; /* 中段: the tip at his throat */
 const WP = { v: { h: [6, 104, 0], d: [-.55, .8, 0] }, d: { h: [4, 96, -13], d: [-.35, .75, -.55] }, h: { h: [10, 92, 14], d: [-.2, .8, .55] }, l: { h: [6, 50, 18], d: [-.55, -.2, .8] }, t: { h: [6, 56, 0], d: [1, .25, 0] } };
 const SP = { v: { h: [34, 66, 0], d: [1, -.08, 0] }, d: { h: [28, 44, 11], d: [.55, -.7, .45] }, h: { h: [28, 54, -10], d: [.35, -.05, -.94] }, l: { h: [26, 26, -14], d: [.45, -.55, -.7] }, t: { h: [48, 62, 0], d: [1, .12, 0] } };
 const lerp = (a, b, t) => a + (b - a) * t, L3 = (p, q, t) => p.map((v, i) => lerp(v, q[i], t)), eo = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3), ei = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t) };
@@ -222,7 +230,7 @@ function place(root, f, F, time, other) {
   const U = root.userData, dir = Math.sign(other.x - f.x) || (f.id === 'A' ? 1 : -1);
   const P = poseOf(f, F);
   const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
-  root.position.set(f.x + 20, 0, 0); root.rotation.y = dir > 0 ? 0 : Math.PI;
+  root.position.set(f.x + 20, 0, 0); root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
   /* dodge: a side step */
   let dz = 0; if (f.act === 'dodge') dz = Math.sin(Math.min(1, f.el / .3) * Math.PI) * 22 * (f.dside || 1);
   root.position.z = dz * (dir > 0 ? 1 : -1);
@@ -237,7 +245,8 @@ function place(root, f, F, time, other) {
   /* the hands on the hilt and the blade: eased toward the pose, so a guard or parry turns smoothly instead of jumping */
   const dt = Math.min(.1, Math.max(0, time - (U.lt ?? time))); U.lt = time;
   let th = P.h.slice(), td = P.d;
-  if (U.fp) { th[0] += 16; th[1] += 18 } /* first person: your hands a little higher and further out, so you see them at the bottom of the view */
+  if (U.fp && U.fp !== 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [36, 80, 0]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 36, 90 - 80, 0]; const n = Math.hypot(...td); td = td.map(v => v / n) } /* 完全第一人稱: hands low in the middle, the blade straight at his throat */
+  else if (U.fp === 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [40, 76, 11]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 40, 88 - 76, -11]; const n = Math.hypot(...td); td = td.map(v => v / n) } else if (U.fp) { th = [th[0] + 20, th[1] + 4, th[2] + 6] } /* while cutting, your hands stay out in front of the eyes */ /* first person, at rest: hands low on your right, the tip rising toward his face, like the drawn version */
   const fast = P.lunge > .5 ? 70 : 26, e = 1 - Math.exp(-dt * fast);
   if (!U.sh_h || dt === 0 || U.snap) { U.sh_h = th; U.sh_d = td; U.snap = 0 } else { U.sh_h = L3(U.sh_h, th, e); U.sh_d = L3(U.sh_d, td, e) }
   U.hand = V(U.sh_h); U.bd = V(U.sh_d).normalize(); U.shY = 52 - P.crouch * .3 + 28;
@@ -276,7 +285,7 @@ function finish(g, time) {
   const U = g.userData, hand = U.hand, bd = U.bd;
   for (const [i, a] of U.arms.entries()) {
     const S = new THREE.Vector3(0, U.shY, a.z * .9).applyAxisAngle(new THREE.Vector3(0, 0, 1), U.body.rotation.z);
-    ik(S, hand.clone().addScaledVector(bd, i ? -3 : -11), a, 14, 14, a.z);
+    ik(S, hand.clone().addScaledVector(bd, i ? -15.5 : -5.5), a, 14, 14, a.z); /* right arm to the hand under the guard, left arm to the hilt end */
   }
   g.updateMatrixWorld(true);
   const tip = new THREE.Vector3(0, U.BL + 1, 0); U.sword.localToWorld(tip); const base = new THREE.Vector3(0, 8, 0); U.sword.localToWorld(base);
@@ -287,7 +296,7 @@ function ik(S, T, a, l1, l2, side) {
   const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), hgt = Math.sqrt(Math.max(0, l1 * l1 - x * x));
   let pole = new THREE.Vector3(-.3, -1, side > 0 ? .6 : -.6); pole.sub(dn.clone().multiplyScalar(pole.dot(dn))).normalize();
   const E = S.clone().addScaledVector(dn, x).addScaledVector(pole, hgt), W = S.clone().addScaledVector(dn, L);
-  seg(a.up, S, E); seg(a.lo, E, W); a.gl.position.copy(W);
+  seg(a.up, S, E); seg(a.lo, E, W); seg(a.gl, E.clone().lerp(W, .55), W.clone().addScaledVector(W.clone().sub(E).normalize(), -1)); /* the padded glove cuff over the end of the forearm */
 }
 const UP = new THREE.Vector3(0, 1, 0);
 function seg(m, p, q) { const d = q.clone().sub(p); m.position.copy(p).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.clone().normalize()); const L = d.length(); m.scale.set(1, L / 20, 1) }
@@ -308,30 +317,31 @@ function aim(k, F, time, W) {
   const ax = a.x + 20, bx = b.x + 20, dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
   let p, l, fov = 40;
   A_.visible = B_.visible = true; hideFirst(null);
-  if (k === 'A' || k === 'B') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
-    p = [ax + dir * (2 + lu * .9), 97 + Math.abs(st) * 1.6 - (me.userData.body.rotation.z ? 0 : 0), -dir * 7 + st * .8]; l = [bx, 72, -dir * 2]; fov = 48 } /* at the eyes: a narrower view makes him bigger, your steps bob the view, a cut carries you forward */
+  if (k === 'A' || k === 'B' || k === 'C') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
+    if (k === 'C') { p = [ax + dir * (2 + lu * .9), 90 + Math.abs(st) * 1.6, -dir * 6 + st * .8]; l = [bx, 74, dir * 2]; fov = 38 } /* 偏重心: a little to one side, your hands in view */
+    else { p = [ax + dir * (2 + lu * .9), 97 + Math.abs(st) * 1.4, st * .5]; l = [bx, 88, 0]; fov = 40 } } /* 完全第一人稱: straight ahead from the eyes */ /* at the eyes: a narrower view makes him bigger, your steps bob the view, a cut carries you forward */
   else if (k === 'T') { p = [ax - dir * 80, 158, -34]; l = [ax + dir * (gap * .6 + 20), 58, 8]; fov = 56 } /* behind your shoulder, a little to the side, so he stays in view */
   else if (k === 'S') { const dr = Math.sin(time * .23) * 30; p = [ax - dir * 110, 175 + Math.sin(time * .31) * 10, 120 + dr]; l = [mid + dir * 20, 55, 0]; fov = 50 }
   else if (k === 'G') { p = [mid, 300, 420]; l = [mid, 40, 0]; fov = 42 }
   else { const z = Math.max(230, gap * 1.15 + 170); p = [mid, 95, z]; l = [mid, 62, 0]; fov = 38 } /* E: from the side */
-  const sm = k === 'A' || k === 'B' ? .5 : .12;
+  const sm = 'ABC'.includes(k) ? .5 : .12;
   if (CS.x == null || CS.k !== k) { Object.assign(CS, { x: p[0], y: p[1], z: p[2], lx: l[0], ly: l[1], lz: l[2], k }) }
   CS.x = lerp(CS.x, p[0], sm); CS.y = lerp(CS.y, p[1], sm); CS.z = lerp(CS.z, p[2], sm); CS.lx = lerp(CS.lx, l[0], sm); CS.ly = lerp(CS.ly, l[1], sm); CS.lz = lerp(CS.lz, l[2], sm);
   let sx = 0, sy = 0; try { if (shake > .3) { sx = (Math.random() - .5) * shake * .6; sy = (Math.random() - .5) * shake * .6 } } catch (e) { }
   cam.position.set(CS.x + sx, CS.y + sy, CS.z); cam.fov = fov; cam.lookAt(CS.lx, CS.ly, CS.lz);
 }
-function hideFirst(id) { for (const g of [A_, B_]) { const U = g.userData, me = U.id === id; U.chest.visible = !me; U.hak.visible = !me; U.folds.visible = !me; U.feet.forEach(f => f.visible = !me) } }
+function hideFirst(id) { for (const g of [A_, B_]) { const U = g.userData, me = U.id === id; U.arms.forEach(a => { a.up.visible = a.lo.visible = a.gl.visible = !me }); /* your own arms would fill the view: only the gloves and the blade show */ U.chest.visible = !me; U.hak.visible = !me; U.folds.visible = !me; U.feet.forEach(f => f.visible = !me) } }
 
-let A_, B_, SUN;
+let A_, B_, SUN, HEMI;
 function init() {
   cvs = document.createElement('canvas');
   try { R = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, preserveDrawingBuffer: true }) } catch (e) { return }
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   scene = new THREE.Scene(); scene.background = new THREE.Color(0x120d0a); scene.fog = new THREE.Fog(0x1a1410, 500, 1500);
   cam = new THREE.PerspectiveCamera(40, 1, 2, 5000);
-  scene.add(new THREE.HemisphereLight(0xfff0dc, 0x3a2a1c, 1.9));
+  HEMI = new THREE.HemisphereLight(0xfff0dc, 0x3a2a1c, 1.05); scene.add(HEMI);
   const rim = new THREE.DirectionalLight(0x9fc0ff, 1.6); rim.position.set(-200, 260, -420); scene.add(rim); /* cool light from behind: the outlines of the fighters stand out */
-  SUN = new THREE.DirectionalLight(0xfff0d8, 2.8); SUN.position.set(150, 420, 260); SUN.castShadow = true; SUN.shadow.mapSize.set(1024, 1024); const sc = SUN.shadow.camera; sc.left = -300; sc.right = 300; sc.top = 300; sc.bottom = -300; sc.near = 50; sc.far = 1200; SUN.shadow.bias = -.0008; scene.add(SUN, SUN.target);
+  SUN = new THREE.DirectionalLight(0xfff0d8, 2.3); SUN.position.set(150, 420, 260); SUN.castShadow = true; SUN.shadow.mapSize.set(1024, 1024); const sc = SUN.shadow.camera; sc.left = -300; sc.right = 300; sc.top = 300; sc.bottom = -300; sc.near = 50; sc.far = 1200; SUN.shadow.bias = -.0008; scene.add(SUN, SUN.target);
   buildDojo();
   A_ = fighter('A'); B_ = fighter('B'); scene.add(A_, B_);
   TRG = new THREE.BufferGeometry(); TRM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }); scene.add(new THREE.Mesh(TRG, TRM));
@@ -344,10 +354,10 @@ D3.render = (F, time, k, W, w, h, X) => {
   if (w !== W0 || h !== H0) { W0 = w; H0 = h; R.setPixelRatio(dpr); R.setSize(w, h, false); cam.aspect = w / h }
   setPlace();
   const fa = F.f[0].id === 'B' ? F.f[1] : F.f[0], fb = fa === F.f[0] ? F.f[1] : F.f[0];
-  A_.userData.fp = (k === 'A' || k === 'B') && F.f[0].id === 'A'; B_.userData.fp = (k === 'A' || k === 'B') && F.f[0].id === 'B';
+  const FPK = k === 'A' || k === 'B' || k === 'C'; A_.userData.fp = FPK && F.f[0].id === 'A' ? k : 0; B_.userData.fp = FPK && F.f[0].id === 'B' ? k : 0;
   place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); finish(A_, time); finish(B_, time);
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
-  aim(k, F, time, W); cam.updateProjectionMatrix();
+  aim(k, F, time, W); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
   trails([A_, B_]);
   R.render(scene, cam); D3.canvas = cvs; return true;
 };

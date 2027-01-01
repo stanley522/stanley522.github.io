@@ -924,7 +924,7 @@ function drawBack(a,b,F,time){const LAT=BLAT,d=Math.abs(a.x-b.x),hero=heroNow(a)
 function draw(F,time){
   let OTS=0;ZB=0;CAMH=34;LATC=0;BLAT=-38;HZ=.46;PANX=0;
   const W=typeof G!=='undefined'&&G.mode==='watch',ck=W?G.camK:(typeof store!=='undefined'&&store.pcam)||'A';
-  if(W&&(ck==='B'||(G.camSide==='B'&&'TS'.includes(ck)))){const V=Object.create(F);V.f=[F.f[1],F.f[0]];F=V} /* the first-person and chase cameras can follow either fighter */
+  if(W&&(ck==='B'||(G.camSide==='B'&&'CTS'.includes(ck)))){const V=Object.create(F);V.f=[F.f[1],F.f[0]];F=V} /* the first-person and chase cameras can follow either fighter */
   if(ck==='T'||ck==='S'){const[a0,b0]=F.f,dir=Math.sign(b0.x-a0.x)||1,rt=Math.min(.1,Math.max(0,time-(CH.t||time)));CH.t=time;if(CH.x==null||Math.abs(CH.x-a0.x)>200)CH.x=a0.x;CH.x+=(a0.x-CH.x)*Math.min(1,rt*4); /* the camera trails a moment behind you, like a kart camera */
     const lag=0,hit=Math.min(1,shake/14);OTS=1;
     if(ck==='T'){ZB=92-hit*14;CAMH=74;BLAT=-24}else{const dr=Math.sin(time*.23)*12;ZB=104-hit*14+Math.sin(time*.17)*6;CAMH=96+Math.sin(time*.31)*5;LATC=74+dr;BLAT=-74-dr} /* 斜追尾: a slow drifting film camera */
@@ -1261,6 +1261,10 @@ function tierOpen(t){if(t<=0)return true;const prev=[];for(let j=1;j<=NLV;j++)if
 const SWN={std:'無銘',musashi:'武藏',kojiro:'小次郎',bokuden:'卜傳',ittosai:'一刀齋',nobutsuna:'信綱',jubei:'十兵衛',okita:'總司'};
 const SWORDS=()=>{let a=[];try{a=JSON.parse(localStorage.getItem('penblade.swords')||'[]')}catch(e){}try{for(const k of SOULS())if(!a.includes(k))a.push(k)}catch(e){}return a} /* a soul brought home from 行道 brings its master's sword too */,addSword=k=>{try{const a=SWORDS();if(!a.includes(k)){a.push(k);localStorage.setItem('penblade.swords',JSON.stringify(a));return true}}catch(e){}return false};
 window.mySword=()=>{const k=store.sword||'std';return k==='std'||SWORDS().includes(k)||UNL()?k:'std'};
+/* gate lettering to choose from (Jan 1, Stanley: 還是不喜歡這個字體): ?gf=zen|potta|kaisei previews one */
+const GFK=(location.search.match(/[?&]gf=(zen|potta|kaisei)/)||[])[1]||(()=>{try{return localStorage.getItem('penblade.gf')}catch(e){return null}})();
+if(GFK&&typeof FontFace!=='undefined'){try{const ff=new FontFace('GateFont','url(art/font_gate_'+GFK+'.woff2)');ff.load().then(f=>{document.fonts.add(f)}).catch(()=>{})}catch(e){}}
+const IBF=()=>GFK?'GateFont,InkBrush,':'InkBrush,';
 const HKEY={'宮本武藏':'musashi','佐佐木小次郎':'kojiro','塚原卜傳':'bokuden','伊藤一刀齋':'ittosai','上泉信綱':'nobutsuna','柳生十兵衛':'jubei','沖田總司':'okita'};
 const SOULS=()=>{try{const a=JSON.parse(localStorage.getItem('penblade.souls')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}; /* souls brought home from 筆劍：行道 (same site) */
 const isHeroLv=i=>!!(LV[i]&&HKEY[LV[i].foe]),UNL=()=>{try{return localStorage.getItem('penblade.unlockAll')==='1'}catch(e){return false}},heroOpen=i=>!!store.unlockAll||UNL()||SOULS().includes(HKEY[LV[i].foe]);
@@ -1857,15 +1861,15 @@ function showGate(){if(TEST||document.getElementById('gate'))return;const d=docu
     /* plaque */
     const pw=K*.4,ph=K*.17,py=gy-gh*1.0;{const gg=x.createLinearGradient(0,py-ph/2,0,py+ph/2);gg.addColorStop(0,ink?'#efe4cc':'#2a1c12');gg.addColorStop(1,ink?'#d9cbb0':'#160e08');x.fillStyle=gg}x.fillRect(cx-pw/2,py-ph/2,pw,ph);x.fillStyle=ink?'rgba(40,28,18,.55)':'rgba(233,196,106,.5)';x.fillRect(cx-pw/2,py-ph/2,pw,2);x.fillRect(cx-pw/2,py+ph/2-2,pw,2); /* a plain wooden plaque, thin edges */
     if(GIM.dojo.complete&&GIM.dojo.naturalWidth){const ih=ph*.82,iw=ih*GIM.dojo.naturalWidth/GIM.dojo.naturalHeight;x.save();if(!ink){x.filter='invert(1) sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(1.05)'}x.drawImage(GIM.dojo,cx-iw/2,py-ih/2,iw,ih);x.restore()} /* 道館 in brush calligraphy */
-    else{x.font=`400 ${Math.round(ph*.62)}px InkBrush,InkKai,serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink?'#0a080c':'#e9c46a';x.fillText('道館',cx,py+2)}
+    else{x.font=`400 ${Math.round(ph*.62)}px ${IBF()}InkKai,serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink?'#0a080c':'#e9c46a';x.fillText('道館',cx,py+2)}
     /* lanterns */
     for(const s of[-1,1]){const lx=cx+s*gw*.4,ly=gy-gh*.97,fl=.8+Math.sin(t*7+s)*.08;g=x.createRadialGradient(lx,ly,2,lx,ly,K*.16);g.addColorStop(0,'rgba(255,160,80,'+(.7*fl)+')');g.addColorStop(1,'rgba(255,160,80,0)');x.fillStyle=g;x.fillRect(lx-K*.16,ly-K*.16,K*.32,K*.32);x.fillStyle=ink?'#c8322a':'#e0402c';x.beginPath();x.ellipse(lx,ly,K*.035,K*.05,0,0,7);x.fill();x.fillStyle='#111';x.fillRect(lx-K*.02,ly-K*.06,K*.04,K*.012);x.fillRect(lx-K*.02,ly+K*.048,K*.04,K*.012)}
     /* steps and ground */
     x.fillStyle=ink?'#141018':'#4a3020';x.fillRect(0,gy,W,H-gy);x.fillStyle=ink?'rgba(246,234,208,.07)':'rgba(255,220,170,.12)';for(let k=0;k<3;k++)x.fillRect(cx-gw*(.62+k*.08),gy+k*K*.04,gw*(1.24+k*.16),K*.012);
     /* title and hint */
-    x.textAlign='center';x.textBaseline='alphabetic';x.font=`400 ${Math.round(K*.17)}px InkBrush,InkKai,serif`;x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=K*.02;x.fillStyle=ink?'#efe6d4':'#fff3dc';x.fillText('筆劍',cx-K*.03,H*.14);x.shadowBlur=0; /* the title, brushed */
-    {const sz=K*.055,sx=cx+K*.2,sy=H*.14-K*.13;x.save();x.translate(sx,sy);x.rotate(-.08);x.fillStyle='rgba(176,48,32,.92)';x.fillRect(-sz/2,-sz/2,sz,sz);x.fillStyle='#f3e6d0';x.font=`400 ${Math.round(sz*.62)}px InkBrush,serif`;x.textBaseline='middle';x.fillText('道',0,1);x.restore()} /* a small vermilion seal beside it */
-    if(!op){x.globalAlpha=.45+.35*Math.sin(t*2.2);x.font=`400 ${Math.round(K*.042)}px InkBrush,InkSerif,serif`;x.fillStyle=ink?'#e6dac2':'#ffe2a8';x.letterSpacing='6px';x.fillText('點一下推門',cx,gy+K*.2);x.letterSpacing='0px';x.fillStyle=ink?'rgba(230,218,194,.35)':'rgba(255,226,168,.35)';x.fillRect(cx-K*.09,gy+K*.225,K*.18,1);x.globalAlpha=1} /* quiet, brushed prompt */
+    x.textAlign='center';x.textBaseline='alphabetic';x.font=`400 ${Math.round(K*.17)}px ${IBF()}InkKai,serif`;x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=K*.02;x.fillStyle=ink?'#efe6d4':'#fff3dc';x.fillText('筆劍',cx-K*.03,H*.14);x.shadowBlur=0; /* the title, brushed */
+    {const sz=K*.055,sx=cx+K*.2,sy=H*.14-K*.13;x.save();x.translate(sx,sy);x.rotate(-.08);x.fillStyle='rgba(176,48,32,.92)';x.fillRect(-sz/2,-sz/2,sz,sz);x.fillStyle='#f3e6d0';x.font=`400 ${Math.round(sz*.62)}px ${IBF()}serif`;x.textBaseline='middle';x.fillText('道',0,1);x.restore()} /* a small vermilion seal beside it */
+    if(!op){x.globalAlpha=.45+.35*Math.sin(t*2.2);x.font=`400 ${Math.round(K*.042)}px ${IBF()}InkSerif,serif`;x.fillStyle=ink?'#e6dac2':'#ffe2a8';x.letterSpacing='6px';x.fillText('點一下推門',cx,gy+K*.2);x.letterSpacing='0px';x.fillStyle=ink?'rgba(230,218,194,.35)':'rgba(255,226,168,.35)';x.fillRect(cx-K*.09,gy+K*.225,K*.18,1);x.globalAlpha=1} /* quiet, brushed prompt */
     if(ink){x.fillStyle='rgba(240,200,210,.75)';for(const q of pet){q.y+=q.v*.0016;q.x+=Math.sin(t+q.r)*.0006-.0003;if(q.y>1){q.y=-.05;q.x=Math.random()}x.save();x.translate(q.x*W,q.y*H);x.rotate(t*q.v+q.r);x.beginPath();x.ellipse(0,0,3*q.s,1.6*q.s,0,0,7);x.fill();x.restore()}}
     requestAnimationFrame(fr)}
   requestAnimationFrame(fr);
@@ -2305,16 +2309,16 @@ function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB|
   $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});}
 function watch(){G.tut=0;G.mode='watch';G.lv=G.wB;audioOn();startMatch()}
 document.querySelectorAll('#wbar button[data-s]').forEach(x=>x.onpointerdown=e=>{e.stopPropagation();e.preventDefault();G.spd=+x.dataset.s;document.querySelectorAll('#wbar button[data-s]').forEach(y=>y.classList.toggle('on',y===x))});
-if(FP){const W=$('wbar'),KS=TEST?'ABTSEGH':'ABTSEG',CN={A:'第一人稱・赤',B:'第一人稱・蒼',T:'追尾',S:'斜追尾',E:'側面',G:'全景',H:'正投影'},CL={A:'第一人稱：從赤的眼睛看',B:'第一人稱：從蒼的眼睛看',T:'追尾：在選手正後方稍高處',S:'斜追尾：背後偏側面，從高處往下看',E:'側面：稍微斜上的立體側面',G:'全景：看步法和距離',H:'正投影：沒有遠近，量距離和刀長（測試用）'};
+if(FP){const W=$('wbar'),KS=TEST?'ABCTSEGH':'ABCTSEG',CN={A:'第一人稱・赤',B:'第一人稱・蒼',C:'偏重心',T:'追尾',S:'斜追尾',E:'側面',G:'全景',H:'正投影'},CL={C:'偏重心第一人稱：從選手的眼睛稍微偏一邊，看得到自己握刀的手',A:'第一人稱：從赤的眼睛看',B:'第一人稱：從蒼的眼睛看',T:'追尾：在選手正後方稍高處',S:'斜追尾：背後偏側面，從高處往下看',E:'側面：稍微斜上的立體側面',G:'全景：看步法和距離',H:'正投影：沒有遠近，量距離和刀長（測試用）'};
   G.camK=KS.includes(store.camK)?store.camK:'T';G.camSide=store.camSide==='B'?'B':'A';W.style.flexWrap='wrap';W.style.rowGap='6px';W.style.columnGap='6px';W.style.top='30%';const br=document.createElement('div');br.style.flexBasis='100%';br.style.height='0';W.appendChild(br);
-  const lab=k=>'TS'.includes(k)?CN[k]+'・'+(G.camSide==='B'?'蒼':'赤'):CN[k]; /* first-person and the chase cameras follow one fighter: tap again to switch */
+  const lab=k=>'CTS'.includes(k)?CN[k]+'・'+(G.camSide==='B'?'蒼':'赤'):CN[k]; /* first-person and the chase cameras follow one fighter: tap again to switch */
   const paint=()=>W.querySelectorAll('button[data-cam]').forEach(y=>{y.classList.toggle('on',y.dataset.cam===G.camK);y.textContent=lab(y.dataset.cam)});
   for(const k of KS){const cb=document.createElement('button');cb.dataset.cam=k;cb.style.cssText='font-size:12px;padding:6px 0;width:31%';W.appendChild(cb);
-    cb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();if(G.camK===k&&'TS'.includes(k))G.camSide=G.camSide==='B'?'A':'B';G.camK=k;store.camK=k;store.camSide=G.camSide;save();paint();say2(CL[k]+('TS'.includes(k)?'（'+(G.camSide==='B'?'蒼':'赤')+'）':''),'#9fd3ff')}}
+    cb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();if(G.camK===k&&'CTS'.includes(k))G.camSide=G.camSide==='B'?'A':'B';G.camK=k;store.camK=k;store.camSide=G.camSide;save();paint();say2(CL[k]+('CTS'.includes(k)?'（'+(G.camSide==='B'?'蒼':'赤')+'）':''),'#9fd3ff')}}
   paint();
   /* playing: first person, or one of the two chase cameras */
-  const PC={A:'第一人稱',T:'追尾',S:'斜追尾'},cb=document.createElement('button');cb.id='camBtn';store.pcam=PC[store.pcam]?store.pcam:'A';cb.textContent='視角・'+PC[store.pcam];document.querySelector('.stage').appendChild(cb);
-  cb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();const o='ATS',k=o[(o.indexOf(store.pcam)+1)%3];store.pcam=k;save();cb.textContent='視角・'+PC[k];say2('視角：'+PC[k],'#9fd3ff')}}
+  const PC={A:'第一人稱',C:'偏重心',T:'追尾',S:'斜追尾'},cb=document.createElement('button');cb.id='camBtn';store.pcam=PC[store.pcam]?store.pcam:'A';cb.textContent='視角・'+PC[store.pcam];document.querySelector('.stage').appendChild(cb);
+  cb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();const o='ACTS',k=o[(o.indexOf(store.pcam)+1)%4];store.pcam=k;save();cb.textContent='視角・'+PC[k];say2('視角：'+PC[k],'#9fd3ff')}}
 /* before the fight the menu takes the whole screen; the drawing pad comes in when the fight starts */
 {const c=$('card'),sync=()=>document.body.classList.toggle('menu',!c.hidden&&!running&&G.mode!=='watch'&&!G.rp);new MutationObserver(sync).observe(c,{attributes:true,attributeFilter:['hidden']});sync()}
 /* ---------- online: one opens a room, the other types its 5-letter code ---------- */
@@ -2412,7 +2416,7 @@ window.PBT=(()=>{const fs=f=>({x:+f.x.toFixed(1),act:f.act,phase:f.phase||null,e
     }catch(e){L.push('ERROR '+e.message)}finally{G.testRate=0;Object.keys(store).forEach(k=>delete store[k]);Object.assign(store,JSON.parse(snap));G.fin=null;running=false}
     const txt='筆劍 autotest '+new Date().toISOString()+(QS.get('seed')?' seed '+QS.get('seed'):'')+'\n'+L.join('\n');return txt};
   const help='PBT.state()  PBT.start(lv)  PBT.input("slash"|"kesa"|"do"|"sweep"|"thrust"|"parry",{pdir:"up|mid|low"})  PBT.sim(seconds)  PBT.duel(lvA,lvB,n)  PBT.ladder(n)  PBT.autotest(n)';
-  const watchT=(a,b)=>{G.wA=a;G.wB=b;watch();return state()},cam=(k,side)=>{G.camK=k;G.camSide=side||"A";store.pcam=k;const cb=$('camBtn');if(cb)cb.textContent='視角・'+({A:'第一人稱',T:'追尾',S:'斜追尾'}[k]||k);return k};
+  const watchT=(a,b)=>{G.wA=a;G.wB=b;watch();return state()},cam=(k,side)=>{G.camK=k;G.camSide=side||"A";store.pcam=k;const cb=$('camBtn');if(cb)cb.textContent='視角・'+({A:'第一人稱',C:'偏重心',T:'追尾',S:'斜追尾'}[k]||k);return k};
   const spd=x=>{G.spd=x;return x},lv=()=>LV.map((L,i)=>({i,foe:L.foe,r:L.r,hero:!!L.hero}));
   return{state,start,input,sim,duel,trace,ladder,autotest,help,watch:watchT,cam,spd,lv}})();
 {const ov=document.createElement('div');ov.id='rot';ov.textContent='請把手機轉成直的';ov.style.cssText='position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#0b0e1d;color:#e8ecf8;font:700 20px "Noto Sans TC",sans-serif';document.body.appendChild(ov);
