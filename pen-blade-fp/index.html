@@ -463,7 +463,9 @@ function sfx(x){if(window.__REC)window.__EV.push({k:x.k?1:0,par:x.par?1:0,w:x.w?
   if(x.k){slap(.07,1.6,1100);thud(150,48,.16,.95);thud(80,32,.45,.9);setTimeout(()=>{slap(.5,.22,380);thud(55,30,.6,.35)},70);if(S.vib)try{navigator.vibrate&&navigator.vibrate([55,25,90])}catch(e){}return} /* 一本: the 啪, a heavy blow under it, and a short low tail */
   if(x.w){if(x.v==='招架'){bell([1050,1580,2300],.26,.26);slap(.025,.7,2000)}else slap(.12,.5,500)}else if(x.g){bell([900,1370,2010],.18,.2);slap(.02,.6,1800)}
   else{slap(.05,1.3,1300);thud(170,70,.11,.7)}} /* a cut that lands: 啪 with weight, short and not sharp */
-let FOEPOS=null;
+let FOEPOS=null,SPR_LAST={};
+const SWD={std:{b:['#cfc9bd','#9c978e','#4d4a47'],w:'#14121a',g:'#2a2630'},musashi:{b:['#d9d4c8','#a39d92','#3e3b38'],w:'#2a1d12',g:'#4a3a22'},kojiro:{b:['#e6e9ee','#aab2be','#4a5262'],w:'#1d2a44',g:'#8a7440'},bokuden:{b:['#d4cfc2','#9a9486','#4a463e'],w:'#3a2a18',g:'#3a3a36'},ittosai:{b:['#dcd6ca','#a19a8c','#433f3a'],w:'#5a1a16',g:'#2e2a26'},nobutsuna:{b:['#d6d2c8','#9d988e','#45423e'],w:'#1f3a2a',g:'#6a5a3a'},jubei:{b:['#d0ccc2','#95918a','#3c3a36'],w:'#111',g:'#1c1c1c'},okita:{b:['#e2e0dc','#b0aaa2','#55504a'],w:'#e6e0d2',g:'#8a2a22'}};
+const mySwd=()=>SWD[(typeof window.mySword==='function'&&window.mySword())||'std']||SWD.std;
 const WOOD=()=>!(typeof heroNow==='function'&&heroNow())&&!window.__road; /* Jan 1 (Stanley): inside the dojo everyone uses bokken; a master's challenge and the road use real katana. Look only */
 let SPK=[];
 /* ---------- first-person rendering: you stand behind your own blade, the opponent faces you ---------- */
@@ -604,6 +606,18 @@ function bgInk(time,a){const hz=VH*HZ,dir=a.dir||1,dz=X=>(X-a.x)*dir;
   ctx.fillStyle='rgba(240,200,210,.75)';for(const q of PET){q.y+=q.v*VH*.0025;q.x+=Math.sin(time+q.r)*.4-.35;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(time*q.v+q.r);ctx.beginPath();ctx.ellipse(0,0,3*q.s,1.6*q.s,0,0,7);ctx.fill();ctx.restore()}PET=PET.filter(q=>q.y<VH+10&&q.x>-20)}
 
 /* 水墨 art (Gemini): painted backdrops per place and an ink stroke for the kill; loaded only when 水墨 is on */
+/* painted fighters (Jan 1, Stanley: 改用畫好的人物): frames cut from Gemini's 4-frame sheets, listed in art/spr/spr.json with each frame's hand and tip */
+let SPRM=null;try{fetch('art/spr/spr.json').then(r=>r.ok?r.json():null).then(j=>{SPRM=j}).catch(()=>{})}catch(e){}
+const SPRFORCE=/[?&]spr=1/.test(location.search);
+function sprOn(){const f=SPRM&&SPRM.front;return !!f&&(SPRFORCE||['idle','v','d','h','l','t'].every(k=>f[k]&&f[k].length))}
+function sprFrame(b,k,typ,dead,time){const f=SPRM.front,pick=(key,i)=>{const L=f[key];if(!L||!L.length)return null;const x=L[Math.max(0,Math.min(L.length-1,i))];return x};
+  if(dead||b.act==='down'||b.act==='air')return pick('hit',3)||pick('hit',2);
+  if(b.act==='stun')return b.parried?pick('hit',0):pick('hit',1);
+  if(b.act==='parry'){const i={up:0,mid:1,low:2}[b.pdir||'mid'];return pick('parry',b.el>.25?3:i)}
+  if(typ&&f[typ]){const A=ACT[b.act],real=!A.fake;if(k<=1)return pick(typ,k<.45?0:1);if(!real)return pick(typ,k<1.3?1:0);if(k<1.18)return pick(typ,2);if(k<1.5)return pick(typ,3);return pick(typ,k<1.75?2:0)}
+  if(typ)return null;
+  const mv=b.mv||0;if(Math.abs(mv)>20)return pick('idle',(mv>0?2:3))||pick('idle',0);
+  return pick('idle',Math.sin(time*2.2)>0.6?1:0)||pick('idle',0)}
 const ART={};function art(n){if(!(n in ART)){const im=new Image();im.decoding='async';ART[n]=null;im.onload=()=>{ART[n]=im};im.src='art/'+n}return ART[n]}
 function soft(im){if(im.__s)return im.__s;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');try{x.filter='blur(1.4px) brightness(.82)'}catch(e){}x.drawImage(im,0,0);im.__s=c;return c} /* the painting a touch softer and darker, so the fighters stand out */
 function drawArt(im0,a){const im=soft(im0);const hz=VH*HZ,dir=a.dir||1,p=Math.max(0,Math.min(1,(dir>0?a.x:W-a.x)/W)),iw=im.width,ih=im.height;
@@ -734,6 +748,14 @@ function drawFoe(b,F,time){
   /* shadow */
   {const g=ctx.createRadialGradient(cx,fy,1,cx,fy,18*s);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,fy,18*s,3.6*s,0,0,7);ctx.fill()}
   const HC=heroNow(b);
+  {const SF=!HC&&sprOn()?sprFrame(b,k,TYPE[b.act],dead,time):null,im=SF?art('spr/'+SF.f):null;
+   if(im){const h=68*s,w=h*im.width/im.height,x=cx-w/2,y=fy-h+crouch*.3;ctx.drawImage(im,x,y,w,h);
+     const P2=q=>q?[x+q[0]*w,y+q[1]*h]:null,hd=P2(SF.hand),tp=P2(SF.tip);
+     if(tp&&b.phase&&TYPE[b.act]){const A=ACT[b.act];if(!A.fake&&k>1&&k<1.5&&SPR_LAST.tip){const o=SPR_LAST.tip;const g=ctx.createLinearGradient(o[0],o[1],tp[0],tp[1]);g.addColorStop(0,'rgba(245,248,255,0)');g.addColorStop(1,'rgba(245,248,255,.4)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(hd[0],hd[1]);ctx.lineTo(o[0],o[1]);ctx.lineTo(tp[0],tp[1]);ctx.closePath();ctx.fill()}
+       if(sw.ph==='wind'&&!A.fake){ctx.globalAlpha=.6+.4*Math.sin(time*40);ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(tp[0],tp[1],2.2*s,0,7);ctx.fill();ctx.globalAlpha=alpha}}
+     if(tp&&(!SPR_LAST.f||SPR_LAST.f!==SF.f))SPR_LAST={f:SF.f,tip:SPR_LAST.cur||tp,cur:tp};
+     if(b.act==='stun'){ctx.fillStyle='#ffc94d';for(let i=0;i<3;i++){const a=time*5+i*2.1;ctx.beginPath();ctx.arc(cx+Math.cos(a)*8*s,y+4*s+Math.sin(a)*2*s,1.4*s,0,7);ctx.fill()}}
+     ctx.restore();return}} /* a painted frame: the blade is in the picture, the trail runs from the last frame's tip to this one */
   if(INK()&&!HC)inkLegs(cx,s,fy,hip,time,b,P);else{
   /* hakama legs */
   {const sw=Math.sin(time*2.3)*.6*s+(b.mv||0)*.012*s,g=ctx.createLinearGradient(cx-11*s,0,cx+11*s,0),hk=HC?HC.hak:P(['#0f2140','#22406b','#1a3358','#0b1730'],['#40100f','#6b2422','#581a1a','#300b0b']);g.addColorStop(0,hk[0]);g.addColorStop(.35,hk[1]);g.addColorStop(.62,hk[2]);g.addColorStop(1,hk[3]);ctx.fillStyle=g; /* hakama with volume: lit from the left, hem swaying */
@@ -818,10 +840,10 @@ function drawMine(a,F,time){
   if(trail){const g=ctx.createLinearGradient(trail[0],trail[1],tx,ty);g.addColorStop(0,'rgba(255,248,232,0)');g.addColorStop(.7,'rgba(255,248,232,.25)');g.addColorStop(1,'rgba(255,252,244,.7)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(trail[0],trail[1]);ctx.quadraticCurveTo((trail[0]+tx)/2+(ty-trail[1])*.18,(trail[1]+ty)/2-(tx-trail[0])*.18,tx,ty);ctx.closePath();ctx.fill(); /* a smear fanning from your hands, not a line */
     if(!drawMine.kT||time-drawMine.kT>.4){drawMine.kT=time;shake=Math.max(shake,7);FPZ=Math.max(FPZ,1.05)}} /* the snap: a jolt of the view */
   const an=Math.atan2(ty-hy,tx-hx),px=Math.cos(an+Math.PI/2),py=Math.sin(an+Math.PI/2),wb=H*.022,wt=H*.006;
-  if(WOOD()){const g=ctx.createLinearGradient(hx+px*wb,hy+py*wb,hx-px*wb,hy-py*wb);g.addColorStop(0,'#c29a68');g.addColorStop(.5,'#8e6a42');g.addColorStop(1,'#4a331d');ctx.fillStyle=g}else if(INK()){const g=ctx.createLinearGradient(hx+px*wb,hy+py*wb,hx-px*wb,hy-py*wb);g.addColorStop(0,'#cfc9bd');g.addColorStop(.45,'#9c978e');g.addColorStop(1,'#4d4a47');ctx.fillStyle=g}else ctx.fillStyle='#e9eef7';ctx.beginPath();ctx.moveTo(hx+px*wb,hy+py*wb);ctx.lineTo(tx+px*wt,ty+py*wt);ctx.lineTo(tx-px*wt,ty-py*wt);ctx.lineTo(hx-px*wb,hy-py*wb);ctx.fill();
+  if(WOOD()){const g=ctx.createLinearGradient(hx+px*wb,hy+py*wb,hx-px*wb,hy-py*wb);g.addColorStop(0,'#c29a68');g.addColorStop(.5,'#8e6a42');g.addColorStop(1,'#4a331d');ctx.fillStyle=g}else if(INK()){const c=mySwd().b,g=ctx.createLinearGradient(hx+px*wb,hy+py*wb,hx-px*wb,hy-py*wb);g.addColorStop(0,c[0]);g.addColorStop(.45,c[1]);g.addColorStop(1,c[2]);ctx.fillStyle=g}else ctx.fillStyle='#e9eef7';ctx.beginPath();ctx.moveTo(hx+px*wb,hy+py*wb);ctx.lineTo(tx+px*wt,ty+py*wt);ctx.lineTo(tx-px*wt,ty-py*wt);ctx.lineTo(hx-px*wb,hy-py*wb);ctx.fill();
   ctx.strokeStyle=WOOD()?'rgba(60,38,18,.45)':'rgba(120,140,170,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
   /* guard and red gloves */
-  const gx=fL(hx,tx,.12),gy=fL(hy,ty,.12);ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.ellipse(gx,gy,H*.045,H*.016,an,0,7);ctx.fill();
+  const gx=fL(hx,tx,.12),gy=fL(hy,ty,.12);ctx.fillStyle=WOOD()?'#1a1a1a':mySwd().g;ctx.beginPath();ctx.ellipse(gx,gy,H*.045,H*.016,an,0,7);ctx.fill();
   { /* your forearms in their sleeves, coming up from the bottom of the view to the hilt */
     const g1=[hx-px*H*.01,hy-py*H*.01],g2=[hx+W*.06,hy+H*.05],arm=(sx,sy,ex,ey,w0,w1)=>{const a2=Math.atan2(ey-sy,ex-sx),nx=Math.cos(a2+Math.PI/2),ny=Math.sin(a2+Math.PI/2);ctx.beginPath();ctx.moveTo(sx+nx*w0,sy+ny*w0);ctx.lineTo(ex+nx*w1,ey+ny*w1);ctx.lineTo(ex-nx*w1,ey-ny*w1);ctx.lineTo(sx-nx*w0,sy-ny*w0);ctx.fill()};
     const gr=ctx.createLinearGradient(0,H*.7,0,H*1.2);gr.addColorStop(0,'#2b3552');gr.addColorStop(1,'#0e1322');ctx.fillStyle=gr;
@@ -921,7 +943,7 @@ function draw(F,time){
   if(a.wt){ctx.translate(VW/2,VH*.55);const z=1+(a.wt||0)*.035;ctx.scale(z,z);ctx.translate(-VW/2,-VH*.55+(a.wt||0)*VH*.012)} /* weight forward: you lean in */
   bg(time,a);if(!OTS)floorBands(d);
   {const fs=-LATC*proj(d).s*.92+PANX;if(OTS){const p=proj(d),q=proj(0);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(VW/2+fs,p.feet,22*p.s,5*p.s,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(VW/2+BLAT*q.s,q.feet,20*q.s,5*q.s,0,0,7);ctx.fill()} /* shadows on the floor under both */
-   ctx.save();ctx.translate(fs,0);if(INK())inkLayer(()=>drawFoe(b,F,time),(d-120)/700);else drawFoe(b,F,time);ctx.restore()}
+   ctx.save();ctx.translate(fs,0);if(INK()&&!(sprOn()&&!heroNow(b)))inkLayer(()=>drawFoe(b,F,time),(d-120)/700);else drawFoe(b,F,time);ctx.restore()}
   if(b.flash>0){b.flash=Math.max(0,b.flash-.09)}
   if(INK())inkLayer(()=>{if(OTS)drawBack(a,b,F,time);else drawMine(a,F,time)},0);else if(OTS)drawBack(a,b,F,time);else drawMine(a,F,time);
   if(INK())inkPaper();
@@ -1232,6 +1254,10 @@ function heroAct(me,op,L,st){const ab=L.ab,PPh=Math.round(1*EF(ab.p)),pu=Math.ma
 const TN=['400–800','800–1200','1200–1600','1600–2000'],tierOf=r=>r<800?0:r<1200?1:r<1600?2:3;
 function tierOpen(t){if(t<=0)return true;const prev=[];for(let j=1;j<=NLV;j++)if(tierOf(LV[j].r)===t-1)prev.push(j);if(!prev.length)return tierOpen(t-1);
   const won=prev.filter(j=>store.beat&&store.beat[LV[j].key||LV[j].foe]).length;return tierOpen(t-1)&&won>=Math.min(2,prev.length)}
+/* Jan 1 (Stanley): each master carries his own katana; beat him and you may carry it too. Look only. Stored beside the souls, so 行道 can read it */
+const SWN={std:'無銘',musashi:'武藏',kojiro:'小次郎',bokuden:'卜傳',ittosai:'一刀齋',nobutsuna:'信綱',jubei:'十兵衛',okita:'總司'};
+const SWORDS=()=>{let a=[];try{a=JSON.parse(localStorage.getItem('penblade.swords')||'[]')}catch(e){}try{for(const k of SOULS())if(!a.includes(k))a.push(k)}catch(e){}return a} /* a soul brought home from 行道 brings its master's sword too */,addSword=k=>{try{const a=SWORDS();if(!a.includes(k)){a.push(k);localStorage.setItem('penblade.swords',JSON.stringify(a));return true}}catch(e){}return false};
+window.mySword=()=>{const k=store.sword||'std';return k==='std'||SWORDS().includes(k)||UNL()?k:'std'};
 const HKEY={'宮本武藏':'musashi','佐佐木小次郎':'kojiro','塚原卜傳':'bokuden','伊藤一刀齋':'ittosai','上泉信綱':'nobutsuna','柳生十兵衛':'jubei','沖田總司':'okita'};
 const SOULS=()=>{try{const a=JSON.parse(localStorage.getItem('penblade.souls')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}; /* souls brought home from 筆劍：行道 (same site) */
 const isHeroLv=i=>!!(LV[i]&&HKEY[LV[i].foe]),UNL=()=>{try{return localStorage.getItem('penblade.unlockAll')==='1'}catch(e){return false}},heroOpen=i=>!!store.unlockAll||UNL()||SOULS().includes(HKEY[LV[i].foe]);
@@ -2248,6 +2274,7 @@ function finish(){
   const wasNew=!AS&&!store.ranked;
   if(AS){}else if(!store.ranked){if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1;if(G.lv>=RANKAT){store.ranked=1;store.elo=Math.round(L.r)}}} /* new players: no points yet; the first rating is the one you just beat */
   else{store.elo=Math.max(100,P+dl);if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1}}save();
+  if(w==='A'&&!AS&&HKEY[L.foe]&&addSword(HKEY[L.foe]))setTimeout(()=>say2(`得到${L.foe}的刀，選單可以換`,'#ffc94d'),400);
   ((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>${wasNew?(store.ranked?`開始計分：你的分數 <b style="display:inline;font-size:inherit;color:#7fe0a0">${store.elo}</b>`:`新手期，還不計分（打贏第 ${RANKAT} 位後開始）`):`${AS?'輔助模式分數':'你的分數'} ${P} → <b style="display:inline;font-size:inherit;color:${dl>=0?'#7fe0a0':'#ff8a7f'}">${AS?store.eloA:store.elo}（${dl>=0?'+':''}${dl}）</b>${dl===0&&w==='A'?'<br>分差太大，這場不加分':''}`}`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],...(G.lv<NLV&&isOpen(G.lv+1)?[['下一位',()=>play(G.lv+1)]]:[]),['選單',home]]);
 }
 function card(t,p,btns,extra=''){const c=$('card');c.parentElement.classList.remove('tall');c.innerHTML=`<b>${t}</b>${p?`<p>${p}</p>`:''}${extra}${btns.length?'<div class="row">':''}${btns.map((b,i)=>`<button data-i="${i}"${b[3]?' class="off" disabled aria-disabled="true"':b[2]?' class="go"':''}>${b[0]}</button>`).join('')}${btns.length?'</div>':''}`;c.hidden=false;c.classList.toggle('home',G.mode==='home');c.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{audioOn();btns[+x.dataset.i][1]()});$('hint').innerHTML=''}
@@ -2262,7 +2289,7 @@ function home(){running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFi
   const op=isOpen(G.pick),t=tierOf(L.r);
   $('wbar').hidden=true;$('pad').classList.remove('watching');$('meN').textContent='你';
   const need=G.pick>1?LV[G.pick-1].foe:'';
-  card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu]],
+  card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu]].concat((SWORDS().length||UNL())?[['刀・'+SWN[mySword()],()=>{const own=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=own.indexOf(mySword());store.sword=own[(i+1)%own.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}]]:[]),
    `<div class="opp"><button data-d="-1" aria-label="上一位">◀</button>${heroImg(L)}<div><b>${op?'':'🔒 '}${L.foe}${!LV[G.pick].ab&&G.pick>=10?'・古代劍豪':''}</b><span>${G.pick}/${NLV}・${L.r}分・${op?(store.ranked?`預估勝率${E}%`:'新手期'):lockTxt(G.pick)}</span><span>${L.sty}${L.foot?'・'+FOOTN[L.foot]:''}</span></div><button data-d="1" aria-label="下一位">▶</button></div>
 `);
   $('card').querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{G.pick=Math.min(NLV,Math.max(1,G.pick+ +x.dataset.d));home()});
