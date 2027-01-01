@@ -1,0 +1,376 @@
+/* 筆劍 3D prototype (Jan 1, Stanley: "應該要做成立體的 只是攝影機角度不同")
+   One real scene: the dojo, two fighters and their swords. Every view is a camera in that scene.
+   Game units are used as scene units (about 1.6 cm each): a fighter stands about 106 tall. */
+import * as THREE from './three.module.min.js';
+
+const D3 = { ok: false, cams: 'ABCTSEG' };
+let swing, TYPE, ACT, WOOD, heroNow, G, STAGES, mySword, shake = 0; /* the game's own helpers, handed in on each frame */
+window.D3 = D3;
+let R, scene, cam, cvs, W0 = 0, H0 = 0;
+const FX = [];
+
+/* ---------- materials: toon shading with an ink outline ---------- */
+const grad = (() => { const d = new Uint8Array([70, 150, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t })();
+const toon = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: grad }, o));
+const INKM = new THREE.MeshBasicMaterial({ color: 0x0d0b10, side: THREE.BackSide });
+function outl(mesh, w = 1.06) { const o = new THREE.Mesh(mesh.geometry, INKM); o.scale.setScalar(w); o.castShadow = false; mesh.add(o); return mesh }
+function M(geo, mat, ol = 1.05) { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; if (ol) outl(m, ol); return m }
+
+/* ---------- textures drawn on canvases ---------- */
+function ctex(w, h, f, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } return t }
+const planks = () => ctex(512, 512, (g, w, h) => {
+  g.fillStyle = '#6b4a30'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 8; i++) { const y = i * h / 8, l = 40 + ((i * 37) % 30); g.fillStyle = `rgb(${92 + l * .6},${64 + l * .4},${40 + l * .25})`; g.fillRect(0, y + 1, w, h / 8 - 2);
+    for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(40,24,12,${.05 + Math.random() * .08})`; g.beginPath(); const yy = y + 4 + Math.random() * (h / 8 - 8); g.moveTo(0, yy); g.bezierCurveTo(w * .3, yy + Math.random() * 4 - 2, w * .6, yy + Math.random() * 4 - 2, w, yy); g.stroke() }
+    const cut = ((i * 173) % w); g.fillStyle = 'rgba(20,12,6,.6)'; g.fillRect(cut, y, 2, h / 8) }
+  g.fillStyle = 'rgba(20,12,6,.7)'; for (let i = 0; i <= 8; i++) g.fillRect(0, i * h / 8 - 1, w, 2);
+}, [6, 10]);
+const shoji = () => ctex(256, 256, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#efe4cc'); gr.addColorStop(1, '#d9c7a2'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#3a2818'; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6); g.lineWidth = 3;
+  for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.stroke() }
+  for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(0, i * h / 6); g.lineTo(w, i * h / 6); g.stroke() }
+}, [1, 1]);
+const paper = () => ctex(256, 256, (g, w, h) => { g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(90,70,40,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2) } });
+
+/* ---------- swords: the masters' katana from Gemini's sword sheet (look only), and the dojo's bokken ---------- */
+const SWD = {std:{b:['#cfc9bd','#9c978e','#4d4a47'],w:'#1a1418',g:'#2a2630',ts:'round'},musashi:{w:'#6c6054',b:['#c1beb7','#6b685f','#3a3832'],g:'#574c3d',ts:'ring'},kojiro:{w:'#3a394f',b:['#cccbdb','#8f8ca8','#3e3c5c'],g:'#b08a40',ts:'mokko'},bokuden:{w:'#70573b',b:['#e9d7b6','#ac8959','#735531'],g:'#8a7048',ts:'round'},ittosai:{w:'#8a2e28',b:['#ccb8b2','#84615a','#3c2823'],g:'#524134',ts:'mokko'},nobutsuna:{w:'#7f9a7a',b:['#d6e3d6','#98ad99','#6f8473'],g:'#b09060',ts:'ring'},jubei:{w:'#222325',b:['#cececc','#5b5b57','#2c2c2a'],g:'#3a3a36',ts:'square'},okita:{w:'#a8b4ba',b:['#e0eaec','#aac2c7','#779ea3'],g:'#8e908c',ts:'kiku'}};
+const SWC = {};
+function wrapTex(col) { return ctex(64, 256, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(235,225,200,.85)'; for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(w / 2, y + 4); g.lineTo(w * .8, y + 16); g.lineTo(w / 2, y + 28); g.lineTo(w * .2, y + 16); g.closePath(); g.fill() } g.strokeStyle = 'rgba(0,0,0,.35)'; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 16); g.stroke() } }) }
+function bladeGeo(L, wd, sori, thick) { const sh = new THREE.Shape(), N = 14, sp = y => sori * (y / L) ** 2, wv = y => wd * (1 - .3 * y / L);
+  sh.moveTo(0, 0); for (let i = 1; i <= N; i++) { const y = L * .92 * i / N; sh.lineTo(sp(y), y) } sh.lineTo(sp(L) - wd * .1, L);
+  for (let i = N; i >= 0; i--) { const y = L * .92 * i / N; sh.lineTo(sp(y) + wv(y), y) }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false }); g.translate(-wd * .5, 0, -thick / 2); g.computeVertexNormals(); return g }
+function swordModel(key, wood) {
+  const id = wood ? 'bokken' : key; if (SWC[id]) return SWC[id];
+  const g = new THREE.Group(), C = SWD[key] || SWD.std;
+  if (wood) { /* the dojo's shinai: four bamboo slats, leather tip and grip, a string along the back, a small round guard */
+    const bam = toon(0xd8c48a), leather = toon(0xf0ead8), dk = toon(0x2a2420);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, sl = M(new THREE.CylinderGeometry(.62, .85, 56, 5), bam, 1.08); sl.position.set(Math.cos(a) * .72, 30, Math.sin(a) * .72); g.add(sl) }
+    for (const y of [14, 28, 42]) { const n = new THREE.Mesh(new THREE.TorusGeometry(1.5, .22, 4, 10), toon(0x8a7040)); n.rotation.x = Math.PI / 2; n.position.y = y; g.add(n) } /* bamboo nodes */
+    const tip = M(new THREE.CylinderGeometry(1.45, 1.5, 4, 10), leather, 1.08); tip.position.y = 58.5; g.add(tip);
+    const band = M(new THREE.CylinderGeometry(1.55, 1.55, 1.6, 10), leather, 1.08); band.position.y = 44; g.add(band);
+    const tsuru = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, 56, 4), dk); tsuru.position.set(0, 30, 1.6); g.add(tsuru); /* the string on the back of the blade */
+    const grip = M(new THREE.CylinderGeometry(1.5, 1.6, 18, 10), leather, 1.1); grip.position.y = -8.5; g.add(grip);
+    const tsuba = M(new THREE.CylinderGeometry(3.6, 3.6, .8, 14), dk, 1.1); tsuba.position.y = .6; g.add(tsuba);
+    const stop = M(new THREE.CylinderGeometry(1.7, 1.7, .9, 10), toon(0x8a2a22), 1.08); stop.position.y = 1.5; g.add(stop) }
+  else { const bg = bladeGeo(60, 2.6, 1.8, .7), pos = bg.attributes.position, col = []; const c0 = new THREE.Color(C.b[0]), c1 = new THREE.Color(C.b[1]), c2 = new THREE.Color(C.b[2]);
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) + 1.3, y = pos.getY(i), sp = 1.8 * (y / 60) ** 2, t = (x - sp) / 2.6, ham = .55 + .09 * Math.sin(y * .7) + .04 * Math.sin(y * 2.3); const c = t > ham ? c0 : t > .2 ? c1.clone().lerp(c0, .35) : c2; col.push(c.r, c.g, c.b) }
+    bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const bl = M(bg, toon(0xffffff, { vertexColors: true }), 1.08); bl.position.y = 1.5; g.add(bl);
+    const hb = M(new THREE.BoxGeometry(2.8, 3, 1.4), toon(0xc9a24a), 1.08); hb.position.y = 1.6; g.add(hb); /* habaki */
+    let ts; const gc = toon(new THREE.Color(C.g).getHex());
+    if (C.ts === 'square') ts = M(new THREE.BoxGeometry(8, 1, 7), gc, 1.08);
+    else { const sh = new THREE.Shape(), n = C.ts === 'kiku' ? 16 : C.ts === 'mokko' ? 4 : 1, R0 = 4.2; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = R0 * (n > 1 ? (C.ts === 'kiku' ? 1 - .12 * Math.abs(Math.sin(a * n / 2)) : 1 - .16 * Math.abs(Math.sin(a * 2)) ** .6) : 1); const x = Math.cos(a) * r * (C.ts === 'mokko' ? 1.1 : 1), y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y) }
+      if (C.ts === 'ring') { const h = new THREE.Path(); h.absarc(0, 0, 2.6, 0, Math.PI * 2, true); sh.holes.push(h) }
+      const tg = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); tg.rotateX(Math.PI / 2); tg.translate(0, .5, 0); ts = M(tg, gc, 1.08);
+      if (C.ts === 'ring') { const cr = new THREE.Mesh(new THREE.BoxGeometry(5.4, .9, 1.4), gc); g.add(cr) } }
+    ts.position.y = 0; g.add(ts);
+    const tk = M(new THREE.CylinderGeometry(1.35, 1.45, 17, 10), toon(0xffffff, { map: wrapTex(C.w) }), 1.1); tk.position.y = -8.5; g.add(tk);
+    const kas = M(new THREE.CylinderGeometry(1.5, 1.5, 1.4, 10), toon(0x2a2420), 1.1); kas.position.y = -17.2; g.add(kas) }
+  SWC[id] = g; return g }
+function swordKey(f) { try { const H = heroNow(f); if (H) return H.k; if (G && G.mode !== 'watch' && f.id === 'A' && mySword) return mySword() } catch (e) { } return 'std' }
+
+/* ---------- the dojo ---------- */
+let ROOM, BACKDROP, HAZE, backKey = '', DOJOFL, BACKW = [], MIDS = null;
+const LAY = { dojo: 1, musashi: 1, kojiro: 1, bokuden: 1 }; /* places Gemini drew in far / middle / near layers */
+function buildDojo() {
+  ROOM = new THREE.Group(); scene.add(ROOM);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700), toon(0xffffff, { map: planks() })); DOJOFL = fl; fl.rotation.x = -Math.PI / 2; fl.position.set(350, 0, 0); fl.receiveShadow = true; ROOM.add(fl);
+  const wood = toon(0x3a2416), dark = toon(0x1c130c);
+  /* back wall: shoji panels between posts, a beam on top; the front side stays open for the side camera */
+  for (let i = -5; i <= 16; i++) { const x = i * 70;
+    const p = M(new THREE.BoxGeometry(9, 240, 9), wood, 1.04); p.position.set(x, 120, -260); ROOM.add(p);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(61, 150), toon(0xffffff, { map: shoji(), emissive: 0x3a2a14 })); s.position.set(x + 35, 95, -262); ROOM.add(s); BACKW.push(s, p) }
+  const beam = M(new THREE.BoxGeometry(1700, 16, 14), dark, 0); beam.position.set(350, 178, -258); ROOM.add(beam);
+  const kam = M(new THREE.BoxGeometry(1700, 10, 14), dark, 0); kam.position.set(350, 20, -258); ROOM.add(kam);
+  /* pillars standing in the hall, away from the fighting line */
+  for (const [x, z] of [[-120, -150], [820, -150], [-120, 170], [820, 170]]) { const p = M(new THREE.CylinderGeometry(9, 10, 260, 12), wood, 1.04); p.position.set(x, 130, z); ROOM.add(p) }
+  /* roof beams */
+  for (let i = -4; i <= 14; i++) { const b = M(new THREE.BoxGeometry(10, 14, 700), dark, 0); b.position.set(i * 90, 250, 0); ROOM.add(b) }
+  /* lanterns */
+  for (const x of [60, 640]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 20, 12), new THREE.MeshBasicMaterial({ color: 0xff6a3a })); l.position.set(x, 160, -235); ROOM.add(l); const pl = new THREE.PointLight(0xff7a40, 900, 420, 1.6); pl.position.set(x, 160, -215); ROOM.add(pl) }
+  /* Gemini's layered dojo: the painted planks for the floor, the painted wall behind */
+  TL.load('art/lay/dojo_near.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1400 / 360, 700 / 202); t.anisotropy = 8; DOJOFL.material = toon(0xd8ccb8, { map: t }) });
+  TL.load('art/lay/dojo_wall.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; const h = 240, w = h * t.image.width / t.image.height;
+    const wall = (x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshToonMaterial({ map: t, gradientMap: grad, color: 0xb8ad9c })); m.position.set(x, h / 2, z); m.rotation.y = ry; ROOM.add(m) };
+    for (let x = -480; x < 1250; x += w - 1) wall(x + w / 2, -268, 0); /* the long wall behind */
+    for (const [x, ry] of [[-360, Math.PI / 2], [1060, -Math.PI / 2]]) for (let z = -268; z < 300; z += w - 1) wall(x, z + w / 2, ry); /* the two end walls, which first person looks at */
+    BACKW.forEach(m => m.visible = false) });
+  /* the painted scenery far behind, for the masters' places */
+  BACKDROP = new THREE.Mesh(new THREE.CylinderGeometry(1600, 1600, 1200, 64, 1, true), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }));
+  BACKDROP.position.set(350, 420, 0); BACKDROP.visible = false; scene.add(BACKDROP);
+  HAZE = new THREE.Mesh(new THREE.CylinderGeometry(1150, 1150, 320, 48, 1, true), new THREE.MeshBasicMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, map: ctex(8, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,.95)'); g.fillStyle = gr; g.fillRect(0, 0, w, h) }) }));
+  HAZE.position.set(350, 150, 0); HAZE.visible = false; scene.add(HAZE); /* haze where the ground meets the painted distance */
+}
+const TL = new THREE.TextureLoader();
+function setPlace() {
+  let H = null; try { H = heroNow() } catch (e) { }
+  const k = H ? H.k : '';
+  if (k === backKey) return; backKey = k;
+  if (!k) { ROOM.visible = true; BACKDROP.visible = false; HAZE.visible = false; if (PROPS) PROPS.visible = false; if (setPlace.ground) setPlace.ground.visible = false; scene.fog.color.set(0x1a1410); scene.background.set(0x120d0a); return }
+  ROOM.visible = false; BACKDROP.visible = true; HAZE.visible = true; scene.background.set(0x1a1a1e); scene.fog.color.set(0x2a2a2e);
+  if (MIDS) { scene.remove(MIDS); MIDS = null }
+  if (LAY[k]) { layered(k); setPlace.ground || ground0(); setPlace.ground.visible = true; if (PROPS) { scene.remove(PROPS); PROPS = null } return } /* the painted middle layer already has its trees and lanterns */
+  TL.load('art/bg_' + k + '.jpg', t => { groundFrom(t.image); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(2, 1); t.offset.set(.25, 0); BACKDROP.material.map = t; /* the mirror seams fall between the side view and the chase views */ BACKDROP.material.needsUpdate = true });
+  ground0();
+  setPlace.ground.visible = true; props(H);
+}
+function ground0() { if (setPlace.ground) return; const g = new THREE.Mesh(new THREE.CircleGeometry(1100, 48), toon(0x5a5048)); g.rotation.x = -Math.PI / 2; g.position.set(350, -.5, 0); g.receiveShadow = true; scene.add(g); setPlace.ground = g }
+/* a place Gemini drew in layers: the sky and distance all round, the middle layer standing in a ring between, the near layer as the ground */
+function layered(k) {
+  TL.load('art/lay/' + k + '_far.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(3, 1); BACKDROP.material.map = t; BACKDROP.material.needsUpdate = true;
+    const c = document.createElement('canvas'); c.width = 32; c.height = 32; const g = c.getContext('2d'); g.drawImage(t.image, 0, t.image.height * .45, t.image.width, t.image.height * .12, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2] } const n = d.length / 4;
+    const fc = new THREE.Color(r / n / 255, gg / n / 255, b / n / 255); scene.fog.color.copy(fc); scene.background.copy(fc); scene.fog.near = 380; scene.fog.far = 1700; HAZE.material.color.copy(fc) });
+  TL.load('art/lay/' + k + '_near.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(2200 / 320, 2200 / 180); t.anisotropy = 8; setPlace.ground.material = toon(0xcfc6b8, { map: t }) });
+  MIDS = new THREE.Group(); scene.add(MIDS);
+  TL.load('art/lay/' + k + '_mid.webp', t => { t.colorSpace = THREE.SRGBColorSpace; const H = k === 'musashi' ? 150 : 230, W = H * t.image.width / t.image.height;
+    const ring = [[0, 760], [.9, 820], [1.75, 720], [2.6, 860], [3.5, 760], [4.35, 800], [5.2, 740]];
+    for (const [a, r] of ring) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .12, side: THREE.DoubleSide, fog: true }));
+      m.position.set(350 + Math.cos(a) * r, H / 2 - 4, Math.sin(a) * r); m.lookAt(350, H / 2, 0); if ((a * 7 | 0) % 2) m.scale.x = -1; MIDS.add(m) } });
+}
+/* the floor of a master's place: the bottom of its painting, tiled, so the ground under them matches the scene and moves as you step */
+function groundFrom(img) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  const sy = img.height * .78, sh = img.height * .2, sx = img.width * .3, sw = img.width * .4; g.drawImage(img, sx, sy, sw, sh, 0, 0, 512, 512);
+  g.globalAlpha = .5; g.drawImage(img, sx + sw * .5, sy, sw * .5, sh, 0, 0, 256, 512); g.globalAlpha = 1;
+  const d = g.getImageData(0, 0 ,512, 512).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4 * 97) { r += d[i]; gg += d[i + 1]; b += d[i + 2] } const n = d.length / (4 * 97);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(9, 9); t.anisotropy = 4;
+  setPlace.ground.material = toon(0xffffff, { map: t }); const fc = new THREE.Color(r / n / 255, gg / n / 255, b / n / 255).multiplyScalar(.8); scene.fog.color.copy(fc); scene.fog.near = 260; scene.fog.far = 1250; HAZE.material.color.copy(fc).multiplyScalar(1.15);
+}
+/* things standing between them and the painting, chosen by the place */
+let PROPS = null;
+function props(H) {
+  if (PROPS) { scene.remove(PROPS); PROPS = null } PROPS = new THREE.Group(); scene.add(PROPS);
+  const nm = (H && STAGES && STAGES[H.k] && STAGES[H.k].name) || '', stone = toon(0x8a8478), dark = toon(0x2a2420), wood = toon(0x4a3020), red = toon(0x8a2a1e);
+  const rnd = (() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647 })();
+  const spots = []; for (let i = 0; i < 18; i++) { const sd = i % 2 ? 1 : -1, x = -300 + rnd() * 1300, z = sd * (170 + rnd() * 380); spots.push([x, z]) }
+  const lantern = (x, z) => { const g = new THREE.Group(); const b = M(new THREE.CylinderGeometry(6, 9, 6, 8), stone, 1.04); b.position.y = 3; const p = M(new THREE.CylinderGeometry(3, 3, 30, 8), stone, 1.04); p.position.y = 21; const h = M(new THREE.BoxGeometry(14, 11, 14), stone, 1.04); h.position.y = 41; const l = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 14.5), new THREE.MeshBasicMaterial({ color: 0xffb060 })); l.position.y = 41; const r = M(new THREE.ConeGeometry(14, 10, 4), stone, 1.04); r.position.y = 51; r.rotation.y = Math.PI / 4; g.add(b, p, h, l, r); g.position.set(x, 0, z); g.scale.setScalar(1.3); PROPS.add(g) };
+  const rock = (x, z, s) => { const r = M(new THREE.DodecahedronGeometry(s, 0), stone, 1.04); r.scale.set(1.4, .7, 1); r.position.set(x, s * .35, z); r.rotation.y = x; PROPS.add(r) };
+  const pine = (x, z, h) => { const g = new THREE.Group(); const t = M(new THREE.CylinderGeometry(3, 5, h, 6), wood, 1.04); t.position.y = h / 2; t.rotation.z = .12; g.add(t); for (let i = 0; i < 3; i++) { const c = M(new THREE.SphereGeometry(h * .22, 7, 5), toon(0x2c3a2a), 1.03); c.scale.set(1.6, .45, 1.2); c.position.set((i - 1) * h * .18, h * (.72 + i * .12), 0); g.add(c) } g.position.set(x, 0, z); PROPS.add(g) };
+  const bamboo = (x, z) => { for (let i = 0; i < 5; i++) { const h = 260 + rnd() * 160, b = M(new THREE.CylinderGeometry(2.2, 2.6, h, 6), toon(0x56704a), 1.05); b.position.set(x + rnd() * 40, h / 2, z + rnd() * 40); b.rotation.z = (rnd() - .5) * .08; PROPS.add(b) } };
+  const wall = (z) => { const w = M(new THREE.BoxGeometry(1600, 70, 30), stone, 1.02); w.position.set(350, 35, z); PROPS.add(w); const cap = M(new THREE.BoxGeometry(1620, 8, 40), dark, 0); cap.position.set(350, 74, z); PROPS.add(cap) };
+  const post = (x, z, c) => { const p = M(new THREE.CylinderGeometry(7, 7, 180, 10), c || red, 1.04); p.position.set(x, 90, z); PROPS.add(p) };
+  const torch = (x, z) => { post(x, z, wood); PROPS.children[PROPS.children.length - 1].scale.set(.4, .6, .4); PROPS.children[PROPS.children.length - 1].position.y = 54; const f = new THREE.Mesh(new THREE.SphereGeometry(5, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8a30 })); f.position.set(x, 112, z); PROPS.add(f); const l = new THREE.PointLight(0xff8a40, 700, 300, 1.6); l.position.set(x, 115, z); PROPS.add(l) };
+  if (/寺|神社/.test(nm)) { spots.slice(0, 8).forEach(([x, z], i) => i % 3 ? lantern(x, z) : pine(x, z * 1.4, 120)); post(-60, -330); post(760, -330) }
+  else if (/城/.test(nm)) { wall(-300); wall(330); [-100, 250, 600, 900].forEach(x => { torch(x, -250); torch(x + 120, 280) }) }
+  else if (/竹/.test(nm)) { spots.forEach(([x, z]) => bamboo(x, z)) }
+  else if (/海|島/.test(nm)) { spots.slice(0, 10).forEach(([x, z], i) => i % 2 ? rock(x, z, 18 + rnd() * 30) : pine(x, z * 1.3, 110 + rnd() * 60)) }
+  else if (/石疊|京都/.test(nm)) { spots.slice(0, 10).forEach(([x, z], i) => i % 2 ? lantern(x, z) : post(x, z * 1.2, wood)) }
+  else spots.slice(0, 8).forEach(([x, z]) => rock(x, z, 20 + rnd() * 20));
+  ROOM.visible = false;
+}
+
+/* ---------- a fighter ---------- */
+function fighter(id) {
+  const navy = toon(0x34466e), navy2 = toon(0x24304f), black = toon(0x2a2024),  skin = toon(0xd9b48c), acc = toon(id === 'A' ? 0xc8322a : 0x2a7fcf);
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const hg = new THREE.CylinderGeometry(12, 21, 52, 36, 4, true); { const pa = hg.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), a = Math.atan2(z, x), t = (26 - y) / 52, pl = 1 + Math.sin(a * 12) * .05 * t, sp = Math.abs(Math.sin(a / 2)) < .09 ? 1 - .25 * t : 1; pa.setXYZ(i, x * pl * sp, y, z * pl) } hg.computeVertexNormals() }
+  const hak = new THREE.Mesh(hg, toon(0x28345a, { side: THREE.DoubleSide })); hak.position.y = 27; hak.castShadow = true; outl(hak, 1.04); body.add(hak);
+  const folds = new THREE.Group(); for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(.8, 50, .8), INKM); const a = -1 + i * .4; f.position.set(Math.cos(a) * 16, 27, Math.sin(a) * 16); f.rotation.z = -Math.cos(a) * .12; f.rotation.x = Math.sin(a) * .12; folds.add(f) } body.add(folds);
+  const feet = []; for (const z of [-6, 6]) { const f = M(new THREE.BoxGeometry(11, 3, 5), skin, 0); f.position.set(3, 1.5, z); body.add(f); feet.push(f) }
+  const chest = new THREE.Group(); chest.position.y = 52; body.add(chest);
+  const tare = M(new THREE.CylinderGeometry(12, 13.5, 12, 14, 1, true), navy2, 1.04); tare.material = tare.material.clone(); tare.material.side = THREE.DoubleSide; tare.position.y = 1; chest.add(tare);
+  const gi = M(new THREE.CylinderGeometry(12.5, 10.5, 27, 14), navy); gi.scale.set(.85, 1, 1.1); gi.position.y = 16; chest.add(gi);
+  for (const z of [-11, 11]) { const so = M(new THREE.SphereGeometry(5, 10, 8), navy, 1.05); so.position.set(-1, 27, z); chest.add(so) }
+  const doo = M(new THREE.SphereGeometry(12, 16, 12, -Math.PI * .45, Math.PI * .9, Math.PI * .28, Math.PI * .5), black, 1.05); doo.scale.set(1, 1.05, 1.05); doo.position.set(0, 14, 0); chest.add(doo);
+  const doShine = new THREE.Mesh(new THREE.SphereGeometry(12.3, 16, 8, -Math.PI * .1, Math.PI * .2, Math.PI * .4, Math.PI * .14), new THREE.MeshBasicMaterial({ color: 0x8a8a98, transparent: true, opacity: .35 })); doShine.position.copy(doo.position); chest.add(doShine);
+  const head = new THREE.Group(); head.position.y = 36; chest.add(head);
+  const men = M(new THREE.SphereGeometry(8.5, 16, 12), navy2, 1.05); men.scale.set(1.05, 1.15, 1.05); men.position.y = 8; head.add(men);
+  const grille = new THREE.Group(); for (let i = -2; i <= 2; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.7, 10, .7), toon(0xdfe3ea)); b.position.set(8.5, 8, i * 1.8); b.rotation.z = .12; grille.add(b) } { const b = new THREE.Mesh(new THREE.BoxGeometry(.7, .7, 8), toon(0xb8bcc8)); b.position.set(8.6, 9.5, 0); grille.add(b) } head.add(grille);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(6.2, 12, 8), new THREE.MeshBasicMaterial({ color: 0x0c0a0c })); face.position.set(3.4, 8, 0); head.add(face);
+  for (const z of [-1, 1]) { const flap = M(new THREE.BoxGeometry(14, 3, 13), navy2, 1.05); flap.position.set(-1, 1.5, z * 9); flap.rotation.x = z * .55; head.add(flap) }
+  const back = M(new THREE.BoxGeometry(3, 10, 14), navy2, 1.05); back.position.set(-8, 3, 0); head.add(back);
+  const cord = new THREE.Group(); for (const z of [-1.6, 1.6]) { const r = new THREE.Mesh(new THREE.BoxGeometry(1, 16, 2.2), acc); r.position.set(-9.5, 2, z); r.rotation.x = z * .06; cord.add(r) } const knot = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 6), acc); knot.position.set(-9.2, 10, 0); cord.add(knot); head.add(cord); /* the helmet cords at the back, in the team colour */
+  const mune = new THREE.Mesh(new THREE.BoxGeometry(1.2, 6, 9), toon(0x3a4a70)); mune.position.set(7.6, -.5, 0); head.add(mune);
+  const tasuki = new THREE.Mesh(new THREE.BoxGeometry(2, 14, 2), acc); tasuki.position.set(-11, 18, 0); chest.add(tasuki);
+  /* arms: upper arm and forearm, ending in a glove on the hilt */
+  const arms = [];
+  for (const z of [-11, 11]) { const up = M(new THREE.CapsuleGeometry(3.6, 13, 4, 8), navy, 1.06), lo = M(new THREE.CapsuleGeometry(3.4, 12, 4, 8), navy2, 1.06), gl = M(new THREE.CylinderGeometry(4.2, 3.6, 20, 12), toon(0x1c2438), 1.06); body.add(up, lo, gl); arms.push({ z, up, lo, gl }) }
+  /* sword: bokken in the dojo, a katana against a master */
+  const sword = new THREE.Group(); body.add(sword);
+  /* the two hands wrapped round the hilt: right hand just under the guard, left at the end; fingers curled, thumb over */
+  const lea = toon(0x2a3450), palm = toon(0xd9ccb0), fin = toon(0xcbbd9e);
+  for (const [y, big] of [[-3.4, 1], [-13.2, .95]]) { const h = new THREE.Group(); h.position.y = y; h.scale.setScalar(big * 1.25);
+    for (let i = 0; i < 4; i++) { const f = M(new THREE.TorusGeometry(2.05, .82, 6, 10, Math.PI * 1.45), fin, 1.1); f.rotation.x = Math.PI / 2; f.rotation.z = -Math.PI * .2; f.position.y = 1.9 - i * 1.55; h.add(f) } /* four curled fingers */
+    const back = M(new THREE.CapsuleGeometry(2.2, 2.6, 4, 10), lea, 1.06); back.scale.set(.75, 1, 1); back.position.set(-2.2, -.2, -.5); back.rotation.y = .25; h.add(back); const kn = new THREE.Group(); for (let i = 0; i < 4; i++) { const k = new THREE.Mesh(new THREE.SphereGeometry(.7, 6, 5), lea); k.position.set(-.6, 1.9 - i * 1.55, -2.3); kn.add(k) } h.add(kn); /* back of the hand, rounded, with knuckles */ /* back of the hand */
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(1.2, 5.6, 3.6), palm); pad.position.set(-1.1, -.2, .9); h.add(pad);
+    const th = M(new THREE.CapsuleGeometry(.85, 3.2, 3, 6), lea, 1.08); th.position.set(.6, 2.2, 2.0); th.rotation.set(.9, 0, -.5); h.add(th); /* thumb over the fingers */
+    sword.add(h) }
+  const blade = new THREE.Group(); sword.add(blade); const tsuka = null, tsuba = null; /* the sword model is put in per frame */
+  root.userData = { body, chest, head, hak, folds, feet, arms, sword, blade, tsuka, tsuba, id, trail: [], shake: 0 };
+  return root;
+}
+
+/* pose tables in the fighter's own frame (x toward the foe, y up, z to his left): hands [x,y,z] and blade direction [x,y,z] */
+const GUARD = { h: [22, 56, 0], d: [1, .2, 0] }; /* 中段: the tip at his throat */
+const WP = { v: { h: [6, 104, 0], d: [-.55, .8, 0] }, d: { h: [4, 96, 13], d: [-.35, .75, .55] }, h: { h: [10, 92, -14], d: [-.2, .8, -.55] }, l: { h: [6, 50, -18], d: [-.55, -.2, -.8] }, t: { h: [6, 56, 0], d: [1, .25, 0] } };
+const SP = { v: { h: [34, 66, 0], d: [1, -.08, 0] }, d: { h: [28, 44, -11], d: [.55, -.7, -.45] }, h: { h: [28, 54, 10], d: [.35, -.05, .94] }, l: { h: [26, 26, 14], d: [.45, -.55, .7] }, t: { h: [48, 62, 0], d: [1, .12, 0] } }; /* Jan 1 (Stanley: 從哪裡砍來擋哪裡): sides mirrored so a 胴 or 掃 comes from the defender's right and a 袈裟 from his upper left, as the parry arrows say */
+const lerp = (a, b, t) => a + (b - a) * t, L3 = (p, q, t) => p.map((v, i) => lerp(v, q[i], t)), eo = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3), ei = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t) };
+const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+
+function poseOf(f, F) {
+  if (f.bo) return { h: f.bo.h, d: f.bo.d, lean: f.bo.lean || 0, crouch: f.bo.crouch || 0, lunge: f.bo.lunge || 0 }; /* an outside driver (the blade-physics test) sets the hands and blade directly */
+  let sw = { k: 0, A: null }; try { sw = swing(f) } catch (e) { }
+  const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k = sw.k;
+  let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0;
+  if (typ && A) {
+    const real = !A.fake, lim = real ? 1 : 1 - (1 - A.wind / ((ACT[A.like] || A).wind || 1)) * .35 /* Jan 1: a feint winds up nearly as far as the real cut */, w = WP[typ], s = SP[typ];
+    const r = eo(Math.min(k, 1) * lim); h = L3(GUARD.h, w.h, r); d = L3(GUARD.d, w.d, r);
+    if (real && k > 1) { const t = eo((k - 1) * (typ === 't' ? 4 : 3)); h = L3(w.h, s.h, t); d = L3(w.d, s.d, t); lean = t * (typ === 't' ? 10 : 6); lunge = t * (typ === 't' ? 16 : 8); str = t;
+      if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, GUARD.h, u); d = L3(s.d, GUARD.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u } }
+    if (!real && k > 1) { const u = Math.min(1, (k - 1) * 2.6); h = L3(h, GUARD.h, eo(u)); d = L3(d, GUARD.d, eo(u)) }
+    if (typ === 'l') crouch = (k <= 1 ? Math.min(1, k) : Math.max(0, 1 - (k - 1) * 2)) * 9;
+  } else if (f.act === 'parry') { const pd = f.pdir || 'mid'; h = pd === 'up' ? [20, 92, 0] : pd === 'low' ? [22, 40, 0] : [22, 64, 0]; d = pd === 'up' ? [.35, .35, -.87] : pd === 'low' ? [.4, -.6, .7] : [.3, .9, .3] }
+  else if (f.act === 'guard') { h = [18, 70, 0]; d = [.2, 1, .2] }
+  else if (f.act === 'stun') { h = [14, 46, 6]; d = [.6, -.5, .6]; lean = -6 }
+  if (f.breath && !(F && F.over)) { d = L3(d, [1, -.2, 0], .5) }
+  return { h, d, lean, crouch, lunge, str };
+}
+
+function place(root, f, F, time, other) {
+  const U = root.userData, dir = Math.sign(other.x - f.x) || (f.id === 'A' ? 1 : -1);
+  const P = poseOf(f, F);
+  const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
+  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); U.lx = dir * (K - 1) * gap * (P.str || 0); /* a cut leaps in over the extra ground */
+  root.position.set(mid + (f.x + 20 - mid) * K + U.lx, 0, 0); root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
+  /* dodge: a side step */
+  let dz = 0; if (f.act === 'dodge') dz = Math.sin(Math.min(1, f.el / .3) * Math.PI) * 22 * (f.dside || 1);
+  root.position.z = dz * (dir > 0 ? 1 : -1);
+  const walk = f.mv ? time * 10 : 0, bob = f.mv ? Math.abs(Math.sin(walk)) * 1.6 : Math.sin(time * (f.breath ? 6 : 2.2)) * (f.breath ? .9 : .35);
+  U.body.position.set(P.lunge, -P.crouch * .6 + bob * .4, 0);
+  U.body.rotation.z = -(P.lean + (f.wt || 0) * 4) * Math.PI / 180;
+  U.chest.position.y = 52 - P.crouch * .3;
+  U.feet[0].position.x = 3 + (f.mv ? Math.sin(walk) * 5 : 4); U.feet[1].position.x = 3 + (f.mv ? -Math.sin(walk) * 5 : -5) + P.lunge * .6;
+  U.hak.scale.set(1, 1 - P.crouch * .012, 1 + (f.mv ? Math.abs(Math.sin(walk)) * .06 : 0)); U.folds.rotation.y = Math.sin(time * 2.3) * .04;
+  /* falling down */
+  if (down) { const t = Math.min(1, (F.kill ? F.kill.t : 1) / .6); root.rotation.z = (dir > 0 ? 1 : -1) * 1.45 * eo(t) * (dir > 0 ? 1 : -1); U.body.rotation.z = 1.4 * eo(t); U.body.position.y = -eo(t) * 6 } else root.rotation.z = 0;
+  /* the hands on the hilt and the blade: eased toward the pose, so a guard or parry turns smoothly instead of jumping */
+  const dt = Math.min(.1, Math.max(0, time - (U.lt ?? time))); U.lt = time;
+  let th = P.h.slice(), td = P.d;
+  if (!f.bo && U.fp && U.fp !== 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [36, 74, 6]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 36, 86 - 74, -6]; const n = Math.hypot(...td); td = td.map(v => v / n) } /* 完全第一人稱: hands low in the middle, the blade straight at his throat */
+  else if (!f.bo && U.fp === 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [40, 76, 11]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 40, 88 - 76, -11]; const n = Math.hypot(...td); td = td.map(v => v / n) } else if (U.fp && !f.bo) { th = [th[0] + 20, th[1] + 4, th[2] + 6] } /* while cutting, your hands stay out in front of the eyes */ /* first person, at rest: hands low on your right, the tip rising toward his face, like the drawn version */
+  const fast = P.lunge > .5 ? 70 : 26, e = 1 - Math.exp(-dt * fast);
+  if (!U.sh_h || dt === 0 || U.snap || f.bo) { U.sh_h = th; U.sh_d = td; U.snap = 0 } else { U.sh_h = L3(U.sh_h, th, e); U.sh_d = L3(U.sh_d, td, e) }
+  U.hand = V(U.sh_h); U.bd = V(U.sh_d).normalize(); U.shY = 52 - P.crouch * .3 + 28;
+  const wl = (f.wp && f.wp.len) || 1, wood = (typeof WOOD === 'function') ? WOOD() : true; U.BL = 60 * wl;
+  { const key = wood ? 'bokken' : swordKey(f); if (U.swKey !== key) { U.swKey = key; U.blade.clear(); U.blade.add(swordModel(wood ? 'std' : key, wood).clone()) } U.blade.scale.set(1, wl, 1); U.blade.position.set(0, 0, 0) }
+  U.sword.position.copy(U.hand); U.sword.quaternion.setFromUnitVectors(UP, U.bd);
+  U.striking = f.bo ? !!f.bo.trail : P.lunge > 1 && (swing(f).k > 1); U.f = f;
+  U.hit = f.flash || 0;
+}
+/* blades have a body: a blade that meets the other blade or the other fighter stops there, pushed off along the contact */
+const Q = new THREE.Quaternion();
+function segSeg(p1, d1, p2, d2) { /* closest points between segments p1+s*d1 and p2+t*d2, s,t in 0..1 */
+  const r = p1.clone().sub(p2), a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r), c = d1.dot(r), b = d1.dot(d2), den = a * e - b * b;
+  let s = den > 1e-6 ? Math.max(0, Math.min(1, (b * f - c * e) / den)) : 0, t = (b * s + f) / e;
+  if (t < 0) { t = 0; s = Math.max(0, Math.min(1, -c / a)) } else if (t > 1) { t = 1; s = Math.max(0, Math.min(1, (b - c) / a)) }
+  const q1 = p1.clone().addScaledVector(d1, s), q2 = p2.clone().addScaledVector(d2, t); return { s, t, q1, q2, d: q1.distanceTo(q2) } }
+function bladeW(g) { const U = g.userData; g.updateMatrixWorld(true); const h = U.sword.getWorldPosition(new THREE.Vector3()), d = UP.clone().applyQuaternion(U.sword.getWorldQuaternion(Q)); return { h: h.addScaledVector(d, 2), v: d.multiplyScalar(U.BL) } }
+function setBladeW(g, dirW) { const U = g.userData, qi = U.body.getWorldQuaternion(new THREE.Quaternion()).invert(); U.bd = dirW.clone().applyQuaternion(qi).normalize(); U.sword.quaternion.setFromUnitVectors(UP, U.bd) }
+let SIDE0 = 0; /* which side of the other blade ours was on last frame: a fast cut must not pass through between two frames */
+function sideOf(B, O) { const n = B.v.clone().cross(O.v); if (n.lengthSq() < 1e-6) return 0; return Math.sign(n.dot(B.h.clone().sub(O.h))) }
+function pushOff(g, other, R, isBlade) {
+  if (isBlade) { const B0 = bladeW(g), O0 = bladeW(other), c0 = segSeg(B0.h, B0.v, O0.h, O0.v), sd = sideOf(B0, O0);
+    if (SIDE0 && sd && sd !== SIDE0 && c0.d < 26 && c0.s > .05 && c0.t > .05) { /* crossed since last frame: swing back to the side it came from */
+      for (let it = 0; it < 40; it++) { const B = bladeW(g), O = bladeW(other); if (sideOf(B, O) === SIDE0) break; const n = B.v.clone().cross(O.v).normalize().multiplyScalar(SIDE0); setBladeW(g, B.v.clone().normalize().addScaledVector(n, .08).normalize()) } }
+    const B1 = bladeW(g), O1 = bladeW(other), s1 = sideOf(B1, O1); if (s1) SIDE0 = s1 }
+  for (let it = 0; it < 24; it++) {
+    const B = bladeW(g); let c;
+    if (isBlade) { const O = bladeW(other); c = segSeg(B.h, B.v, O.h, O.v) }
+    else { const o = other.position, U2 = other.userData; c = segSeg(B.h, B.v, new THREE.Vector3(o.x + U2.body.position.x * Math.cos(other.rotation.y), 30, o.z), new THREE.Vector3(0, 74, 0)) }
+    if (c.d >= R || c.s < .05) return it > 0;
+    const n = c.q1.clone().sub(c.q2); if (n.lengthSq() < 1e-6) n.set(0, 1, 0); n.normalize();
+    const d = B.v.clone().normalize().addScaledVector(n, .09).normalize(); setBladeW(g, d);
+  }
+  return true }
+function resolve(a, b) {
+  if (D3.noResolve) return; /* the blade-physics test does its own contact */
+  const A = a.userData, B = b.userData;
+  /* the one cutting moves; a blade held still (guard, parry) stays where it is */
+  const first = A.striking && !B.striking ? [a, b] : B.striking && !A.striking ? [b, a] : [a, b];
+  for (const [g, o] of [first, [first[1], first[0]]]) { const clash = pushOff(g, o, 3.4, true); if (clash) g.userData.clash = 1; if (!(o.userData.f && o.userData.f.hp <= 0)) pushOff(g, o, 15, false) }
+}
+function finish(g, time) {
+  const U = g.userData, hand = U.hand, bd = U.bd;
+  for (const [i, a] of U.arms.entries()) {
+    const S = new THREE.Vector3(0, U.shY, a.z * .9).applyAxisAngle(new THREE.Vector3(0, 0, 1), U.body.rotation.z);
+    ik(S, hand.clone().addScaledVector(bd, i ? -15.5 : -5.5), a, 14, 14, a.z); /* right arm to the hand under the guard, left arm to the hilt end */
+  }
+  g.updateMatrixWorld(true);
+  const tip = new THREE.Vector3(0, U.BL + 1, 0); U.sword.localToWorld(tip); const base = new THREE.Vector3(0, 8, 0); U.sword.localToWorld(base);
+  const tr = U.trail; if (U.striking) tr.push([tip.clone(), base.clone(), time]); while (tr.length && (time - tr[0][2] > .12 || tr.length > 14)) tr.shift(); if (!U.striking && tr.length) tr.shift();
+}
+function ik(S, T, a, l1, l2, side) {
+  const d = T.clone().sub(S), L = Math.min(d.length(), l1 + l2 - .01), dn = d.clone().normalize();
+  const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), hgt = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+  let pole = new THREE.Vector3(-.3, -1, side > 0 ? .6 : -.6); pole.sub(dn.clone().multiplyScalar(pole.dot(dn))).normalize();
+  const E = S.clone().addScaledVector(dn, x).addScaledVector(pole, hgt), W = S.clone().addScaledVector(dn, L);
+  seg(a.up, S, E); seg(a.lo, E, W); seg(a.gl, E.clone().lerp(W, .55), W.clone().addScaledVector(W.clone().sub(E).normalize(), -1)); /* the padded glove cuff over the end of the forearm */
+}
+const UP = new THREE.Vector3(0, 1, 0);
+function seg(m, p, q) { const d = q.clone().sub(p); m.position.copy(p).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.clone().normalize()); const L = d.length(); m.scale.set(1, L / 20, 1) }
+
+/* ---------- blade trails: a ribbon from the last few tip positions ---------- */
+let TRG, TRM;
+function trails(figs) {
+  const pos = [], col = [];
+  for (const F of figs) { const t = F.userData.trail; for (let i = 1; i < t.length; i++) { const [a0, b0] = t[i - 1], [a1, b1] = t[i], al = i / t.length;
+      pos.push(...a0.toArray(), ...b0.toArray(), ...a1.toArray(), ...b0.toArray(), ...b1.toArray(), ...a1.toArray()); for (let j = 0; j < 6; j++) col.push(1, 1, 1, al * .55) } }
+  TRG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); TRG.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); TRG.computeBoundingSphere();
+}
+
+/* ---------- cameras ---------- */
+const CS = { x: null, y: 0, z: 0, lx: 0, ly: 0, lz: 0 };
+function aim(k, F, time, W) {
+  const [a, b] = F.f; /* the game hands the viewer over first */
+  const K = D3.spread == null ? 1.5 : D3.spread, m0 = (a.x + b.x) / 2 + 20, UA = (a.id === 'A' ? A_ : B_).userData, UB = (a.id === 'A' ? B_ : A_).userData, ax = m0 + (a.x + 20 - m0) * K + (UA.lx || 0), bx = m0 + (b.x + 20 - m0) * K + (UB.lx || 0), dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
+  let p, l, fov = 40;
+  A_.visible = B_.visible = true; hideFirst(null);
+  if (k === 'A' || k === 'B' || k === 'C') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
+    const bk = D3.fpBack || 0; if (k === 'C') { p = [ax + dir * (2 + lu * .9 - bk), 90 + Math.abs(st) * 1.6 + bk * .3, -dir * 6 + st * .8]; l = [bx, 74, dir * 2]; fov = D3.fpFov ? D3.fpFov - 2 : 38 } /* 偏重心: a little to one side, your hands in view */
+    else { p = [ax + dir * (2 + lu * .9 - bk), 97 + Math.abs(st) * 1.4 + bk * .3, st * .5]; l = [bx, 88 - bk * .4, 0]; fov = D3.fpFov || 40 } } /* D3.fpFov / D3.fpBack: a page can pull the eye back and widen the view */ /* 完全第一人稱: straight ahead from the eyes */ /* at the eyes: a narrower view makes him bigger, your steps bob the view, a cut carries you forward */
+  else if (k === 'T') { p = [ax - dir * 80, 158, -34]; l = [ax + dir * (gap * .6 + 20), 58, 8]; fov = 56 } /* behind your shoulder, a little to the side, so he stays in view */
+  else if (k === 'S') { const dr = Math.sin(time * .23) * 30; p = [ax - dir * 110, 175 + Math.sin(time * .31) * 10, 120 + dr]; l = [mid + dir * 20, 55, 0]; fov = 50 }
+  else if (k === 'G') { p = [mid, 300, 420]; l = [mid, 40, 0]; fov = 42 }
+  else { const z = Math.max(230, gap * 1.15 + 170) * (D3.sideMul || 1); p = [mid - dir * z * (D3.sideAng || 0), 95, z]; l = [mid, 62, 0]; fov = 38 } /* E: from the side */
+  const sm = 'ABC'.includes(k) ? .5 : .12;
+  if (CS.x == null || CS.k !== k) { Object.assign(CS, { x: p[0], y: p[1], z: p[2], lx: l[0], ly: l[1], lz: l[2], k }) }
+  CS.x = lerp(CS.x, p[0], sm); CS.y = lerp(CS.y, p[1], sm); CS.z = lerp(CS.z, p[2], sm); CS.lx = lerp(CS.lx, l[0], sm); CS.ly = lerp(CS.ly, l[1], sm); CS.lz = lerp(CS.lz, l[2], sm);
+  let sx = 0, sy = 0; try { if (shake > .3) { sx = (Math.random() - .5) * shake * .6; sy = (Math.random() - .5) * shake * .6 } } catch (e) { }
+  cam.position.set(CS.x + sx, CS.y + sy, CS.z); cam.fov = fov; cam.lookAt(CS.lx, CS.ly, CS.lz);
+}
+function hideFirst(id) { for (const g of [A_, B_]) { const U = g.userData, me = U.id === id; U.arms.forEach(a => { a.up.visible = a.lo.visible = a.gl.visible = !me }); /* your own arms would fill the view: only the gloves and the blade show */ U.chest.visible = !me; U.hak.visible = !me; U.folds.visible = !me; U.feet.forEach(f => f.visible = !me) } }
+
+let A_, B_, SUN, HEMI;
+function init() {
+  cvs = document.createElement('canvas');
+  try { R = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: false, preserveDrawingBuffer: true }) } catch (e) { return }
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x120d0a); scene.fog = new THREE.Fog(0x1a1410, 500, 1500);
+  cam = new THREE.PerspectiveCamera(40, 1, 2, 5000);
+  HEMI = new THREE.HemisphereLight(0xfff0dc, 0x3a2a1c, 1.05); scene.add(HEMI);
+  const rim = new THREE.DirectionalLight(0x9fc0ff, 1.6); rim.position.set(-200, 260, -420); scene.add(rim); /* cool light from behind: the outlines of the fighters stand out */
+  SUN = new THREE.DirectionalLight(0xfff0d8, 2.3); SUN.position.set(150, 420, 260); SUN.castShadow = true; SUN.shadow.mapSize.set(1024, 1024); const sc = SUN.shadow.camera; sc.left = -300; sc.right = 300; sc.top = 300; sc.bottom = -300; sc.near = 50; sc.far = 1200; SUN.shadow.bias = -.0008; scene.add(SUN, SUN.target);
+  buildDojo();
+  A_ = fighter('A'); B_ = fighter('B'); scene.add(A_, B_);
+  TRG = new THREE.BufferGeometry(); TRM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }); scene.add(new THREE.Mesh(TRG, TRM));
+  D3.ok = true;
+}
+D3.render = (F, time, k, W, w, h, X) => {
+  if (!D3.ok) return false;
+  ({ swing, TYPE, ACT, WOOD, heroNow, G, STAGES, shake } = X); mySword = window.mySword;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (w !== W0 || h !== H0) { W0 = w; H0 = h; R.setPixelRatio(dpr); R.setSize(w, h, false); cam.aspect = w / h }
+  setPlace();
+  const fa = F.f[0].id === 'B' ? F.f[1] : F.f[0], fb = fa === F.f[0] ? F.f[1] : F.f[0];
+  const FPK = k === 'A' || k === 'B' || k === 'C'; A_.userData.fp = FPK && F.f[0].id === 'A' ? k : 0; B_.userData.fp = FPK && F.f[0].id === 'B' ? k : 0;
+  place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); finish(A_, time); finish(B_, time);
+  { const B = bladeW(A_), O = bladeW(B_), c = segSeg(B.h, B.v, O.h, O.v), sd = sideOf(B, O); D3.cross = D3.cross || { n: 0, f: 0, last: 0 }; D3.cross.f++; if (D3.cross.last && sd && sd !== D3.cross.last && c.d < 4 && c.s > .05 && c.t > .05) D3.cross.n++; if (sd) D3.cross.last = sd } /* test counter: blades that crossed through each other */
+  const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
+  aim(k, F, time, W); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
+  trails([A_, B_]);
+  R.render(scene, cam); D3.canvas = cvs; return true;
+};
+D3.foePos = (viewer) => { const o = (viewer === 'B' ? A_ : B_), x = o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y), z = o.position.z, a = D3.project(x, 0, z), b = D3.project(x, 95, z); if (a[2] > 1 || b[2] > 1) return null; return { cx: a[0], fy: a[1], s: Math.max(.2, (a[1] - b[1]) / 86) } };
+D3.project = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W0, (1 - v.y) / 2 * H0, v.z] };
+init();
