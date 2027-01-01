@@ -214,7 +214,7 @@ function poseOf(f, F) {
   const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k = sw.k;
   let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0;
   if (typ && A) {
-    const real = !A.fake, lim = real ? 1 : (A.wind / ((ACT[A.like] || A).wind || 1)), w = WP[typ], s = SP[typ];
+    const real = !A.fake, lim = real ? 1 : 1 - (1 - A.wind / ((ACT[A.like] || A).wind || 1)) * .35 /* Jan 1: a feint winds up nearly as far as the real cut */, w = WP[typ], s = SP[typ];
     const r = eo(Math.min(k, 1) * lim); h = L3(GUARD.h, w.h, r); d = L3(GUARD.d, w.d, r);
     if (real && k > 1) { const t = eo((k - 1) * (typ === 't' ? 4 : 3)); h = L3(w.h, s.h, t); d = L3(w.d, s.d, t); lean = t * (typ === 't' ? 10 : 6); lunge = t * (typ === 't' ? 16 : 8); str = t;
       if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, GUARD.h, u); d = L3(s.d, GUARD.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u } }
