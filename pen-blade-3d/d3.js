@@ -71,15 +71,16 @@ function swordModel(key, wood) {
 function swordKey(f) { try { const H = heroNow(f); if (H) return H.k; if (G && G.mode !== 'watch' && f.id === 'A' && mySword) return mySword() } catch (e) { } return 'std' }
 
 /* ---------- the dojo ---------- */
-let ROOM, BACKDROP, HAZE, backKey = '';
+let ROOM, BACKDROP, HAZE, backKey = '', DOJOFL, BACKW = [], MIDS = null;
+const LAY = { dojo: 1, musashi: 1, kojiro: 1, bokuden: 1 }; /* places Gemini drew in far / middle / near layers */
 function buildDojo() {
   ROOM = new THREE.Group(); scene.add(ROOM);
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700), toon(0xffffff, { map: planks() })); fl.rotation.x = -Math.PI / 2; fl.position.set(350, 0, 0); fl.receiveShadow = true; ROOM.add(fl);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700), toon(0xffffff, { map: planks() })); DOJOFL = fl; fl.rotation.x = -Math.PI / 2; fl.position.set(350, 0, 0); fl.receiveShadow = true; ROOM.add(fl);
   const wood = toon(0x3a2416), dark = toon(0x1c130c);
   /* back wall: shoji panels between posts, a beam on top; the front side stays open for the side camera */
   for (let i = -5; i <= 16; i++) { const x = i * 70;
     const p = M(new THREE.BoxGeometry(9, 240, 9), wood, 1.04); p.position.set(x, 120, -260); ROOM.add(p);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(61, 150), toon(0xffffff, { map: shoji(), emissive: 0x3a2a14 })); s.position.set(x + 35, 95, -262); ROOM.add(s) }
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(61, 150), toon(0xffffff, { map: shoji(), emissive: 0x3a2a14 })); s.position.set(x + 35, 95, -262); ROOM.add(s); BACKW.push(s, p) }
   const beam = M(new THREE.BoxGeometry(1700, 16, 14), dark, 0); beam.position.set(350, 178, -258); ROOM.add(beam);
   const kam = M(new THREE.BoxGeometry(1700, 10, 14), dark, 0); kam.position.set(350, 20, -258); ROOM.add(kam);
   /* pillars standing in the hall, away from the fighting line */
@@ -88,9 +89,16 @@ function buildDojo() {
   for (let i = -4; i <= 14; i++) { const b = M(new THREE.BoxGeometry(10, 14, 700), dark, 0); b.position.set(i * 90, 250, 0); ROOM.add(b) }
   /* lanterns */
   for (const x of [60, 640]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 20, 12), new THREE.MeshBasicMaterial({ color: 0xff6a3a })); l.position.set(x, 160, -235); ROOM.add(l); const pl = new THREE.PointLight(0xff7a40, 900, 420, 1.6); pl.position.set(x, 160, -215); ROOM.add(pl) }
+  /* Gemini's layered dojo: the painted planks for the floor, the painted wall behind */
+  TL.load('art/lay/dojo_near.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1400 / 360, 700 / 202); t.anisotropy = 8; DOJOFL.material = toon(0xffffff, { map: t }); DOJOFL.material.emissive = new THREE.Color(0x20140a) });
+  TL.load('art/lay/dojo_wall.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; const h = 240, w = h * t.image.width / t.image.height;
+    const wall = (x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshToonMaterial({ map: t, gradientMap: grad, emissive: 0x3a2a18 })); m.position.set(x, h / 2, z); m.rotation.y = ry; ROOM.add(m) };
+    for (let x = -480; x < 1250; x += w - 1) wall(x + w / 2, -268, 0); /* the long wall behind */
+    for (const [x, ry] of [[-360, Math.PI / 2], [1060, -Math.PI / 2]]) for (let z = -268; z < 300; z += w - 1) wall(x, z + w / 2, ry); /* the two end walls, which first person looks at */
+    BACKW.forEach(m => m.visible = false) });
   /* the painted scenery far behind, for the masters' places */
   BACKDROP = new THREE.Mesh(new THREE.CylinderGeometry(1600, 1600, 1200, 64, 1, true), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }));
-  BACKDROP.position.set(350, 330, 0); BACKDROP.visible = false; scene.add(BACKDROP);
+  BACKDROP.position.set(350, 420, 0); BACKDROP.visible = false; scene.add(BACKDROP);
   HAZE = new THREE.Mesh(new THREE.CylinderGeometry(1150, 1150, 320, 48, 1, true), new THREE.MeshBasicMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, map: ctex(8, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,.95)'); g.fillStyle = gr; g.fillRect(0, 0, w, h) }) }));
   HAZE.position.set(350, 150, 0); HAZE.visible = false; scene.add(HAZE); /* haze where the ground meets the painted distance */
 }
@@ -101,9 +109,24 @@ function setPlace() {
   if (k === backKey) return; backKey = k;
   if (!k) { ROOM.visible = true; BACKDROP.visible = false; HAZE.visible = false; if (PROPS) PROPS.visible = false; if (setPlace.ground) setPlace.ground.visible = false; scene.fog.color.set(0x1a1410); scene.background.set(0x120d0a); return }
   ROOM.visible = false; BACKDROP.visible = true; HAZE.visible = true; scene.background.set(0x1a1a1e); scene.fog.color.set(0x2a2a2e);
+  if (MIDS) { scene.remove(MIDS); MIDS = null }
+  if (LAY[k]) { layered(k); setPlace.ground || ground0(); setPlace.ground.visible = true; if (PROPS) { scene.remove(PROPS); PROPS = null } return } /* the painted middle layer already has its trees and lanterns */
   TL.load('art/bg_' + k + '.jpg', t => { groundFrom(t.image); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(2, 1); t.offset.set(.25, 0); BACKDROP.material.map = t; /* the mirror seams fall between the side view and the chase views */ BACKDROP.material.needsUpdate = true });
-  if (!setPlace.ground) { const g = new THREE.Mesh(new THREE.CircleGeometry(900, 48), toon(0x5a5048)); g.rotation.x = -Math.PI / 2; g.position.set(350, -.5, 0); g.receiveShadow = true; scene.add(g); setPlace.ground = g }
+  ground0();
   setPlace.ground.visible = true; props(H);
+}
+function ground0() { if (setPlace.ground) return; const g = new THREE.Mesh(new THREE.CircleGeometry(1100, 48), toon(0x5a5048)); g.rotation.x = -Math.PI / 2; g.position.set(350, -.5, 0); g.receiveShadow = true; scene.add(g); setPlace.ground = g }
+/* a place Gemini drew in layers: the sky and distance all round, the middle layer standing in a ring between, the near layer as the ground */
+function layered(k) {
+  TL.load('art/lay/' + k + '_far.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(3, 1); BACKDROP.material.map = t; BACKDROP.material.needsUpdate = true;
+    const c = document.createElement('canvas'); c.width = 32; c.height = 32; const g = c.getContext('2d'); g.drawImage(t.image, 0, t.image.height * .45, t.image.width, t.image.height * .12, 0, 0, 32, 32); const d = g.getImageData(0, 0, 32, 32).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2] } const n = d.length / 4;
+    const fc = new THREE.Color(r / n / 255, gg / n / 255, b / n / 255); scene.fog.color.copy(fc); scene.background.copy(fc); scene.fog.near = 380; scene.fog.far = 1700; HAZE.material.color.copy(fc) });
+  TL.load('art/lay/' + k + '_near.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(2200 / 320, 2200 / 180); t.anisotropy = 8; setPlace.ground.material = toon(0xcfc6b8, { map: t }) });
+  MIDS = new THREE.Group(); scene.add(MIDS);
+  TL.load('art/lay/' + k + '_mid.webp', t => { t.colorSpace = THREE.SRGBColorSpace; const H = k === 'musashi' ? 150 : 230, W = H * t.image.width / t.image.height;
+    const ring = [[0, 760], [.9, 820], [1.75, 720], [2.6, 860], [3.5, 760], [4.35, 800], [5.2, 740]];
+    for (const [a, r] of ring) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .12, side: THREE.DoubleSide, fog: true }));
+      m.position.set(350 + Math.cos(a) * r, H / 2 - 4, Math.sin(a) * r); m.lookAt(350, H / 2, 0); if ((a * 7 | 0) % 2) m.scale.x = -1; MIDS.add(m) } });
 }
 /* the floor of a master's place: the bottom of its painting, tiled, so the ground under them matches the scene and moves as you step */
 function groundFrom(img) {
