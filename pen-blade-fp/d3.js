@@ -252,7 +252,7 @@ function applyLook(root, f) {
 }
 
 /* pose tables in the fighter's own frame (x toward the foe, y up, z to his left): hands [x,y,z] and blade direction [x,y,z] */
-const GUARD = { h: [22, 56, 0], d: [1, .2, 0] }; /* 中段: the tip at his throat */
+const GUARD = { h: [33, 50, 0], d: [.87, .5, 0] }; /* Jan 1 22:26: 中段 — hands out a fist before the navel, the tip up at his throat, so at 一足一刀 the tips just cross */ /* 中段: the tip at his throat */
 const WP = { v: { h: [6, 104, 0], d: [-.55, .8, 0] }, d: { h: [4, 96, 13], d: [-.35, .75, .55] }, h: { h: [10, 92, -14], d: [-.2, .8, -.55] }, l: { h: [6, 50, -18], d: [-.55, -.2, -.8] }, t: { h: [6, 56, 0], d: [1, .25, 0] } };
 const SP = { v: { h: [34, 66, 0], d: [1, -.08, 0] }, d: { h: [28, 44, -11], d: [.55, -.7, -.45] }, h: { h: [28, 54, 10], d: [.35, -.05, .94] }, l: { h: [26, 26, 14], d: [.45, -.55, .7] }, t: { h: [48, 62, 0], d: [1, .12, 0] } }; /* Jan 1 (Stanley: 從哪裡砍來擋哪裡): sides mirrored so a 胴 or 掃 comes from the defender's right and a 袈裟 from his upper left, as the parry arrows say */
 const lerp = (a, b, t) => a + (b - a) * t, L3 = (p, q, t) => p.map((v, i) => lerp(v, q[i], t)), eo = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3), ei = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t) };
@@ -263,10 +263,10 @@ function poseOf(f, F) {
   let sw = { k: 0, A: null }; try { sw = swing(f) } catch (e) { }
   const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k0s = sw.k; let k = k0s;
   if (A && !A.fake && A.wind) { const T = A.wind * (f.wm || 1), kc = Math.max(.5, 1 - .12 / T); k = k0s <= kc ? k0s / kc : k0s <= 1 ? 1 + (k0s - kc) / (1 - kc) * .34 : k0s + .34 } /* plan A (Jan 1): the raise takes the long part, the blade comes down in the last 0.12 s and lands on contact */
-  let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0;
+  let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0, wk = 0;
   if (typ && A) {
     const real = !A.fake, lim = real ? 1 : 1 - (1 - A.wind / ((ACT[A.like] || A).wind || 1)) * .35 /* Jan 1: a feint winds up nearly as far as the real cut */, w = WP[typ], s = SP[typ];
-    const r = eo(Math.min(k, 1) * lim); h = L3(GUARD.h, w.h, r); d = L3(GUARD.d, w.d, r);
+    if (real) wk = Math.min(1, k0s); const r = eo(Math.min(k, 1) * lim); h = L3(GUARD.h, w.h, r); d = L3(GUARD.d, w.d, r);
     if (real && k > 1) { const t = eo((k - 1) * (typ === 't' ? 4 : 3)); h = L3(w.h, s.h, t); d = L3(w.d, s.d, t); lean = t * (typ === 't' ? 10 : 6); lunge = t * (typ === 't' ? 16 : 8); str = t;
       if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, GUARD.h, u); d = L3(s.d, GUARD.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u } }
     if (!real && k > 1) { const u = Math.min(1, (k - 1) * 2.6); h = L3(h, GUARD.h, eo(u)); d = L3(d, GUARD.d, eo(u)) }
@@ -275,20 +275,22 @@ function poseOf(f, F) {
   else if (f.act === 'guard') { h = [18, 70, 0]; d = [.2, 1, .2] }
   else if (f.act === 'stun') { h = [14, 46, 6]; d = [.6, -.5, .6]; lean = -6 }
   if (f.breath && !(F && F.over)) { d = L3(d, [1, -.2, 0], .5) }
-  return { h, d, lean, crouch, lunge, str };
+  return { h, d, lean, crouch, lunge, str, wk };
 }
 
 function place(root, f, F, time, other) {
   const U = root.userData, dir = Math.sign(other.x - f.x) || (f.id === 'A' ? 1 : -1);
   const P = poseOf(f, F);
   const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
-  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); { const tl = dir * (K - 1) * gap * (P.str || 0), tn = time, ld = Math.min(.1, Math.max(0, tn - (U.lxt ?? tn))); U.lxt = tn; if (U.lx == null || Math.abs(tl) >= Math.abs(U.lx) || Math.sign(tl) !== Math.sign(U.lx) && tl !== 0) U.lx = tl; else U.lx += (tl - U.lx) * (1 - Math.exp(-ld * 4.5)) } /* a cut leaps in over the extra ground, and walks back out instead of snapping (Jan 1: 做完會瞬移回原位置) */
-  root.position.set(mid + (f.x + 20 - mid) * K + U.lx, 0, 0); root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
+  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); { const tl = dir * (K - 1) * gap * Math.max(P.str || 0, .6 * (P.wk || 0)), tn = time, ld = Math.min(.1, Math.max(0, tn - (U.lxt ?? tn))); U.lxt = tn; if (U.lx == null || Math.abs(tl) >= Math.abs(U.lx) || Math.sign(tl) !== Math.sign(U.lx) && tl !== 0) U.lx = tl; else { const bk = tl - U.lx, mx = 85 * ld; U.lx += Math.max(-mx, Math.min(mx, bk)) } } /* Jan 1 22:40 (Stanley: 面揮出去…身體會往前撲 然後回到原本位置就像瞬移): the cut's step in is taken back as a visible back step, at most 85 (about 1.4 m/s) — the feet step with it — never a quick slide */
+  { const tx = mid + (f.x + 20 - mid) * K + U.lx, tn = time, vd = Math.min(.1, Math.max(0, tn - (U.vxt ?? tn))); U.vxt = tn; const newRd = U.vft != null && F.t < U.vft - .3; U.vft = F.t;
+    if (U.vx == null || newRd || Math.abs(tx - U.vx) > 160) U.vx = tx; else { const mx = 300 * vd; U.vx += Math.max(-mx, Math.min(mx, tx - U.vx)) } /* Jan 1 22:23 (Stanley: 移動還是很多瞬移): the drawn body never moves faster than 300 (about 5 m/s), so shoves, knockbacks and separations are seen travelling; a new round still cuts straight to the start */
+    root.position.set(U.vx, 0, 0) } root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
   /* dodge: a side step */
   let dz = 0; if (f.act === 'dodge') dz = Math.sin(Math.min(1, f.el / .3) * Math.PI) * 22 * (f.dside || 1);
   root.position.z = dz * (dir > 0 ? 1 : -1);
   const walk = f.mv ? time * 10 : 0, bob = f.mv ? Math.abs(Math.sin(walk)) * 1.6 : Math.sin(time * (f.breath ? 6 : 2.2)) * (f.breath ? .9 : .35);
-  { const ld = Math.min(.1, Math.max(0, time - (U.lgt ?? time))); U.lgt = time; U.lg = U.lg == null || P.lunge > U.lg ? P.lunge : U.lg + (P.lunge - U.lg) * (1 - Math.exp(-ld * 7)) } U.body.position.set(U.lg, -P.crouch * .6 + bob * .4, 0); /* the body comes back from a lunge over a moment */
+  { const ld = Math.min(.1, Math.max(0, time - (U.lgt ?? time))); U.lgt = time; U.lg = U.lg == null || P.lunge > U.lg ? P.lunge : U.lg + Math.max(-40 * ld, P.lunge - U.lg) } U.body.position.set(U.lg, -P.crouch * .6 + bob * .4, 0); /* the body comes back from a lunge over a moment */
   U.body.rotation.z = -(P.lean + (f.wt || 0) * 4) * Math.PI / 180;
   U.chest.position.y = 52 - P.crouch * .3;
   applyLook(root, f);
@@ -385,7 +387,7 @@ function trails(figs) {
 const CS = { x: null, y: 0, z: 0, lx: 0, ly: 0, lz: 0 };
 function aim(k, F, time, W) {
   const [a, b] = F.f; /* the game hands the viewer over first */
-  const K = D3.spread == null ? 1.5 : D3.spread, m0 = (a.x + b.x) / 2 + 20, UA = (a.id === 'A' ? A_ : B_).userData, UB = (a.id === 'A' ? B_ : A_).userData, ax = m0 + (a.x + 20 - m0) * K + (UA.lx || 0), bx = m0 + (b.x + 20 - m0) * K + (UB.lx || 0), dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
+  const K = D3.spread == null ? 1.5 : D3.spread, m0 = (a.x + b.x) / 2 + 20, UA = (a.id === 'A' ? A_ : B_).userData, UB = (a.id === 'A' ? B_ : A_).userData, ax = UA.vx != null ? UA.vx : m0 + (a.x + 20 - m0) * K + (UA.lx || 0), bx = UB.vx != null ? UB.vx : m0 + (b.x + 20 - m0) * K + (UB.lx || 0), /* the cameras follow the bodies as drawn */ dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
   let p, l, fov = 40;
   A_.visible = B_.visible = true; hideFirst(null);
   if (k === 'A' || k === 'B' || k === 'C') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
@@ -431,6 +433,7 @@ D3.render = (F, time, k, W, w, h, X) => {
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
   aim(k, F, time, W); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
   trails([A_, B_]);
+  if (D3.trace) { const wx = o => o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y); D3.trace.push({ t: time, a: +wx(A_).toFixed(2), b: +wx(B_).toFixed(2), az: +A_.position.z.toFixed(2), ea: +(F.f[0].id === 'A' ? F.f[0] : F.f[1]).x.toFixed(2), eb: +(F.f[0].id === 'A' ? F.f[1] : F.f[0]).x.toFixed(2), actA: (F.f[0].id === 'A' ? F.f[0] : F.f[1]).act, actB: (F.f[0].id === 'A' ? F.f[1] : F.f[0]).act, ft: +F.t.toFixed(3), cx: +cam.position.x.toFixed(1), ...(() => { const P = bladeW(A_), O = bladeW(B_); return { ta: +(P.h.x + P.v.x).toFixed(1), tb: +(O.h.x + O.v.x).toFixed(1), tya: +(P.h.y + P.v.y).toFixed(1), hya: +P.h.y.toFixed(1), bxa: +(A_.position.x).toFixed(1) } })() }); if (D3.trace.length > 20000) D3.trace.shift() } /* test hook: where each body was drawn, frame by frame */
   R.render(scene, cam); D3.canvas = cvs; return true;
 };
 D3.foePos = (viewer) => { const o = (viewer === 'B' ? A_ : B_), x = o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y), z = o.position.z, a = D3.project(x, 0, z), b = D3.project(x, 95, z); if (a[2] > 1 || b[2] > 1) return null; return { cx: a[0], fy: a[1], s: Math.max(.2, (a[1] - b[1]) / 86) } };

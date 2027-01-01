@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><script>window.AIM=/[?&]ai=/.test(location.search)</script><meta charset="utf-8">
+<html lang="zh-Hant"><head><script>window.AIM=/[?&]ai=/.test(location.search)</script><meta charset="utf-8"><link rel="preload" href="art/font_kai.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="art/font_serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="art/font_brush.woff2" as="font" type="font/woff2" crossorigin>
+<style>html.fl body{visibility:hidden}</style><script>/* Jan 1 22:37 (Stanley: 字體還會閃爍一下): nothing is shown until the three fonts are in, at most 2.5 s */document.documentElement.classList.add('fl');(function(){var d=function(){document.documentElement.classList.remove('fl')};setTimeout(d,2500);if(document.fonts&&document.fonts.load)Promise.all(['16px InkKai','16px InkSerif','16px InkBrush'].map(function(f){return document.fonts.load(f,'劍道館')})).then(d,d);else d()})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>筆劍：道館</title>
 <meta name="claude:search" content="A first-person, real-time phone sword duel: you look over your own blade at an opponent who faces you, and draw your moves on a touch pad: tap to thrust, swipe down to cut, draw a circle to parry, drag on the left to step. The dojo floor is tinted where each attack can land. A gesture-controlled first-person fighting game with a tutorial and three computer opponents.">
@@ -56,9 +57,9 @@ body.ink .hb button{border-color:rgba(246,234,208,.15)}
 body.ink .opp img.hp{width:62px;height:62px;flex:0 0 62px;object-fit:cover;object-position:50% 18%;border-radius:10px;border:1px solid rgba(233,196,106,.35);background:#e8dcc4 url(art/paper.jpg) center/cover}
 body.ink .card{background-image:linear-gradient(rgba(14,12,18,.93),rgba(14,12,18,.93)),url(art/paper.jpg);background-size:cover}
 #gate{position:fixed;inset:0;z-index:50;background:#08070b;touch-action:none;cursor:pointer}#gate canvas{width:100%;height:100%}#gate.go{transition:opacity .45s;opacity:0}
-@font-face{font-family:InkSerif;src:url(art/font_serif.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:InkSerif;src:url(art/font_serif.woff2) format('woff2');font-weight:100 900;font-display:block}
 @font-face{font-family:InkBrush;src:url(art/font_brush.woff2) format('woff2');font-display:block}
-@font-face{font-family:InkKai;src:url(art/font_kai.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:InkKai;src:url(art/font_kai.woff2) format('woff2');font-weight:100 900;font-display:block}
 body.ink{font-family:InkSerif,"Noto Serif TC","PingFang TC",serif}
 body.ink h1,body.ink .card b,body.ink .card button,body.ink .lv button,body.ink .hud,body.ink #say,body.ink #hint,body.ink .hb button,body.ink #wbar button{font-family:InkKai,InkSerif,serif}
 body.ink .card p,body.ink .opp span,body.ink #legend,body.ink #padTip{font-family:InkSerif,serif}
@@ -251,7 +252,7 @@ function start(F,f,o,act,i,rng,then,queued){
   if(['back','halfout','slideout','dashb','dodge','parry'].includes(act)&&(F.t<(f.ovr||0)||act!=='parry'&&F.t-(f.fwdT??-9)<.1+.35*(f.fwdR||0))){if(F.t-(f.trnT??-9)>.6){f.trnT=F.t;F.fx.push({x:f.x,y:0,v:F.t<(f.ovr||0)?'衝過頭':'重心在前',g:1,life:.7})}act='idle';then=null}
   if(act==='parry'&&F.t-(f.movT??-9)<.15){if(F.t-(f.npT??-9)>.6){f.npT=F.t;F.fx.push({x:f.x,y:0,v:'腳沒站穩',g:1,life:.7})}act='idle';then=null} /* no parry while moving: the feet have to be still for a moment first */
   if(['back','halfout','slideout','dashb'].includes(act))f.backT=F.t;if(act==='lunge'){const d0=Math.abs(f.x-o.x);f.lBound=d0<90&&o.phase!=='wind'&&!(o.stun>0)&&F.t-(o.backT??-9)>.25?1:0} /* blades crossed by 10 or more: his steady pressure will carry the thrust off */
-  const A=ACT[act],prev=f.act,prevRule=f.rule;
+  const A=ACT[act],prev=f.act,prevRule=f.rule;if(A&&A.fake&&prev!==act){f.fkN=(f.fkN||0)+1;f.fkT=F.t}if(act==='dodge'&&prev!=='dodge'){f.dgT=F.t;f.dgHit=0} /* counts the rules can read */
   if(!queued)f.q=Array.isArray(then)?then.filter(a=>ACT[a]).slice(0,2):[];
   const chain=queued||f.q.length>0;
   f.act=act;f.rule=i;f.el=0;
@@ -279,7 +280,7 @@ function start(F,f,o,act,i,rng,then,queued){
 }
 /* resolve a strike: parry beats any line, guard beats its own line, otherwise one clean hit wins the round */
 function strike(F,f,o,A){
-  if(o.act==='dodge'&&o.el<=ACT.dodge.evade*(f.act==='lunge'?1.5:1)){pos(F,f,12);if(f.commit){f.t+=f.act==='lunge'?.5:.35;pos(F,f,10);F.fx.push({x:f.x,y:0,v:'撲空',g:1,life:.9})}F.fx.push({x:o.x,y:0,v:'閃',g:1,p:1,life:1});say(F,o.id,'閃身躲開');return 'miss'}
+  if(o.act==='dodge'&&o.el<=ACT.dodge.evade*(f.act==='lunge'?1.5:1)){pos(F,f,12);if(f.commit){f.t+=f.act==='lunge'?.5:.35;pos(F,f,10);F.fx.push({x:f.x,y:0,v:'撲空',g:1,life:.9})}F.fx.push({x:o.x,y:0,v:'閃',g:1,p:1,life:1});o.dgHit=1;say(F,o.id,'閃身躲開');return 'miss'}
   const pq=o.act==='parry'&&o.pdir&&PDOK[f.act]?(PDOK[f.act][o.pdir]||0):1;
   if(o.act==='parry'&&o.pdir&&PD[f.act]&&!pq){F.fx.push({x:o.x,y:0,v:'擋錯方向',g:1,life:1});say(F,o.id,`${PDN[o.pdir]}擋擋不住${A.n}`)}
   else if(o.act==='parry'){o.rip=pq<1?0:F.t+.6;f.q=[];f.stun=f.stun0=(f.commit||f.arcFrom?1.15:.75)*(pq<1?.65:1);f.downS=false;f.parried=1;f.act='stun';f.phase=null;f.t=0;f.kbv=-f.dir*(f.id==='A'?230:30);F.stop=.14;F.fx.push({x:o.x,y:0,v:f.id==='A'?'被擋開！':'招架',w:1,par:f.id,life:1.2});o.t=Math.min(o.t,.08);o.pblk=1;pos(F,o,-15);pos(F,f,30);say(F,o.id,'招架成功！對手僵住');return 'parry'}
@@ -330,7 +331,7 @@ function step(F,rules,rng){
     if(f.shift>0){f.shift-=DT;f.mv*=.6;f.wpx=f.x;continue} /* shifting the feet before backing out */
     const A=ACT[f.act],ts=f.ms&&A&&!A.wind&&f.act!=='parry'&&f.act!=='stun'?f.ms:1;f.el+=DT*ts;f.t-=DT*ts; /* faster feet: the whole step plays faster */
     if(f.act==='back'||f.act==='halfout')pos(F,f,5*DT);else if(!f.phase&&f.act!=='parry'){const fw=f.act==='fwd'||f.act==='creep'||f.act==='halfin'||f.act==='slidein';pos(F,f,fw&&F.t<(f.freeFwd||0)?0:fw&&Math.abs(f.x-o.x)<56?22*DT:-(fw?28:15)*DT)}
-    if(f.act==='parry'&&!f.pchk&&f.t<=DT*1.5){f.pchk=1;if(!f.pblk){if(f.fkStuck){f.fkStuck=0;f.q=[];f.stun=f.stun0=.4;f.act='stun';f.phase=null;f.t=0;f.downS=false}pos(F,f,18);F.fx.push({x:f.x,y:0,v:'擋空',g:1,life:.8});say(F,f.id,'招架擋空，僵住');if(!(f.stun>0)){f.q=[];f.stun=f.stun0=.25;f.act='stun';f.phase=null;f.t=0;f.downS=false}}} /* a parry that caught only air leaves you stuck for a beat */
+    if(f.act==='parry'&&!f.pchk&&f.t<=DT*1.5){f.pchk=1;if(!f.pblk){if(f.fkStuck){f.fkStuck=0;f.q=[];f.stun=f.stun0=.4;f.act='stun';f.phase=null;f.t=0;f.downS=false}pos(F,f,18);F.fx.push({x:f.x,y:0,v:'擋空',g:1,life:.8});f.wasteT=F.t;say(F,f.id,'招架擋空，僵住');if(!(f.stun>0)){f.q=[];f.stun=f.stun0=.25;f.act='stun';f.phase=null;f.t=0;f.downS=false}}} /* a parry that caught only air leaves you stuck for a beat */
     const tgt=(f.act==='fwd'?42:f.act==='creep'?21:f.act==='back'?-33:0)*(f.ms||1); /* plan A: walking 1 m/s, 碎步 0.5, back 0.8 */
     f.mv+=(tgt-f.mv)*Math.min(1,DT*(tgt?8:10)); /* a quarter second to get going, a little less to stop */if(Math.abs(f.mv)>30)f.movT=F.t; /* snappier start and stop */f.x+=f.dir*f.mv*DT;
     if(A.D){const T=A.T,u=f.el/T;if(u<=1)f.x+=f.dir*Math.sign(A.sp)*(A.sp2?A.D/(T/2)*1.5708*Math.sin(2*Math.PI*u):A.D/T*1.5708*Math.sin(Math.PI*u))*DT*ts} /* plan A: every step eases in and out (a 頓步 goes and comes back) */
@@ -1266,7 +1267,7 @@ function rbBrain(br0,ab,tr){const br={...br0,rules:br0.rules.map(r=>({...r,c:r.c
     let o=seen(b,F,rj);if(T.cut||T.thr){const o2=seen(b,F,Math.max(1,rj-2));if(opSt(o2)==='wind'){const l2=look(o2);if((T.cut&&(l2==='cut'||l2==='do'||l2==='sweep'))||(T.thr&&(l2==='thrust'||l2==='lunge')))o=o2}}
     if(PP){const oP=seen(b,F,Math.max(1,rj-PP)),op0=opSt(o),opP=opSt(oP),open=x=>x==='rec'||x==='stun';if(PP>0&&open(opP))o=oP;else if(PP<0&&open(op0)&&!open(opP))o=oP} /* 抓破綻反應: how fast an opening (a whiff, recovery, stagger) is seen */
     const d0=Math.abs(a.x-o.x),d=T.dist!=null&&Math.abs(d0-T.dist)<=5?d0:Math.max(0,d0+dErr),st=opSt(o),lk=st==='wind'?look(o):null,mv=(a.x<o.x?-o.vel:o.vel)||0,om=mv>40?'in':mv<-40?'out':'still',wt=a.wt||0;
-    const inR=c=>{const Rv=BAND[c.k][1]+wr(c.o?b:a,c.k)+(((c.o?a.reO:a.reK)||{})[c.k]||0);return d>=Rv+c.lo&&d<=Rv+c.hi};const ok=c=>c.t==='dr'?inR(c):c.t==='d'?d>=c.lo&&d<=c.hi:c.t==='op'?st===c.v:c.t==='ok'?lk===c.v:c.t==='om'?om===c.v:c.t==='wt'?(c.v==='fwd'?wt>.35:wt<-.35):F.t-lastA>c.v;
+    const inR=c=>{const Rv=BAND[c.k][1]+wr(c.o?b:a,c.k)+(((c.o?a.reO:a.reK)||{})[c.k]||0);return d>=Rv+c.lo&&d<=Rv+c.hi};const ok=c=>c.t==='dr'?inR(c):c.t==='d'?d>=c.lo&&d<=c.hi:c.t==='op'?st===c.v:c.t==='ok'?lk===c.v:c.t==='om'?om===c.v:c.t==='wt'?(c.v==='fwd'?wt>.35:wt<-.35):c.t==='fk'?(a.fkN||0)<c.v:c.t==='ofk'?(b.fkN||0)>=c.v:c.t==='ow'?((b.wasteT!=null&&F.t-b.wasteT<=c.v)||(b.dgT!=null&&!b.dgHit&&F.t-b.dgT>.3&&F.t-b.dgT<=.3+c.v)):c.t==='mf'?F.t-(a.fkT??-9)<=c.v:F.t-lastA>c.v;
     const wrongP=ob=>{const okd=PD[lk==='cut'?'slash':lk]||'mid',key=ob.act+'@'+Math.round((F.t-(ob.el||0))*20);if(MK.k!==key){MK.k=key;MK.r=1;MK.p=okd;if(Math.random()<pu){if(Math.random()<.5)MK.r=2;else{const q=PDV.filter(x=>x!==okd);MK.p=q[Math.floor(Math.random()*q.length)]}}}if(MK.r===2)return false;a.pdir=MK.p;return true}; /* 穩定: decided once per attack */
     if(lu){if(st==='wind'){const an=lu.a;lu=null;let c=null;if(an==='back')c=rbCmd(a,'dashb',1)||rbCmd(a,'back',1);else if(an==='parry'){if(!wrongP(o))return[];c=rbCmd(a,'parry',1)}else{const at=bestAt(d,a);if(at)c=rbCmd(a,at,1);if(c)lastA=F.t}if(c)return c}
       else if(F.t>lu.t||st==='stun'||st==='rec')lu=null;else{if(d>92){const c=rbCmd(a,'halfin',1);if(c)return c}return[]}}
@@ -2356,13 +2357,28 @@ function home(){running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFi
    `<div class="opp"><button data-d="-1" aria-label="上一位">◀</button>${heroImg(L)}<div><b>${op?'':'🔒 '}${L.foe}${!LV[G.pick].ab&&G.pick>=10?'・古代劍豪':''}</b><span>${G.pick}/${NLV}・${L.r}分・${op?(store.ranked?`預估勝率${E}%`:'新手期'):lockTxt(G.pick)}</span><span>${L.sty}${L.foot?'・'+FOOTN[L.foot]:''}</span></div><button data-d="1" aria-label="下一位">▶</button></div>
 `);
   $('card').querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{G.pick=Math.min(NLV,Math.max(1,G.pick+ +x.dataset.d));home()});
+  {const o=$('card').querySelector('.opp>div');if(o){o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡選對手 ▸</span>');o.onclick=()=>pickGrid('選對手',G.pick,i=>{G.pick=i;home()},home,1)}}
 }
+/* Jan 1 22:24 (Stanley: 選對戰/觀戰的人的時候…用表格 先選強中弱英雄 再選個別角色): a grid — pick a group, then a fighter; one screen, pages when a group is long */
+const CATS=['弱','中','強','英雄'];
+function catOf(L){if(!L)return'弱';if(L.hero!=null||L.hp||(typeof HKEY!=='undefined'&&HKEY[L.foe]))return'英雄';const b=L.ab||{},S=(b.r||0)+(b.d||0)+(b.u||0)+(b.p||0);return L.ab?(S>0?'強':S>-14?'中':'弱'):(L.r>=1300?'強':L.r>=1000?'中':'弱')} /* group by the fighter's abilities (sum of the four: strong > 0, middle to −14, weak below) */
+function pickGrid(title,cur,onPick,back,lockable){const L0=LV[cur];if(!G._pc||G._pcFor!==title){G._pc=catOf(L0);G._pcFor=title;G._pg=-1}
+  const ids=[];for(let i=1;i<=NLV;i++)if(LV[i]&&catOf(LV[i])===G._pc)ids.push(i);const np=1;G._pg=0; /* Jan 1 22:40 (Stanley: 這個還是慢慢scroll): the grid scrolls inside its own box; the page itself never scrolls */
+  const tabs=`<div style="display:flex;gap:4px;margin:2px 0 6px">${CATS.map(c=>`<button data-cat="${c}" style="flex:1;padding:6px 0;font-size:13px;${c===G._pc?'background:#b8412b;color:#fff;border-color:#b8412b':''}">${c}</button>`).join('')}</div>`;
+  const tile=i=>{const L=LV[i],op=!lockable||isOpen(i),on=i===cur,sty=(L.sty||'').replace(/・(弱組|中組|強組)$/,'').replace(/（能力全 −7）/,'').slice(0,12);return `<button data-pick="${i}" style="text-align:left;padding:5px 7px;line-height:1.25;min-height:50px;${on?'border-color:#ffc94d;box-shadow:0 0 0 1px #ffc94d;':''}${op?'':'opacity:.55;'}"><b style="font-size:13px;display:block">${op?'':'🔒 '}${L.foe}</b><span style="font-size:11px;opacity:.8">${L.r} 分${sty?'・'+sty:''}</span></button>`};
+  const grid=`<div id="pgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:min(46vh,300px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px;touch-action:pan-y">${ids.map(tile).join('')}</div>`;
+  const pager=np>1?`<div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6px"><button data-pgd="-1" style="padding:4px 14px">◀</button><span style="font-size:12px">${G._pg+1} / ${np}</span><button data-pgd="1" style="padding:4px 14px">▶</button></div>`:'';
+  card(title,'',[['返回',back]],tabs+grid+pager);$('card').classList.add('home');
+  const C=$('card');C.querySelectorAll('[data-cat]').forEach(x=>x.onclick=()=>{G._pc=x.dataset.cat;G._pg=0;pickGrid(title,cur,onPick,back,lockable)});
+  C.querySelectorAll('[data-pgd]').forEach(x=>x.onclick=()=>{G._pg=(G._pg+ +x.dataset.pgd+np)%np;pickGrid(title,cur,onPick,back,lockable)});
+  C.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{G._pcFor=null;onPick(+x.dataset.pick)});{const g=$('pgrid'),on=g&&g.querySelector(`[data-pick="${cur}"]`);if(on)g.scrollTop=Math.max(0,on.offsetTop-g.offsetTop-40)}}
 /* watch two computer swordsmen fight */
 function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB||9;$('wbar').hidden=true;
   const row=(k,lbl)=>{const L=LV[G[k]];return `<div class="opp"><button data-k="${k}" data-d="-1" aria-label="上一位">◀</button><div><b>${lbl}・${L.foe}</b><span>${L.r}分・${L.sty}・步法${FOOTN[L.foot]||'送足穩進'}</span></div><button data-k="${k}" data-d="1" aria-label="下一位">▶</button></div>`};
   card('觀戰','',[['開始觀戰',watch,1],['返回',home]],row('wA','赤')+row('wB','蒼'));
   $('card').classList.add('home');
-  $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});}
+  $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});
+  $('card').querySelectorAll('.opp>div').forEach((o,j)=>{const k=j?'wB':'wA';o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡換人 ▸</span>');o.onclick=()=>pickGrid(j?'選蒼方':'選赤方',G[k],i=>{G[k]=i;watchMenu()},watchMenu,0)})}
 function watch(){G.tut=0;G.mode='watch';G.lv=G.wB;audioOn();startMatch()}
 document.querySelectorAll('#wbar button[data-s]').forEach(x=>x.onpointerdown=e=>{e.stopPropagation();e.preventDefault();G.spd=+x.dataset.s;document.querySelectorAll('#wbar button[data-s]').forEach(y=>y.classList.toggle('on',y===x))});
 if(FP){const W=$('wbar'),KS=TEST?'ABCTSEGH':'ABCTSEG',CN={A:'第一人稱・赤',B:'第一人稱・蒼',C:'偏重心',T:'追尾',S:'斜追尾',E:'側面',G:'全景',H:'正投影'},CL={C:'偏重心第一人稱：從選手的眼睛稍微偏一邊，看得到自己握刀的手',A:'第一人稱：從赤的眼睛看',B:'第一人稱：從蒼的眼睛看',T:'追尾：在選手正後方稍高處',S:'斜追尾：背後偏側面，從高處往下看',E:'側面：稍微斜上的立體側面',G:'全景：看步法和距離',H:'正投影：沒有遠近，量距離和刀長（測試用）'};
