@@ -245,7 +245,7 @@ function place(root, f, F, time, other) {
   /* the hands on the hilt and the blade: eased toward the pose, so a guard or parry turns smoothly instead of jumping */
   const dt = Math.min(.1, Math.max(0, time - (U.lt ?? time))); U.lt = time;
   let th = P.h.slice(), td = P.d;
-  if (U.fp && U.fp !== 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [36, 80, 0]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 36, 90 - 80, 0]; const n = Math.hypot(...td); td = td.map(v => v / n) } /* 完全第一人稱: hands low in the middle, the blade straight at his throat */
+  if (U.fp && U.fp !== 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [36, 74, 6]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 36, 86 - 74, -6]; const n = Math.hypot(...td); td = td.map(v => v / n) } /* 完全第一人稱: hands low in the middle, the blade straight at his throat */
   else if (U.fp === 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [40, 76, 11]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 40, 88 - 76, -11]; const n = Math.hypot(...td); td = td.map(v => v / n) } else if (U.fp) { th = [th[0] + 20, th[1] + 4, th[2] + 6] } /* while cutting, your hands stay out in front of the eyes */ /* first person, at rest: hands low on your right, the tip rising toward his face, like the drawn version */
   const fast = P.lunge > .5 ? 70 : 26, e = 1 - Math.exp(-dt * fast);
   if (!U.sh_h || dt === 0 || U.snap) { U.sh_h = th; U.sh_d = td; U.snap = 0 } else { U.sh_h = L3(U.sh_h, th, e); U.sh_d = L3(U.sh_d, td, e) }

@@ -97,6 +97,34 @@ body.ink #pad{background:rgba(255,255,255,.015);border:0;border-top:1px solid va
 body.ink #legend{color:rgba(221,208,182,.5)}body.ink #legend em{color:rgba(239,227,200,.85);font-weight:500}
 body.ink #padTip{color:rgba(221,208,182,.18)}
 body.ink #wbar button,body.ink #camBtn{background:rgba(12,10,12,.55);backdrop-filter:blur(6px);border:1px solid var(--hair);border-radius:2px;color:#ece1c8;font-weight:500}body.ink #wbar button.on{background:#b8412b;border-color:#b8412b;color:#fff5ea}
+
+/* Jan 1 (Stanley: 整個道館的頁面也都精緻化): ink icons in the header, a quieter HUD that says what its bars are, a framed stage, a paper-grain pad */
+body.ink header{padding:4px 2px 6px;border-bottom:1px solid var(--hair);margin-bottom:6px}
+body.ink header h1{font-size:21px!important;letter-spacing:4px}
+body.ink .hb{display:flex;align-items:center;gap:2px}
+body.ink .hb button{width:34px;height:34px;padding:0!important;font-size:0!important;background:center/24px 24px no-repeat transparent!important;opacity:.82;transition:opacity .15s}
+body.ink .hb button:active{opacity:1}
+body.ink #homeBtn{background-image:url(art/ic_menu.webp)!important}
+body.ink #sndBtn{background-image:url(art/ic_snd.webp)!important}body.ink #sndBtn[aria-pressed=false]{background-image:url(art/ic_sndoff.webp)!important;opacity:.5}
+body.ink #vibBtn{background-image:url(art/ic_vib.webp)!important}body.ink #vibBtn[aria-pressed=false]{opacity:.35}
+body.ink #astBtn{background-image:url(art/ic_assist.webp)!important;border:0!important}body.ink #astBtn[aria-pressed=false]{opacity:.4!important}body.ink #astBtn[aria-pressed=true]{opacity:1!important;filter:drop-shadow(0 0 6px rgba(233,196,106,.6))}
+body.ink #skinBtn{width:auto!important;font-size:12px!important;padding:0 6px!important;color:rgba(239,227,200,.75)!important;font-family:InkKai,serif!important;letter-spacing:1px;border:1px solid var(--hair)!important;height:24px;margin-left:4px;border-radius:2px!important}
+body.ink .hud{padding:0 2px 8px!important;font-size:12.5px!important;letter-spacing:2px}
+body.ink .hud .pb{position:relative;height:2px;margin-top:7px}
+body.ink .hud .r .pb::after,body.ink .hud .b .pb::after{content:'崩';position:absolute;top:4px;font-size:9px;letter-spacing:0;color:rgba(221,208,182,.38);font-weight:400}
+body.ink .hud .r .pb::after{left:0}body.ink .hud .b .pb::after{right:0}
+body.ink .clock{width:34px!important;height:34px!important;border-width:1px!important;font-family:InkSerif,serif;font-size:14px!important}
+body.ink .stage{border-radius:2px!important;box-shadow:0 0 0 1px var(--hair),0 14px 36px rgba(0,0,0,.45)}
+body.ink .stage::after{content:'';position:absolute;inset:6px;pointer-events:none;background:linear-gradient(var(--hair),var(--hair)) top left/14px 1px no-repeat,linear-gradient(var(--hair),var(--hair)) top left/1px 14px no-repeat,linear-gradient(var(--hair),var(--hair)) top right/14px 1px no-repeat,linear-gradient(var(--hair),var(--hair)) top right/1px 14px no-repeat,linear-gradient(var(--hair),var(--hair)) bottom left/14px 1px no-repeat,linear-gradient(var(--hair),var(--hair)) bottom left/1px 14px no-repeat,linear-gradient(var(--hair),var(--hair)) bottom right/14px 1px no-repeat,linear-gradient(var(--hair),var(--hair)) bottom right/1px 14px no-repeat;z-index:3}
+body.ink #pad{background:linear-gradient(rgba(14,12,17,.9),rgba(14,12,17,.9)),url(art/paper.jpg) center/cover!important;border-top:1px solid var(--hair)!important;margin-top:8px}
+body.ink #padTip{font-size:13px!important;letter-spacing:4px;color:rgba(221,208,182,.16)!important}
+body.ink #legend{font-size:11px!important;letter-spacing:1px;gap:12px!important}
+body.ink .card b{letter-spacing:5px}
+body.ink .card p{letter-spacing:1px}
+body.ink .card button{letter-spacing:3px!important}
+body.menu.ink .card .row{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important}
+body.menu.ink .card .row button{padding:12px 4px!important;font-size:15px!important}
+body.ink #say{letter-spacing:4px}
 </style></head><body>
 <div id="app">
 <header><h1><i>筆</i><b>劍</b>：道館</h1><span class="hb"><button id="homeBtn">選單</button> <button id="skinBtn" title="畫風">水墨</button> <button id="sndBtn" aria-pressed="true">音效</button> <button id="vibBtn" aria-pressed="true">震動</button></span></header>
