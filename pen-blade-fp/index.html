@@ -464,7 +464,7 @@ function sfx(x){if(window.__REC)window.__EV.push({k:x.k?1:0,par:x.par?1:0,w:x.w?
   if(x.w){if(x.v==='招架'){bell([1050,1580,2300],.26,.26);slap(.025,.7,2000)}else slap(.12,.5,500)}else if(x.g){bell([900,1370,2010],.18,.2);slap(.02,.6,1800)}
   else{slap(.05,1.3,1300);thud(170,70,.11,.7)}} /* a cut that lands: 啪 with weight, short and not sharp */
 let FOEPOS=null,SPR_LAST={};
-const SWD={std:{b:['#cfc9bd','#9c978e','#4d4a47'],w:'#14121a',g:'#2a2630'},musashi:{b:['#d9d4c8','#a39d92','#3e3b38'],w:'#2a1d12',g:'#4a3a22'},kojiro:{b:['#e6e9ee','#aab2be','#4a5262'],w:'#1d2a44',g:'#8a7440'},bokuden:{b:['#d4cfc2','#9a9486','#4a463e'],w:'#3a2a18',g:'#3a3a36'},ittosai:{b:['#dcd6ca','#a19a8c','#433f3a'],w:'#5a1a16',g:'#2e2a26'},nobutsuna:{b:['#d6d2c8','#9d988e','#45423e'],w:'#1f3a2a',g:'#6a5a3a'},jubei:{b:['#d0ccc2','#95918a','#3c3a36'],w:'#111',g:'#1c1c1c'},okita:{b:['#e2e0dc','#b0aaa2','#55504a'],w:'#e6e0d2',g:'#8a2a22'}};
+const SWD={"musashi": {"w": "#6c6054", "b": ["#c1beb7", "#6b685f", "#3a3832"], "g": "#574c3d"}, "kojiro": {"w": "#3a394f", "b": ["#cccbdb", "#8f8ca8", "#3e3c5c"], "g": "#7a6340"}, "bokuden": {"w": "#70573b", "b": ["#e9d7b6", "#ac8959", "#735531"], "g": "#746045"}, "ittosai": {"w": "#783e38", "b": ["#ccb8b2", "#84615a", "#3c2823"], "g": "#524134"}, "nobutsuna": {"w": "#92937d", "b": ["#d6e3d6", "#98ad99", "#6f8473"], "g": "#9a8360"}, "jubei": {"w": "#383939", "b": ["#cececc", "#5b5b57", "#2c2c2a"], "g": "#53534c"}, "okita": {"w": "#959a94", "b": ["#e0eaec", "#aac2c7", "#779ea3"], "g": "#8e908c"}, "std": {"b": ["#cfc9bd", "#9c978e", "#4d4a47"], "w": "#14121a", "g": "#2a2630"}}; /* colours sampled from Gemini's sword sheet (等長高辨識版) */
 const mySwd=()=>SWD[(typeof window.mySword==='function'&&window.mySword())||'std']||SWD.std;
 const WOOD=()=>!(typeof heroNow==='function'&&heroNow())&&!window.__road; /* Jan 1 (Stanley): inside the dojo everyone uses bokken; a master's challenge and the road use real katana. Look only */
 let SPK=[];
@@ -749,7 +749,7 @@ function drawFoe(b,F,time){
   {const g=ctx.createRadialGradient(cx,fy,1,cx,fy,18*s);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,fy,18*s,3.6*s,0,0,7);ctx.fill()}
   const HC=heroNow(b);
   {const SF=!HC&&sprOn()?sprFrame(b,k,TYPE[b.act],dead,time):null,im=SF?art('spr/'+SF.f):null;
-   if(im){const h=68*s,w=h*im.width/im.height,x=cx-w/2,y=fy-h+crouch*.3;ctx.drawImage(im,x,y,w,h);
+   if(im){const h=64*s*(SF.hr||1),w=h*im.width/im.height,x=cx-w*(SF.ax??.5),y=fy-h+crouch*.3;ctx.drawImage(im,x,y,w,h);
      const P2=q=>q?[x+q[0]*w,y+q[1]*h]:null,hd=P2(SF.hand),tp=P2(SF.tip);
      if(tp&&b.phase&&TYPE[b.act]){const A=ACT[b.act];if(!A.fake&&k>1&&k<1.5&&SPR_LAST.tip){const o=SPR_LAST.tip;const g=ctx.createLinearGradient(o[0],o[1],tp[0],tp[1]);g.addColorStop(0,'rgba(245,248,255,0)');g.addColorStop(1,'rgba(245,248,255,.4)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(hd[0],hd[1]);ctx.lineTo(o[0],o[1]);ctx.lineTo(tp[0],tp[1]);ctx.closePath();ctx.fill()}
        if(sw.ph==='wind'&&!A.fake){ctx.globalAlpha=.6+.4*Math.sin(time*40);ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(tp[0],tp[1],2.2*s,0,7);ctx.fill();ctx.globalAlpha=alpha}}
@@ -1143,8 +1143,8 @@ function draw(F,time){
   ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);line(l,y,r,y);ctx.setLineDash([]);
   ctx.fillStyle='rgba(255,255,255,.85)';ctx.font='700 13px "Noto Sans TC",sans-serif';ctx.textAlign='center';ctx.fillText(`距離 ${Math.round(r-l)}`,(l+r)/2,y+16);
   if(MODE==='E'){const ord=[...F.f].sort((p,q)=>(p.id==='A')-(q.id==='A')); /* far one first */
-    if(!SIDEINK.fig||1){for(const f of F.f){const nr=f.id==='A';ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(f.x+20+(nr?-4:4),GY+(nr?10:-6),nr?34:26,nr?7:5,0,0,7);ctx.fill()}}
-    for(const f of ord){const nr=f.id==='A',sc=nr?1.07:.92,fx=f.x+20;ctx.save();ctx.translate(fx,GY+(nr?10:-6));ctx.scale(sc,sc);ctx.translate(-fx,-GY);drawF(f,time,F);ctx.restore()}}
+    if(!SIDEINK.fig||1){for(const f of F.f){const nr=f.id==='A';ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(f.x+20+(nr?-4:4),GY+4,30,6,0,0,7);ctx.fill()}}
+    for(const f of ord){const nr=f.id==='A',sc=1,fx=f.x+20;ctx.save();ctx.translate(fx,GY);ctx.scale(sc,sc);ctx.translate(-fx,-GY);drawF(f,time,F);ctx.restore()}}
   else for(const f of F.f)drawF(f,time,F);
   for(const x of F.fx){
     const k=Math.max(0,x.life),cx=x.x+20,cy=GY-58;
@@ -1162,8 +1162,8 @@ function draw(F,time){
 
 
 function fg(){if(MODE!=='E')return;const W=cv.width,H=cv.height;ctx.save();ctx.setTransform(1,0,0,1,0,0);{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,236,200,.10)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.32)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)} /* light from the upper left */
-  ctx.filter='blur('+Math.round(W*.012)+'px)';const L=W*1.7;for(let i=0;i<2;i++){let x=((i*L*.55-CAM.x*W/320*1.5)%L+L)%L-W*.35;const w=W*.09;const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(6,5,8,.92)');g.addColorStop(.5,'rgba(24,20,26,.92)');g.addColorStop(1,'rgba(6,5,8,.92)');ctx.fillStyle=g;ctx.fillRect(x,-10,w,H+20)} /* near pillars slide past faster than the fighters: depth */
-  ctx.filter='none';ctx.restore()}
+  if(0)for(let i=0;i<2;i++){const L=W*1.7;let x=((i*L*.55-CAM.x*W/320*1.5)%L+L)%L-W*.35;const w=W*.09;const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(6,5,8,.92)');g.addColorStop(.5,'rgba(24,20,26,.92)');g.addColorStop(1,'rgba(6,5,8,.92)');ctx.fillStyle=g;ctx.fillRect(x,-10,w,H+20)} /* near pillars: removed Jan 1 (they covered the fighters) */
+  ctx.restore()}
 return{draw:(F,t,m)=>{MODE=m||"E";draw(F,t)},fg}})();
 
 const EF=x=>(1-Math.exp(-.1*(x||0)))/.1; /* ability curve: +7 is worth about 5 linear points, -7 costs about 10 */
@@ -2289,7 +2289,7 @@ function home(){running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFi
   const op=isOpen(G.pick),t=tierOf(L.r);
   $('wbar').hidden=true;$('pad').classList.remove('watching');$('meN').textContent='你';
   const need=G.pick>1?LV[G.pick-1].foe:'';
-  card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu]].concat((SWORDS().length||UNL())?[['刀・'+SWN[mySword()],()=>{const own=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=own.indexOf(mySword());store.sword=own[(i+1)%own.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}]]:[]),
+  card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu]].concat((SWORDS().length||UNL())?[[(mySword()==='std'?'':`<i style="display:inline-block;width:54px;height:15px;vertical-align:-2px;margin-right:6px;background:url(art/swords/${mySword()}.webp) left center/auto 15px no-repeat"></i>`)+'刀・'+SWN[mySword()],()=>{const own=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=own.indexOf(mySword());store.sword=own[(i+1)%own.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}]]:[]),
    `<div class="opp"><button data-d="-1" aria-label="上一位">◀</button>${heroImg(L)}<div><b>${op?'':'🔒 '}${L.foe}${!LV[G.pick].ab&&G.pick>=10?'・古代劍豪':''}</b><span>${G.pick}/${NLV}・${L.r}分・${op?(store.ranked?`預估勝率${E}%`:'新手期'):lockTxt(G.pick)}</span><span>${L.sty}${L.foot?'・'+FOOTN[L.foot]:''}</span></div><button data-d="1" aria-label="下一位">▶</button></div>
 `);
   $('card').querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{G.pick=Math.min(NLV,Math.max(1,G.pick+ +x.dataset.d));home()});
