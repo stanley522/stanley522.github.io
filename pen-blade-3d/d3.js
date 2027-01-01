@@ -265,12 +265,18 @@ function segSeg(p1, d1, p2, d2) { /* closest points between segments p1+s*d1 and
   const q1 = p1.clone().addScaledVector(d1, s), q2 = p2.clone().addScaledVector(d2, t); return { s, t, q1, q2, d: q1.distanceTo(q2) } }
 function bladeW(g) { const U = g.userData; g.updateMatrixWorld(true); const h = U.sword.getWorldPosition(new THREE.Vector3()), d = UP.clone().applyQuaternion(U.sword.getWorldQuaternion(Q)); return { h: h.addScaledVector(d, 2), v: d.multiplyScalar(U.BL) } }
 function setBladeW(g, dirW) { const U = g.userData, qi = U.body.getWorldQuaternion(new THREE.Quaternion()).invert(); U.bd = dirW.clone().applyQuaternion(qi).normalize(); U.sword.quaternion.setFromUnitVectors(UP, U.bd) }
+let SIDE0 = 0; /* which side of the other blade ours was on last frame: a fast cut must not pass through between two frames */
+function sideOf(B, O) { const n = B.v.clone().cross(O.v); if (n.lengthSq() < 1e-6) return 0; return Math.sign(n.dot(B.h.clone().sub(O.h))) }
 function pushOff(g, other, R, isBlade) {
+  if (isBlade) { const B0 = bladeW(g), O0 = bladeW(other), c0 = segSeg(B0.h, B0.v, O0.h, O0.v), sd = sideOf(B0, O0);
+    if (SIDE0 && sd && sd !== SIDE0 && c0.d < 26 && c0.s > .05 && c0.t > .05) { /* crossed since last frame: swing back to the side it came from */
+      for (let it = 0; it < 40; it++) { const B = bladeW(g), O = bladeW(other); if (sideOf(B, O) === SIDE0) break; const n = B.v.clone().cross(O.v).normalize().multiplyScalar(SIDE0); setBladeW(g, B.v.clone().normalize().addScaledVector(n, .08).normalize()) } }
+    const B1 = bladeW(g), O1 = bladeW(other), s1 = sideOf(B1, O1); if (s1) SIDE0 = s1 }
   for (let it = 0; it < 24; it++) {
     const B = bladeW(g); let c;
     if (isBlade) { const O = bladeW(other); c = segSeg(B.h, B.v, O.h, O.v) }
     else { const o = other.position, U2 = other.userData; c = segSeg(B.h, B.v, new THREE.Vector3(o.x + U2.body.position.x * Math.cos(other.rotation.y), 30, o.z), new THREE.Vector3(0, 74, 0)) }
-    if (c.d >= R || c.s < .12) return it > 0;
+    if (c.d >= R || c.s < .05) return it > 0;
     const n = c.q1.clone().sub(c.q2); if (n.lengthSq() < 1e-6) n.set(0, 1, 0); n.normalize();
     const d = B.v.clone().normalize().addScaledVector(n, .09).normalize(); setBladeW(g, d);
   }
@@ -279,7 +285,7 @@ function resolve(a, b) {
   const A = a.userData, B = b.userData;
   /* the one cutting moves; a blade held still (guard, parry) stays where it is */
   const first = A.striking && !B.striking ? [a, b] : B.striking && !A.striking ? [b, a] : [a, b];
-  for (const [g, o] of [first, [first[1], first[0]]]) { const clash = pushOff(g, o, 2.6, true); if (clash) g.userData.clash = 1; if (!(o.userData.f && o.userData.f.hp <= 0)) pushOff(g, o, 15, false) }
+  for (const [g, o] of [first, [first[1], first[0]]]) { const clash = pushOff(g, o, 3.4, true); if (clash) g.userData.clash = 1; if (!(o.userData.f && o.userData.f.hp <= 0)) pushOff(g, o, 15, false) }
 }
 function finish(g, time) {
   const U = g.userData, hand = U.hand, bd = U.bd;
@@ -356,6 +362,7 @@ D3.render = (F, time, k, W, w, h, X) => {
   const fa = F.f[0].id === 'B' ? F.f[1] : F.f[0], fb = fa === F.f[0] ? F.f[1] : F.f[0];
   const FPK = k === 'A' || k === 'B' || k === 'C'; A_.userData.fp = FPK && F.f[0].id === 'A' ? k : 0; B_.userData.fp = FPK && F.f[0].id === 'B' ? k : 0;
   place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); finish(A_, time); finish(B_, time);
+  { const B = bladeW(A_), O = bladeW(B_), c = segSeg(B.h, B.v, O.h, O.v), sd = sideOf(B, O); D3.cross = D3.cross || { n: 0, f: 0, last: 0 }; D3.cross.f++; if (D3.cross.last && sd && sd !== D3.cross.last && c.d < 4 && c.s > .05 && c.t > .05) D3.cross.n++; if (sd) D3.cross.last = sd } /* test counter: blades that crossed through each other */
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
   aim(k, F, time, W); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
   trails([A_, B_]);
