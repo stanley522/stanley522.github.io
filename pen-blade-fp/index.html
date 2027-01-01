@@ -654,8 +654,8 @@ function floorBands(d){
 const MOVESET={slidein:1,slideout:1,halfin:1,halfout:1,dash:1,dashb:1,stutter:1};
 const TYPE={slash:'v',feintS:'v',kesa:'d',feintK:'d',do:'h',feintD:'h',sweep:'l',feintW:'l',thrust:'t',feint:'t',lunge:'t',feintL:'t'};
 /* foe: where hands and tip are at the top of the windup (FW) and at the end of the cut (FS) */
-function FW(t,cx,s,hip,sh,head,fy){return{v:[cx,head-12*s,cx+5*s,head-34*s],d:[cx-8*s,head-6*s,cx-22*s,head-26*s],h:[cx+10*s,sh+6*s,cx+32*s,sh+2*s],l:[cx+9*s,hip+2*s,cx+26*s,fy-4*s],t:[cx+7*s,hip-2*s,cx+4*s,sh+3*s]}[t]}
-function FS(t,cx,s,hip,sh,head,fy){return{v:[cx,hip,cx-4*s,fy+14*s],d:[cx+6*s,hip,cx+24*s,fy-2*s],h:[cx-8*s,sh+8*s,cx-32*s,sh+8*s],l:[cx-6*s,hip+2*s,cx-30*s,fy-3*s],t:[cx,sh+4*s,cx,sh+2*s]}[t]}
+function FW(t,cx,s,hip,sh,head,fy){return{v:[cx,head-12*s,cx+5*s,head-34*s],d:[cx-8*s,head-6*s,cx-22*s,head-26*s],h:[cx+10*s,sh+6*s,cx+32*s,sh+2*s],l:[cx+12*s,hip+7*s,cx+38*s,fy-13*s],t:[cx+7*s,hip-2*s,cx+4*s,sh+3*s]}[t]}
+function FS(t,cx,s,hip,sh,head,fy){return{v:[cx,hip,cx-4*s,fy+14*s],d:[cx+6*s,hip,cx+24*s,fy-2*s],h:[cx-8*s,sh+8*s,cx-32*s,sh+8*s],l:[cx-5*s,hip+9*s,cx-38*s,fy-11*s],t:[cx,sh+4*s,cx,sh+2*s]}[t]}
 /* a master's upper body: the robe's collar, a face and his own hair (no armour) */
 function drawHeroTop(H,cx,s,sh,head,hip,bob,time,b){
   ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=Math.max(1,s*.6);ctx.beginPath();ctx.moveTo(cx-5*s,sh+bob);ctx.lineTo(cx+2*s,sh+12*s+bob);ctx.moveTo(cx+5*s,sh+bob);ctx.lineTo(cx-2*s,sh+12*s+bob);ctx.stroke(); /* crossed collar */
@@ -1930,7 +1930,8 @@ const GL={slash:'↓',lunge:'↑',sweep:'＿',do:'→',kesa:'↘',thrust:'↑'};
    It fires mid-stroke as soon as the direction is clear, so a long flick isn't slower than a short one. */
 const FLICKTOL=65; /* degrees either side of a right direction */
 function fpFlick(s,minL){if(s.zone!=='atk')return false;const dv=deflectDir();if(!dv)return false;const a=s.p[0],z=s.p[s.p.length-1],vx=z.x-a.x,vy=z.y-a.y,n=Math.hypot(vx,vy),U=Math.min(pad.clientWidth*(1-MOVEW),pad.clientHeight);
-  if(n<=U*minL)return false;const t=DTYPE[appAct(blue())];let c=-1,pd='mid';if(dv==='side'){c=Math.abs(vx)/n;pd='mid'}else for(const [v,l] of DEFL[t]||[[dv,'mid']]){const cc=(vx*v[0]+vy*v[1])/(n*Math.hypot(v[0],v[1]));if(cc>c){c=cc;pd=l}}
+  if(n<=U*minL)return false;const t=DTYPE[appAct(blue())];let c=-1,pd='mid';if(t==='h'||t==='l'){const an=Math.atan2(vy,vx)*180/Math.PI;if(an<-30||an>60)return false;queue([{g:'撥'+PDN[t==='l'?'low':'mid'],act:'parry',q:1,pdir:t==='l'?'low':'mid',gt:z.t-a.t,side:1}]);return true} /* Jan 1 (Stanley): a flat cut from the right is blocked by a flick to the right, from 30° above level to 60° below */
+  if(dv==='side'){c=Math.abs(vx)/n;pd='mid'}else for(const [v,l] of DEFL[t]||[[dv,'mid']]){const cc=(vx*v[0]+vy*v[1])/(n*Math.hypot(v[0],v[1]));if(cc>c){c=cc;pd=l}}
   if(c<Math.cos(FLICKTOL*Math.PI/180))return false;queue([{g:'撥'+PDN[pd],act:'parry',q:1,pdir:pd,gt:z.t-a.t,side:dv==='side'?Math.sign(vx):dv[1]<-.8?0:Math.sign(dv[0])}]);return true}
 const DTYPE={slash:'v',feintS:'v',kesa:'d',feintK:'d',do:'h',feintD:'h',sweep:'l',feintW:'l',thrust:'t',feint:'t',lunge:'t',feintL:'t'};
 function deflectDir(){const b=blue(),a=red();if(!b||b.phase!=='wind')return null;const ba=appAct(b),A=ACT[ba],t=DTYPE[ba];if(!A||!t)return null;
@@ -2145,15 +2146,21 @@ function drawCueSide(F,time){const c=parryCue();if(!c)return;const a=red(),b=blu
     ctx.fillText(`${CUEWHY[c.k]}：紅色是刀的來路，在右邊${{up:'上方',mid:'中間',low:'下方'}[c.need]}畫圈＝${PDT[c.need]}`,VW/2,43)}
   ctx.restore()}
 /* first person: the blade's path on him (red) and which way to flick (gold) */
+function flickCue(ctx,dv,ox,oy,L,G2,time){const t=DTYPE[appAct(blue())]||'',flat=t==='h'||t==='l';ctx.save();
+  if(flat){const a0=-30*Math.PI/180,a1=60*Math.PI/180,pl=.5+.5*Math.sin(time*10);ctx.fillStyle='rgba(255,201,77,'+(.18+.12*pl)+')';ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,L*1.1,a0,a1);ctx.closePath();ctx.fill();ctx.strokeStyle=G2;ctx.lineWidth=2;ctx.stroke(); /* the whole window that blocks */
+    const m=(a0+a1)/2,sw=((time*1.6)%1);ctx.globalAlpha=1-sw;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ox+Math.cos(m)*L*.15,oy+Math.sin(m)*L*.15);ctx.lineTo(ox+Math.cos(m)*L*(.3+.7*sw),oy+Math.sin(m)*L*(.3+.7*sw));ctx.stroke();ctx.globalAlpha=1}
+  else if(dv==='side'){arrowTo(ctx,ox,oy,ox+L,oy,G2,5);arrowTo(ctx,ox,oy,ox-L,oy,G2,5)}else{const n=Math.hypot(dv[0],dv[1]);arrowTo(ctx,ox-dv[0]/n*L*.3,oy-dv[1]/n*L*.3,ox+dv[0]/n*L,oy+dv[1]/n*L,G2,6)}
+  ctx.font='700 13px '+(typeof FF==='function'?FF():'sans-serif');ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(8,6,10,.8)';ctx.strokeText('撥',ox,oy-L*.25);ctx.fillStyle=G2;ctx.fillText('撥',ox,oy-L*.25); /* labelled: a flick of the blade, not a step */
+  ctx.restore()}
 function drawCueFP(F,time){const c=parryCue(),P=FOEPOS;if(!c||!P)return;const dv=deflectDir(),{cx,fy,s:sc}=P,full=c.lvl>=2;
   if(c.lvl===3){if(!dv)return;ctx.save(); /* assist mode: one gold arrow, the way to flick, where your eyes already are */
     const ox=VW/2,oy=VH*.62,L=Math.min(VW,VH)*.16,G2='#ffc94d',pulse=.75+.25*Math.sin(time*18);ctx.globalAlpha=.92;ctx.shadowColor=G2;ctx.shadowBlur=14*pulse;
-    if(dv==='side'){arrowTo(ctx,ox,oy,ox+L,oy,G2,7);arrowTo(ctx,ox,oy,ox-L,oy,G2,7)}else{const n=Math.hypot(dv[0],dv[1]);arrowTo(ctx,ox-dv[0]/n*L*.35,oy-dv[1]/n*L*.35,ox+dv[0]/n*L,oy+dv[1]/n*L,G2,7)}
+    flickCue(ctx,dv,ox,oy,L,G2,time)
     ctx.restore();return}
   ctx.save();ctx.globalAlpha=full?.95:.45;const w=full?4:3,R='#ff6b5e';
   if(c.k==='slash')arrowTo(ctx,cx,fy-80*sc,cx,fy-38*sc,R,w);else if(c.k==='kesa')arrowTo(ctx,cx-30*sc,fy-74*sc,cx+8*sc,fy-36*sc,R,w);else if(c.k==='do')arrowTo(ctx,cx+34*sc,fy-38*sc,cx-6*sc,fy-38*sc,R,w);else if(c.k==='sweep')arrowTo(ctx,cx+34*sc,fy-10*sc,cx-6*sc,fy-10*sc,R,w);
   else{const t=(time*3)%1;ctx.strokeStyle=R;ctx.lineWidth=w;for(let i=0;i<2;i++){ctx.globalAlpha=(full?.95:.45)*(1-((t+i*.5)%1));ctx.beginPath();ctx.arc(cx,fy-45*sc,(6+((t+i*.5)%1)*22)*sc,0,7);ctx.stroke()}ctx.globalAlpha=full?.95:.45}
-  if(full&&dv){const ox=VW/2,oy=VH*.58,L=Math.min(VW,VH)*.12,G2='#ffc94d';if(dv==='side'){arrowTo(ctx,ox,oy,ox+L,oy,G2,5);arrowTo(ctx,ox,oy,ox-L,oy,G2,5)}else{const n=Math.hypot(dv[0],dv[1]);arrowTo(ctx,ox,oy,ox+dv[0]/n*L,oy+dv[1]/n*L,G2,5)}
+  if(full&&dv){const ox=VW/2,oy=VH*.58,L=Math.min(VW,VH)*.12,G2='#ffc94d';flickCue(ctx,dv,ox,oy,L,G2,time);
     const tx=`${CUEWHY[c.k]}：紅色是來路，照金色箭頭撥＝${PDT[c.need]}`;let fz=13;ctx.font=`700 ${fz}px "Noto Sans TC",sans-serif`;while(ctx.measureText(tx).width>VW-24&&fz>9){fz--;ctx.font=`700 ${fz}px "Noto Sans TC",sans-serif`}const bw=Math.min(VW-8,ctx.measureText(tx).width+18);ctx.textAlign='center';ctx.fillStyle='rgba(8,10,24,.78)';ctx.beginPath();ctx.roundRect(ox-bw/2,VH-34,bw,24,8);ctx.fill();ctx.fillStyle='#fff';
     ctx.fillText(tx,ox,VH-17)} /* fits the width on any phone */ /* at the bottom, clear of the range chips */
   ctx.restore()}
