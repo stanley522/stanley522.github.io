@@ -277,13 +277,13 @@ function place(root, f, F, time, other) {
   const U = root.userData, dir = Math.sign(other.x - f.x) || (f.id === 'A' ? 1 : -1);
   const P = poseOf(f, F);
   const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
-  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); U.lx = dir * (K - 1) * gap * (P.str || 0); /* a cut leaps in over the extra ground */
+  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); { const tl = dir * (K - 1) * gap * (P.str || 0), tn = time, ld = Math.min(.1, Math.max(0, tn - (U.lxt ?? tn))); U.lxt = tn; if (U.lx == null || Math.abs(tl) >= Math.abs(U.lx) || Math.sign(tl) !== Math.sign(U.lx) && tl !== 0) U.lx = tl; else U.lx += (tl - U.lx) * (1 - Math.exp(-ld * 4.5)) } /* a cut leaps in over the extra ground, and walks back out instead of snapping (Jan 1: 做完會瞬移回原位置) */
   root.position.set(mid + (f.x + 20 - mid) * K + U.lx, 0, 0); root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
   /* dodge: a side step */
   let dz = 0; if (f.act === 'dodge') dz = Math.sin(Math.min(1, f.el / .3) * Math.PI) * 22 * (f.dside || 1);
   root.position.z = dz * (dir > 0 ? 1 : -1);
   const walk = f.mv ? time * 10 : 0, bob = f.mv ? Math.abs(Math.sin(walk)) * 1.6 : Math.sin(time * (f.breath ? 6 : 2.2)) * (f.breath ? .9 : .35);
-  U.body.position.set(P.lunge, -P.crouch * .6 + bob * .4, 0);
+  { const ld = Math.min(.1, Math.max(0, time - (U.lgt ?? time))); U.lgt = time; U.lg = U.lg == null || P.lunge > U.lg ? P.lunge : U.lg + (P.lunge - U.lg) * (1 - Math.exp(-ld * 7)) } U.body.position.set(U.lg, -P.crouch * .6 + bob * .4, 0); /* the body comes back from a lunge over a moment */
   U.body.rotation.z = -(P.lean + (f.wt || 0) * 4) * Math.PI / 180;
   U.chest.position.y = 52 - P.crouch * .3;
   applyLook(root, f);
