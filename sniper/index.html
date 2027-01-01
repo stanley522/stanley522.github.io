@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a1712">
+<title>靜谷</title>
+<meta name="claude:search" content="靜谷是一款手機上玩的純狙擊大逃殺小遊戲，十五名狙擊手在黃昏的山谷裡互相尋找，安全圈會慢慢縮小。玩家用左邊搖桿移動、右邊拖曳轉頭，可以蹲下、趴在草叢裡躲藏，開鏡看得遠但鏡片會反光暴露位置，開槍會留下槍聲和煙。畫面是 3D 第一人稱，像躲貓貓一樣的狙擊對決。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4eee2;--soft:rgba(244,238,226,.68);--gold:#f0c67a;--red:#ff6a4d;--glass:rgba(20,18,14,.34);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#1a1712;touch-action:none}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);font-size:15px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px)}
+.hide{display:none!important}
+.txt{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 12px rgba(0,0,0,.25)}
+/* 上方 */
+#map{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 10px);width:96px;height:96px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.35),0 6px 20px rgba(0,0,0,.35)}
+#comp{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);width:min(46vw,300px);height:30px}
+#zone{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 42px);transform:translateX(-50%);font-size:13px;white-space:nowrap;padding:3px 12px;border-radius:99px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#zone.warn{background:rgba(160,40,25,.55)}
+#alive{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:14px;font-weight:500}
+.pill b{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+#feed{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 48px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px}
+#feed div{padding:2px 9px;border-radius:6px;background:rgba(15,13,10,.32);animation:fin .25s ease both}
+#feed div.me{background:rgba(240,198,122,.3)}
+@keyframes fin{from{opacity:0;transform:translateX(12px)}}
+/* 中間 */
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+#hitm{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:0;transition:opacity .35s}
+#hitm.on{opacity:1;transition:none}
+#threat{position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px}
+#toast{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-size:20px;font-weight:700;letter-spacing:.06em;opacity:0;transition:opacity .4s;white-space:nowrap}
+#toast.on{opacity:1;transition:opacity .1s}
+#scope{position:absolute;inset:0;opacity:0;transition:opacity .16s;pointer-events:none}
+#scope.on{opacity:1}
+#scope .ring{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 200vmax #07080a,inset 0 0 calc(var(--d)*.09) calc(var(--d)*.03) rgba(0,0,0,.85)}
+#scope svg{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);transform:translate(-50%,-50%)}
+/* 下方 */
+#expo{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 12px;border-radius:99px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#expo .bar{width:86px;height:6px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+#expo .bar i{display:block;height:100%;width:30%;border-radius:6px;background:linear-gradient(90deg,#9fd37a,#f0c67a 60%,#ff6a4d);background-size:86px 100%;transition:width .2s}
+#expo .gl{color:#fff3c4;font-weight:700;display:none}
+#expo.glint .gl{display:inline}
+#expo.glint{box-shadow:0 0 0 1px rgba(255,235,170,.5),0 0 14px rgba(255,230,160,.35)}
+/* 按鈕 */
+.btn{position:absolute;pointer-events:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;
+  background:rgba(22,20,16,.38);border:1.5px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:12px;font-weight:500;transition:transform .08s,background .15s,opacity .2s}
+.btn svg{width:46%;height:46%}
+.btn.on{background:rgba(240,198,122,.42);border-color:rgba(255,230,170,.75)}
+.btn:active,.btn.press{transform:scale(.93)}
+.btn.lock{opacity:.18;pointer-events:none}
+.btn.spot{animation:spot 1.2s ease-in-out infinite}
+@keyframes spot{0%,100%{box-shadow:0 0 0 0 rgba(255,225,150,.75)}50%{box-shadow:0 0 0 12px rgba(255,225,150,0)}}
+#bFire{right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + 100px);width:84px;height:84px;background:rgba(160,48,30,.42);border-color:rgba(255,160,130,.55)}
+#bFire svg{width:42%;height:42%}
+#bFire .rc{position:absolute;inset:-6px;width:calc(100% + 12px)!important;height:calc(100% + 12px)!important;transform:rotate(-90deg)}
+#bScope{right:calc(env(safe-area-inset-right) + 122px);bottom:calc(env(safe-area-inset-bottom) + 30px);width:66px;height:66px}
+#bCrouch{right:calc(env(safe-area-inset-right) + 128px);bottom:calc(env(safe-area-inset-bottom) + 118px);width:52px;height:52px}
+#bProne{right:calc(env(safe-area-inset-right) + 26px);bottom:calc(env(safe-area-inset-bottom) + 24px);width:58px;height:58px}
+#joy{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:rgba(20,18,14,.18);display:none}
+#joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:rgba(244,238,226,.6);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#joyHint{position:absolute;left:14%;bottom:22%;width:70px;height:70px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.55);animation:spot 1.4s infinite}
+/* 教學 */
+#tut{position:absolute;left:calc(env(safe-area-inset-left) + 122px);top:calc(env(safe-area-inset-top) + 10px);max-width:min(400px,40vw);text-align:left;padding:10px 20px;border-radius:16px;background:rgba(18,16,12,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 0 1px var(--line)}
+#tut b{display:block;font-size:18px;font-weight:700;letter-spacing:.03em}
+#tut span{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+#tut em{font-style:normal;font-size:11px;color:var(--gold);letter-spacing:.1em}
+#arrow{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:none}
+/* 封面與結算 */
+.screen{position:absolute;inset:0;pointer-events:auto;display:flex;align-items:center;padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 24px)}
+#title{background:linear-gradient(90deg,rgba(18,14,8,.72) 0%,rgba(18,14,8,.35) 45%,rgba(18,14,8,0) 75%)}
+#title .box{max-width:460px}
+#title .k{font-size:12px;letter-spacing:.28em;color:var(--gold);font-weight:500}
+#title h1{font-size:clamp(54px,13vh,96px);font-weight:900;letter-spacing:.12em;line-height:1.05;margin:4px 0 8px;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+#title p{font-size:15px;color:var(--soft);line-height:1.6;max-width:26em}
+.row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.cta{pointer-events:auto;border:0;font:inherit;font-size:16px;font-weight:700;padding:13px 28px;border-radius:99px;background:var(--ink);color:#1c1812;box-shadow:0 8px 24px -8px rgba(240,198,122,.7);cursor:pointer}
+.cta.sec{background:rgba(255,255,255,.12);color:var(--ink);box-shadow:0 0 0 1px var(--line);font-weight:500}
+.cta:active{transform:scale(.96)}
+.tips{display:flex;gap:16px;margin-top:20px;flex-wrap:wrap}
+.tips div{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.tips svg{width:18px;height:18px;flex:none}
+#rot{font-size:12px;color:var(--gold);margin-top:12px}
+#end{justify-content:center;background:radial-gradient(ellipse at center,rgba(15,12,8,.55),rgba(15,12,8,.82))}
+#end .card{width:min(520px,88vw);text-align:center}
+#end .place{font-size:13px;letter-spacing:.3em;color:var(--gold)}
+#end h2{font-size:clamp(30px,7vh,46px);font-weight:900;letter-spacing:.06em;margin:4px 0 6px}
+#end .why{font-size:15px;line-height:1.55}
+#end .tip{font-size:13px;color:var(--soft);margin-top:6px}
+#end .stats{display:flex;justify-content:center;gap:clamp(14px,4vw,34px);margin-top:14px}
+#end .stats div{font-size:11px;color:var(--soft)}
+#end .stats b{display:block;font-size:22px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+#end .row{justify-content:center}
+#killcam{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font-size:15px;padding:6px 16px;border-radius:99px;background:rgba(120,30,20,.55);white-space:nowrap}
+#mark{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border:2px solid var(--red);border-radius:50%;box-shadow:0 0 14px rgba(255,90,60,.6);display:none}
+@media (max-height:430px){#title h1{font-size:54px}#title p{font-size:13px}.tips{display:none}#map{width:78px;height:78px}}
+@media (max-aspect-ratio:1/1){#tut{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 116px);max-width:84vw;text-align:center}#bScope{bottom:calc(env(safe-area-inset-bottom) + 190px);right:calc(env(safe-area-inset-right) + 22px)}#bFire{bottom:calc(env(safe-area-inset-bottom) + 90px)}#bCrouch{right:calc(env(safe-area-inset-right) + 120px);bottom:calc(env(safe-area-inset-bottom) + 100px)}#title{background:linear-gradient(0deg,rgba(18,14,8,.8) 10%,rgba(18,14,8,.2) 70%);align-items:flex-end}#expo{bottom:calc(env(safe-area-inset-bottom) + 190px)}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud" id="hud">
+  <div id="scope"><div class="ring"></div><svg viewBox="0 0 200 200" fill="none"><g stroke="#0a0a0a" stroke-width=".7"><path d="M0 100H86M114 100H200M100 0V86M100 114V200"/><path d="M100 100h0" stroke-width="1.6" stroke-linecap="round"/></g><g stroke="#0a0a0a" stroke-width=".9"><path d="M0 100H70M130 100H200M100 0V70M100 130V200" stroke-width="2.2"/></g><g fill="#0a0a0a"><circle cx="100" cy="108" r=".9"/><circle cx="100" cy="116" r=".9"/><circle cx="100" cy="124" r=".9"/><circle cx="92" cy="100" r=".9"/><circle cx="108" cy="100" r=".9"/></g><circle cx="100" cy="100" r="99" stroke="rgba(0,0,0,.6)" stroke-width="2"/></svg></div>
+  <canvas id="map" width="192" height="192"></canvas>
+  <canvas id="comp" width="600" height="60"></canvas>
+  <div id="zone" class="txt"></div>
+  <div id="alive"><div class="pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="7" r="4"/><path d="M4 21c1-5 4.5-7 8-7s7 2 8 7"/></svg><b id="nAlive">15</b></div><div class="pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><b id="nKill">0</b></div></div>
+  <div id="feed" class="txt"></div>
+  <canvas id="threat" width="440" height="440"></canvas>
+  <div id="dot"></div>
+  <svg id="hitm" viewBox="0 0 34 34" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l7 7M29 5l-7 7M5 29l7-7M29 29l-7-7"/></svg>
+  <div id="toast" class="txt"></div>
+  <div id="mark"></div>
+  <div id="killcam" class="txt hide"></div>
+  <div id="expo" class="txt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>顯眼</span><div class="bar"><i id="expoBar"></i></div><span class="gl">鏡片反光中</span></div>
+  <div id="joy"><i></i></div>
+  <div id="joyHint" class="hide"></div>
+  <svg id="arrow" viewBox="0 0 44 44"><path d="M22 4 L38 30 L22 24 L6 30 Z" fill="#f0c67a" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/></svg>
+  <div id="tut" class="hide"><em id="tutN"></em><b id="tutB"></b><span id="tutS"></span></div>
+  <div class="btn" id="bCrouch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13" cy="5" r="2.4"/><path d="M12 8l-2 5 5 2 1 6M10 13l-4 3"/></svg><span>蹲</span></div>
+  <div class="btn" id="bProne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="14" r="2.4"/><path d="M8 15h8l5 2M11 15l3 3M2 20h20"/></svg><span>趴</span></div>
+  <div class="btn" id="bScope"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg><span>開鏡</span></div>
+  <div class="btn" id="bFire"><svg class="rc" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,230,200,.9)" stroke-width="4" stroke-dasharray="295" stroke-dashoffset="295" id="rcRing"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h11l3-2h2v6h-2l-3-2H4z"/><path d="M8 13l-2 5h3l2-5z"/></svg><span>射擊</span></div>
+</div>
+<div class="screen" id="title">
+  <div class="box">
+    <div class="k">純狙擊 · 十五人 · 一發定勝負</div>
+    <h1>靜谷</h1>
+    <p>黃昏的山谷裡，每個人都在找別人，也都怕被找到。趴進草裡就幾乎隱形，開鏡看得遠卻會反光，開一槍，整座山谷都知道你在哪。</p>
+    <div class="row"><button class="cta" id="goPlay">開始</button><button class="cta sec" id="goTut">教學</button></div>
+    <div class="tips">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="#f0c67a" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M5 19l2-2"/></svg>看到閃光：有人正開鏡看這邊</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="#f0c67a" stroke-width="2"><path d="M4 20c4-2 4-10 8-12M10 20c3-3 3-9 6-12M16 20c2-2 2-6 4-8"/></svg>草叢是最好的掩護</div>
+    </div>
+    <div id="rot" class="hide">橫著拿手機會更好玩</div>
+  </div>
+</div>
+<div class="screen hide" id="end"><div class="card">
+  <div class="place" id="ePlace"></div><h2 id="eH"></h2><div class="why" id="eWhy"></div><div class="tip" id="eTip"></div>
+  <div class="stats"><div><b id="sT">0:00</b>存活</div><div><b id="sK">0</b>擊倒</div><div><b id="sS">0</b>開槍</div><div><b id="sD">-</b>最遠一槍</div></div>
+  <div class="row"><button class="cta" id="again">再來一局</button><button class="cta sec" id="home">回主畫面</button></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/* sim.js — 靜谷：遊戲規則本體（不含畫面）。瀏覽器和 node 都能跑。
+   座標：x 東、z 南、y 上。yaw=0 時面向 -z（北）。 */
+(function (root) {
+'use strict';
+const HALF = 180;
+const TAU = Math.PI * 2;
+
+/* ---------- 小工具 ---------- */
+function rng(seed) { let a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash2(ix, iz, s) { let h = Math.imul(ix, 374761393) ^ Math.imul(iz, 668265263) ^ Math.imul(s, 982451653); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+function vn(x, z, s) { const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz; const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); const a = hash2(ix, iz, s), b = hash2(ix + 1, iz, s), c = hash2(ix, iz + 1, s), d = hash2(ix + 1, iz + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+function angDiff(a, b) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; }
+function fwd(yaw, pitch) { const c = Math.cos(pitch); return [-Math.sin(yaw) * c, Math.sin(pitch), -Math.cos(yaw) * c]; }
+function yawTo(dx, dz) { return Math.atan2(-dx, -dz); }
+function gauss(R) { let u = 0, v = 0; while (u === 0) u = R(); while (v === 0) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
+
+/* ---------- 地形與場景 ---------- */
+function makeWorld(seed) {
+  const R = rng(seed * 7 + 1), s = (seed * 131) % 10007;
+  const W = { seed, half: HALF, rocks: [], trees: [], boxes: [], huts: [], spots: [], obs: [] };
+  function rawH(x, z) {
+    const r = Math.hypot(x, z);
+    const rim = sm(112, 182, r) * 50 + sm(150, 230, r) * vn(x / 38, z / 38, s + 5) * 28;
+    const hills = 10 * vn(x / 62 + 3, z / 62, s) + 4.5 * vn(x / 26, z / 26, s + 7) + 1.3 * vn(x / 8, z / 8, s + 3);
+    const cz = 30 * Math.sin(x / 47 + s) + 10 * Math.sin(x / 19 + 1);
+    const creek = -2.4 * Math.exp(-((z - cz) * (z - cz)) / 70) * (1 - sm(110, 150, r));
+    return rim + hills + creek - 8;
+  }
+  function rawG(x, z) {
+    const n = vn(x / 27, z / 27, s + 11) * .62 + vn(x / 9, z / 9, s + 13) * .38;
+    let g = sm(.43, .6, n);
+    const cz = 30 * Math.sin(x / 47 + s) + 10 * Math.sin(x / 19 + 1);
+    g = Math.max(g, .9 * Math.exp(-((z - cz) * (z - cz)) / 40));
+    const r = Math.hypot(x, z);
+    return g * (1 - sm(132, 158, r));
+  }
+  W.rawH = rawH; W.rawG = rawG; W.creekZ = x => 30 * Math.sin(x / 47 + s) + 10 * Math.sin(x / 19 + 1);
+  const GN = 381, GO = 190; // 1m grid, ±190
+  const H = new Float32Array(GN * GN);
+  for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) H[j * GN + i] = rawH(i - GO, j - GO);
+  const GG = 191; const Gd = new Float32Array(GG * GG);
+  for (let j = 0; j < GG; j++) for (let i = 0; i < GG; i++) Gd[j * GG + i] = rawG(i * 2 - GO, j * 2 - GO);
+  W.hAt = function (x, z) {
+    const fx = clamp(x + GO, 0, GN - 1.001), fz = clamp(z + GO, 0, GN - 1.001);
+    const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * GN + i;
+    return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + GN] * (1 - u) * v + H[k + GN + 1] * u * v;
+  };
+  W.gAt = function (x, z) {
+    const fx = clamp((x + GO) / 2, 0, GG - 1.001), fz = clamp((z + GO) / 2, 0, GG - 1.001);
+    const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * GG + i;
+    return Gd[k] * (1 - u) * (1 - v) + Gd[k + 1] * u * (1 - v) + Gd[k + GG] * (1 - u) * v + Gd[k + GG + 1] * u * v;
+  };
+  W.slope = (x, z) => Math.hypot(W.hAt(x + 1, z) - W.hAt(x - 1, z), W.hAt(x, z + 1) - W.hAt(x, z - 1)) / 2;
+
+  // 破屋
+  const hutTry = [];
+  for (let i = 0; i < 60 && W.huts.length < 6; i++) {
+    const a = R() * TAU, r = 25 + R() * 95, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (W.slope(x, z) > .35) continue;
+    if (W.huts.some(h => Math.hypot(h.x - x, h.z - z) < 45)) continue;
+    const rot = R() * TAU, w = 2.6 + R() * .6, d = 2.1 + R() * .5;
+    const y = Math.min(W.hAt(x + w, z + d), W.hAt(x - w, z - d), W.hAt(x + w, z - d), W.hAt(x - w, z + d), W.hAt(x, z));
+    const hut = { x, z, rot, w, d, y, pieces: [] };
+    const c = Math.cos(rot), sn = Math.sin(rot);
+    const add = (lx, lz, hx, hz, y0, y1) => {
+      const cx = x + lx * c + lz * sn, cz = z - lx * sn + lz * c;
+      const b = { cx, cz, hx, hz, c, s: sn, y0: y - .4 + y0, y1: y + y1, hut: W.huts.length };
+      W.boxes.push(b); hut.pieces.push(b);
+    };
+    const T = .2, top = () => 1.9 + R() * .8;
+    // 北牆（有門）
+    const dw = .55; add(-(w + dw) / 2 - .0, -d, (w - dw) / 2, T, 0, top()); add((w + dw) / 2, -d, (w - dw) / 2, T, 0, top() * .8); add(0, -d, dw, T, 2.0, 2.3);
+    // 南牆（有窗）
+    add(0, d, w, T, 0, .95); add(-w * .6, d, w * .4, T, .95, top()); add(w * .75, d, w * .25, T, .95, 1.7 + R() * .4);
+    // 東牆：倒了一半
+    add(w, -d * .4, T, d * .6, 0, top()); add(w, d * .6, T, d * .4, 0, .6 + R() * .5);
+    // 西牆（有窗）
+    add(-w, 0, T, d, 0, .95); add(-w, -d * .65, T, d * .35, .95, top()); add(-w, d * .7, T, d * .3, .95, top() * .9);
+    W.huts.push(hut);
+  }
+  // 岩石
+  const clusters = [];
+  for (let i = 0; i < 22; i++) { const a = R() * TAU, r = 10 + Math.sqrt(R()) * 140; clusters.push([Math.cos(a) * r, Math.sin(a) * r]); }
+  for (const [cx, cz] of clusters) {
+    const n = 1 + (R() * 5 | 0);
+    for (let k = 0; k < n; k++) {
+      const x = cx + gauss(R) * 5, z = cz + gauss(R) * 5;
+      if (W.huts.some(h => Math.hypot(h.x - x, h.z - z) < 9)) continue;
+      const r = .7 + Math.pow(R(), 2) * 2.6, hh = r * (.55 + R() * .5);
+      W.rocks.push({ x, z, r, hh, y: W.hAt(x, z) - r * .12, rot: R() * TAU, sd: R() * 1000 | 0 });
+    }
+  }
+  for (let i = 0; i < 18; i++) { // 散落小石
+    const a = R() * TAU, r = Math.sqrt(R()) * 145, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (W.huts.some(h => Math.hypot(h.x - x, h.z - z) < 8)) continue;
+    const rr = .5 + R() * .7; W.rocks.push({ x, z, r: rr, hh: rr * .7, y: W.hAt(x, z) - rr * .15, rot: R() * TAU, sd: R() * 1000 | 0 });
+  }
+  // 樹
+  for (let i = 0; i < 70; i++) {
+    const a = R() * TAU, r = i < 45 ? 118 + R() * 50 : 20 + R() * 100, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (i >= 45 && W.gAt(x, z) > .5) continue;
+    if (W.huts.some(h => Math.hypot(h.x - x, h.z - z) < 8) || W.rocks.some(k => Math.hypot(k.x - x, k.z - z) < k.r + 2)) continue;
+    const h = 6 + R() * 6; W.trees.push({ x, z, y: W.hAt(x, z), h, cr: h * .2 });
+  }
+  // 遮擋物清單（視線與子彈用）
+  for (const k of W.rocks) W.obs.push({ t: 0, o: k, x: k.x, z: k.z, br: k.r + .1 });
+  for (const t of W.trees) W.obs.push({ t: 1, o: t, x: t.x, z: t.z, br: t.cr + .2 });
+  for (const b of W.boxes) W.obs.push({ t: 2, o: b, x: b.cx, z: b.cz, br: Math.hypot(b.hx, b.hz) + .1 });
+  // 藏身點
+  for (let i = 0; i < 2600 && W.spots.length < 520; i++) {
+    const a = R() * TAU, r = Math.sqrt(R()) * 150; let x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const g = W.gAt(x, z);
+    if (W.slope(x, z) > .6) continue;
+    if (g > .62 && R() < .45) { if (!blockedAt(W, x, z)) W.spots.push({ x, z, type: 'grass', q: g }); continue; }
+    if (R() < .25 && W.rocks.length) {
+      const k = W.rocks[R() * W.rocks.length | 0]; if (k.r < .9) continue; const b = R() * TAU;
+      x = k.x + Math.cos(b) * (k.r + .75); z = k.z + Math.sin(b) * (k.r + .75);
+      if (!blockedAt(W, x, z)) W.spots.push({ x, z, type: 'rock', q: W.gAt(x, z), rock: k, face: Math.atan2(Math.sin(b), Math.cos(b)) });
+      continue;
+    }
+    if (R() < .06 && W.huts.length) {
+      const h = W.huts[R() * W.huts.length | 0]; const lx = (R() * 2 - 1) * (h.w - .8), lz = (R() * 2 - 1) * (h.d - .8);
+      const c = Math.cos(h.rot), sn = Math.sin(h.rot);
+      W.spots.push({ x: h.x + lx * c + lz * sn, z: h.z - lx * sn + lz * c, type: 'hut', q: 0 });
+    }
+  }
+  return W;
+}
+function blockedAt(W, x, z) {
+  for (const k of W.rocks) if (Math.hypot(k.x - x, k.z - z) < k.r * .95 + .35) return true;
+  for (const t of W.trees) if (Math.hypot(t.x - x, t.z - z) < .7) return true;
+  for (const b of W.boxes) { const dx = x - b.cx, dz = z - b.cz; const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c; if (Math.abs(lx) < b.hx + .35 && Math.abs(lz) < b.hz + .35) return true; }
+  return false;
+}
+
+/* ---------- 射線 ---------- */
+function segSphere(ax, ay, az, dx, dy, dz, cx, cy, cz, r) {
+  const fx = ax - cx, fy = ay - cy, fz = az - cz;
+  const A = dx * dx + dy * dy + dz * dz, B = 2 * (fx * dx + fy * dy + fz * dz), C = fx * fx + fy * fy + fz * fz - r * r;
+  if (C < 0) return 0;
+  const D = B * B - 4 * A * C; if (D < 0) return -1;
+  const t = (-B - Math.sqrt(D)) / (2 * A);
+  return t >= 0 && t <= 1 ? t : -1;
+}
+function segBox(ax, ay, az, dx, dy, dz, b) {
+  const px = ax - b.cx, pz = az - b.cz;
+  const lx = px * b.c - pz * b.s, lz = px * b.s + pz * b.c;
+  const ldx = dx * b.c - dz * b.s, ldz = dx * b.s + dz * b.c;
+  let t0 = 0, t1 = 1;
+  const sl = (p, d, lo, hi) => { if (Math.abs(d) < 1e-9) return p >= lo && p <= hi; let a = (lo - p) / d, c = (hi - p) / d; if (a > c) { const q = a; a = c; c = q; } if (a > t0) t0 = a; if (c < t1) t1 = c; return t0 <= t1; };
+  if (!sl(lx, ldx, -b.hx, b.hx)) return -1;
+  if (!sl(lz, ldz, -b.hz, b.hz)) return -1;
+  if (!sl(ay, dy, b.y0, b.y1)) return -1;
+  return t0;
+}
+// 從 a 往 a+d 走，回傳第一個擋住的位置比例（0..1），沒擋到回傳 -1
+function rayWorld(W, ax, ay, az, dx, dy, dz) {
+  const L2 = Math.hypot(dx, dz);
+  let best = -1;
+  // 地形
+  const n = Math.max(2, Math.ceil(L2 / 1.2));
+  for (let i = 1; i <= n; i++) {
+    const t = i / n; const x = ax + dx * t, z = az + dz * t, y = ay + dy * t;
+    if (y < W.hAt(x, z)) { best = Math.max(0, t - 1 / n * .5); break; }
+  }
+  const lim = best < 0 ? 1 : best;
+  const inv = L2 > 1e-6 ? 1 / (L2 * L2) : 0;
+  for (const o of W.obs) {
+    // 2D 粗篩
+    let tt = ((o.x - ax) * dx + (o.z - az) * dz) * inv; tt = clamp(tt, 0, lim);
+    const qx = ax + dx * tt - o.x, qz = az + dz * tt - o.z;
+    if (qx * qx + qz * qz > o.br * o.br) continue;
+    let t;
+    if (o.t === 0) { const k = o.o, f = k.r / k.hh; t = segSphere(ax, ay * f, az, dx, dy * f, dz, k.x, (k.y + k.hh * .25) * f, k.z, k.r); }
+    else if (o.t === 1) { const tr = o.o; t = segSphere(ax, ay, az, dx, dy, dz, tr.x, tr.y + tr.h * .55, tr.z, tr.cr); if (t < 0) t = segSphere(ax, ay, az, dx, dy, dz, tr.x, tr.y + tr.h * .2, tr.z, .35); }
+    else t = segBox(ax, ay, az, dx, dy, dz, o.o);
+    if (t >= 0 && (best < 0 || t < best)) best = t;
+  }
+  return best;
+}
+function los(W, ax, ay, az, bx, by, bz) { return rayWorld(W, ax, ay, az, bx - ax, by - ay, bz - az) < 0; }
+
+/* ---------- 人物 ---------- */
+const EYE = [1.6, 1.05, .34], TOP = [1.72, 1.18, .4], SPD = [4.2, 2.2, .85];
+const TUNE = { rs: 65, ru: 22, ex: 2, err: 4.5, aim: 1.8, fire: 1, fr: 180, mv: .9, gap: 62, conf: 1.5, capS: 1.35 };
+const SF = [1, .45, .2], GC = [.12, .65, .9];
+const iv = (arr, sv) => { const i = Math.min(1, sv | 0), f = sv - i; return i >= 2 ? arr[2] : arr[i] + (arr[i + 1] - arr[i]) * f; };
+function spheres(A) {
+  const s = Math.round(A.sv), f = fwd(A.yaw, 0), x = A.x, y = A.y, z = A.z;
+  if (s === 0) return [[x, y + 1.62, z, .13, 1], [x, y + 1.3, z, .23, 0], [x, y + .98, z, .21, 0], [x, y + .55, z, .18, 0]];
+  if (s === 1) return [[x + f[0] * .12, y + 1.05, z + f[2] * .12, .13, 1], [x, y + .8, z, .25, 0], [x - f[0] * .1, y + .42, z - f[2] * .1, .25, 0]];
+  return [[x + f[0] * .8, y + .24, z + f[2] * .8, .13, 1], [x + f[0] * .35, y + .2, z + f[2] * .35, .2, 0], [x - f[0] * .15, y + .17, z - f[2] * .15, .19, 0], [x - f[0] * .65, y + .13, z - f[2] * .65, .15, 0]];
+}
+function eyeOf(A) { return [A.x, A.y + iv(EYE, A.sv), A.z]; }
+function topOf(A) { const s = Math.round(A.sv); if (s === 2) { const f = fwd(A.yaw, 0); return [A.x + f[0] * .6, A.y + TOP[2], A.z + f[2] * .6]; } return [A.x, A.y + iv(TOP, A.sv), A.z]; }
+
+const STYLES = {
+  camper: { label: '蹲點型', eye: 1, scope: .72, patience: 55, prone: .9, aggr: .12, aimT: 1.5, err: .0020, glint: 1, flee: .3 },
+  roamer: { label: '遊走型', eye: 1, scope: .35, patience: 12, prone: .25, aggr: .85, aimT: 1.1, err: .0026, glint: 1, flee: .7 },
+  hunter: { label: '找反光型', eye: 1.15, scope: .3, patience: 26, prone: .7, aggr: .4, aimT: 1.3, err: .0021, glint: 2.1, flee: .5 },
+};
+const NAMES = ['蒼鷺', '山雀', '夜鷹', '伯勞', '翠鳥', '鵪鶉', '烏鶇', '灰鶴', '戴勝', '雲雀', '杜鵑', '畫眉', '白鷺', '雨燕', '鷓鴣', '松鴉'];
+function defaultRoster(R, n) {
+  const order = ['camper', 'roamer', 'hunter', 'camper', 'roamer', 'hunter', 'camper', 'roamer', 'camper', 'hunter', 'roamer', 'camper', 'hunter', 'roamer', 'camper'];
+  const names = NAMES.slice(); for (let i = names.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [names[i], names[j]] = [names[j], names[i]]; }
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const st = order[i % order.length], b = STYLES[st], gn = {};
+    for (const k in b) if (typeof b[k] === 'number') gn[k] = b[k] * (0.85 + R() * .3);
+    gn.scope = clamp(gn.scope, .1, .95); gn.prone = clamp(gn.prone, 0, 1); gn.aggr = clamp(gn.aggr, 0, 1);
+    out.push({ name: names[i], style: st, gn });
+  }
+  return out;
+}
+function makeAgent(id, name, style, gn, x, z, N) {
+  return { id, name, style, gn, x, z, y: 0, yaw: 0, pitch: 0, stance: 0, sv: 0, vx: 0, vz: 0, speed: 0,
+    scoped: false, scopeT: 0, alive: true, kills: 0, shots: 0, hits: 0, cd: 0, lastFire: -99,
+    aw: new Float32Array(N), why: [], mem: [], intent: null, spot: null, spotT: 0, tgt: -1, aimAcc: 0, losT: 0,
+    zoneT: 0, killer: -1, killDist: 0, cause: '', diedAt: 0, place: 0, underFire: -99,
+    brainT: Math.random() * .25, detT: Math.random() * .2, scanC: 0, scanP: Math.random() * TAU, focus: null, scopeTimer: 0, scopeWant: false,
+    stuckT: 0, lx: x, lz: z, dummy: false, swY: 0, swP: 0, walkDist: 0 };
+}
+
+/* ---------- 安全圈 ---------- */
+const PH = [{ wait: 40, shr: 26, r: 100, lim: 12 }, { wait: 30, shr: 20, r: 60, lim: 10 }, { wait: 26, shr: 18, r: 32, lim: 8 }, { wait: 22, shr: 15, r: 15, lim: 6 }, { wait: 18, shr: 12, r: 5, lim: 4 }];
+function nextZone(M) {
+  const z = M.zone, p = PH[z.ph], R = M.R;
+  const maxOff = Math.max(0, z.r - p.r) * .75, a = R() * TAU, d = Math.sqrt(R()) * maxOff;
+  let nx = z.cx + Math.cos(a) * d, nz = z.cz + Math.sin(a) * d;
+  const rr = Math.hypot(nx, nz); if (rr > 120 - p.r) { nx *= (120 - p.r) / rr; nz *= (120 - p.r) / rr; }
+  z.ncx = nx; z.ncz = nz; z.nr = p.r;
+}
+function zoneStep(M, dt) {
+  const z = M.zone; if (z.st === 'end') return;
+  z.t += dt; const p = PH[z.ph];
+  if (z.st === 'wait') { if (z.t >= p.wait) { z.st = 'shr'; z.t = 0; z.ox = z.cx; z.oz = z.cz; z.or = z.r; } }
+  else {
+    const f = Math.min(1, z.t / p.shr), e = f * f * (3 - 2 * f);
+    z.cx = lerp(z.ox, z.ncx, e); z.cz = lerp(z.oz, z.ncz, e); z.r = lerp(z.or, z.nr, e);
+    if (f >= 1) { z.ph++; z.t = 0; if (z.ph < PH.length) { z.st = 'wait'; nextZone(M); } else { z.st = 'end'; z.ph = PH.length - 1; } }
+  }
+}
+function zoneInfo(M) { const z = M.zone, p = PH[Math.min(z.ph, PH.length - 1)]; return { st: z.st, left: z.st === 'wait' ? p.wait - z.t : z.st === 'shr' ? p.shr - z.t : 0, lim: p.lim }; }
+
+/* ---------- 對局 ---------- */
+function makeMatch(W, opt) {
+  opt = opt || {};
+  const R = rng(opt.seed || 1);
+  const n = opt.n || 15;
+  const M = { W, R, t: 0, agents: [], bullets: [], events: [], smokes: [], over: false, winner: -1, opt, ease: opt.ease || 1, acc: 0, log: [], alive: n, player: opt.player === false ? -1 : 0 };
+  M.zone = { cx: (R() - .5) * 30, cz: (R() - .5) * 30, r: 150, ph: 0, st: 'wait', t: 0 };
+  nextZone(M);
+  // 出生點
+  const pts = [];
+  for (let i = 0; i < 4000 && pts.length < n; i++) {
+    const sp = W.spots[R() * W.spots.length | 0], x = sp.x, z = sp.z;
+    if (Math.hypot(x, z) < 25 || Math.hypot(x, z) > 148 || sp.type === 'hut') continue;
+    if (pts.some(p => Math.hypot(p[0] - x, p[1] - z) < TUNE.gap - i / 200)) continue;
+    pts.push([x, z]);
+  }
+  while (pts.length < n) { const a = R() * TAU; pts.push([Math.cos(a) * 100, Math.sin(a) * 100]); }
+  const roster = opt.roster || defaultRoster(R, n - (M.player >= 0 ? 1 : 0));
+  let ri = 0;
+  for (let i = 0; i < n; i++) {
+    let A;
+    if (i === M.player) A = makeAgent(i, '你', 'player', Object.assign({}, STYLES.hunter, opt.botGn || {}), pts[i][0], pts[i][1], n);
+    else { const r = roster[ri++ % roster.length]; A = makeAgent(i, r.name, r.style, Object.assign({}, r.gn), pts[i][0], pts[i][1], n); A.gid = r.gid; }
+    A.y = W.hAt(A.x, A.z);
+    A.yaw = yawTo(M.zone.cx - A.x, M.zone.cz - A.z) + (R() - .5);
+    A.scanC = A.yaw; A.stance = A.sv = (A.gn.prone > .5 && i !== M.player ? 2 : 1); A.spot = { x: A.x, z: A.z, type: 'spawn' }; A.spotT = A.gn.patience * .5;
+    M.agents.push(A);
+  }
+  M.input = { mx: 0, mz: 0, yaw: M.agents[0].yaw, pitch: 0, scope: false, fire: false, stance: 0 };
+  return M;
+}
+
+function exposure(M, T) {
+  const g = M.W.gAt(T.x, T.z);
+  const base = iv(SF, T.sv) * (1 - g * iv(GC, T.sv));
+  const mv = Math.min(1, T.speed / 3);
+  const since = M.t - T.lastFire;
+  const fired = since < 3 ? 1.9 * (1 - since / 3) + .3 : 0;
+  return { base: base * (1 + mv * TUNE.mv), still: base, mv, fired, g };
+}
+// 自己看自己的顯眼度（給畫面上的量表用，不看別人）
+function selfExposure(M, A) {
+  const e = exposure(M, A);
+  return { v: clamp(e.base * .85 + e.fired * .35 + (A.scoped ? .25 : 0), 0, 1.5), glint: A.scoped, fired: e.fired > 0, g: e.g };
+}
+
+function detectRate(M, O, T) {
+  const dx = T.x - O.x, dz = T.z - O.z, d = Math.hypot(dx, dz);
+  if (d > 420 || d < .01) return null;
+  const e = eyeOf(O), tp = topOf(T);
+  const vx = tp[0] - e[0], vy = tp[1] - e[1], vz = tp[2] - e[2], vl = Math.hypot(vx, vy, vz);
+  const f = fwd(O.yaw, O.pitch);
+  const c = (f[0] * vx + f[1] * vy + f[2] * vz) / vl;
+  const scoped = O.scoped && O.scopeT > .3;
+  const half = scoped ? .13 : 1.05;
+  const ex = exposure(M, T);
+  const inCone = c > Math.cos(half);
+  const peri = !inCone && ex.fired > 0 && c > Math.cos(1.9);
+  if (!inCone && !peri) return null;
+  if (!los(M.W, e[0], e[1], e[2], tp[0], tp[1], tp[2])) return null;
+  const Rr = scoped ? TUNE.rs : TUNE.ru;
+  let rs = inCone ? ex.base * Math.min(5, Math.pow(Rr / d, TUNE.ex)) : 0;
+  let rg = 0;
+  if (T.scoped && T.scopeT > .15 && inCone) {
+    const tf = fwd(T.yaw, T.pitch);
+    const cc = -(tf[0] * vx + tf[1] * vy + tf[2] * vz) / vl;
+    rg = sm(.965, .998, cc) * 1.25 * Math.min(1.5, 260 / d) * (scoped ? 1 : .6) * (O.gn.glint || 1);
+  }
+  let rf = ex.fired * TUNE.fire * Math.min(2.5, TUNE.fr / d) * (inCone ? 1 : .35);
+  if (d < 6) rs += (6 - d) * .5; // 太近了，草也藏不住
+  // 自己趴在草裡也看不太到外面
+  const og = M.W.gAt(O.x, O.z), blind = O.sv > 1.5 ? 1 - og * .75 : 1;
+  const k = (O.gn.eye || 1) * (O.id === M.player ? 1 : M.ease) * blind;
+  return { r: (rs + rg + rf) * k, s: rs * k, g: rg * k, f: rf * k, m: ex.mv, st: T.sv, d, sc: scoped };
+}
+
+function fire(M, A, yaw, pitch) {
+  const e = eyeOf(A), f = fwd(yaw, pitch);
+  const mz = [e[0] + f[0] * .8, e[1] - .05 + f[1] * .8, e[2] + f[2] * .8];
+  M.bullets.push({ by: A.id, x: mz[0], y: mz[1], z: mz[2], dx: f[0], dy: f[1], dz: f[2], dist: 0, near: {} });
+  A.cd = 1.3; A.lastFire = M.t; A.shots++;
+  M.events.push({ type: 'shot', by: A.id, x: mz[0], y: mz[1], z: mz[2], dx: f[0], dy: f[1], dz: f[2] });
+  // 聽見槍聲
+  for (const B of M.agents) {
+    if (!B.alive || B === A) continue;
+    const d = Math.hypot(B.x - A.x, B.z - A.z); if (d > 430) continue;
+    const err = d * .07;
+    B.mem.push({ x: A.x + gauss(M.R) * err, z: A.z + gauss(M.R) * err, t: M.t + d / 340, by: A.id, d, kind: 'shot' });
+    if (B.mem.length > 8) B.mem.shift();
+  }
+}
+
+function killAgent(M, V, by, dist, cause) {
+  if (!V.alive) return;
+  V.dsv = V.sv; V.dspd = V.speed; V.dsc = V.scoped; V.dg = M.W.gAt(V.x, V.z);
+  V.alive = false; V.killer = by; V.killDist = dist; V.cause = cause; V.diedAt = M.t; V.place = M.alive; M.alive--;
+  V.scoped = false; V.vx = V.vz = 0; V.speed = 0;
+  let why = null;
+  if (by >= 0) {
+    const K = M.agents[by]; K.kills++; K.hits++;
+    why = K.why[V.id] || null;
+  }
+  M.events.push({ type: 'kill', by, victim: V.id, dist, cause, why });
+  M.log.push({ t: M.t, by, victim: V.id, dist, cause });
+  if (M.alive <= 1 && !M.over) {
+    M.over = true; const w = M.agents.find(a => a.alive); M.winner = w ? w.id : -1; if (w) w.place = 1;
+    M.events.push({ type: 'over', winner: M.winner });
+  }
+}
+
+function bulletsStep(M, dt) {
+  const W = M.W;
+  for (let i = M.bullets.length - 1; i >= 0; i--) {
+    const b = M.bullets[i];
+    const L = 650 * dt, dx = b.dx * L, dy = b.dy * L, dz = b.dz * L;
+    let tw = rayWorld(W, b.x, b.y, b.z, dx, dy, dz);
+    let hit = null, ht = tw < 0 ? 2 : tw;
+    for (const A of M.agents) {
+      if (!A.alive || A.id === b.by) continue;
+      // 擦身而過
+      const px = A.x - b.x, py = A.y + 1 - b.y, pz = A.z - b.z;
+      const tt = clamp((px * dx + py * dy + pz * dz) / (L * L), 0, 1);
+      const cx = b.x + dx * tt - A.x, cy = b.y + dy * tt - A.y - 1, cz = b.z + dz * tt - A.z;
+      const nd = Math.hypot(cx, cy, cz);
+      if (nd > 6) continue;
+      for (const s of spheres(A)) {
+        const t = segSphere(b.x, b.y, b.z, dx, dy, dz, s[0], s[1], s[2], s[3]);
+        if (t >= 0 && t < ht) { ht = t; hit = { A, head: s[4] }; }
+      }
+      if (!hit && nd < 4 && !b.near[A.id] && tt < (tw < 0 ? 1 : tw)) {
+        b.near[A.id] = 1;
+        const S = M.agents[b.by];
+        A.underFire = M.t;
+        A.mem.push({ x: S.x + gauss(M.R) * 4, z: S.z + gauss(M.R) * 4, t: M.t, by: S.id, d: Math.hypot(S.x - A.x, S.z - A.z), kind: 'whiz' });
+        if (A.mem.length > 8) A.mem.shift();
+        M.events.push({ type: 'whiz', victim: A.id, by: b.by, x: b.x + dx * tt, y: b.y + dy * tt, z: b.z + dz * tt });
+      }
+    }
+    if (hit) {
+      const S = M.agents[b.by];
+      const dist = Math.hypot(hit.A.x - S.x, hit.A.z - S.z);
+      M.events.push({ type: 'hit', by: b.by, victim: hit.A.id, head: hit.head, x: b.x + dx * ht, y: b.y + dy * ht, z: b.z + dz * ht });
+      killAgent(M, hit.A, b.by, dist, hit.head ? 'head' : 'body');
+      M.bullets.splice(i, 1); continue;
+    }
+    if (tw >= 0) { M.events.push({ type: 'impact', x: b.x + dx * tw, y: b.y + dy * tw, z: b.z + dz * tw, by: b.by }); M.bullets.splice(i, 1); continue; }
+    b.x += dx; b.y += dy; b.z += dz; b.dist += L;
+    if (b.dist > 600) M.bullets.splice(i, 1);
+  }
+}
+
+/* ---------- 移動與碰撞 ---------- */
+function collide(W, A) {
+  for (const k of W.rocks) {
+    const dx = A.x - k.x, dz = A.z - k.z, rr = k.r * .92 + .3, d = Math.hypot(dx, dz);
+    if (d < rr && d > 1e-6) { A.x = k.x + dx / d * rr; A.z = k.z + dz / d * rr; }
+  }
+  for (const t of W.trees) {
+    const dx = A.x - t.x, dz = A.z - t.z, rr = .65, d = Math.hypot(dx, dz);
+    if (d < rr && d > 1e-6) { A.x = t.x + dx / d * rr; A.z = t.z + dz / d * rr; }
+  }
+  for (const b of W.boxes) {
+    if (b.y1 - b.y0 < .35) continue;
+    const dx = A.x - b.cx, dz = A.z - b.cz;
+    const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c, m = .3;
+    const ox = b.hx + m - Math.abs(lx), oz = b.hz + m - Math.abs(lz);
+    if (ox > 0 && oz > 0) {
+      let nx = lx, nz = lz;
+      if (ox < oz) nx = Math.sign(lx || 1) * (b.hx + m); else nz = Math.sign(lz || 1) * (b.hz + m);
+      A.x = b.cx + nx * b.c + nz * b.s; A.z = b.cz - nx * b.s + nz * b.c;
+    }
+  }
+  const r = Math.hypot(A.x, A.z); if (r > 168) { A.x *= 168 / r; A.z *= 168 / r; }
+}
+function moveAgent(M, A, wx, wz, dt) {
+  // wx,wz：想要的速度
+  const k = Math.min(1, dt * 9);
+  A.vx += (wx - A.vx) * k; A.vz += (wz - A.vz) * k;
+  const ox = A.x, oz = A.z;
+  A.x += A.vx * dt; A.z += A.vz * dt;
+  collide(M.W, A);
+  const mx = A.x - ox, mz = A.z - oz;
+  A.speed = Math.hypot(mx, mz) / dt; A.walkDist += Math.hypot(mx, mz);
+  A.y = M.W.hAt(A.x, A.z);
+}
+function stanceStep(A, dt) {
+  const tgt = A.stance;
+  if (A.sv < tgt) A.sv = Math.min(tgt, A.sv + dt * (A.sv >= 1 ? 1.5 : 2.6));
+  else if (A.sv > tgt) A.sv = Math.max(tgt, A.sv - dt * (A.sv > 1 ? 1.5 : 2.6));
+}
+function maxSpeed(A) { return iv(SPD, A.sv) * (A.scoped ? .45 : 1); }
+
+/* ---------- 電腦的腦 ---------- */
+function inCircle(x, z, cx, cz, r) { return Math.hypot(x - cx, z - cz) < r; }
+function targetZone(M) { const z = M.zone; return z.st === 'end' ? { x: z.cx, z: z.cz, r: z.r } : { x: z.ncx, z: z.ncz, r: z.nr }; }
+function pickSpot(M, A, opts) {
+  const W = M.W, R = M.R, tz = targetZone(M), g = A.gn;
+  const rad = Math.max(3, tz.r * .82);
+  let best = null, bs = -1e9;
+  const snd = opts && opts.near;
+  for (let i = 0; i < 24; i++) {
+    const s = W.spots[R() * W.spots.length | 0];
+    if (!inCircle(s.x, s.z, tz.x, tz.z, rad)) continue;
+    const d = Math.hypot(s.x - A.x, s.z - A.z);
+    let sc = 0;
+    if (s.type === 'grass') sc += s.q * (1 + g.prone);
+    if (s.type === 'rock') sc += .9 + (A.style === 'roamer' ? .4 : 0);
+    if (s.type === 'hut') sc += A.style === 'camper' ? .9 : .5;
+    sc += (W.hAt(s.x, s.z) - W.hAt(A.x, A.z)) * .03;
+    sc -= d / (A.style === 'roamer' ? 160 : 90);
+    if (snd) sc -= Math.abs(Math.hypot(s.x - snd.x, s.z - snd.z) - 45) / 40 * g.aggr;
+    if (d < 4) sc -= 2;
+    sc += R() * .5;
+    if (sc > bs) { bs = sc; best = s; }
+  }
+  if (!best) { // 圈太小，直接往圈裡走
+    const a = R() * TAU, r = Math.sqrt(R()) * Math.max(1, tz.r * .7);
+    best = { x: tz.x + Math.cos(a) * r, z: tz.z + Math.sin(a) * r, type: 'open', q: W.gAt(tz.x, tz.z) };
+  }
+  return best;
+}
+function lookPitch(M, A, yaw, D) {
+  const f = fwd(yaw, 0), px = A.x + f[0] * D, pz = A.z + f[2] * D;
+  return Math.atan2(M.W.hAt(px, pz) + .8 - (A.y + iv(EYE, A.sv)), D);
+}
+function turnTo(A, yaw, pitch, rate, dt) {
+  const dy = angDiff(A.yaw, yaw), m = rate * dt;
+  A.yaw += clamp(dy, -m, m);
+  A.pitch += clamp(pitch - A.pitch, -m, m);
+  return Math.abs(dy) + Math.abs(pitch - A.pitch);
+}
+
+function brain(M, A, dt) {
+  const R = M.R, W = M.W, g = A.gn, z = M.zone;
+  const tz = targetZone(M);
+  const dIn = Math.hypot(A.x - tz.x, A.z - tz.z);
+  const outNow = Math.hypot(A.x - z.cx, A.z - z.cz) > z.r;
+  const zi = zoneInfo(M);
+  const travel = Math.max(0, dIn - tz.r * .8) / 3.5;
+  const mustMove = outNow || (dIn > tz.r * .9 && (z.st !== 'wait' || zi.left < travel + 10));
+  // 要打誰
+  let tgt = -1, ta = 1;
+  for (const T of M.agents) { if (!T.alive || T === A) continue; if (A.aw[T.id] >= ta) { ta = A.aw[T.id]; tgt = T.id; } }
+  if (A.tgt >= 0 && (!M.agents[A.tgt].alive)) A.tgt = -1;
+  if (tgt >= 0 && A.tgt !== tgt) { A.tgt = tgt; A.aimAcc = 0; }
+  if (tgt < 0 && A.tgt >= 0 && A.aw[A.tgt] < .6) A.tgt = -1;
+  // 被打
+  if (M.t - A.underFire < .3 && A.tgt < 0) {
+    if (A.stance < 2 && !mustMove) A.stance = 2;
+    if (R() < g.flee * .6 && !mustMove) { A.intent = pickSpot(M, A); A.spotT = 0; }
+  }
+  // 聽到的聲音
+  const recent = A.mem.filter(m => m.t <= M.t && M.t - m.t < 25);
+  const last = recent[recent.length - 1];
+  if (last && M.t - last.t < 1.2 && A.tgt < 0) {
+    A.focus = { x: last.x, z: last.z, t: M.t };
+    if (!mustMove && !A.intent && last.d < 170 && last.kind === 'shot' && R() < g.aggr * .35) { A.intent = pickSpot(M, A, { near: last }); A.spotT = 0; }
+    if (A.style === 'hunter' || last.kind === 'whiz') { A.scopeWant = last.d > 40; A.scopeTimer = 5 + R() * 4; }
+  }
+  if (A.tgt < 0) {
+    let sus = -1, sa = .35;
+    for (const T of M.agents) { if (T.alive && T !== A && A.aw[T.id] > sa) { sa = A.aw[T.id]; sus = T.id; } }
+    if (sus >= 0) { const T = M.agents[sus]; A.focus = { x: T.x + gauss(R) * 3, z: T.z + gauss(R) * 3, t: M.t }; if (Math.hypot(T.x - A.x, T.z - A.z) > 30) { A.scopeWant = true; A.scopeTimer = 4; } }
+  }
+  if (mustMove && (!A.intent || !inCircle(A.intent.x, A.intent.z, tz.x, tz.z, tz.r * .9))) { A.intent = pickSpot(M, A); A.spotT = 0; }
+  if (!A.intent && A.tgt < 0) {
+    A.spotT += dt;
+    if (!A.spot || A.spotT > g.patience) { A.intent = pickSpot(M, A); A.spotT = 0; }
+  }
+  // 卡住
+  if (A.intent) {
+    const moved = Math.hypot(A.x - A.lx, A.z - A.lz);
+    A.stuckT = moved < .15 * dt * 4 ? A.stuckT + dt : 0; A.lx = A.x; A.lz = A.z;
+    if (A.stuckT > 3) { A.intent = pickSpot(M, A); A.stuckT = 0; }
+  }
+  // 開鏡節奏
+  A.scopeTimer -= dt;
+  if (A.scopeTimer <= 0) { A.scopeWant = R() < g.scope; A.scopeTimer = 4 + R() * 7; }
+  // 看哪裡
+  if (!A.focus || M.t - A.focus.t > 14) {
+    const a = yawTo(z.cx - A.x, z.cz - A.z) + (R() - .5) * 2.4;
+    A.focus = { x: A.x - Math.sin(a) * 80, z: A.z - Math.cos(a) * 80, t: M.t - R() * 6 };
+  }
+}
+
+function aiStep(M, A, dt) {
+  const R = M.R, g = A.gn;
+  A.brainT -= dt; if (A.brainT <= 0) { brain(M, A, .25); A.brainT += .25; }
+  A.cd -= dt;
+  let wx = 0, wz = 0;
+  const tz = targetZone(M), z = M.zone;
+  const outNow = Math.hypot(A.x - z.cx, A.z - z.cz) > z.r;
+  if (A.tgt >= 0) {
+    const T = M.agents[A.tgt];
+    const e = eyeOf(A), sp = spheres(T), c = sp[1] || sp[0];
+    const dx = c[0] - e[0], dy = c[1] - e[1], dz = c[2] - e[2], dh = Math.hypot(dx, dz);
+    const lead = dh / 650;
+    const tyaw = yawTo(dx + T.vx * lead, dz + T.vz * lead), tp = Math.atan2(dy, dh);
+    if (!A.scoped && dh > 25) { A.scoped = true; A.scopeT = 0; }
+    if (A.stance === 0 && !outNow) A.stance = g.prone > .5 ? 2 : 1;
+    const off = turnTo(A, tyaw, tp, A.scoped ? 1.7 : 3, dt);
+    const seen = los(M.W, e[0], e[1], e[2], c[0], c[1], c[2]);
+    A.losT = seen ? 0 : A.losT + dt;
+    if (A.losT > 2.5) { A.aw[A.tgt] = Math.min(A.aw[A.tgt], .7); A.tgt = -1; }
+    if (off < .04 && seen && (!A.scoped || A.scopeT > .35)) A.aimAcc += dt;
+    const need = TUNE.aim * g.aimT * (.55 + dh / 300) * (T.speed > .6 ? 1.3 : 1) / Math.min(1, M.ease);
+    if (A.aimAcc >= need && A.cd <= 0 && seen && A.aw[A.tgt] >= TUNE.conf) {
+      const stf = [1.25, 1, .8][Math.round(A.sv)];
+      const sig = g.err * TUNE.err * (1 + (T.speed > .6 ? 1.2 : 0)) * stf / Math.min(1, M.ease) * (A.scoped ? 1 : 6);
+      fire(M, A, tyaw + gauss(R) * sig, tp + gauss(R) * sig * .8);
+      A.aimAcc = need * .45;
+      if (R() < g.flee * .5) { A.intent = pickSpot(M, A); A.spotT = 0; A.tgt = -1; }
+    }
+    const zi2 = zoneInfo(M), dz2 = Math.hypot(A.x - tz.x, A.z - tz.z);
+    if ((outNow || (dz2 > tz.r && z.st === 'shr')) && !A.intent) A.intent = pickSpot(M, A);
+    if ((outNow || dz2 > tz.r && z.st === 'shr') && A.intent) { A.tgt = -1; A.scoped = false; const d = Math.hypot(A.intent.x - A.x, A.intent.z - A.z); const ms = maxSpeed(A); wx = (A.intent.x - A.x) / d * ms; wz = (A.intent.z - A.z) / d * ms; }
+  } else if (A.intent) {
+    const dx = A.intent.x - A.x, dz = A.intent.z - A.z, d = Math.hypot(dx, dz);
+    const far = d > 45 || outNow || Math.hypot(A.x - tz.x, A.z - tz.z) > tz.r;
+    A.stance = far ? 0 : (g.prone > .6 && d < 12 ? 1 : (A.style === 'roamer' ? 1 : 0));
+    if (A.sv > 1.2 && A.stance < 2 && d > 2) A.stance = 1;
+    A.scoped = false;
+    if (d < 1.1) {
+      A.spot = A.intent; A.intent = null; A.spotT = 0; A.rest = null;
+      const sp = A.spot;
+      if (sp.type === 'hut') A.stance = 1;
+      else if (sp.type === 'rock') A.stance = sp.rock && sp.rock.hh < 1 ? 2 : 1;
+      else A.stance = R() < g.prone ? 2 : 1;
+      A.rest = A.stance;
+    } else {
+      const ms = maxSpeed(A); wx = dx / d * ms; wz = dz / d * ms;
+      turnTo(A, yawTo(dx, dz), 0, 4, dt);
+    }
+  } else {
+    // 待著掃視
+    if (A.scopeWant && !A.scoped) { A.scoped = true; A.scopeT = 0; }
+    if (!A.scopeWant && A.scoped) A.scoped = false;
+    if (A.rest == null) A.rest = A.stance;
+    const inGrass = M.W.gAt(A.x, A.z) > .45;
+    if (A.rest === 2 && inGrass) A.stance = A.scoped ? 1 : 2;
+    if (A.focus) A.scanC = yawTo(A.focus.x - A.x, A.focus.z - A.z);
+    A.scanP += dt * (A.scoped ? .3 : .75);
+    const amp = A.scoped ? .45 : 1.3;
+    const yaw = A.scanC + Math.sin(A.scanP) * amp;
+    const D = A.scoped ? 140 : 35;
+    turnTo(A, yaw, lookPitch(M, A, yaw, D), A.scoped ? .8 : 2, dt);
+  }
+  moveAgent(M, A, wx, wz, dt);
+}
+
+function detectStep(M, dt) {
+  for (const O of M.agents) {
+    if (!O.alive || O.dummy) continue;
+    O.detT -= dt; if (O.detT > 0) continue; const step = .2 - O.detT; O.detT += .2;
+    if (O.id === M.player && !M.opt.bot && !M.opt.trackPlayer) continue;
+    for (const T of M.agents) {
+      if (!T.alive || T === O) continue;
+      const r = detectRate(M, O, T);
+      if (r && r.r > 0) {
+        // 反光、槍聲：沒開鏡只能知道「大概在那邊」，要開鏡確認才會開槍
+        const cap = r.sc ? TUNE.capS : .95;
+        let a = Math.min(3, O.aw[T.id] + r.s * step);
+        if (a < cap) a = Math.min(cap, a + (r.g + r.f) * step);
+        O.aw[T.id] = a;
+        const w = O.why[T.id] || (O.why[T.id] = { s: 0, g: 0, f: 0, m: 0, st: 0, d: 0 });
+        w.s = w.s * .8 + r.s * step; w.g = w.g * .8 + r.g * step; w.f = w.f * .8 + r.f * step; w.m = r.m; w.st = r.st; w.d = r.d;
+      } else O.aw[T.id] = Math.max(0, O.aw[T.id] - .12 * step);
+    }
+  }
+}
+
+function playerStep(M, A, dt) {
+  const I = M.input;
+  A.cd -= dt;
+  A.yaw = I.yaw; A.pitch = I.pitch;
+  if (I.stance !== A.stance) A.stance = I.stance;
+  if (I.scope !== A.scoped) { A.scoped = I.scope; A.scopeT = 0; }
+  // 晃動（畫面跟子彈一致）
+  const t = M.t, amp = iv([.0042, .0024, .0009], A.sv) * (A.speed > .3 ? 3 : 1) * (A.scoped ? 1 : 0);
+  A.swY = amp * (Math.sin(t * 1.1) + .6 * Math.sin(t * 2.3 + 1)) / 1.6;
+  A.swP = amp * (Math.sin(t * 1.7 + 2) + .5 * Math.sin(t * .9)) / 1.5 * .8;
+  if (I.fire) {
+    I.fire = false;
+    if (A.cd <= 0 && A.sv === Math.round(A.sv)) {
+      let sp;
+      if (A.scoped && A.scopeT > .3) sp = iv([.0012, .0007, .00035], A.sv) + (A.speed > .3 ? .004 : 0);
+      else if (A.scoped) sp = .012;
+      else sp = .03 + (A.speed > .3 ? .02 : 0);
+      fire(M, A, A.yaw + A.swY + gauss(M.R) * sp, A.pitch + A.swP + gauss(M.R) * sp * .8);
+    }
+  }
+  const ms = maxSpeed(A);
+  const s = Math.sin(A.yaw), c = Math.cos(A.yaw);
+  let mx = clamp(I.mx, -1, 1), mz = clamp(I.mz, -1, 1); const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  const wx = (mx * c - mz * s) * ms, wz = (-mx * s - mz * c) * ms;
+  moveAgent(M, A, wx, wz, dt);
+}
+
+function step(M, dt) {
+  if (M.paused) return;
+  M.t += dt;
+  zoneStep(M, dt);
+  detectStep(M, dt);
+  const z = M.zone, lim = zoneInfo(M).lim;
+  for (const A of M.agents) {
+    if (!A.alive) continue;
+    stanceStep(A, dt);
+    if (A.scoped) A.scopeT += dt;
+    if (A.dummy) { A.y = M.W.hAt(A.x, A.z); continue; }
+    if (A.id === M.player && !M.opt.bot) playerStep(M, A, dt); else aiStep(M, A, dt);
+    if (M.opt.noZone) continue;
+    const out = Math.hypot(A.x - z.cx, A.z - z.cz) > z.r;
+    A.zoneT = out ? A.zoneT + dt : Math.max(0, A.zoneT - dt * .5);
+    if (A.zoneT > lim) killAgent(M, A, -1, 0, 'zone');
+  }
+  bulletsStep(M, dt);
+  // 煙（給 AI 看的提示一樣由 lastFire 處理，這裡只記錄時間）
+}
+
+const SIM = { TUNE, HALF, rng, makeWorld, makeMatch, step, rayWorld, los, spheres, eyeOf, topOf, fwd, yawTo, angDiff, exposure, selfExposure, detectRate, zoneInfo, targetZone, STYLES, NAMES, PH, defaultRoster, fire, killAgent, makeAgent, iv, EYE, SPD, sm, clamp, gauss, blockedAt };
+if (typeof module !== 'undefined') module.exports = SIM; else root.SIM = SIM;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* render.js — 靜谷：3D 畫面（three.js r128） */
+const RND = (function () {
+'use strict';
+const C = h => new THREE.Color(h).convertSRGBToLinear();
+const sm = SIM.sm;
+let renderer, scene, camera, W, sun, hemi, grassMat, zoneMesh, zoneMat, viewRifle, sky;
+const figs = [], fx = [];
+let glintTex, smokeTex, flashTex, dustTex;
+const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || matchMedia('(pointer:coarse)').matches;
+
+function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
+
+function init(canvas) {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.6 : 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(C(0xcfcbb4), .0031);
+  camera = new THREE.PerspectiveCamera(62, 1, .05, 2600);
+  camera.rotation.order = 'YXZ';
+  scene.add(camera);
+  // 光
+  hemi = new THREE.HemisphereLight(C(0xc4d6ee), C(0x5c4a2e), .62); scene.add(hemi);
+  sun = new THREE.DirectionalLight(C(0xffd6a0), 1.9);
+  sun.position.set(-70, 42, 30); sun.castShadow = true;
+  const sm2 = mobile ? 1024 : 2048; sun.shadow.mapSize.set(sm2, sm2);
+  const sc = sun.shadow.camera; sc.left = -55; sc.right = 55; sc.top = 55; sc.bottom = -55; sc.near = 1; sc.far = 260;
+  sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
+  scene.add(sun); scene.add(sun.target);
+  // 貼圖
+  glintTex = canvasTex(128, 128, (g, w) => {
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.12, 'rgba(255,250,225,.95)'); r.addColorStop(.35, 'rgba(255,220,150,.25)'); r.addColorStop(1, 'rgba(255,200,120,0)');
+    g.fillStyle = r; g.fillRect(0, 0, w, w);
+    g.globalCompositeOperation = 'lighter';
+    for (const [a, l] of [[0, 62], [Math.PI / 2, 62], [Math.PI / 4, 30], [-Math.PI / 4, 30]]) { g.save(); g.translate(64, 64); g.rotate(a); const lg = g.createLinearGradient(-l, 0, l, 0); lg.addColorStop(0, 'rgba(255,240,200,0)'); lg.addColorStop(.5, 'rgba(255,255,240,.9)'); lg.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = lg; g.fillRect(-l, -1.5, l * 2, 3); g.restore(); }
+  });
+  smokeTex = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(235,230,220,.75)'); r.addColorStop(.5, 'rgba(225,220,210,.35)'); r.addColorStop(1, 'rgba(220,215,205,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  flashTex = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,250,220,1)'); r.addColorStop(.3, 'rgba(255,190,90,.8)'); r.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  dustTex = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(150,125,90,.8)'); r.addColorStop(1, 'rgba(150,125,90,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+  buildSky();
+  viewRifle = makeRifle(true); viewRifle.scale.setScalar(.62); camera.add(viewRifle);
+}
+
+function buildSky() {
+  const geo = new THREE.SphereGeometry(2400, 32, 16);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { sunDir: { value: new THREE.Vector3(-.82, .25, .5).normalize() } },
+    vertexShader: 'varying vec3 vd; void main(){ vd = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec3 vd; uniform vec3 sunDir;
+      vec3 toLin(vec3 c){ return pow(c, vec3(2.2)); }
+      void main(){ float h = vd.y; vec3 top = toLin(vec3(.36,.53,.74)); vec3 mid = toLin(vec3(.78,.80,.80)); vec3 hor = toLin(vec3(.95,.84,.66));
+        vec3 c = mix(hor, mid, smoothstep(0.,.18,h)); c = mix(c, top, smoothstep(.15,.7,h)); c = mix(c, toLin(vec3(.86,.78,.62)), smoothstep(0.,-.1,h));
+        float s = max(0., dot(vd, sunDir)); c += toLin(vec3(1.,.82,.55))*pow(s, 8.)*.55 + vec3(1.,.9,.7)*pow(s, 900.)*6.;
+        gl_FragColor = vec4(c,1.); }`
+  });
+  sky = new THREE.Mesh(geo, mat); scene.add(sky);
+}
+
+/* ---------- 地形 ---------- */
+function buildWorld(world) {
+  W = world;
+  // 內圈細地形
+  const S = 384, segs = mobile ? 208 : 256;
+  const geo = new THREE.PlaneGeometry(S, S, segs, segs); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+  const cDry = C(0x9a9258), cDry2 = C(0x8c8a4e), cLush = C(0x5f7033), cRock = C(0x7e786c), cMud = C(0x5e5238), cHigh = C(0x5f6c3e), tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), h = W.rawH(x, z); pos.setY(i, h);
+    const g = W.rawG(x, z), r = Math.hypot(x, z);
+    const sl = Math.hypot(W.rawH(x + 1, z) - W.rawH(x - 1, z), W.rawH(x, z + 1) - W.rawH(x, z - 1)) / 2;
+    const n = Math.sin(x * .37 + z * .11) * .5 + Math.sin(x * .09 - z * .23) * .5;
+    tmp.copy(cDry).lerp(cDry2, .5 + n * .5);
+    tmp.lerp(cLush, g * .85);
+    const cz = W.creekZ(x); tmp.lerp(cMud, Math.exp(-((z - cz) * (z - cz)) / 8) * .6 * (1 - sm(110, 150, r)));
+    tmp.lerp(cHigh, sm(120, 175, r) * .6);
+    tmp.lerp(cRock, sm(.55, 1.1, sl) * .85);
+    col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const ter = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  ter.receiveShadow = true; scene.add(ter);
+  // 外圈遠山
+  const og = new THREE.PlaneGeometry(1800, 1800, 90, 90); og.rotateX(-Math.PI / 2);
+  const op = og.attributes.position, oc = new Float32Array(op.count * 3), cFar = C(0x7f8a72), cFar2 = C(0x9aa08a);
+  for (let i = 0; i < op.count; i++) {
+    const x = op.getX(i), z = op.getZ(i), r = Math.hypot(x, z);
+    let h = W.rawH(x, z) + sm(210, 480, r) * (70 + 90 * Math.abs(Math.sin(Math.atan2(z, x) * 3 + 1) * .6 + Math.sin(Math.atan2(z, x) * 7) * .4));
+    if (Math.max(Math.abs(x), Math.abs(z)) < 186) h -= 40; else h -= 1.2;
+    op.setY(i, h);
+    tmp.copy(cFar).lerp(cFar2, sm(300, 700, r)); oc[i * 3] = tmp.r; oc[i * 3 + 1] = tmp.g; oc[i * 3 + 2] = tmp.b;
+  }
+  og.setAttribute('color', new THREE.BufferAttribute(oc, 3)); og.computeVertexNormals();
+  scene.add(new THREE.Mesh(og, new THREE.MeshLambertMaterial({ vertexColors: true })));
+  buildGrass(); buildRocks(); buildTrees(); buildHuts(); buildZone();
+}
+
+function buildGrass() {
+  // 先畫出草葉形狀當遮罩，再把顏色鋪滿整張（避免縮小時邊緣變黑）
+  const mk = document.createElement('canvas'); mk.width = mk.height = 128; const mg = mk.getContext('2d');
+  for (let i = 0; i < 24; i++) {
+    const bx = 10 + Math.random() * 108, bw = 2.5 + Math.random() * 3.5, bh = 60 + Math.random() * 66, lean = (Math.random() - .5) * 34, h = 128;
+    mg.fillStyle = '#fff'; mg.beginPath(); mg.moveTo(bx - bw, h); mg.quadraticCurveTo(bx + lean * .3, h - bh * .6, bx + lean, h - bh); mg.quadraticCurveTo(bx + lean * .3 + bw * .4, h - bh * .5, bx + bw, h); mg.fill();
+  }
+  const md = mg.getImageData(0, 0, 128, 128).data;
+  const tex = canvasTex(128, 128, (g, w, h) => {
+    const im = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) { const f = 1 - y / h, v = 150 + 105 * Math.pow(f, .7); for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; im.data[o] = v; im.data[o + 1] = v * .98; im.data[o + 2] = v * .86; im.data[o + 3] = md[o + 3]; } }
+    g.putImageData(im, 0, 0);
+  });
+  const q = new THREE.PlaneGeometry(1.25, 1, 1, 1); q.translate(0, .5, 0);
+  const parts = [];
+  for (let k = 0; k < 3; k++) { const p = q.clone(); p.rotateY(k * Math.PI / 3); parts.push(p); const b = p.clone(); const ix = b.index.array.slice(); for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 2]; ix[i + 2] = t; } b.setIndex(Array.from(ix)); parts.push(b); }
+  const geo = mergeGeos(parts);
+  const nrm = geo.attributes.normal; for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, 1, 0);
+  grassMat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: .42 });
+  grassMat.onBeforeCompile = sh => {
+    sh.uniforms.uT = { value: 0 }; sh.uniforms.uCam = { value: new THREE.Vector3() }; grassMat.userData.sh = sh;
+    sh.vertexShader = 'uniform float uT; uniform vec3 uCam;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec2 ip = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
+      transformed *= smoothstep(.7, 2.0, distance(ip, uCam.xz));
+      float hh = position.y;
+      transformed.x += sin(uT*1.5 + ip.x*.13 + ip.y*.07) * hh * .11;
+      transformed.z += cos(uT*1.2 + ip.x*.05 - ip.y*.11) * hh * .07;`);
+  };
+  const R = SIM.rng(W.seed * 3 + 5), pts = [];
+  const cap = mobile ? 24000 : 34000;
+  for (let z = -160; z < 160; z += 1.05) for (let x = -160; x < 160; x += 1.05) {
+    const jx = x + (R() - .5) * 1.0, jz = z + (R() - .5) * 1.0;
+    const g = W.gAt(jx, jz);
+    const p = g > .08 ? .25 + g * .8 : .035;
+    if (R() > p) continue;
+    if (SIM.blockedAt(W, jx, jz) && R() < .8) continue;
+    pts.push([jx, jz, g]);
+  }
+  while (pts.length > cap) pts.splice(R() * pts.length | 0, 1);
+  const im = new THREE.InstancedMesh(geo, grassMat, pts.length);
+  const m = new THREE.Matrix4(), qt = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  const cD = C(0xc9b46c), cG = C(0x8f9e4c), cL = C(0x5f7e34), col = new THREE.Color();
+  pts.forEach((pt, i) => {
+    const [x, z, g] = pt; const hgt = (.3 + g * .48) * (.8 + R() * .32);
+    e.set((R() - .5) * .15, R() * Math.PI * 2, (R() - .5) * .15); qt.setFromEuler(e);
+    s.set(.8 + R() * .5, hgt, .8 + R() * .5); p.set(x, W.hAt(x, z) - .04, z);
+    m.compose(p, qt, s); im.setMatrixAt(i, m);
+    col.copy(cD).lerp(cG, Math.min(1, g * 1.1)).lerp(cL, Math.max(0, g - .6) * 1.2 * R());
+    col.multiplyScalar(.82 + R() * .3); im.setColorAt(i, col);
+  });
+  im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.frustumCulled = false;
+  scene.add(im);
+}
+function mergeGeos(list) {
+  let n = 0, idx = 0; for (const g of list) { n += g.attributes.position.count; idx += g.index ? g.index.count : g.attributes.position.count; }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), ind = []; let o = 0;
+  for (const g of list) {
+    pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2);
+    if (g.index) for (let i = 0; i < g.index.count; i++) ind.push(g.index.array[i] + o); else for (let i = 0; i < g.attributes.position.count; i++) ind.push(i + o);
+    o += g.attributes.position.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); out.setIndex(ind);
+  return out;
+}
+function buildRocks() {
+  const mats = [0x8e877a, 0x7d776c, 0x9a9182, 0x847a68].map(c => new THREE.MeshLambertMaterial({ color: C(c), flatShading: true, vertexColors: true }));
+  for (const k of W.rocks) {
+    const g = new THREE.IcosahedronGeometry(1, 1); const p = g.attributes.position; const R = SIM.rng(k.sd + 9);
+    const col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      const v = new THREE.Vector3().fromBufferAttribute(p, i); const f = .78 + R() * .38; v.multiplyScalar(f); if (v.y < -.2) v.y = -.2 - (v.y + .2) * .3; p.setXYZ(i, v.x, v.y, v.z);
+      const moss = Math.max(0, v.y) * .5 * R(); col[i * 3] = 1 - moss * .35; col[i * 3 + 1] = 1 - moss * .12; col[i * 3 + 2] = 1 - moss * .5;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mats[k.sd % 4]);
+    m.scale.set(k.r, k.hh, k.r * (.8 + R() * .3)); m.rotation.y = k.rot; m.position.set(k.x, k.y + k.hh * .25, k.z);
+    m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+}
+function buildTrees() {
+  const n = W.trees.length, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.14, .26, 1, 6), new THREE.MeshLambertMaterial({ color: C(0x5a4532) }), n);
+  const lv = [0, 1, 2].map(i => new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), new THREE.MeshLambertMaterial({ color: C([0x3c5330, 0x445c35, 0x4e663c][i]), flatShading: true }), n));
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  W.trees.forEach((t, i) => {
+    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i * 1.7);
+    s.set(1, t.h * .45, 1); p.set(t.x, t.y + t.h * .22, t.z); m.compose(p, q, s); trunk.setMatrixAt(i, m);
+    for (let k = 0; k < 3; k++) { const w = t.cr * (1.35 - k * .33), hh = t.h * (.42 - k * .06); s.set(w, hh, w); p.set(t.x, t.y + t.h * (.3 + k * .22) + hh * .5, t.z); m.compose(p, q, s); lv[k].setMatrixAt(i, m); }
+  });
+  for (const im of [trunk, ...lv]) { im.castShadow = true; im.receiveShadow = true; scene.add(im); }
+}
+function buildHuts() {
+  const stone = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#9b9080'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 22) for (let x = -(y / 22 % 2) * 20; x < w; x += 40) {
+      const c = 125 + Math.random() * 40 | 0; g.fillStyle = `rgb(${c + 10},${c + 2},${c - 14})`; g.fillRect(x + 2, y + 2, 36 + Math.random() * 3, 18);
+    }
+    g.globalAlpha = .12; for (let i = 0; i < 300; i++) { g.fillStyle = Math.random() < .5 ? '#000' : '#fff'; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+  });
+  stone.wrapS = stone.wrapT = THREE.RepeatWrapping;
+  for (const b of W.boxes) {
+    const w = b.hx * 2, d = b.hz * 2, h = b.y1 - b.y0;
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(w, d) / 2.2, uv.getY(i) * h / 2.2);
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: stone, color: C(0xe8e0d0) }));
+    m.position.set(b.cx, (b.y0 + b.y1) / 2, b.cz); m.rotation.y = Math.atan2(b.s, b.c);
+    m.castShadow = m.receiveShadow = true; scene.add(m);
+  }
+  const wood = new THREE.MeshLambertMaterial({ color: C(0x4b3a2a) });
+  for (const hut of W.huts) {
+    for (let i = 0; i < 3; i++) {
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(hut.w * 2.1, .16, .18), wood);
+      beam.position.set(hut.x, hut.y + 2.1 - i * .25 - (i === 2 ? .9 : 0), hut.z); beam.rotation.set(0, hut.rot, i === 2 ? .45 : 0);
+      beam.translateZ((i - 1) * hut.d * .7); beam.castShadow = true; scene.add(beam);
+    }
+  }
+}
+function buildZone() {
+  zoneMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    uniforms: { uT: { value: 0 } },
+    vertexShader: 'varying vec2 vu; varying float vy; void main(){ vu = uv; vec4 w = modelMatrix*vec4(position,1.); vy = w.y; gl_Position = projectionMatrix*viewMatrix*w; }',
+    fragmentShader: `varying vec2 vu; varying float vy; uniform float uT;
+      void main(){ float st = smoothstep(.35,.5,abs(fract(vu.x*160. + vy*.05 - uT*.15)-.5)*2.);
+        float a = (.13 + st*.1) * (1.-smoothstep(10.,70.,vy+10.-vu.y*0.)) ;
+        a *= smoothstep(0., .06, vu.y) * (1.-smoothstep(.55,1.,vu.y));
+        gl_FragColor = vec4(pow(vec3(.55,.78,1.),vec3(2.2)), a); }`
+  });
+  zoneMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 128, 1, true), zoneMat);
+  zoneMesh.renderOrder = 5; scene.add(zoneMesh);
+}
+
+/* ---------- 人物 ---------- */
+function makeRifle(view) {
+  const g = new THREE.Group();
+  const dark = new THREE.MeshLambertMaterial({ color: C(0x2a2a27) }), wood = new THREE.MeshLambertMaterial({ color: C(view ? 0x6b5236 : 0x5b4a33) }), wrap = new THREE.MeshLambertMaterial({ color: C(0x6e6a45) });
+  const add = (geo, mat, x, y, z, rx) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; g.add(m); return m; };
+  add(new THREE.BoxGeometry(.06, .09, .62), wood, 0, -.01, .12);
+  add(new THREE.BoxGeometry(.05, .12, .2), wood, 0, -.06, .36);
+  add(new THREE.CylinderGeometry(.012, .014, .78, 8), dark, 0, .02, -.52, Math.PI / 2);
+  add(new THREE.CylinderGeometry(.028, .028, .3, 12), dark, 0, .085, -.02, Math.PI / 2);
+  add(new THREE.CylinderGeometry(.036, .03, .06, 12), dark, 0, .085, -.19, Math.PI / 2);
+  add(new THREE.CylinderGeometry(.034, .03, .05, 12), dark, 0, .085, .15, Math.PI / 2);
+  add(new THREE.BoxGeometry(.065, .05, .14), wrap, 0, .0, -.22);
+  if (view) { const h = add(new THREE.BoxGeometry(.05, .02, .04), dark, .04, .04, .08); h.rotation.z = -.6; }
+  return g;
+}
+const ghillie = [0x6d6a3c, 0x7f7146, 0x5c6036, 0x76683f, 0x63643a];
+function makeFig(A, i) {
+  const root = new THREE.Group(), pose = new THREE.Group(), upper = new THREE.Group();
+  root.add(pose); pose.add(upper);
+  const base = C(ghillie[i % ghillie.length]), b2 = base.clone().multiplyScalar(.82), b3 = base.clone().lerp(C(0x8a7a4c), .35);
+  const mB = new THREE.MeshLambertMaterial({ color: base, flatShading: true }), mB2 = new THREE.MeshLambertMaterial({ color: b2, flatShading: true }), mB3 = new THREE.MeshLambertMaterial({ color: b3, flatShading: true });
+  const shaggy = (r, s, m) => { const g = new THREE.IcosahedronGeometry(r, 1); const p = g.attributes.position, R = SIM.rng(i * 17 + s); for (let k = 0; k < p.count; k++) { const f = .85 + R() * .32; p.setXYZ(k, p.getX(k) * f, p.getY(k) * f, p.getZ(k) * f); } g.computeVertexNormals(); return new THREE.Mesh(g, m); };
+  const legs = new THREE.Group(); pose.add(legs);
+  for (const sx of [-.11, .11]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.08, .065, .9, 6), mB2); l.position.set(sx, .45, 0); legs.add(l); }
+  const torso = shaggy(1, 1, mB); torso.scale.set(.27, .36, .19); torso.position.y = .32; upper.add(torso);
+  const hood = shaggy(1, 2, mB3); hood.scale.set(.15, .16, .16); hood.position.set(0, .73, .01); upper.add(hood);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(.075, 8, 6), new THREE.MeshLambertMaterial({ color: C(0x3a3425) })); face.position.set(0, .71, -.08); upper.add(face);
+  const arms = new THREE.Group(); arms.position.set(0, .5, -.05); upper.add(arms);
+  for (const sx of [-.17, .17]) { const a = new THREE.Mesh(new THREE.CylinderGeometry(.055, .05, .5, 6), mB2); a.rotation.x = Math.PI / 2 - .2; a.position.set(sx * .7, -.05, -.2); arms.add(a); }
+  const rifle = makeRifle(false); rifle.position.set(.05, .02, -.28); arms.add(rifle);
+  upper.position.y = .9;
+  root.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  const glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+  glint.visible = false; glint.renderOrder = 10; scene.add(glint);
+  scene.add(root);
+  return { root, pose, upper, legs, arms, glint, dead: 0 };
+}
+function setupAgents(M) {
+  for (const f of figs) { scene.remove(f.root); scene.remove(f.glint); }
+  figs.length = 0;
+  M.agents.forEach((A, i) => {
+    const f = makeFig(A, i); figs.push(f); if (A.id === M.player) f.root.visible = false;
+    if (A.dummy) { let k = 0; f.root.traverse(o => { if (o.isMesh && o.material.color) { o.material = o.material.clone(); o.material.color.copy(C(k++ === 2 ? 0xb8402e : 0xd9b85c)); } }); }
+  });
+}
+function poseFig(f, A, t) {
+  const sv = A.sv, c = Math.min(1, sv), p = Math.max(0, sv - 1);
+  f.root.position.set(A.x, A.y, A.z); f.root.rotation.y = A.yaw;
+  if (!A.alive) {
+    f.dead = Math.min(1, f.dead + .03);
+    const e = f.dead * f.dead;
+    f.pose.rotation.set(-Math.PI / 2 * Math.max(e, p), 0, 0); f.pose.rotation.z = .4 * e; f.pose.position.set(0, .12, .9 * Math.max(e, p));
+    f.arms.rotation.x = 0; f.glint.visible = false; return;
+  }
+  f.legs.scale.y = 1 - c * .5; f.legs.position.z = c * .12 * (1 - p);
+  f.upper.position.y = .9 - c * .42 * (1 - p) - p * .0;
+  f.upper.rotation.x = -c * .25 * (1 - p);
+  f.pose.rotation.x = -Math.PI / 2 * p; f.pose.position.set(0, .14 * p, .9 * p);
+  // 槍口方向（趴下時身體轉了 90 度，要補回來）
+  const aim = A.scoped || A.tgt >= 0 ? 1 : .35;
+  f.arms.rotation.x = (Math.PI / 2 * p + c * .25 * (1 - p)) * 1 + A.pitch * aim - (1 - aim) * .5 * (1 - p);
+  // 走路時身體晃一下
+  if (A.speed > .3) { f.root.position.y += Math.abs(Math.sin(t * 9 * Math.min(1, A.speed / 3))) * .04 * (1 - p); }
+}
+function updGlint(f, A, camPos, t, fovK) {
+  if (!A.alive || !A.scoped || A.scopeT < .12) { f.glint.visible = false; return 0; }
+  const e = SIM.eyeOf(A), fw = SIM.fwd(A.yaw, A.pitch);
+  const gx = e[0] + fw[0] * .25, gy = e[1] + .02 + fw[1] * .25, gz = e[2] + fw[2] * .25;
+  const dx = camPos.x - gx, dy = camPos.y - gy, dz = camPos.z - gz, d = Math.hypot(dx, dy, dz);
+  const c = (fw[0] * dx + fw[1] * dy + fw[2] * dz) / d;
+  let k = sm(.93, .997, c);
+  if (k <= .01) { f.glint.visible = false; return 0; }
+  k *= .8 + .2 * Math.sin(t * 13 + A.id);
+  f.glint.visible = true; f.glint.position.set(gx, gy, gz);
+  const s = d * .022 * k * fovK + .15; f.glint.scale.set(s, s, 1);
+  f.glint.material.opacity = Math.min(1, k * 1.2);
+  return k;
+}
+
+/* ---------- 特效 ---------- */
+function sprite(tex, add) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); scene.add(s); return s; }
+function spawnFx(type, x, y, z, o) {
+  if (type === 'smoke') {
+    for (let i = 0; i < 7; i++) { const s = sprite(smokeTex); s.position.set(x, y, z); fx.push({ s, t: 0, life: 4 + Math.random() * 2, vx: (o.dx || 0) * 1.5 + (Math.random() - .5) * .5, vy: .25 + Math.random() * .35, vz: (o.dz || 0) * 1.5 + (Math.random() - .5) * .5, s0: .3, s1: 2.6 + Math.random(), a0: .55, del: i * .05 }); }
+  } else if (type === 'flash') {
+    const s = sprite(flashTex, true); s.position.set(x, y, z); fx.push({ s, t: 0, life: .08, s0: 1.1, s1: 1.4, a0: 1, del: 0, vx: 0, vy: 0, vz: 0 });
+  } else if (type === 'dust') {
+    for (let i = 0; i < 4; i++) { const s = sprite(dustTex); s.position.set(x, y, z); fx.push({ s, t: 0, life: 1.1, s0: .2, s1: 1.2, a0: .8, del: 0, vx: (Math.random() - .5) * 1.2, vy: .8 + Math.random(), vz: (Math.random() - .5) * 1.2 }); }
+  } else if (type === 'tracer') {
+    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(o.x2, o.y2, o.z2)]);
+    const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: C(0xfff0c0), transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(l); fx.push({ line: l, t: 0, life: .12, a0: .6, del: 0 });
+  }
+}
+function fxStep(dt) {
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i]; f.t += dt;
+    if (f.t < f.del) { if (f.s) f.s.visible = false; continue; }
+    const u = (f.t - f.del) / f.life;
+    if (u >= 1) { if (f.s) { scene.remove(f.s); f.s.material.dispose(); } if (f.line) { scene.remove(f.line); f.line.geometry.dispose(); } fx.splice(i, 1); continue; }
+    if (f.s) { f.s.visible = true; f.s.position.x += f.vx * dt; f.s.position.y += f.vy * dt; f.s.position.z += f.vz * dt; f.vx *= .985; f.vz *= .985; const sc = f.s0 + (f.s1 - f.s0) * Math.sqrt(u); f.s.scale.set(sc, sc, 1); f.s.material.opacity = f.a0 * (1 - u) * (1 - u); }
+    if (f.line) f.line.material.opacity = f.a0 * (1 - u);
+  }
+}
+
+/* ---------- 每格畫面 ---------- */
+let bob = 0, kick = 0, fovCur = 62;
+function frame(M, st) {
+  // st: {mode, t, dt, fov, camPos?, yaw, pitch, scoped, rechamber, orbit}
+  const dt = st.dt, t = st.t;
+  
+  zoneMat.uniforms.uT.value = t;
+  const P = M && M.agents[M.player];
+  fovCur += (st.fov - fovCur) * Math.min(1, dt * 14);
+  camera.fov = fovCur;
+  if (st.orbit) {
+    const a = t * .04 + st.orbit.a, r = st.orbit.r;
+    camera.position.set(Math.cos(a) * r, (W ? W.rawH(Math.cos(a) * r, Math.sin(a) * r) : 0) + st.orbit.h, Math.sin(a) * r);
+    camera.rotation.set(-.12, Math.atan2(camera.position.x, camera.position.z) + st.orbit.look, 0);
+  } else if (P) {
+    const e = SIM.eyeOf(P);
+    if (P.speed > .3 && !st.scoped) bob += dt * P.speed * 2.2;
+    kick = Math.max(0, kick - dt * 3);
+    const by = st.scoped ? 0 : Math.sin(bob * 2) * .025 * Math.min(1, P.speed / 3);
+    camera.position.set(st.lerpX != null ? st.lerpX : e[0], (st.lerpY != null ? st.lerpY : e[1]) + by, st.lerpZ != null ? st.lerpZ : e[2]);
+    camera.rotation.set(st.pitch + kick * (st.scoped ? .035 : .06), st.yaw, 0);
+  }
+  camera.updateProjectionMatrix();
+  if (grassMat.userData.sh) { grassMat.userData.sh.uniforms.uT.value = t; grassMat.userData.sh.uniforms.uCam.value.copy(camera.position); }
+  // 影子跟著攝影機
+  const cx = camera.position.x, cz = camera.position.z;
+  sun.position.set(cx - 70, camera.position.y + 42, cz + 30); sun.target.position.set(cx, camera.position.y - 5, cz);
+  sky.position.copy(camera.position);
+  // 圈
+  if (M && !M.opt.noZone) { const z = M.zone; zoneMesh.visible = true; zoneMesh.scale.set(z.r, 110, z.r); zoneMesh.position.set(z.cx, 25, z.cz); } else zoneMesh.visible = false;
+  // 人
+  let maxGlint = 0;
+  const fovK = fovCur / 62;
+  if (M) M.agents.forEach((A, i) => { const f = figs[i]; if (!f) return; if (A.id === M.player && !st.showSelf) { f.root.visible = false; f.glint.visible = false; return; } f.root.visible = true; poseFig(f, A, t); const k = updGlint(f, A, camera.position, t, fovK); if (k > maxGlint) maxGlint = k; });
+  // 自己的槍
+  viewRifle.visible = !!(P && P.alive && !st.scoped && !st.orbit && !st.hideRifle);
+  if (viewRifle.visible) {
+    const rc = st.rechamber || 0;
+    viewRifle.position.set(.15 + Math.sin(bob) * .006, -.16 - Math.abs(Math.cos(bob)) * .006 - rc * .03 + (P.sv > 1.5 ? .02 : 0), -.36 + kick * .06);
+    viewRifle.rotation.set(kick * .25 + rc * .3, .06, rc * .5);
+  }
+  fxStep(dt);
+  renderer.render(scene, camera);
+  return maxGlint;
+}
+function resize(w, h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function doKick() { kick = 1; }
+function project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera); return { x: v.x, y: v.y, on: v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2 }; }
+return { init, buildWorld, setupAgents, frame, resize, spawnFx, doKick, project, get camera() { return camera; }, mobile };
+})();
+</script>
+<script>/* game.js — 靜谷：操作、介面、音效、教學、主迴圈 */
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const SPEED = +Q.get('speed') || 1;
+const BOT = Q.has('bot');
+const FOV = 62, FOV_SC = 9.5;
+let save = { played: 0, tut: 0, wins: 0 };
+try { save = Object.assign(save, JSON.parse(localStorage.getItem('jinggu-v1') || '{}')); } catch (e) { }
+const store = () => { try { localStorage.setItem('jinggu-v1', JSON.stringify(save)); } catch (e) { } };
+
+const G = { mode: 'title', M: null, W: null, yaw: 0, pitch: 0, scope: false, stance: 0, t: 0, acc: 0, tut: null, lock: null, deadT: 0, end: null, feed: [], ticks: [], threats: [], toastT: 0, hitT: 0, px: 0, py: 0, pz: 0, ppx: 0, ppy: 0, ppz: 0 };
+window.G = G;
+
+/* ---------- 世界 ---------- */
+const canvas = $('cv');
+RND.init(canvas);
+G.W = SIM.makeWorld(7);
+RND.buildWorld(G.W);
+function resize() { RND.resize(innerWidth, innerHeight); const d = Math.min(innerWidth, innerHeight) * .92; $('scope').style.setProperty('--d', d + 'px'); $('rot').classList.toggle('hide', innerWidth > innerHeight); }
+addEventListener('resize', resize); resize();
+
+/* ---------- 音效 ---------- */
+const AU = (function () {
+  let ctx = null, master, noiseBuf, wind;
+  function start() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    master = ctx.createGain(); master.gain.value = .8; master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    // 風聲
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
+    wind = ctx.createGain(); wind.gain.value = .05;
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .13; lg.gain.value = .03; lfo.connect(lg); lg.connect(wind.gain); lfo.start();
+    n.connect(f); f.connect(wind); wind.connect(master); n.start();
+  }
+  function noise(t, dur, freq, q, vol, pan, type) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = type || 'lowpass'; f.frequency.value = freq; f.Q.value = q || .7;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    const p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    s.connect(f); f.connect(g); if (p) { p.pan.value = pan || 0; g.connect(p); p.connect(master); } else g.connect(master);
+    s.start(t, Math.random()); s.stop(t + dur + .05);
+  }
+  function tone(t, dur, f0, f1, vol, type) {
+    const o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+  }
+  return {
+    start,
+    shot(dist, pan) {
+      if (!ctx) return; const t = ctx.currentTime + dist / 340;
+      if (dist < 3) { noise(t, .35, 3200, .5, 1, 0); tone(t, .25, 120, 40, .8); noise(t + .02, 1.2, 600, .5, .25, 0); return; }
+      const v = Math.min(.9, 14 / (dist + 10)), cut = Math.max(300, 4000 - dist * 11);
+      noise(t, .18 + dist / 500, cut, .6, v, pan); noise(t + .05, .9 + dist / 200, cut * .35, .5, v * .45, pan); tone(t, .3, 90, 35, v * .5);
+    },
+    whiz(pan) { if (!ctx) return; const t = ctx.currentTime; noise(t, .18, 5200, 3, .5, pan, 'bandpass'); noise(t + .02, .12, 2600, 2, .3, pan, 'bandpass'); },
+    bolt() { if (!ctx) return; const t = ctx.currentTime + .35; noise(t, .04, 3500, 4, .35, .2, 'bandpass'); noise(t + .28, .05, 2600, 4, .4, .2, 'bandpass'); },
+    hit() { if (!ctx) return; const t = ctx.currentTime + .05; tone(t, .09, 1400, 900, .22, 'triangle'); },
+    scope() { if (!ctx) return; noise(ctx.currentTime, .06, 1800, 3, .15, 0, 'bandpass'); },
+    step(v) { if (!ctx) return; noise(ctx.currentTime, .12, 1400, .7, v, (Math.random() - .5) * .3, 'bandpass'); },
+    win() { if (!ctx) return; const t = ctx.currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(t + i * .12, .6, f, f, .18, 'triangle')); },
+    set wind(v) { if (wind) wind.gain.value = v; },
+  };
+})();
+
+/* ---------- 操作 ---------- */
+const input = { mx: 0, mz: 0 };
+let joyId = null, joyX = 0, joyY = 0, lookId = null, lookX = 0, lookY = 0;
+const joy = $('joy'), joyK = joy.firstElementChild;
+function sens() { return (G.scope ? FOV_SC / FOV * 1.15 : 1) * .0058; }
+function allowed(k) { return !G.lock || G.lock.includes(k); }
+canvas.addEventListener('pointerdown', e => {
+  AU.start();
+  if (!inGame()) return;
+  if (e.pointerType === 'mouse' && G.mode === 'play' && document.pointerLockElement !== canvas && !Q.has('nolock')) { canvas.requestPointerLock && canvas.requestPointerLock(); }
+  const left = e.clientX < innerWidth * .42;
+  if (left && joyId === null && allowed('move')) { joyId = e.pointerId; joyX = e.clientX; joyY = e.clientY; joy.style.left = joyX + 'px'; joy.style.top = joyY + 'px'; joy.style.display = 'block'; joyK.style.transform = ''; $('joyHint').classList.add('hide'); }
+  else if (!left && lookId === null) { lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY; if (e.pointerType === 'mouse' && document.pointerLockElement === canvas && e.button === 0) pressFire(); if (e.button === 2) toggleScope(); }
+  try { canvas.setPointerCapture(e.pointerId); } catch (x) { }
+});
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerId === joyId) {
+    let dx = e.clientX - joyX, dy = e.clientY - joyY; const d = Math.hypot(dx, dy), m = 50;
+    if (d > m) { dx *= m / d; dy *= m / d; }
+    joyK.style.transform = `translate(${dx}px,${dy}px)`;
+    input.mx = dx / m; input.mz = -dy / m;
+  } else if (e.pointerId === lookId || document.pointerLockElement === canvas) {
+    if (!allowed('look')) return;
+    const mx = document.pointerLockElement === canvas ? e.movementX : e.clientX - lookX, my = document.pointerLockElement === canvas ? e.movementY : e.clientY - lookY;
+    lookX = e.clientX; lookY = e.clientY;
+    G.yaw -= mx * sens(); G.pitch = SIM.clamp(G.pitch - my * sens(), -1.2, 1.2);
+  }
+});
+function endPtr(e) {
+  if (e.pointerId === joyId) { joyId = null; input.mx = input.mz = 0; joy.style.display = 'none'; }
+  if (e.pointerId === lookId) lookId = null;
+}
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('lostpointercapture', endPtr);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('blur', () => { joyId = lookId = null; input.mx = input.mz = 0; joy.style.display = 'none'; keys.clear(); });
+const keys = new Set();
+addEventListener('keydown', e => {
+  if (!inGame()) return; const k = e.key.toLowerCase(); keys.add(k);
+  if (k === 'c') setStance(G.stance === 1 ? 0 : 1); if (k === 'z' || k === 'x') setStance(G.stance === 2 ? 0 : 2);
+  if (k === 'e' || k === 'q') toggleScope(); if (k === ' ' || k === 'f') pressFire();
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+function btn(id, fn) { const b = $(id); b.addEventListener('pointerdown', e => { e.stopPropagation(); AU.start(); b.classList.add('press'); fn(); }); b.addEventListener('pointerup', () => b.classList.remove('press')); b.addEventListener('pointercancel', () => b.classList.remove('press')); b.addEventListener('pointerleave', () => b.classList.remove('press')); }
+btn('bFire', () => pressFire());
+btn('bScope', () => toggleScope());
+btn('bCrouch', () => setStance(G.stance === 1 ? 0 : 1));
+btn('bProne', () => setStance(G.stance === 2 ? 0 : 2));
+function inGame() { return G.mode === 'play' || G.mode === 'tut'; }
+function me() { return G.M && G.M.agents[G.M.player]; }
+function toggleScope() { if (!inGame() || !allowed('scope') || !me().alive) return; G.scope = !G.scope; AU.scope(); tutEvent('scope'); }
+function setStance(s) { if (!inGame() || !allowed(s === 2 ? 'prone' : s === 1 ? 'crouch' : (G.stance === 2 ? 'prone' : 'crouch'))) return; G.stance = s; tutEvent('stance' + s); }
+function pressFire() { if (!inGame() || !allowed('fire') || !me().alive) return; const P = me(); if (P.cd > 0) return; G.M.input.fire = true; }
+function updButtons() {
+  $('bScope').classList.toggle('on', G.scope); $('bCrouch').classList.toggle('on', G.stance === 1); $('bProne').classList.toggle('on', G.stance === 2);
+  for (const [id, k] of [['bFire', 'fire'], ['bScope', 'scope'], ['bCrouch', 'crouch'], ['bProne', 'prone']]) $(id).classList.toggle('lock', !allowed(k));
+  const P = me(); const rc = P ? Math.max(0, P.cd) / 1.3 : 0; $('rcRing').style.strokeDashoffset = 295 * (1 - rc);
+}
+
+/* ---------- 開局 ---------- */
+function showHud(on) { $('hud').style.visibility = on ? 'visible' : 'hidden'; }
+function startMatch() {
+  AU.start();
+  const first = save.played === 0;
+  const ease = first ? .55 : Math.min(1, .72 + save.played * .04);
+  G.M = SIM.makeMatch(G.W, { seed: (Date.now() & 0xffff) + 1, ease, bot: BOT, trackPlayer: true });
+  commonStart();
+  G.mode = 'play'; G.lock = null; $('comp').style.visibility = '';
+  $('tut').classList.add('hide');
+  toast(first ? '找到別人之前，先別被找到' : '第 ' + (save.played + 1) + ' 局', 2.6);
+}
+function commonStart() {
+  const P = me(); G.yaw = P.yaw; G.pitch = 0; G.scope = false; G.stance = P.stance;
+  G.M.input.stance = P.stance;
+  G.feed = []; $('feed').innerHTML = ''; G.ticks = []; G.threats = []; G.acc = 0; G.deadT = 0; G.end = null; G.steps = 0;
+  G.px = G.ppx = P.x; G.py = G.ppy = P.y; G.pz = G.ppz = P.z;
+  RND.setupAgents(G.M);
+  $('title').classList.add('hide'); $('end').classList.add('hide'); $('killcam').classList.add('hide'); $('mark').style.display = 'none';
+  showHud(true); drawMapBase();
+}
+
+/* ---------- 教學（一次一件事，其他按鈕鎖住） ---------- */
+function tutLayout(W) {
+  const R = SIM.rng(42);
+  for (let i = 0; i < 4000; i++) {
+    const s = W.spots[R() * W.spots.length | 0];
+    if (s.type !== 'grass' || s.q < .78 || Math.hypot(s.x, s.z) > 110) continue;
+    const a = R() * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a);
+    const sx = s.x - dx * 11, sz = s.z - dz * 11, tx = s.x + dx * 62, tz = s.z + dz * 62;
+    if (Math.hypot(tx, tz) > 150 || W.gAt(sx, sz) > .35 || W.gAt(tx, tz) > .25 || SIM.blockedAt(W, sx, sz) || SIM.blockedAt(W, tx, tz)) continue;
+    if (W.slope(tx, tz) > .3) continue;
+    let ok = true; for (let k = 1; k < 10; k++) if (SIM.blockedAt(W, sx + (s.x - sx) * k / 10, sz + (s.z - sz) * k / 10)) ok = false;
+    if (!ok) continue;
+    const ey = W.hAt(s.x, s.z) + 1.05;
+    if (!SIM.los(W, s.x, ey, s.z, tx, W.hAt(tx, tz) + 1.5, tz)) continue;
+    // 站在草旁邊、走過去的路上也要看得到目標方向
+    return { g: s, s: [sx, sz], t: [tx, tz] };
+  }
+  return null;
+}
+const TUT = [
+  { k: 'move', n: '1 / 5', b: '按住左邊，往前走進草叢', s: '手指按哪裡，搖桿就出現在哪裡', lock: ['move', 'look'] },
+  { k: 'stance2', n: '2 / 5', b: '按「趴」躲進草裡', s: '趴在草裡，別人幾乎看不到你', lock: ['prone'], spot: 'bProne' },
+  { k: 'stance1', n: '3 / 5', b: '按「蹲」，從草上面看出去', s: '趴著藏得好，但你也看不太到外面', lock: ['crouch'], spot: 'bCrouch' },
+  { k: 'scope', n: '4 / 5', b: '按「開鏡」看遠處的稻草人', s: '開鏡看得遠，但鏡片會反光，別人也會看到你', lock: ['scope', 'look'], spot: 'bScope' },
+  { k: 'kill', n: '5 / 5', b: '十字對準它，按「射擊」', s: '只要一發。開槍後會有槍聲和煙，記得換地方', lock: ['fire', 'look', 'scope'], spot: 'bFire' },
+];
+function startTut() {
+  AU.start();
+  const L = tutLayout(G.W) || { g: G.W.spots[0], s: [G.W.spots[0].x - 10, G.W.spots[0].z], t: [G.W.spots[0].x + 60, G.W.spots[0].z] };
+  const M = SIM.makeMatch(G.W, { seed: 9, n: 2, noZone: true, roster: [{ name: '稻草人', style: 'camper', gn: SIM.STYLES.camper }] });
+  const P = M.agents[0], D = M.agents[1];
+  P.x = L.s[0]; P.z = L.s[1]; P.y = G.W.hAt(P.x, P.z); P.stance = P.sv = 0;
+  P.yaw = SIM.yawTo(L.g.x - P.x, L.g.z - P.z);
+  D.x = L.t[0]; D.z = L.t[1]; D.y = G.W.hAt(D.x, D.z); D.dummy = true; D.stance = D.sv = 0; D.yaw = SIM.yawTo(P.x - D.x, P.z - D.z);
+  G.M = M; commonStart();
+  G.tut = { i: 0, L, t: 0, done: false };
+  G.mode = 'tut';
+  $('comp').style.visibility = 'hidden';
+  tutShow();
+}
+function tutShow() {
+  const s = TUT[G.tut.i];
+  $('tut').classList.remove('hide'); $('tutN').textContent = s.n; $('tutB').textContent = s.b; $('tutS').textContent = s.s;
+  G.lock = s.lock.slice();
+  document.querySelectorAll('.btn').forEach(b => b.classList.remove('spot'));
+  if (s.spot) $(s.spot).classList.add('spot');
+  $('joyHint').classList.toggle('hide', s.k !== 'move');
+}
+function tutNext() { G.tut.i++; if (G.tut.i >= TUT.length) return; tutShow(); }
+function tutEvent(ev) {
+  if (G.mode !== 'tut' || !G.tut || G.tut.done) return;
+  const s = TUT[G.tut.i];
+  if (ev === s.k) { if (ev === 'scope' && !G.scope) return; setTimeout(tutNext, 350); }
+}
+function tutStep(dt) {
+  const T = G.tut, s = TUT[T.i]; if (!s) return;
+  const P = me();
+  if (s.k === 'move') {
+    const d = Math.hypot(P.x - T.L.g.x, P.z - T.L.g.z);
+    if (d < 2.2) { input.mx = input.mz = 0; joyId = null; joy.style.display = 'none'; tutEvent('move'); s.k = 'moved'; }
+  }
+  if (s.k === 'scope' && G.scope) tutEvent('scope');
+}
+
+/* ---------- 事件 ---------- */
+function bearing(x, z) { const P = me(); return SIM.angDiff(G.yaw, SIM.yawTo(x - P.x, z - P.z)); }
+function handleEvents() {
+  const M = G.M, P = me();
+  for (const e of M.events) {
+    if (e.type === 'shot') {
+      const S = M.agents[e.by], mine = e.by === M.player;
+      const d = Math.hypot(S.x - P.x, S.z - P.z);
+      if (mine) { RND.doKick(); AU.shot(0, 0); AU.bolt(); G.myShots = (G.myShots || 0) + 1; }
+      else {
+        const b = bearing(S.x, S.z);
+        AU.shot(d, SIM.clamp(-Math.sin(b), -1, 1) * .8);
+        RND.spawnFx('flash', e.x, e.y, e.z, {}); RND.spawnFx('smoke', e.x, e.y, e.z, { dx: e.dx, dz: e.dz });
+        if (d < 430) G.ticks.push({ a: SIM.yawTo(S.x - P.x + SIM.gauss(Math.random) * d * .06, S.z - P.z + SIM.gauss(Math.random) * d * .06), t: G.t + d / 340, d });
+      }
+      const L = 500, hit = SIM.rayWorld(G.W, e.x, e.y, e.z, e.dx * L, e.dy * L, e.dz * L), f = hit < 0 ? 1 : hit;
+      RND.spawnFx('tracer', e.x + e.dx * 2, e.y + e.dy * 2, e.z + e.dz * 2, { x2: e.x + e.dx * L * f, y2: e.y + e.dy * L * f, z2: e.z + e.dz * L * f });
+    } else if (e.type === 'whiz' && e.victim === M.player) {
+      const S = M.agents[e.by]; const b = bearing(S.x + SIM.gauss(Math.random) * 3, S.z + SIM.gauss(Math.random) * 3);
+      AU.whiz(-Math.sin(b)); G.threats.push({ a: SIM.yawTo(S.x - P.x, S.z - P.z), t: G.t });
+    } else if (e.type === 'impact') {
+      if (Math.hypot(e.x - P.x, e.z - P.z) < 280) RND.spawnFx('dust', e.x, e.y, e.z, {});
+      if (e.by !== M.player && Math.hypot(e.x - P.x, e.z - P.z) < 6) { const S = M.agents[e.by]; G.threats.push({ a: SIM.yawTo(S.x - P.x, S.z - P.z), t: G.t }); }
+    } else if (e.type === 'hit') {
+      RND.spawnFx('dust', e.x, e.y, e.z, {});
+      if (e.by === M.player) { AU.hit(); G.hitT = G.t; }
+    } else if (e.type === 'kill') {
+      const V = M.agents[e.victim], K = e.by >= 0 ? M.agents[e.by] : null;
+      addFeed(K ? `${K.name} → ${V.name}${e.dist ? ' · ' + Math.round(e.dist) + 'm' : ''}` : `${V.name} 倒在圈外`, e.by === M.player || e.victim === M.player);
+      if (e.by === M.player) { toast(G.mode === 'tut' ? '擊倒！' : `擊倒 ${V.name} · ${Math.round(e.dist)} 公尺`, 1.8); G.longest = Math.max(G.longest || 0, e.dist); if (G.mode === 'tut') tutWin(); }
+      if (e.victim === M.player) playerDown(e);
+    } else if (e.type === 'over') {
+      if (M.winner === M.player && G.mode === 'play') setTimeout(() => showEnd(true), 1400);
+    }
+  }
+  M.events.length = 0;
+}
+function addFeed(s, mine) {
+  const d = document.createElement('div'); d.textContent = s; if (mine) d.className = 'me';
+  const f = $('feed'); f.prepend(d); while (f.children.length > 4) f.lastChild.remove();
+  setTimeout(() => d.remove(), 7000);
+}
+function toast(s, dur) { const t = $('toast'); t.textContent = s; t.classList.add('on'); G.toastT = G.t + (dur || 2); }
+function tutWin() {
+  G.tut.done = true; G.lock = [];
+  $('tutN').textContent = '完成'; $('tutB').textContent = '你學會了'; $('tutS').textContent = '接下來，山谷裡還有十四個人';
+  save.tut = 1; store();
+  setTimeout(() => showEnd(null), 1600);
+}
+
+/* ---------- 倒下與結算 ---------- */
+function reason(e) {
+  if (e.cause === 'zone') return ['你在安全圈外撐不住了。', '圈縮小前，提早往白色圈裡移動。'];
+  const w = e.why; if (!w) return ['你被一槍擊倒了。', '保持低姿勢，少在開闊地移動。'];
+  if (w.g >= Math.max(w.s, w.f) && w.g > 0) return ['你開鏡時，鏡片的反光被他看到了。', '看一下就收鏡；也不要正對著同一個方向盯太久。'];
+  if (w.f >= w.s && w.f > 0) return ['你開槍後，槍聲和煙讓他找到你。', '開完槍先換個位置再趴下。'];
+  if (w.d < 12) return ['他離你太近，草也藏不住。', '聽到附近有人，先趴下不要動。'];
+  if (w.m > .3) return ['你移動的時候被他看到。', '在開闊地少跑，沿著草叢和石頭走。'];
+  if (w.st < .5) return ['你站著太顯眼。', '蹲下或趴進草裡，遠處幾乎看不到你。'];
+  return ['他盯著你的方向，慢慢看出你了。', '同一個地方待太久也會被看穿。'];
+}
+function playerDown(e) {
+  G.mode = 'dead'; G.deadT = G.t; G.scope = false; G.lock = [];
+  G.end = { e, place: me().place };
+  const K = e.by >= 0 ? G.M.agents[e.by] : null;
+  if (K) { $('killcam').textContent = `${K.name}（${SIM.STYLES[K.style] ? SIM.STYLES[K.style].label : ''}）· ${Math.round(e.dist)} 公尺`; $('killcam').classList.remove('hide'); }
+  setTimeout(() => { if (G.mode === 'dead') showEnd(false); }, 3600);
+}
+function fmtT(s) { s = Math.max(0, Math.round(s)); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); }
+function showEnd(win) {
+  const M = G.M, P = me();
+  if (win !== null) { save.played++; if (win) save.wins++; store(); }
+  G.mode = win === null ? 'tutdone' : win ? 'win' : 'dead';
+  $('killcam').classList.add('hide'); $('mark').style.display = 'none';
+  if (win === null) {
+    $('ePlace').textContent = '教學完成'; $('eH').textContent = '一發命中'; $('eWhy').textContent = '草叢藏身、開鏡會反光、開槍會暴露。真正的山谷裡，別人也這樣找你。'; $('eTip').textContent = '第一局的對手會比較溫和。';
+    $('again').textContent = '開始第一局';
+  } else if (win) {
+    AU.win();
+    $('ePlace').textContent = '第 1 名'; $('eH').textContent = '谷裡只剩你了'; $('eWhy').textContent = `十四個人都沒找到你。`; $('eTip').textContent = ''; $('again').textContent = '再來一局';
+  } else {
+    const [a, b] = reason(G.end.e); const K = G.end.e.by >= 0 ? M.agents[G.end.e.by] : null;
+    $('ePlace').textContent = `第 ${G.end.place} 名 / 15`; $('eH').textContent = K ? `被 ${K.name} 擊倒` : '倒在圈外';
+    $('eWhy').textContent = a; $('eTip').textContent = b; $('again').textContent = '再來一局';
+  }
+  $('sT').textContent = fmtT(P.alive ? M.t : P.diedAt); $('sK').textContent = P.kills; $('sS').textContent = P.shots; $('sD').textContent = G.longest ? Math.round(G.longest) + 'm' : '-';
+  $('end').classList.remove('hide'); showHud(false);
+}
+$('again').addEventListener('click', () => { G.longest = 0; startMatch(); });
+$('home').addEventListener('click', () => { G.mode = 'title'; G.M = null; RND.setupAgents({ agents: [], player: -1 }); $('end').classList.add('hide'); $('title').classList.remove('hide'); showHud(false); $('goPlay').textContent = '開始'; });
+$('goPlay').addEventListener('click', () => { G.longest = 0; if (!save.tut && !save.played) startTut(); else startMatch(); });
+$('goTut').addEventListener('click', () => startTut());
+if (!save.tut && !save.played) $('goPlay').textContent = '開始（先教學）';
+
+/* ---------- 小地圖、指北針、威脅 ---------- */
+const mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = 192;
+function drawMapBase() {
+  const g = mapBase.getContext('2d'), img = g.createImageData(192, 192), W = G.W;
+  for (let j = 0; j < 192; j++) for (let i = 0; i < 192; i++) {
+    const x = (i / 191 - .5) * 340, z = (j / 191 - .5) * 340, h = W.hAt(x, z), gg = W.gAt(x, z);
+    const sh = (W.hAt(x + 2, z) - W.hAt(x - 2, z)) * 4;
+    let r = 176 - sh * 6 - gg * 50, gr = 160 - sh * 6 - gg * 20, b = 110 - sh * 5 - gg * 40;
+    const k = Math.min(1, Math.max(0, (Math.hypot(x, z) - 150) / 30)); r = r * (1 - k) + 120 * k; gr = gr * (1 - k) + 116 * k; b = b * (1 - k) + 92 * k;
+    const o = (j * 192 + i) * 4; img.data[o] = r; img.data[o + 1] = gr; img.data[o + 2] = b; img.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  g.fillStyle = 'rgba(60,55,45,.8)'; for (const h of W.huts) { const [u, v] = m2(h.x, h.z); g.fillRect(u - 3, v - 3, 6, 6); }
+}
+const m2 = (x, z) => [(x / 340 + .5) * 192, (z / 340 + .5) * 192];
+function drawMap() {
+  const c = $('map'), g = c.getContext('2d'), M = G.M, P = me();
+  g.save(); g.clearRect(0, 0, 192, 192); g.beginPath(); g.arc(96, 96, 96, 0, 7); g.clip();
+  g.drawImage(mapBase, 0, 0);
+  if (M && !M.opt.noZone) {
+    const z = M.zone; g.fillStyle = 'rgba(20,40,80,.35)'; g.beginPath(); g.rect(0, 0, 192, 192); const [u, v] = m2(z.cx, z.cz); g.arc(u, v, z.r / 340 * 192, 0, 7, true); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, z.r / 340 * 192, 0, 7); g.stroke();
+    if (z.st !== 'end') { const [a, b] = m2(z.ncx, z.ncz); g.setLineDash([5, 4]); g.strokeStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(a, b, z.nr / 340 * 192, 0, 7); g.stroke(); g.setLineDash([]); }
+  }
+  if (P) {
+    const [u, v] = m2(P.x, P.z); g.translate(u, v); g.rotate(-G.yaw);
+    g.fillStyle = '#f0c67a'; g.strokeStyle = '#1a1510'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath(); g.stroke(); g.fill();
+  }
+  g.restore();
+}
+function drawComp() {
+  const c = $('comp'), g = c.getContext('2d'), w = 600, h = 60; g.clearRect(0, 0, w, h);
+  const span = 1.6, hd = -G.yaw;
+  const grd = g.createLinearGradient(0, 0, w, 0); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(.2, 'rgba(0,0,0,1)'); grd.addColorStop(.8, 'rgba(0,0,0,1)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.font = '500 22px "Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const lab = { 0: '北', 90: '東', 180: '南', 270: '西' };
+  for (let deg = 0; deg < 360; deg += 15) {
+    const a = deg * Math.PI / 180; const d = SIM.angDiff(hd, a); if (Math.abs(d) > span / 2) continue;
+    const x = w / 2 + d / (span / 2) * w / 2;
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 4;
+    if (lab[deg] !== undefined) { g.fillStyle = deg === 0 ? '#f0c67a' : '#fff'; g.fillText(lab[deg], x, 22); } else g.fillRect(x - 1, deg % 45 ? 18 : 14, 2, deg % 45 ? 10 : 16);
+  }
+  g.shadowBlur = 0; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(w / 2, 50); g.lineTo(w / 2 - 6, 58); g.lineTo(w / 2 + 6, 58); g.fill();
+  // 槍聲方向
+  for (const k of G.ticks) {
+    const age = G.t - k.t; if (age < 0) continue; if (age > 6) continue;
+    const a = -k.a, d = SIM.angDiff(hd, a), x = w / 2 + SIM.clamp(d / (span / 2), -1, 1) * w / 2;
+    g.fillStyle = `rgba(255,120,80,${1 - age / 6})`; g.beginPath(); g.arc(x, 44, Math.abs(d) > span / 2 ? 5 : 7, 0, 7); g.fill();
+  }
+  g.globalCompositeOperation = 'destination-in'; g.fillStyle = grd; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+  G.ticks = G.ticks.filter(k => G.t - k.t < 6);
+}
+function drawThreat() {
+  const c = $('threat'), g = c.getContext('2d'); g.clearRect(0, 0, 440, 440);
+  for (const k of G.threats) {
+    const age = G.t - k.t; if (age > 2.2) continue;
+    const d = SIM.angDiff(G.yaw, k.a), a = -d - Math.PI / 2;
+    g.strokeStyle = `rgba(255,80,55,${(1 - age / 2.2) * .9})`; g.lineWidth = 10; g.lineCap = 'round';
+    g.beginPath(); g.arc(220, 220, 190, a - .3, a + .3); g.stroke();
+  }
+  G.threats = G.threats.filter(k => G.t - k.t < 2.2);
+}
+
+/* ---------- 主迴圈 ---------- */
+let last = performance.now(), lastUi = 0;
+const titleOrbit = { a: 2.2, r: 95, h: 14, look: 1.35 };
+showHud(false);
+function loop(now) {
+  requestAnimationFrame(loop);
+  let rdt = Math.min(.05, (now - last) / 1000); last = now;
+  const dt = rdt * SPEED;
+  G.t += dt;
+  const M = G.M;
+  let st;
+  if (M && G.mode !== 'title') {
+    // 鍵盤
+    if (keys.size) { let kx = 0, kz = 0; if (keys.has('w')) kz += 1; if (keys.has('s')) kz -= 1; if (keys.has('a')) kx -= 1; if (keys.has('d')) kx += 1; if (joyId === null) { input.mx = kx; input.mz = kz; } }
+    const I = M.input;
+    const alive = me().alive && (G.mode === 'play' || G.mode === 'tut');
+    I.mx = alive && allowed('move') ? input.mx : 0; I.mz = alive && allowed('move') ? input.mz : 0;
+    I.yaw = G.yaw; I.pitch = G.pitch; I.scope = G.scope && alive; I.stance = G.stance;
+    if (G.mode !== 'tutdone') {
+      G.acc += dt;
+      let n = 0;
+      while (G.acc >= 1 / 60 && n < 12) {
+        const P = me(); G.ppx = P.x; G.ppy = P.y; G.ppz = P.z;
+        SIM.step(M, 1 / 60); G.acc -= 1 / 60; n++; handleEvents();
+        if (BOT && me().alive) { G.yaw = me().yaw; G.pitch = me().pitch; G.scope = me().scoped; G.stance = me().stance; }
+      }
+      if (n >= 12) G.acc = 0;
+    }
+    if (G.mode === 'tut') tutStep(dt);
+    const P = me(), f = Math.min(1, G.acc * 60), e = SIM.eyeOf(P);
+    const ex = G.ppx + (P.x - G.ppx) * f, ez = G.ppz + (P.z - G.ppz) * f;
+    st = { t: G.t, dt, fov: G.scope && P.scopeT > .05 ? FOV_SC : FOV, yaw: G.yaw + (G.scope ? P.swY : 0), pitch: G.pitch + (G.scope ? P.swP : 0), scoped: G.scope && P.scopeT > .1, rechamber: P.cd > 0 ? Math.sin(Math.min(1, (1.3 - P.cd) / 1.1) * Math.PI) : 0, lerpX: ex, lerpZ: ez, lerpY: G.W.hAt(ex, ez) + SIM.iv(SIM.EYE, P.sv) };
+    if (G.mode === 'dead' && G.end) {
+      // 看是誰打的
+      const K = G.end.e.by >= 0 ? M.agents[G.end.e.by] : null;
+      const k = Math.min(1, (G.t - G.deadT) / 1.2);
+      st.scoped = false; st.hideRifle = true;
+      if (K) {
+        const ke = SIM.eyeOf(K), dx = ke[0] - e[0], dz = ke[2] - e[2], dh = Math.hypot(dx, dz);
+        const ty = SIM.yawTo(dx, dz), tp = Math.atan2(ke[1] - .3 - e[1], dh);
+        G.yaw += SIM.angDiff(G.yaw, ty) * Math.min(1, dt * 4); G.pitch += (tp - G.pitch) * Math.min(1, dt * 4);
+        st.yaw = G.yaw; st.pitch = G.pitch;
+        st.fov = FOV + (Math.max(4, Math.min(30, 2 * Math.atan(5 / dh) * 180 / Math.PI)) - FOV) * k;
+        st.lerpY = e[1] - .25 * k;
+      }
+    }
+    if (G.mode === 'play' || G.mode === 'tut') {
+      // 腳步
+      if (P.speed > .5) { G.steps += P.speed * dt; if (G.steps > 1.6) { G.steps = 0; AU.step(P.sv > 1.5 ? .05 : P.sv > .5 ? .08 : .12); } }
+    }
+  } else {
+    st = { t: G.t, dt, fov: FOV, orbit: titleOrbit };
+  }
+  RND.frame(M && G.mode !== 'title' ? M : null, st);
+  // 介面
+  if (M && G.mode !== 'title') {
+    const P = me();
+    $('scope').classList.toggle('on', !!st.scoped);
+    $('dot').style.display = st.scoped || G.mode === 'dead' ? 'none' : '';
+    $('hitm').classList.toggle('on', G.t - G.hitT < .12);
+    $('toast').classList.toggle('on', G.t < G.toastT);
+    if (now - lastUi > 90) {
+      lastUi = now;
+      $('nAlive').textContent = M.alive; $('nKill').textContent = P.kills;
+      const ex = SIM.selfExposure(M, P); $('expoBar').style.width = Math.round(Math.min(1, ex.v) * 100) + '%'; $('expo').classList.toggle('glint', !!ex.glint);
+      const zn = $('zone');
+      if (M.opt.noZone) zn.classList.add('hide');
+      else {
+        zn.classList.remove('hide');
+        const zi = SIM.zoneInfo(M), out = Math.hypot(P.x - M.zone.cx, P.z - M.zone.cz) > M.zone.r;
+        zn.classList.toggle('warn', out && P.alive);
+        zn.textContent = out && P.alive ? `在圈外！往白色圈裡走 · ${Math.max(0, zi.lim - P.zoneT).toFixed(0)} 秒` : zi.st === 'wait' ? `安全圈 ${fmtT(zi.left)} 後縮小` : zi.st === 'shr' ? '安全圈縮小中' : '最後的圈';
+      }
+      drawMap();
+    }
+    drawComp(); drawThreat(); updButtons();
+    AU.wind = G.scope ? .03 : .05;
+    // 教學箭頭：指向目標
+    const arrow = $('arrow');
+    if (G.mode === 'tut' && G.tut && TUT[G.tut.i] && (TUT[G.tut.i].k === 'scope' || TUT[G.tut.i].k === 'kill' || TUT[G.tut.i].k === 'move' || TUT[G.tut.i].k === 'moved')) {
+      const tgt = TUT[G.tut.i].k.startsWith('move') ? [G.tut.L.g.x, G.W.hAt(G.tut.L.g.x, G.tut.L.g.z) + .3, G.tut.L.g.z] : SIM.topOf(M.agents[1]);
+      const p = RND.project(tgt[0], tgt[1], tgt[2]);
+      arrow.style.display = 'block';
+      if (p.on && Math.abs(p.x) < .85 && Math.abs(p.y) < .85) { arrow.style.left = ((p.x + 1) / 2 * innerWidth) + 'px'; arrow.style.top = ((1 - p.y) / 2 * innerHeight - 46) + 'px'; arrow.style.transform = 'rotate(180deg)'; }
+      else { const b = bearing(tgt[0], tgt[2]); arrow.style.left = (innerWidth / 2 - Math.sin(b) * Math.min(innerWidth, innerHeight) * .32) + 'px'; arrow.style.top = (innerHeight / 2 - Math.cos(b) * Math.min(innerWidth, innerHeight) * .32) + 'px'; arrow.style.transform = `rotate(${-b}rad)`; }
+    } else arrow.style.display = 'none';
+    // 擊倒你的人
+    if (G.mode === 'dead' && G.end && G.end.e.by >= 0) {
+      const K = M.agents[G.end.e.by], p = RND.project(K.x, K.y + .6, K.z), mk = $('mark');
+      if (p.on && G.t - G.deadT > .8) { mk.style.display = 'block'; mk.style.left = ((p.x + 1) / 2 * innerWidth) + 'px'; mk.style.top = ((1 - p.y) / 2 * innerHeight) + 'px'; } else mk.style.display = 'none';
+    }
+  }
+}
+requestAnimationFrame(loop);
+G.api = { startMatch, startTut, tutEvent, setStance, toggleScope, pressFire, input, showEnd };
+})();
+</script>
+</body>
+</html>
