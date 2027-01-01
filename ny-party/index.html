@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>紐約生日趴</title>
+<meta name="claude:search" content="手機上的生日派對推理小遊戲。你在紐約要辦自己的生日趴，心中有朋友排序，一週內滑動態、約人碰面、參加聚會，打聽誰跟誰是情侶、前任、不合，誰要早點約。決定何時邀誰、派對上誰待哪一區，結算逐一解釋每個人和你自己開不開心的原因。插畫風城市天際線與原創人物頭像。">
+<style>
+:root{--paper:#f7f1e8;--paper2:#efe6d8;--ink:#1f2a44;--ink2:#56607a;--mute:#8b90a0;--coral:#e0735a;--gold:#c9a45c;--sage:#6f9a7a;--rose:#d86a8a;--wine:#8a2f45;--line:rgba(31,42,68,.12);
+  --serif:"Noto Serif TC","Songti TC","Source Han Serif TC","PMingLiU",serif;--sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--u:min(1vw,.52vh)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#20263d;overscroll-behavior:none;touch-action:manipulation}
+body{font-family:var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#app{position:relative;width:min(100vw,calc(100dvh*.5625),520px);height:100dvh;background:var(--paper);overflow:hidden;font-size:calc(var(--u)*3.6);
+  box-shadow:0 0 60px rgba(0,0,0,.4)}
+@media (min-aspect-ratio:3/4){#app{height:min(100dvh,980px);border-radius:22px}}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;animation:fin .35s ease both}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.serif{font-family:var(--serif)}
+svg.av{display:block;width:100%;height:100%;border-radius:50%}
+.btn{display:flex;align-items:center;justify-content:center;gap:.5em;height:calc(var(--u)*12.5);padding:0 1.4em;border-radius:99px;background:var(--ink);color:#fff8ee;font-weight:600;letter-spacing:.06em;box-shadow:0 6px 16px rgba(31,42,68,.22);transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn.gold{background:linear-gradient(135deg,#d8b66e,#b98f45);color:#2b2115}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn svg,.ic svg{width:1.25em;height:1.25em}
+.top{display:flex;align-items:center;gap:.6em;padding:calc(var(--u)*3) calc(var(--u)*4) calc(var(--u)*2);flex:none}
+.top h2{font-family:var(--serif);font-size:1.25em;font-weight:700;flex:1;letter-spacing:.04em}
+.iconbtn{width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;display:grid;place-items:center;background:rgba(31,42,68,.06)}
+.iconbtn svg{width:55%;height:55%}
+.chip{display:inline-flex;align-items:center;gap:.3em;padding:.18em .6em;border-radius:99px;font-size:.78em;background:rgba(31,42,68,.07);color:var(--ink2);white-space:nowrap}
+.chip.ok{background:#e4efe4;color:#3f6b4b}.chip.rum{background:#fbeede;color:#9a6426}.chip.bad{background:#f8e0e0;color:#9a3040}
+/* title */
+#title .sky{position:absolute;inset:0 0 auto 0;height:62%}#title .sky svg{width:100%;height:100%}
+#title .fade{position:absolute;left:0;right:0;top:48%;height:16%;background:linear-gradient(transparent,var(--paper))}
+#title .tcard{position:absolute;left:0;right:0;bottom:0;top:56%;display:flex;flex-direction:column;align-items:center;padding:0 calc(var(--u)*8);text-align:center}
+#title h1{font-family:var(--serif);font-size:3.1em;letter-spacing:.18em;margin-left:.18em;color:var(--ink);line-height:1.1}
+#title .sub{color:var(--ink2);margin-top:.5em;letter-spacing:.2em;font-size:.95em}
+#title .orn{width:60%;height:calc(var(--u)*5);margin:.6em 0 .2em;color:var(--gold)}
+#title .acts{margin-top:auto;margin-bottom:calc(var(--u)*9);display:flex;flex-direction:column;gap:calc(var(--u)*3);width:100%;align-items:center}
+#title .acts .btn{width:76%}
+#title .small{color:var(--mute);font-size:.82em;text-decoration:underline;text-underline-offset:3px}
+.petal{position:absolute;width:8px;height:11px;border-radius:60% 0 60% 0;background:#f3c9c6;opacity:.8;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
+/* intro */
+.invite{margin:calc(var(--u)*4);flex:1;min-height:0;border-radius:18px;background:#fffaf2;box-shadow:0 10px 30px rgba(31,42,68,.12),inset 0 0 0 1px rgba(201,164,92,.5),inset 0 0 0 7px #fffaf2,inset 0 0 0 8px rgba(201,164,92,.35);
+  display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*6) calc(var(--u)*5);text-align:center;overflow:hidden}
+.invite .cp{display:flex;gap:calc(var(--u)*2);margin:.4em 0}.invite .cp .a{width:calc(var(--u)*17);height:calc(var(--u)*17)}
+.invite h3{font-family:var(--serif);font-size:1.5em;letter-spacing:.1em}
+.invite p{color:var(--ink2);line-height:1.65;font-size:.95em}
+.invite .facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5em;width:100%;margin:auto 0 .4em}
+.invite .facts div{background:var(--paper);border-radius:12px;padding:.6em .2em}.invite .facts b{display:block;font-family:var(--serif);font-size:1.5em;color:var(--coral)}
+.invite .facts span{font-size:.78em;color:var(--ink2)}
+.faces{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:.6em 0}.faces .a{width:calc(var(--u)*12);height:calc(var(--u)*12)}
+/* city */
+.hud{display:flex;align-items:center;gap:.6em;padding:calc(var(--u)*3) calc(var(--u)*4) 0}
+.hud .day{font-family:var(--serif);font-size:1.35em;font-weight:700}.hud .slot{color:var(--ink2)}
+.hud .cd{margin-left:auto;font-size:.8em;color:var(--ink2);text-align:right;line-height:1.3}.hud .cd b{color:var(--coral);font-size:1.3em}
+.week{display:flex;gap:4px;padding:calc(var(--u)*2.2) calc(var(--u)*4) 0}.week i{flex:1;height:5px;border-radius:3px;background:var(--line)}.week i.done{background:var(--ink)}.week i.now{background:var(--coral)}
+.hero{position:relative;margin:calc(var(--u)*3) calc(var(--u)*4) 0;border-radius:18px;overflow:hidden;flex:1.05;min-height:0;box-shadow:0 8px 24px rgba(31,42,68,.18)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:calc(var(--u)*3) calc(var(--u)*4);color:#fff;background:linear-gradient(transparent,rgba(10,12,28,.7));font-size:.9em;line-height:1.5}
+.hero .cap b{font-family:var(--serif);font-size:1.15em;display:block}
+.acts3{display:flex;flex-direction:column;gap:calc(var(--u)*2.4);padding:calc(var(--u)*3.5) calc(var(--u)*4) 0;flex:1.25;min-height:0}
+.act{flex:1;min-height:0;display:flex;align-items:center;gap:calc(var(--u)*3.5);padding:0 calc(var(--u)*4);border-radius:16px;background:#fffaf2;box-shadow:0 2px 0 rgba(31,42,68,.06),inset 0 0 0 1px var(--line);text-align:left;position:relative;transition:transform .12s,opacity .2s}
+.act:active{transform:scale(.98)}.act .ic{width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}
+.act .ic svg{width:58%;height:58%}.act b{display:block;font-size:1.05em}.act span{font-size:.8em;color:var(--ink2)}
+.act.off{opacity:.32;pointer-events:none}.act.hi{box-shadow:0 0 0 3px var(--coral),0 8px 18px rgba(224,115,90,.25);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.015)}}
+.nav{display:flex;gap:calc(var(--u)*3);padding:calc(var(--u)*3.5) calc(var(--u)*4) calc(var(--u)*5 + env(safe-area-inset-bottom));flex:none}
+.nav .btn{flex:1;height:calc(var(--u)*11.5);font-size:.92em}
+.badge{min-width:1.6em;height:1.6em;border-radius:99px;background:var(--coral);color:#fff;font-size:.72em;display:inline-grid;place-items:center;padding:0 .4em}
+/* feed */
+.phone{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*2.4);padding:0 calc(var(--u)*4)}
+.post{flex:1;min-height:0;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(31,42,68,.08);display:flex;flex-direction:column;overflow:hidden;animation:fin .4s ease both}
+.post .hd{display:flex;align-items:center;gap:.55em;padding:calc(var(--u)*2.6) calc(var(--u)*3.2) calc(var(--u)*1.4)}
+.post .hd .a{width:calc(var(--u)*9);height:calc(var(--u)*9);flex:none}.post .hd b{font-size:.92em}.post .hd small{color:var(--mute);font-size:.74em;display:block}
+.post .tx{padding:0 calc(var(--u)*3.2);font-size:.92em;line-height:1.45}
+.post .cm{margin:calc(var(--u)*1.2) calc(var(--u)*3.2) 0;padding:.3em .6em;background:var(--paper);border-radius:10px;font-size:.8em;color:var(--ink2)}
+.post .ph{flex:1;min-height:calc(var(--u)*6);margin:calc(var(--u)*2) calc(var(--u)*3.2) 0;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:4%}
+.post .ph .a{height:78%;aspect-ratio:1;width:auto;box-shadow:0 4px 10px rgba(0,0,0,.15);border-radius:50%}
+.post .ph em{position:absolute;right:.6em;bottom:.4em;font-style:normal;font-size:.7em;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.post .ph .big{font-size:2.6em;filter:drop-shadow(0 3px 5px rgba(0,0,0,.2))}
+.post .got{padding:calc(var(--u)*1.6) calc(var(--u)*3.2) calc(var(--u)*2.2);display:flex;gap:.4em;flex-wrap:wrap}
+.intel{display:inline-flex;align-items:center;gap:.35em;padding:.22em .7em;border-radius:99px;background:#eaf2ea;color:#355c42;font-size:.78em;font-weight:600;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.intel.rum{background:#fbeede;color:#8f5a1c}.intel.dup{background:var(--paper2);color:var(--mute);font-weight:400}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.foot{padding:calc(var(--u)*3.5) calc(var(--u)*4) calc(var(--u)*5 + env(safe-area-inset-bottom));flex:none;display:flex;gap:calc(var(--u)*3)}.foot .btn{flex:1}
+/* pick */
+.grid{flex:1;min-height:0;display:grid;gap:calc(var(--u)*2.4);padding:calc(var(--u)*1) calc(var(--u)*4);align-content:start}
+.pp{display:flex;flex-direction:column;align-items:center;gap:.2em;padding:.35em .1em;border-radius:14px;position:relative;transition:transform .12s}
+.pp:active{transform:scale(.95)}.pp .a{width:76%;aspect-ratio:1}.pp b{font-size:.86em;font-weight:600}.pp small{font-size:.66em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pp.done{opacity:.45}.pp.done::after{content:"聊過";position:absolute;top:4%;right:6%;font-size:.6em;background:var(--ink);color:#fff;padding:.1em .45em;border-radius:99px}
+.pp.off{opacity:.2;pointer-events:none}.pp.hi{background:#fff;box-shadow:0 0 0 3px var(--coral)}
+.circ{display:flex;align-items:center;gap:calc(var(--u)*3);padding:calc(var(--u)*3) calc(var(--u)*4);border-radius:16px;background:#fffaf2;box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+.circ .fs{display:flex}.circ .fs .a{width:calc(var(--u)*10);height:calc(var(--u)*10);margin-right:calc(var(--u)*-2.5);box-shadow:0 0 0 2px #fffaf2;border-radius:50%}
+.circ b{display:block}.circ span{font-size:.8em;color:var(--ink2)}.circ.off{opacity:.25;pointer-events:none}.circ.hi{box-shadow:0 0 0 3px var(--coral)}
+/* chat */
+.place{position:relative;height:calc(var(--u)*30);margin:0 calc(var(--u)*4);border-radius:16px;overflow:hidden;flex:none}
+.place svg{position:absolute;inset:0;width:100%;height:100%}.place b{position:absolute;left:.8em;bottom:.6em;color:#fff;font-family:var(--serif);font-size:1.1em;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.place .who{position:absolute;right:.7em;bottom:-.1em;display:flex}.place .who .a{width:calc(var(--u)*15);height:calc(var(--u)*15);margin-left:calc(var(--u)*-3);border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+.msgs{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:calc(var(--u)*2);padding:calc(var(--u)*3) calc(var(--u)*4) 0;overflow:hidden}
+.msg{display:flex;gap:.5em;align-items:flex-end;animation:fin .35s ease both}.msg .a{width:calc(var(--u)*8.5);height:calc(var(--u)*8.5);flex:none}
+.msg .bb{max-width:78%;background:#fff;padding:.55em .8em;border-radius:16px 16px 16px 4px;line-height:1.45;font-size:.92em;box-shadow:0 1px 4px rgba(31,42,68,.08)}
+.msg .bb small{display:block;font-size:.7em;color:var(--mute);margin-bottom:.1em}
+.msg.me{justify-content:flex-end}.msg.me .bb{background:var(--ink);color:#fff8ee;border-radius:16px 16px 4px 16px}
+.msg .intel{margin-top:.35em}
+/* notebook */
+.web{flex:1.25;min-height:0;position:relative;margin:0 calc(var(--u)*3)}
+.web svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.web .node{position:absolute;width:calc(var(--u)*11.5);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.web .node .a{width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px var(--paper);transition:box-shadow .15s}
+.web .node span{font-size:.66em;margin-top:.1em;background:rgba(247,241,232,.85);padding:0 .3em;border-radius:6px;white-space:nowrap}
+.web .node.sel .a{box-shadow:0 0 0 3px var(--coral)}.web .node.dim{opacity:.35}
+.legend{display:flex;flex-wrap:wrap;gap:.3em .8em;padding:0 calc(var(--u)*4);font-size:.7em;color:var(--ink2);flex:none}
+.legend i{display:inline-block;width:1.6em;height:0;border-top:3px solid;vertical-align:middle;margin-right:.25em}
+.card{flex:1;min-height:0;margin:calc(var(--u)*2.5) calc(var(--u)*4) 0;background:#fffaf2;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:calc(var(--u)*3.2) calc(var(--u)*3.8);display:flex;flex-direction:column;overflow:hidden}
+.card .ph{display:flex;gap:.7em;align-items:center}.card .ph .a{width:calc(var(--u)*13);height:calc(var(--u)*13);flex:none}
+.card .ph b{font-size:1.1em}.card .ph small{display:block;color:var(--ink2);font-size:.78em}
+.card .tr{display:flex;flex-wrap:wrap;gap:.35em;margin:.55em 0 .3em}
+.rl{display:flex;align-items:center;gap:.45em;font-size:.84em;padding:.28em 0;border-top:1px dashed var(--line)}
+.rl .k{width:1.4em;text-align:center}.rl .n{flex:1}.rl .s{font-size:.78em}
+.pager{display:flex;justify-content:flex-end;gap:.6em;margin-top:auto;font-size:.8em;color:var(--ink2)}.pager button{padding:.1em .5em;border-radius:8px;background:rgba(31,42,68,.06)}
+.hint{color:var(--mute);font-size:.84em;line-height:1.5;text-align:center;margin:auto}
+/* seating */
+.headt{margin:0 calc(var(--u)*4);height:calc(var(--u)*13);border-radius:14px;background:linear-gradient(135deg,#f3e3c3,#e7cf9f);display:flex;align-items:center;justify-content:center;gap:.6em;flex:none;box-shadow:inset 0 0 0 1px rgba(150,110,40,.25)}
+.headt .a{width:calc(var(--u)*9);height:calc(var(--u)*9)}.headt b{font-family:var(--serif);letter-spacing:.1em}.headt small{font-size:.72em;color:#7a5b27}
+.hall{flex:1;min-height:0;position:relative;margin:calc(var(--u)*1) calc(var(--u)*2) 0}
+.tbl{position:absolute;transform:translate(-50%,-50%)}
+.tbl .cloth{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#f1e6d4);box-shadow:0 6px 14px rgba(31,42,68,.15),inset 0 0 0 2px rgba(201,164,92,.5);display:grid;place-items:center;text-align:center}
+.tbl .cloth b{font-family:var(--serif);font-size:1.1em;display:block}.tbl .cloth small{font-size:.66em;color:var(--ink2)}
+.tbl .cloth .fl{font-size:1.1em}
+.seat{position:absolute;width:var(--sz);height:var(--sz);transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(31,42,68,.25);background:rgba(255,255,255,.5);transition:transform .15s,box-shadow .15s}
+.seat.full{border:0;background:none}.seat.target{box-shadow:0 0 0 3px rgba(224,115,90,.55);transform:translate(-50%,-50%) scale(1.06)}
+.tok{position:relative;width:100%;height:100%;border-radius:50%;touch-action:none;transition:transform .15s}
+.tok .a{width:100%;height:100%}.tok .nm{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:.62em;white-space:nowrap;background:rgba(247,241,232,.92);padding:0 .35em;border-radius:6px;margin-top:-.2em}
+.tok.sel{transform:scale(1.12)}.tok.sel .a{box-shadow:0 0 0 3px var(--coral),0 6px 14px rgba(224,115,90,.4)}
+.tok .bd{position:absolute;top:-6%;right:-8%;width:42%;height:42%;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 2px var(--paper)}.tok .bd svg{width:64%;height:64%}
+.bd.bad{background:var(--coral)}.bd.good{background:var(--sage)}.bd.warn{background:#c99a3a}
+.tok .mood{position:absolute;top:-30%;left:50%;transform:translateX(-50%);font-size:.7em;font-weight:700;padding:.05em .45em;border-radius:99px;color:#fff;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;white-space:nowrap}
+.strip{flex:none;margin:0 calc(var(--u)*4);min-height:calc(var(--u)*15);border-radius:14px;background:#fffaf2;box-shadow:inset 0 0 0 1px var(--line);padding:.45em .7em;font-size:.8em;line-height:1.45;color:var(--ink2);display:flex;gap:.6em;align-items:center}
+.strip .a{width:calc(var(--u)*10);height:calc(var(--u)*10);flex:none}.strip b{color:var(--ink)}
+.tray{flex:none;margin:calc(var(--u)*2.2) calc(var(--u)*4) 0;border-radius:16px;background:repeating-linear-gradient(135deg,#efe6d8 0 10px,#ebe1d1 10px 20px);padding:calc(var(--u)*2) calc(var(--u)*2.5) calc(var(--u)*5);position:relative;min-height:calc(var(--u)*22)}
+.tray .lbl{position:absolute;left:0;right:0;bottom:.35em;text-align:center;font-size:.68em;color:var(--ink2)}
+.tray .in{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--u)*1.5) calc(var(--u)*1.2)}
+.tray .tok{width:82%;aspect-ratio:1;height:auto;margin:0 auto}.tray.target{box-shadow:0 0 0 3px rgba(224,115,90,.55)}
+.dragghost{position:fixed;z-index:50;pointer-events:none;width:56px;height:56px;transform:translate(-50%,-60%) scale(1.15);filter:drop-shadow(0 8px 12px rgba(0,0,0,.25))}
+/* party & result */
+.toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:var(--ink);color:#fff8ee;padding:.6em 1.1em;border-radius:14px;font-size:.88em;max-width:86%;text-align:center;z-index:40;animation:fin .3s both;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.ticker{flex:none;margin:0 calc(var(--u)*4);height:calc(var(--u)*24);display:flex;flex-direction:column;justify-content:flex-end;gap:.35em;overflow:hidden}
+.ticker div{background:#fffaf2;border-radius:12px;padding:.4em .7em;font-size:.82em;box-shadow:inset 0 0 0 1px var(--line);animation:fin .4s both}
+.rhead{flex:none;text-align:center;padding:calc(var(--u)*4) calc(var(--u)*4) 0}
+.rhead h2{font-family:var(--serif);font-size:2.1em;letter-spacing:.14em}.stars{color:var(--gold);letter-spacing:.2em;font-size:1.1em}.stars i{font-style:normal;color:rgba(201,164,92,.28)}
+.bar{position:relative;height:8px;border-radius:9px;background:var(--line);margin:.55em calc(var(--u)*6) .2em}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,var(--coral),var(--gold))}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.rnum{font-size:.82em;color:var(--ink2)}.rnum b{color:var(--ink);font-size:1.15em}
+.tabs{display:flex;margin:calc(var(--u)*3) calc(var(--u)*4) 0;background:rgba(31,42,68,.06);border-radius:12px;padding:3px;flex:none}
+.tabs button{flex:1;padding:.45em 0;border-radius:10px;font-size:.88em;color:var(--ink2)}.tabs button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 4px rgba(31,42,68,.12)}
+.rgrid{flex:none;display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--u)*1.6) calc(var(--u)*1);padding:calc(var(--u)*3) calc(var(--u)*4) 0}
+.rg{position:relative;display:flex;flex-direction:column;align-items:center}.rg .a{width:88%;aspect-ratio:1;border-radius:50%}
+.rg b{position:absolute;top:-4%;right:0;font-size:.62em;min-width:1.9em;text-align:center;padding:0 .3em;border-radius:99px;color:#fff}
+.rg span{font-size:.62em;white-space:nowrap}.rg.out .a{filter:grayscale(.85);opacity:.6}.rg.sel .a{box-shadow:0 0 0 3px var(--coral)}
+.rg em{font-style:normal;font-size:.55em;color:var(--coral);line-height:1}
+.pos{background:var(--sage)}.neg{background:var(--coral)}.zero{background:#a9adb8}
+.why{flex:1;min-height:0;margin:calc(var(--u)*3) calc(var(--u)*4) 0;background:#fffaf2;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:calc(var(--u)*3.2) calc(var(--u)*3.8);display:flex;flex-direction:column;overflow:hidden}
+.why .h{display:flex;align-items:center;gap:.6em;margin-bottom:.35em}.why .h .a{width:calc(var(--u)*11);height:calc(var(--u)*11);flex:none}.why .h b{font-size:1.05em}.why .h small{display:block;font-size:.74em;color:var(--ink2)}
+.why .h .tot{margin-left:auto;font-family:var(--serif);font-size:1.5em;font-weight:700}
+.it{display:flex;gap:.55em;align-items:flex-start;padding:.3em 0;border-top:1px dashed var(--line);font-size:.84em;line-height:1.4}
+.it .v{flex:none;width:2.2em;text-align:right;font-weight:700;font-family:var(--serif)}.it .v.p{color:var(--sage)}.it .v.m{color:var(--coral)}.it .v.z{color:var(--mute)}
+.it .t{flex:1}.it .t small{display:block;font-size:.8em}.kn{color:#3f6b4b}.un{color:#9a6426}.ml{color:#9a3040}
+.an{display:flex;gap:.6em;padding:.45em 0;border-top:1px dashed var(--line);font-size:.86em;line-height:1.5}.an:first-of-type{border:0}.an .e{flex:none;width:1.5em;text-align:center}
+.mini{display:flex;gap:.5em;margin-top:.3em}.mini .t{flex:1;background:var(--paper);border-radius:12px;padding:.4em;text-align:center}
+.mini .t small{font-size:.7em;color:var(--ink2)}.mini .t .fs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:.2em}.mini .t .fs .a{width:calc(var(--u)*8.5);height:calc(var(--u)*8.5)}
+
+#app svg.lights{position:absolute;left:0;right:0;top:3%;width:100%;height:14%}
+.conf{position:absolute;width:7px;height:10px;border-radius:2px;opacity:.85;animation:fall linear infinite;pointer-events:none;top:-20px}
+.story .scene{position:relative;width:100%;flex:1;min-height:0;border-radius:14px;overflow:hidden;margin-bottom:.8em}
+.story .scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.story .cakebox{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:34%}
+.cake{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.story h3{margin-bottom:.3em}.story p{margin:.25em 0}
+.cakemini{width:calc(var(--u)*10);height:calc(var(--u)*9)}
+.rank{flex:none;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding:0 calc(var(--u)*4)}
+.tier{display:flex;align-items:flex-start;gap:.6em;background:#fffaf2;border-radius:14px;padding:.5em .6em;box-shadow:inset 0 0 0 1px var(--line)}
+.tl{width:2.6em;flex:none;font-family:var(--serif);font-weight:700;font-size:.8em;line-height:1.25;padding-top:.5em;text-align:center}
+.tp{display:grid;grid-template-columns:repeat(5,1fr);gap:.3em .2em;flex:1}
+.rp{position:relative;display:flex;flex-direction:column;align-items:center}.rp .a{width:78%;aspect-ratio:1}.rp span{font-size:.66em}
+.rp b{position:absolute;top:-4%;left:4%;font-size:.6em;background:var(--ink);color:#fff;border-radius:99px;min-width:1.7em;text-align:center}
+.knownc .list{margin-top:.3em}
+.invg{flex:none}.invg .pp{padding:.2em 0}.invg .pp .a{width:70%;border-radius:50%}.invg .pp small{font-size:.6em}
+.invg .pp em{position:absolute;top:2%;right:6%;font-style:normal;font-size:.6em;color:#fff;padding:.05em .45em;border-radius:99px}
+.invg .pp em.yes{background:var(--sage)}.invg .pp em.no{background:var(--coral)}
+.invc{gap:.5em}.strip2{display:flex;gap:.6em;align-items:center;font-size:.8em;line-height:1.45;color:var(--ink2)}.strip2 .a{width:calc(var(--u)*11);height:calc(var(--u)*11);flex:none}.strip2 b{color:var(--ink)}
+.invc .msg .bb{max-width:85%}.invc .row{margin-top:auto;display:flex;justify-content:center}.invc .row .btn{width:100%}
+.btn.hi2{animation:pulse 1.6s ease-in-out infinite;box-shadow:0 0 0 3px var(--coral)}
+.rg.host .a{box-shadow:0 0 0 2px var(--gold)}
+/* coach */
+#coach{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);z-index:30;background:var(--ink);color:#fff8ee;border-radius:16px;padding:.8em 1em;font-size:.9em;line-height:1.55;box-shadow:0 14px 30px rgba(0,0,0,.3);animation:fin .35s both;display:flex;gap:.7em;align-items:flex-start}
+#coach .e{font-size:1.4em;line-height:1}#coach b{color:#ffd9a0}#coach button{margin-left:auto;align-self:flex-end;background:#fff8ee;color:var(--ink);border-radius:99px;padding:.3em .9em;font-weight:700;flex:none}
+</style></head><body>
+<div id="app"></div>
+<script>
+/* 紐約生日趴：世界產生、一週內的關係變化、情報、計分、最佳解（可在 node 跑） */
+const SIM=(()=>{
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+const LEVELS=[
+ {n:9, tables:2,seats:4,days:3,slots:2,lies:1,pass:.45,circles:3,ex:1,feud:1,crush:1,couple:1,events:0,busy:1,label:'第一場・小聚會'},
+ {n:11,tables:2,seats:4,days:4,slots:2,lies:2,pass:.5,circles:3,ex:1,feud:2,crush:1,couple:1,events:1,busy:3,label:'第二場'},
+ {n:14,tables:3,seats:4,days:5,slots:2,lies:3,pass:.5, circles:4,ex:2,feud:2,crush:2,couple:2,events:2,busy:4,label:'大派對'},
+];
+const AREAS=['壽星沙發區','陽台','廚房吧台'];
+const NAMES=['小夏','阿哲','莉莉','凱文','蜜雪','大衛','安娜','傑森','露露','子晴','柏翰','艾瑪','馬可','小米','以恩','諾拉','伊森','佳佳','湯姆','思妤','里歐','葛蕾絲','阿凱','妮娜','班尼','欣欣','歐文','瑪雅','小魚','路克','茉莉','阿寬'];
+const JOBS=['華爾街分析師','咖啡師','新創工程師','百老匯舞者','急診室護理師','律師','插畫家','餐廳主廚','哥大博士生','房仲','瑜伽老師','記者','建築師','攝影師','酒保','牙醫','策展人','UX 設計師'];
+const CIRCLES=['大學同學','前公司同事','攀岩社','室友群','讀書會','跑步社','合唱團','語言交換'];
+const TRAITS={
+ extro:{n:'外向',d:'喜歡熱鬧，旁邊要有人一起聊'},
+ intro:{n:'內向',d:'怕生，同區一定要有熟人'},
+ gossip:{n:'大嘴巴',d:'很愛講八卦，說的話不一定準'},
+ proud:{n:'愛面子',d:'想待在壽星身邊，太晚被邀會覺得是備胎'},
+ chill:{n:'隨和',d:'不太計較，扣分減半'},
+ drama:{n:'戲精',d:'跟不合的人待一起會當場鬧，旁人遭殃'},
+ homebody:{n:'宅',d:'不愛出門，沒被邀反而可能鬆口氣'},
+ single:{n:'想脫單',d:'希望在派對認識也單身的人'},
+};
+const BAD_PAIR={extro:['intro','homebody'],intro:['extro'],homebody:['extro'],chill:['drama','proud'],drama:['chill'],proud:['chill']};
+const REL={friend:{n:'朋友',v:1},bff:{n:'死黨',v:3},couple:{n:'情侶',v:3},ex:{n:'前任',v:-3},feud:{n:'不合',v:-2},crush:{n:'暗戀',v:2},none:{n:'不熟',v:0}};
+const CLOSE=['','普通朋友','好朋友','最想見'];
+const rk=(a,b)=>a<b?`rel:${a}:${b}`:`rel:${b}:${a}`;
+
+function genWorld(seed,lv){
+  const L=LEVELS[Math.min(lv,LEVELS.length-1)],r=rng(seed),n=L.n;
+  const names=shuffle(r,NAMES).slice(0,n),jobs=shuffle(r,JOBS);
+  const P=names.map((name,i)=>({id:i,name,job:jobs[i%jobs.length],traits:[],close:2,circle:0,partner:-1,busy:null,
+    look:{skin:Math.floor(r()*5),hair:Math.floor(r()*8),hc:Math.floor(r()*6),shirt:Math.floor(r()*8),acc:Math.floor(r()*6),bg:Math.floor(r()*6)}}));
+  const order=shuffle(r,P.map(p=>p.id)),circ=shuffle(r,CIRCLES).slice(0,L.circles);
+  order.forEach((id,k)=>P[id].circle=k%L.circles);
+  const nTop=Math.max(2,Math.round(n*.3)),nLow=Math.max(2,Math.round(n*.3));
+  const cl=shuffle(r,[...Array(nTop).fill(3),...Array(nLow).fill(1),...Array(n-nTop-nLow).fill(2)]);
+  P.forEach((p,i)=>p.close=cl[i]);
+  shuffle(r,P.map(p=>p.id)).sort((a,b)=>P[b].close-P[a].close).forEach((id,k)=>P[id].rank=k+1);
+  const deck=shuffle(r,['intro','proud','homebody','extro','drama','single','chill']);
+  const gossiper=order[Math.floor(r()*n)];P[gossiper].traits.push('gossip');
+  if(lv>=2){const g2=order.find(id=>id!==gossiper&&P[id].circle!==P[gossiper].circle);if(r()<.6)P[g2].traits.push('gossip')}
+  const ok=(p,t)=>!p.traits.includes(t)&&!p.traits.some(x=>(BAD_PAIR[x]||[]).includes(t)||(BAD_PAIR[t]||[]).includes(x));
+  let di=0;for(const id of shuffle(r,P.map(p=>p.id))){const p=P[id];if(p.traits.length)continue;if(di<deck.length)p.traits.push(deck[di++])}
+  const pool=['extro','intro','proud','chill','drama','homebody','single','extro','intro','chill','extro','intro'];
+  const CAP={drama:2,proud:2,homebody:3,single:3,chill:3,gossip:9,extro:4,intro:4};const cnt=t=>P.filter(q=>q.traits.includes(t)).length;
+  for(const p of P){let g=0;while(p.traits.length<2&&g++<80){const t=pick(r,pool);if(ok(p,t)&&cnt(t)<CAP[t])p.traits.push(t)}}
+  const bz=shuffle(r,P.filter(p=>!p.traits.includes('gossip')).map(p=>p.id)).slice(0,L.busy);
+  bz.forEach(id=>P[id].busy=Math.min(L.days-2,1+Math.floor(r()*(L.days-2))));
+  if(lv===0){const t=P.filter(p=>!p.traits.includes('gossip')&&p.close===3)[0]||P.find(p=>!p.traits.includes('gossip'));P.forEach(p=>{p.busy=null});t.busy=1}
+  const R=P.map(()=>P.map(()=>'none'));const set=(a,b,t)=>{R[a][b]=t;R[b][a]=t};
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){if(P[a].circle===P[b].circle){if(r()<.78)set(a,b,'friend')}else if(r()<.1)set(a,b,'friend')}
+  for(let c=0;c<L.circles;c++){const m=shuffle(r,P.filter(p=>p.circle===c).map(p=>p.id));if(m.length>=2)set(m[0],m[1],'bff')}
+  const free=()=>shuffle(r,P.map(p=>p.id));
+  for(let k=0;k<L.couple;k++){const f=free().filter(id=>P[id].partner<0&&!P[id].traits.includes('single'));
+    const a=f[0],b=f.find(id=>id!==a&&P[id].circle!==P[a].circle&&R[a][id]!=='bff')??f[1];if(a==null||b==null)break;
+    set(a,b,'couple');P[a].partner=b;P[b].partner=a}
+  for(let k=0;k<L.ex;k++){const f=free();let done=false;
+    for(const a of f){for(const b of f){if(a===b||P[a].partner===b||['ex','feud','couple'].includes(R[a][b]))continue;set(a,b,'ex');done=true;break}if(done)break}}
+  for(let k=0;k<L.feud;k++){const f=free();let done=false;
+    for(const a of f){for(const b of f){if(a===b||P[a].circle!==P[b].circle||!['friend','none'].includes(R[a][b]))continue;set(a,b,'feud');done=true;break}if(done)break}}
+  const C=[];
+  for(let k=0;k<L.crush;k++){const singles=free().filter(id=>P[id].partner<0);const a=singles.find(id=>P[id].traits.includes('single'))??singles[0];
+    const b=singles.find(id=>id!==a&&['friend','none'].includes(R[a][id])&&!C.some(c=>c.a===a||c.b===id));if(a==null||b==null)break;C.push({a,b})}
+  const gossips=P.filter(p=>p.traits.includes('gossip')).map(p=>p.id);const lies=[];
+  for(let k=0;k<L.lies;k++){const f=free();
+    for(const a of f){const b=f.find(b=>b!==a&&['friend','bff','none','couple'].includes(R[a][b])&&!lies.some(l=>rk(l.a,l.b)===rk(a,b))&&!gossips.includes(a)&&!gossips.includes(b));
+      if(b==null)continue;const tr=R[a][b];const t=tr==='couple'?'breakup':(tr==='none'?pick(r,['ex','crush']):pick(r,['feud','feud','ex']));
+      lies.push({k:t==='crush'?'crush':'rel',a,b,t:t==='breakup'?'feud':t,breakup:t==='breakup',by:pick(r,gossips),lie:true});break}}
+  // 這週會發生的事：吵架、分手、和好
+  const events=[];const R0=R.map(x=>x.slice());const cur=R.map(x=>x.slice());
+  for(let k=0;k<L.events;k++){const day=1+Math.floor(r()*(L.days-1));
+    const opts=[];for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const t=cur[a][b];if(lies.some(l=>rk(l.a,l.b)===rk(a,b))||events.some(e=>rk(e.a,e.b)===rk(a,b)))continue;
+      if(t==='couple')opts.push([a,b,'ex','breakup']);else if(t==='feud')opts.push([a,b,'friend','makeup']);else if(t==='bff'||t==='friend')opts.push([a,b,'feud','fight'])}
+    const pref=opts.filter(o=>o[3]==='breakup'),o=(r()<.5&&pref.length?pick(r,pref):pick(r,opts));if(!o)break;
+    events.push({day,a:o[0],b:o[1],from:cur[o[0]][o[1]],to:o[2],type:o[3]});cur[o[0]][o[1]]=cur[o[1]][o[0]]=o[2]}
+  events.sort((x,y)=>x.day-y.day);
+  const w={seed,lv,L,P,R:cur,R0,C,lies,events,circles:circ,n,_views:{}};
+  fixPartners(w.P,w.R);
+  w.facts=buildFacts(w);
+  const v0=view(w,0),kn=[];let flip=0;
+  for(const f of v0.facts){if(f.k==='rel'&&f.t==='couple')kn.push(f);else if(f.k==='rel'&&(f.t==='ex'||f.t==='feud')&&(flip++%2===0))kn.push(f)}
+  w.known=kn;
+  return w;
+}
+function fixPartners(P,R){P.forEach(p=>{p.partner=-1});for(let a=0;a<P.length;a++)for(let b=0;b<P.length;b++)if(R[a][b]==='couple')P[a].partner=b}
+function relAt(w,day){const R=w.R0.map(x=>x.slice());for(const e of w.events)if(e.day<=day){R[e.a][e.b]=R[e.b][e.a]=e.to}return R}
+function view(w,day){if(day>=w.L.days)return w;if(w._views[day])return w._views[day];
+  const R=relAt(w,day),P=w.P.map(p=>({...p}));fixPartners(P,R);const v={...w,R,P,day};v.facts=buildFacts(v);w._views[day]=v;return v}
+
+function buildFacts(w){const F=[];const {P,R,C,n}=w;
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const t=R[a][b];if(t==='none')continue;
+    F.push({key:rk(a,b),k:'rel',a,b,t,pub:t!=='ex'&&(t!=='feud'||((a*7+b*3+w.seed)%3!==0)),imp:Math.abs(REL[t].v)+(t==='feud'?1:0)})}
+  for(const c of C)F.push({key:`crush:${c.a}:${c.b}`,k:'crush',a:c.a,b:c.b,t:'crush',pub:false,imp:2});
+  for(const p of P){for(const t of p.traits)F.push({key:`trait:${p.id}:${t}`,k:'trait',a:p.id,t,pub:['extro','homebody','single','drama','proud'].includes(t),imp:t==='chill'?1:2});
+    if(p.busy!=null)F.push({key:`busy:${p.id}`,k:'busy',a:p.id,v:p.busy,pub:(p.id+w.seed)%2===0,imp:4});
+    F.push({key:`close:${p.id}`,k:'close',a:p.id,v:p.close,pre:true,imp:0})}
+  return F}
+
+function knows(w,x,f){const p=w.P[x],g=p.traits.includes('gossip');
+  if(f.pre)return false;
+  if(f.k==='busy'){if(f.a===x)return true;const o=w.R[x][f.a];return o==='bff'||o==='couple'||g}
+  if(f.k==='trait'){if(f.a===x)return f.t!=='gossip';const o=w.R[x][f.a];return g||(o==='friend'||o==='bff'||o==='couple')||(f.t==='gossip'&&w.P[f.a].circle===p.circle)}
+  if(f.k==='crush')return f.a===x||g;
+  if(f.a===x||f.b===x)return true;
+  if(g)return true;
+  if(f.t==='ex')return w.R[x][f.a]==='bff'||w.R[x][f.b]==='bff';
+  return w.P[f.a].circle===p.circle&&w.P[f.b].circle===p.circle}
+
+function talk(w,x,knownKeys,r,max,opt={}){const out=[],used=new Set();const p=w.P[x];
+  const fresh=f=>!knownKeys.has(f.key+'|'+(f.t??f.v));
+  const score=f=>(fresh(f)?10:0)+f.imp+r()*2.5;
+  const selfF=w.facts.filter(f=>knows(w,x,f)&&(f.a===x||f.b===x)&&(f.k!=='trait'||f.a===x));
+  const secrets=selfF.filter(f=>(f.t==='ex'||f.t==='feud'||f.k==='busy'||(f.k==='crush'&&f.a===x))&&fresh(f));
+  const selfCore=selfF.filter(f=>f.k==='trait'&&f.a===x&&fresh(f));
+  if(opt.force){const ff=w.facts.find(f=>f.key===opt.force);if(ff){out.push({fact:ff,self:ff.a===x||ff.b===x});used.add(ff.key)}}
+  if(max>=2&&out.length<max){const s=(secrets.length&&r()<.85?secrets:selfCore).filter(f=>!used.has(f.key)).sort((a,b)=>score(b)-score(a))[0];if(s){out.push({fact:s,self:true});used.add(s.key)}}
+  const g=p.traits.includes('gossip');
+  while(out.length<max){
+    if(g&&!opt.noLie){const l=w.lies.find(l=>l.by===x&&!knownKeys.has('lie:'+l.a+':'+l.b)&&!used.has('lie'+l.a+l.b));
+      if(l&&(r()<.55||opt.forceLie)){out.push({fact:l,lie:true});used.add('lie'+l.a+l.b);opt.forceLie=false;continue}}
+    const cand=w.facts.filter(f=>!used.has(f.key)&&knows(w,x,f)&&!(f.k==='trait'&&f.a===x&&f.t==='gossip')).sort((a,b)=>score(b)-score(a));
+    const f=cand[0];if(!f)break;out.push({fact:f,self:f.a===x||f.b===x});used.add(f.key)}
+  return out}
+
+function feed(w,knownKeys,r,seen){const fresh=f=>!knownKeys.has(f.key+'|'+(f.t??f.v))&&!seen.has(f.key+'|'+(f.t??f.v));
+  const recent=new Set((w.events||[]).filter(e=>e.day===w.day||e.day===w.day-1).map(e=>rk(e.a,e.b)));
+  const rs=f=>f.imp+(recent.has(f.key)?8:0)+r()*3;
+  let c=w.facts.filter(f=>f.pub&&!f.pre&&fresh(f)).map(f=>[rs(f),f]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  const out=[],posters=new Set();
+  for(const f of c){const by=f.k==='rel'?(r()<.5?f.a:f.b):f.a;if(posters.has(by))continue;posters.add(by);out.push({fact:f,by});if(out.length>=3)break}
+  if(out.length<3)for(const f of w.facts.filter(f=>f.pub&&!f.pre)){if(out.length>=3)break;if(!out.some(o=>o.fact===f))out.push({fact:f,by:f.a,old:true})}
+  return out}
+
+// 邀請當下的回覆
+function reply(w,i,day,accepted){const p=w.P[i];if(p.busy!=null&&day>p.busy)return {r:'busy'};
+  const v=view(w,day);const foe=accepted.find(j=>v.R[i][j]==='ex'||v.R[i][j]==='feud');
+  if(foe!=null&&p.close<3&&!p.traits.includes('chill'))return {r:'ex',j:foe,rel:v.R[i][foe]};return {r:'yes'}}
+
+// ===== 計分 =====
+// assign[i] = 區域（0 = 壽星身邊）或 -1（沒來）；st[i] = {inv:邀請日或 -1, dec:'busy'|'ex'|null, j}
+function score(w,assign,fast,st){const {P,R,C,n}=w,tot=new Array(n+1).fill(0),items=fast?null:Array.from({length:n+1},()=>[]);
+  const has=(i,t)=>P[i].traits.includes(t),H=n;
+  const add=(i,v,txt,facts)=>{if(!v&&fast)return;if(i<n&&v<0&&has(i,'chill')){const nv=-Math.floor(-v/2);if(!fast)items[i].push({v:nv,txt:txt()+(nv!==v?'（隨和，扣分減半）':''),facts:[...facts,`trait:${i}:chill`]});tot[i]+=nv;return}
+    tot[i]+=v;if(!fast)items[i].push({v,txt:txt(),facts})};
+  const nm=i=>P[i].name,lastDay=w.L.days-1;
+  const byT=[];for(let i=0;i<n;i++){const t=assign[i];if(t>=0)(byT[t]||(byT[t]=[])).push(i)}
+  for(let i=0;i<n;i++){const t=assign[i],p=P[i],s=st?st[i]:null;
+    if(t<0){
+      if(s&&s.dec==='busy')add(i,-1,()=>'你太晚邀，已經排了別的行程，只好缺席',[`busy:${i}`]);
+      else if(s&&s.dec==='ex')add(i,-1,()=>`聽說${nm(s.j)}會去，就不想來了`,[rk(i,s.j)]);
+      else{const hb=has(i,'homebody')&&p.close<3;
+        if(hb)add(i,p.close===1?1:0,()=>p.close===1?'宅，本來就懶得出門，沒被邀反而鬆口氣':'宅，沒被邀也沒差',[`trait:${i}:homebody`]);
+        else add(i,[0,-1,-2,-4][p.close],()=>['','沒被邀，有點失落','跟你算好朋友，沒被邀有點受傷','跟你很要好，卻沒被邀，非常難過'][p.close],[`close:${i}`]);
+        if(has(i,'proud'))add(i,-2,()=>'愛面子，覺得被看不起',[`trait:${i}:proud`])}
+      if(p.close===3)add(H,-2,()=>`最想見的${nm(i)}沒來`,[`close:${i}`]);
+      continue}
+    if(p.close===3)add(H,2,()=>`最想見的${nm(i)}來了`,[`close:${i}`]);else if(p.close===2)add(H,1,()=>`好朋友${nm(i)}來了`,[`close:${i}`]);
+    const tm=byT[t].filter(j=>j!==i);
+    if(has(i,'homebody'))add(i,0,()=>'宅，人是來了，心已經在家',[`trait:${i}:homebody`]);else add(i,1,()=>'能來幫你慶生，開心',[]);
+    if(s&&s.inv>=0){
+      if(has(i,'proud')&&s.inv>=lastDay&&lastDay>0)add(i,-2,()=>'最後一天才被邀，覺得自己是備胎',[`trait:${i}:proud`]);
+      for(let j=0;j<n;j++)if(R[i][j]==='bff'&&st[j]&&st[j].inv>=0&&s.inv-st[j].inv>=2){add(i,-1,()=>`比死黨${nm(j)}晚了好幾天才收到邀請`,[rk(i,j)]);break}}
+    let known=0;
+    for(const j of tm){const rel=R[i][j];
+      if(rel==='bff'){add(i,3,()=>`和死黨${nm(j)}待在一起`,[rk(i,j)]);known++}
+      else if(rel==='friend'){add(i,1,()=>`和朋友${nm(j)}聊得很開心`,[rk(i,j)]);known++}
+      else if(rel==='couple'){add(i,3,()=>`和另一半${nm(j)}黏在一起`,[rk(i,j)]);known++}
+      else if(rel==='ex'){add(i,-3,()=>`跟前任${nm(j)}擠在同一區，超尷尬`,[rk(i,j)]);if(has(i,'drama'))add(i,-2,()=>`戲精，跟${nm(j)}當場吵起來`,[rk(i,j),`trait:${i}:drama`])}
+      else if(rel==='feud'){add(i,-2,()=>`跟${nm(j)}最近鬧翻，待在一起很僵`,[rk(i,j)]);if(has(i,'drama'))add(i,-2,()=>`戲精，跟${nm(j)}當場吵起來`,[rk(i,j),`trait:${i}:drama`])}
+      if(C.some(c=>c.a===i&&c.b===j))add(i,2,()=>`跟暗戀的${nm(j)}聊上了，心花怒放`,[`crush:${i}:${j}`]);
+      if(has(j,'drama'))for(const k of tm)if(k!==j&&(R[j][k]==='ex'||R[j][k]==='feud'))add(i,-1,()=>`${nm(j)}跟${nm(k)}當場鬧起來，很尷尬`,[`trait:${j}:drama`,rk(j,k)]);
+    }
+    if(has(i,'intro')&&!known)add(i,-2,()=>'內向，這區沒有熟人，只能滑手機',[`trait:${i}:intro`]);
+    if(has(i,'extro')){const buddy=tm.find(j=>has(j,'extro')||has(j,'gossip'));
+      if(buddy!=null)add(i,1,()=>`外向，跟${nm(buddy)}一路聊不停`,[`trait:${i}:extro`,`trait:${buddy}:${has(buddy,'extro')?'extro':'gossip'}`]);
+      else if(tm.length&&tm.every(j=>has(j,'intro')||has(j,'homebody')))add(i,-1,()=>'外向，但這區太安靜',[`trait:${i}:extro`])}
+    if(has(i,'proud'))t===0?add(i,1,()=>'愛面子，待在壽星身邊',[`trait:${i}:proud`]):add(i,-1,()=>'愛面子，覺得被冷落在角落',[`trait:${i}:proud`]);
+    if(has(i,'gossip')){const d=tm.find(a=>tm.some(b=>b!==a&&(R[a][b]==='ex'||R[a][b]==='feud')));if(d!=null)add(i,1,()=>'大嘴巴，旁邊有好戲可看',[`trait:${i}:gossip`])}
+    if(has(i,'single')){const sg=tm.find(j=>P[j].partner<0&&has(j,'single'));if(sg!=null)add(i,1,()=>`想脫單，跟同樣單身的${nm(sg)}聊得來`,[`trait:${i}:single`,`trait:${sg}:single`])}
+    if(p.partner>=0){const q=p.partner;if(assign[q]<0)add(i,-3,()=>`另一半${nm(q)}沒來`,[rk(i,q)]);else if(assign[q]!==t)add(i,-2,()=>`和另一半${nm(q)}被分在不同區`,[rk(i,q)])}
+    for(let j=0;j<n;j++)if(j!==i&&R[i][j]==='ex'&&assign[j]>=0&&assign[j]!==t)add(i,-1,()=>`前任${nm(j)}也在派對上，渾身不自在`,[rk(i,j)]);
+  }
+  const total=tot.reduce((a,b)=>a+b,0);
+  return fast?total:{total,host:{id:-1,s:tot[H],items:items[H].sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))},
+    per:P.map((p,i)=>({id:i,s:tot[i],items:items[i].filter(x=>x.v||x.txt.startsWith('宅')).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))}))}}
+
+function randomAssign(w,r){const {n,L}=w,a=new Array(n).fill(-1),ids=shuffle(r,[...Array(n).keys()]);let k=0;
+  for(let t=0;t<L.tables;t++)for(let s=0;s<L.seats;s++)if(k<n)a[ids[k++]]=t;return a}
+function optimize(w,iters=40000,restarts=5,seed=1){const r=rng(seed),{n,L}=w;let best=null,bs=-1e9;
+  for(let rs=0;rs<restarts;rs++){let a=randomAssign(w,r),s=score(w,a,true);
+    const cnt=t=>a.filter(x=>x===t).length;
+    for(let it=0;it<iters;it++){const T=2.5*(1-it/iters)+.05;const i=Math.floor(r()*n);let j=-1,old=a[i],oj;
+      if(r()<.6){j=Math.floor(r()*n);if(j===i||a[j]===a[i])continue;oj=a[j];a[i]=oj;a[j]=old}
+      else{const t=Math.floor(r()*(L.tables+1))-1;if(t===old)continue;if(t>=0&&cnt(t)>=L.seats)continue;a[i]=t}
+      const ns=score(w,a,true);
+      if(ns>=s||r()<Math.exp((ns-s)/T))s=ns;else{a[i]=old;if(j>=0)a[j]=oj}
+      if(s>bs){bs=s;best=a.slice()}}}
+  return {assign:best,total:bs}}
+function baseline(w,k=400){const r=rng(w.seed^777);let s=0;for(let i=0;i<k;i++)s+=score(w,randomAssign(w,r),true);return s/k}
+function rate(w,s,opt,base){const pct=Math.max(0,Math.min(1,(s-base)/Math.max(1,opt-base)));
+  const g=pct>=.97?['完美派對',5]:pct>=.82?['賓主盡歡',4]:pct>=.6?['順利落幕',3]:pct>=.35?['有點尷尬',2]:['災難現場',1];
+  return {pct,grade:g[0],stars:g[1],pass:pct>=w.L.pass}}
+function bestMove(w,a,st){const {n,L}=w;let best={gain:0},s0=score(w,a,true,st);const cnt=t=>a.filter(x=>x===t).length;
+  for(let i=0;i<n;i++){if(a[i]<0)continue;for(let t=0;t<L.tables;t++){if(t===a[i]||cnt(t)>=L.seats)continue;const o=a[i];a[i]=t;const g=score(w,a,true,st)-s0;a[i]=o;if(g>best.gain)best={gain:g,i,t}}
+    for(let j=i+1;j<n;j++){if(a[j]<0||a[j]===a[i])continue;const o=a[i];a[i]=a[j];a[j]=o;const g=score(w,a,true,st)-s0;a[j]=a[i];a[i]=o;if(g>best.gain)best={gain:g,i,j,t:a[j]}}}
+  return best}
+
+return {rng,pick,shuffle,LEVELS,AREAS,TRAITS,REL,CLOSE,CIRCLES,rk,genWorld,view,relAt,knows,talk,feed,reply,score,optimize,baseline,rate,bestMove,randomAssign};
+})();
+
+/* 紐約喜宴：人物頭像、城市插畫、圖示（全部程式畫，原創） */
+const ART=(()=>{
+const SKIN=['#f6d7bf','#eec3a0','#d9a47c','#b57c55','#7d5138'];
+const HAIR=['#2b1d16','#4a2f22','#7a4a2a','#c99a5b','#1d1d26','#a0413a'];
+const SHIRT=['#e0735a','#3e5c8a','#8fa98f','#c9a45c','#6b4e8a','#2f3b4f','#d88aa0','#4c8c8a'];
+const BG=['#f4e1d2','#dde7ef','#e3ecdc','#f3e6c4','#e9dff0','#f6dede'];
+const shade=(h,k)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return`rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`};
+let uid=0;
+function avatar(p,mood='smile',opt={}){const L=p.look,sk=SKIN[L.skin],hc=HAIR[L.hc],sh=SHIRT[L.shirt],bg=opt.bg||BG[L.bg],id='av'+(uid++);
+  const back={3:`<path d="M29 44 Q27 80 34 86 L66 86 Q73 80 71 44 Z" fill="${hc}"/>`,5:`<path d="M29 44 Q28 66 33 70 L67 70 Q72 66 71 44 Z" fill="${hc}"/>`,
+    7:`<path d="M66 34 Q86 40 80 70 Q76 60 68 52 Z" fill="${hc}"/>`}[L.hair]||'';
+  const front=[
+    `<path d="M30 46 Q28 20 50 20 Q72 20 70 46 Q66 31 50 30 Q36 31 30 46Z" fill="${hc}"/>`,
+    `<path d="M30 48 Q27 18 53 19 Q75 21 70 45 Q61 27 41 34 Q34 38 30 48Z" fill="${hc}"/>`,
+    `<circle cx="50" cy="17" r="8" fill="${hc}"/><path d="M31 44 Q29 21 50 21 Q71 21 69 44 Q64 30 50 29 Q36 30 31 44Z" fill="${hc}"/>`,
+    `<path d="M30 50 Q27 19 50 19 Q73 19 70 50 Q69 34 60 30 Q52 38 36 36 Q32 40 30 50Z" fill="${hc}"/>`,
+    `<g fill="${hc}"><circle cx="34" cy="34" r="7"/><circle cx="41" cy="25" r="8"/><circle cx="51" cy="22" r="8"/><circle cx="61" cy="25" r="8"/><circle cx="67" cy="34" r="7"/><circle cx="31" cy="42" r="5"/><circle cx="69" cy="42" r="5"/></g>`,
+    `<path d="M30 50 Q27 19 50 19 Q73 19 70 50 Q70 36 64 33 L36 33 Q30 36 30 50Z" fill="${hc}"/>`,
+    `<path d="M31 42 Q30 23 50 23 Q70 23 69 42 Q64 30 50 29 Q36 30 31 42Z" fill="${hc}" opacity=".85"/>`,
+    `<path d="M30 46 Q28 20 50 20 Q72 20 70 46 Q64 30 48 31 Q36 33 30 46Z" fill="${hc}"/>`][L.hair];
+  const E={happy:`<path d="M39 47 q4 -4 8 0 M53 47 q4 -4 8 0" stroke="#2a2230" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M42 56 q8 9 16 0 z" fill="#8a3a3a"/>`,
+    smile:`<circle cx="43" cy="47" r="2.4" fill="#2a2230"/><circle cx="57" cy="47" r="2.4" fill="#2a2230"/><path d="M44 57 q6 5 12 0" stroke="#7a3a35" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    ok:`<circle cx="43" cy="47" r="2.4" fill="#2a2230"/><circle cx="57" cy="47" r="2.4" fill="#2a2230"/><path d="M45 58 h10" stroke="#7a3a35" stroke-width="2.4" stroke-linecap="round"/>`,
+    sad:`<circle cx="43" cy="48" r="2.4" fill="#2a2230"/><circle cx="57" cy="48" r="2.4" fill="#2a2230"/><path d="M38 41 l8 -2 M62 41 l-8 -2" stroke="#2a2230" stroke-width="2" stroke-linecap="round"/><path d="M44 60 q6 -5 12 0" stroke="#7a3a35" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M60 51 q2 4 0 6 q-2 -2 0 -6z" fill="#7cb7e0"/>`,
+    angry:`<circle cx="43" cy="48" r="2.4" fill="#2a2230"/><circle cx="57" cy="48" r="2.4" fill="#2a2230"/><path d="M37 40 l9 4 M63 40 l-9 4" stroke="#2a2230" stroke-width="2.6" stroke-linecap="round"/><path d="M44 60 q6 -4 12 0" stroke="#7a3a35" stroke-width="2.6" fill="none" stroke-linecap="round"/>`}[mood]||'';
+  const cheek=(mood==='happy'||mood==='smile')?`<ellipse cx="38" cy="54" rx="4" ry="2.4" fill="#e8808a" opacity=".35"/><ellipse cx="62" cy="54" rx="4" ry="2.4" fill="#e8808a" opacity=".35"/>`:'';
+  const acc=[`<g fill="none" stroke="#2a2230" stroke-width="1.8"><circle cx="43" cy="47" r="6"/><circle cx="57" cy="47" r="6"/><path d="M49 47 h2"/></g>`,
+    `<circle cx="31" cy="54" r="2.2" fill="#e6c36a"/><circle cx="69" cy="54" r="2.2" fill="#e6c36a"/>`,'','',
+    `<path d="M41 75 l9 6 l9 -6" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`,''][L.acc];
+  return `<svg class="av" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})">
+  <rect width="100" height="100" fill="${bg}"/>${back}
+  <path d="M12 104 Q14 76 50 72 Q86 76 88 104 Z" fill="${sh}"/><path d="M40 73 L50 84 L60 73" fill="${shade(sh,.82)}"/>
+  <rect x="43" y="60" width="14" height="16" rx="5" fill="${shade(sk,.9)}"/>
+  <circle cx="31" cy="49" r="4" fill="${shade(sk,.95)}"/><circle cx="69" cy="49" r="4" fill="${shade(sk,.95)}"/>
+  <ellipse cx="50" cy="46" rx="19" ry="22" fill="${sk}"/>${front}${E}${cheek}${acc}</g></svg>`}
+
+function moodOf(s){return s>=4?'happy':s>=1?'smile':s===0?'ok':s>=-2?'sad':'angry'}
+
+// 紐約天際線：t = 'dawn' | 'day' | 'dusk' | 'night'
+function skyline(t='dusk',seed=7,opt={}){let a=seed;const r=()=>(a=(a*16807)%2147483647)/2147483647;
+  const S={dawn:['#fbd7c0','#f7e6d8','#c9d6e6'],day:['#bcd6ee','#e3eef7','#f4efe6'],dusk:['#2d3358','#a9627a','#f0b38a'],night:['#0f1430','#1f2550','#3a3566']}[t];
+  const night=t==='night'||t==='dusk',bld=night?'#151a33':'#5b6b86',bld2=night?'#222948':'#8394ad',win=night?'#ffd98a':'#eef3f8';
+  let g='';const W=400,H=opt.h||220,base=H*.72;
+  // 遠景
+  for(let x=-10;x<W;){const w=14+r()*22,h=30+r()*60;g+=`<rect x="${x}" y="${base-h}" width="${w}" height="${h+2}" fill="${bld2}"/>`;x+=w-2}
+  // 近景大樓 + 窗戶
+  let x=-6;while(x<W){const w=22+r()*34,h=50+r()*(H*.5);const y=base-h;
+    const kind=r();g+=`<rect x="${x}" y="${y}" width="${w}" height="${h+4}" fill="${bld}"/>`;
+    if(kind<.16){g+=`<path d="M${x+w*.2} ${y} L${x+w*.5} ${y-h*.28} L${x+w*.8} ${y} Z" fill="${bld}"/><rect x="${x+w*.47}" y="${y-h*.42}" width="${w*.06}" height="${h*.16}" fill="${bld}"/>`}
+    else if(kind<.34){g+=`<g fill="${bld}"><rect x="${x+w*.25}" y="${y-10}" width="9" height="8"/><path d="M${x+w*.25-1} ${y-10} l5.5 -5 l5.5 5 z"/><rect x="${x+w*.25+1}" y="${y-2}" width="1.4" height="3"/><rect x="${x+w*.25+6.5}" y="${y-2}" width="1.4" height="3"/></g>`}
+    else if(kind<.5){g+=`<rect x="${x+w*.1}" y="${y-h*.12}" width="${w*.8}" height="${h*.12+1}" fill="${bld}"/><rect x="${x+w*.25}" y="${y-h*.22}" width="${w*.5}" height="${h*.1+1}" fill="${bld}"/>`}
+    for(let yy=y+6;yy<base-4;yy+=8)for(let xx=x+4;xx<x+w-5;xx+=7)if(r()<(night?.38:.5))g+=`<rect x="${xx}" y="${yy}" width="3" height="4" fill="${win}" opacity="${night?.5+r()*.5:.45}"/>`;
+    x+=w+1+r()*4}
+  // 水面 + 橋
+  const water=night?'#11162c':'#7f95b3';
+  g+=`<rect y="${base}" width="${W}" height="${H-base}" fill="${water}"/>`;
+  for(let i=0;i<14;i++){const yy=base+6+r()*(H-base-8),xx=r()*W;g+=`<rect x="${xx}" y="${yy}" width="${10+r()*30}" height="1.4" fill="${win}" opacity="${night?.35:.35}"/>`}
+  if(opt.bridge!==false){const bc=night?'#0b0e1e':'#4a5a75',dy=base-2;
+    g+=`<g stroke="${bc}" fill="none"><path d="M-10 ${dy+6} Q110 ${dy-40} 230 ${dy+6}" stroke-width="1.6"/><path d="M230 ${dy+6} Q330 ${dy-40} 430 ${dy+6}" stroke-width="1.6"/>`;
+    for(let k=0;k<22;k++){const xx=-10+k*20;const yy=xx<230?dy+6-Math.sin((xx+10)/240*Math.PI)*46*.78:dy+6-Math.sin((xx-230)/200*Math.PI)*46*.78;g+=`<path d="M${xx} ${yy} V${dy+8}" stroke-width=".7" opacity=".8"/>`}
+    g+=`</g><rect x="-10" y="${dy+6}" width="${W+20}" height="5" fill="${bc}"/><g fill="${bc}"><path d="M110 ${dy+8} V${dy-44} h12 V${dy+8}z"/><path d="M330 ${dy+8} V${dy-44} h12 V${dy+8}z"/></g>
+    <g fill="${night?'#2a3156':'#7386a3'}"><path d="M113 ${dy-34} h6 v10 h-6z M333 ${dy-34} h6 v10 h-6z"/></g>`}
+  const stars=night?Array.from({length:26},()=>`<circle cx="${r()*W}" cy="${r()*base*.6}" r="${.5+r()*.9}" fill="#fff" opacity="${.3+r()*.6}"/>`).join(''):'';
+  const sun=t==='dusk'?`<circle cx="300" cy="${base-18}" r="30" fill="#ffcf9a" opacity=".55"/>`:t==='night'?`<circle cx="320" cy="42" r="14" fill="#f6ead0"/><circle cx="326" cy="38" r="13" fill="${S[0]}"/>`:t==='dawn'?`<circle cx="80" cy="${base-10}" r="26" fill="#fff1d6" opacity=".9"/>`:`<circle cx="330" cy="40" r="18" fill="#fff8e0"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk${seed}${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S[0]}"/><stop offset=".6" stop-color="${S[1]}"/><stop offset="1" stop-color="${S[2]}"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#sk${seed}${t})"/>${stars}${sun}${g}</svg>`}
+
+const I={
+ feed:`<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7h6M9 10.5h6M9 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.6" r=".9" fill="currentColor"/></svg>`,
+ coffee:`<svg viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`,
+ cheers:`<svg viewBox="0 0 24 24"><path d="M5 3h6l-.6 6.2a2.4 2.4 0 0 1-4.8 0z M13 3h6l-.6 6.2a2.4 2.4 0 0 1-4.8 0z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 11.6V20M16 11.6V20M5.5 20.5h5M13.5 20.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+ book:`<svg viewBox="0 0 24 24"><path d="M4 4.5h6a2 2 0 0 1 2 2V20a1.5 1.5 0 0 0-1.5-1.5H4zM20 4.5h-6a2 2 0 0 0-2 2V20a1.5 1.5 0 0 1 1.5-1.5H20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`,
+ ring:`<svg viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 6.5 12 3.5l2.5 3L12 8.5z" fill="currentColor"/></svg>`,
+ back:`<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ heart:`<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="currentColor"/></svg>`,
+ bolt:`<svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h6L10 22l9-12.5h-6z" fill="currentColor"/></svg>`,
+ x:`<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+ spark:`<svg viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"/></svg>`,
+};
+return {avatar,moodOf,skyline,I,SHIRT};
+})();
+
+/* 紐約生日趴：畫面與流程 */
+const UI=(()=>{
+const S=SIM,A=ART,app=document.getElementById('app');
+const SAVE='nyparty1';let save={};try{save=JSON.parse(localStorage.getItem(SAVE)||'{}')}catch(e){}
+const persist=()=>{try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}};
+const Q=new URLSearchParams(location.search);
+let G=null;
+const nm=i=>G.w.P[i].name, av=(i,m)=>A.avatar(G.w.P[i],m), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const FAST=Q.has('fast');const D=ms=>FAST?0:ms;
+const RELN={friend:'朋友',bff:'死黨',couple:'情侶',ex:'前任',feud:'不合',crush:'暗戀',none:'不熟'};
+const RELC={friend:'#8fb596',bff:'#4f8a5f',couple:'#d86a8a',ex:'#7a2d3a',feud:'#e0735a',crush:'#e59ab5'};
+const RELI={friend:'🤝',bff:'💚',couple:'💑',ex:'💔',feud:'⚡',crush:'💘'};
+const SPOTS=['威廉斯堡的早午餐店','中央公園','切爾西市場','法拉盛的火鍋店','下東城的居酒屋','DUMBO 河邊','蘇活區的咖啡廳','格林威治村的書店','布魯克林的屋頂酒吧','高架公園'];
+const PLACE_AM=['☕ 蘇活區的咖啡廳','🥯 上西城的貝果店','🌳 中央公園散步','🍜 東村的拉麵店'];
+const PLACE_PM=['🍸 布魯克林的屋頂酒吧','🍢 下東城的居酒屋','🎷 哈林區的爵士酒吧','🍲 法拉盛的火鍋店'];
+const EVT_AM=['早午餐','貝果野餐','晨跑後咖啡'],EVT_PM=['生日派對','居酒屋小聚','屋頂派對'];
+const GRAD=[['#f3b49f','#e0735a'],['#a9c2df','#5d7fb3'],['#b9d3b8','#6f9a7a'],['#ecd39a','#c9a45c'],['#d8b8e0','#8e6aa6'],['#f4c6cf','#d86a8a']];
+const WEEK=['週一','週二','週三','週四','週五'];
+const TIER={3:['最想見','var(--coral)'],2:['好朋友','var(--gold)'],1:['普通朋友','#a9adb8']};
+const ME={name:'你',look:{skin:1,hair:1,hc:0,shirt:6,acc:5,bg:3}};
+
+// ===== 遊戲狀態 =====
+function newGame(lv,seed){let w;
+  for(let k=0;k<40;k++){w=S.genWorld(seed+k,lv);if(lv>0||tutOK(w))break}
+  G={lv,w,day:0,slot:0,entries:[],seen:new Set(),talked:new Set(),seat:w.P.map(()=>null),r:S.rng(w.seed^0x9e37),
+    st:w.P.map(()=>({inv:-1,dec:null,j:null})),tut:lv===0&&!Q.has('notut'),step:0};
+  // 一開始就知道的：朋友排序、一些情侶/前任/不合
+  for(const p of w.P)learn({fact:{key:`close:${p.id}`,k:'close',a:p.id,v:p.close}},'known');
+  for(const f of w.known)learn({fact:f},'known');
+  if(G.tut){const t=w.P.find(p=>p.busy!=null);G.tutMeet=t.id;const gs=w.lies[0].by;G.tutCircle=w.P[gs].circle;G.tutGossip=gs}
+  window.G=G;
+}
+function tutOK(w){if(!w.lies.length||!w.P.some(p=>p.busy!=null))return false;const gs=w.lies[0].by;return w.P.filter(p=>p.circle===w.P[gs].circle).length>=3}
+const days=()=>G.w.L.days, slots=()=>G.w.L.slots;
+const dayName=d=>d>=days()?'週六':WEEK[5-days()+d];
+const cap=()=>G.w.L.tables*G.w.L.seats;
+const accepted=()=>G.st.map((s,i)=>s.inv>=0&&!s.dec?i:-1).filter(i=>i>=0);
+const V=()=>S.view(G.w,G.day);
+function knownKeys(){const s=new Set();for(const e of G.entries){if(e.lie)s.add(`lie:${e.a}:${e.b}`);s.add(e.key+'|'+e.t)}return s}
+function learn(item,src,by){const f=item.fact;let key,t;
+  if(item.lie){key=f.k==='crush'?`crush:${f.a}:${f.b}`:S.rk(f.a,f.b);t=f.t}else{key=f.key;t=f.t??f.v}
+  const sure=src!=='said';
+  const same=G.entries.filter(e=>e.key===key&&e.t===t);
+  const dup=same.some(e=>e.sure||!sure);
+  const e={key,k:key.split(':')[0],a:f.a,b:f.b,t,src,by,sure,lie:!!item.lie,breakup:!!f.breakup,when:G.day};
+  if(!dup)G.entries.push(e);else same.forEach(x=>{if(x.when<G.day)x.when=G.day});
+  return {e,dup}}
+function label(e){const k=e.k;
+  if(k==='rel')return `${nm(e.a)}・${nm(e.b)}　${e.breakup?'分手了':RELN[e.t]}`;
+  if(k==='crush')return `${nm(e.a)} 暗戀 ${nm(e.b)}`;
+  if(k==='trait')return `${nm(e.a)}：${S.TRAITS[e.t].n}`;
+  if(k==='busy')return `${nm(e.a)}：${dayName(e.t)}前要約`;
+  return `${nm(e.a)}：${S.CLOSE[e.t]}`}
+const chip=r=>`<span class="intel ${r.dup?'dup':r.e.sure?'':'rum'}">${r.dup?'已知':r.e.sure?'✓':'傳聞'}　${esc(label(r.e))}</span>`;
+// 最新的說法（同一組人以最後聽到的為準）
+function latest(a,b){const es=G.entries.filter(e=>(e.k==='rel'||e.k==='crush')&&((e.a===a&&e.b===b)||(e.a===b&&e.b===a)));return es}
+
+// ===== 台詞 =====
+function say(x,it){const f=it.fact,a=f.a!=null?nm(f.a):'',b=f.b!=null?nm(f.b):'';const gos=G.w.P[x].traits.includes('gossip')&&!it.self;
+  const pre=gos?S.pick(G.r,['欸我跟你說，','偷偷告訴你，','你沒聽說嗎？']):'';
+  if(it.lie){if(f.breakup)return pre+`${a}跟${b}分手了，現在見面都不講話。`;
+    return pre+{feud:`${a}跟${b}大吵一架，現在互相封鎖。`,ex:`${a}跟${b}以前偷偷交往過。`,crush:`${a}暗戀${b}，看眼神就知道。`}[f.t]}
+  if(f.k==='busy')return f.a===x?`${dayName(f.v)}前沒約好的話，週末我可能會去外地喔。`:pre+`${a}週末好像有別的安排，${dayName(f.v)}前沒約就來不及了。`;
+  if(f.k==='trait'){if(f.a===x)return {extro:'我最喜歡熱鬧了，人越多越好！',intro:'老實說我有點怕生，旁邊沒熟人會很尷尬…',proud:'朋友的派對，我當然要坐主位旁邊啊。',chill:'我都可以啦，怎樣都好。',drama:'要是遇到看不順眼的人，我可不保證忍得住。',homebody:'其實週末我比較想待在家耍廢…',single:'聽說派對最好認識人？我單身好久了！'}[f.t];
+    return pre+{extro:`${a}超愛熱鬧，旁邊要有人陪${a}聊。`,intro:`${a}很怕生，記得讓${a}待在熟人旁邊。`,gossip:`${a}喔？講話聽聽就好，很愛加油添醋。`,proud:`${a}很愛面子，太晚邀會覺得自己是備胎。`,chill:`${a}很隨和，什麼都好。`,drama:`${a}是戲精，一不爽就當場鬧。`,homebody:`${a}很宅，能不出門就不出門。`,single:`${a}一直想脫單，幫忙留意一下吧。`}[f.t]}
+  if(f.k==='crush')return f.a===x?`其實…我有點喜歡${b}。派對上可以讓我們聊聊嗎？`:pre+`我覺得${a}喜歡${b}，超明顯。`;
+  if(f.a===x||f.b===x){const o=nm(f.a===x?f.b:f.a);return {friend:`我跟${o}很聊得來。`,bff:`${o}是我最好的朋友！`,couple:`我跟${o}在交往喔，要一起去。`,ex:`偷偷說，我跟${o}以前交往過…別讓我們待在一起。`,feud:`我最近跟${o}吵架了，不太想看到對方。`}[f.t]}
+  return pre+{friend:`${a}跟${b}是好朋友。`,bff:`${a}和${b}是死黨，形影不離。`,couple:`${a}和${b}在一起了！`,ex:`你知道嗎，${a}跟${b}以前交往過。`,feud:`${a}和${b}最近鬧翻了。`}[f.t]}
+
+// ===== 共用 =====
+function screen(html,id=''){closeCoach();app.innerHTML=`<section class="scr" id="${id}">${html}</section>`;return app.firstElementChild}
+function toast(t,ms=1800){const d=document.createElement('div');d.className='toast';d.innerHTML=t;app.appendChild(d);setTimeout(()=>d.remove(),ms)}
+function coach(html,pos='bottom',emo='💡'){closeCoach();const d=document.createElement('div');d.id='coach';
+  d.style[pos==='top'?'top':'bottom']='calc(var(--u)*24)';
+  d.innerHTML=`<div class="e">${emo}</div><div>${html}</div><button>知道了</button>`;d.querySelector('button').onclick=closeCoach;app.appendChild(d)}
+function closeCoach(){const c=document.getElementById('coach');if(c)c.remove()}
+const meAv=(m='happy')=>A.avatar(ME,m);
+function petals(el,n=14,cls='petal'){for(let i=0;i<n;i++){const p=document.createElement('i');p.className=cls;p.style.left=Math.random()*100+'%';p.style.animationDuration=7+Math.random()*7+'s';p.style.animationDelay=-Math.random()*14+'s';p.style.background=['#f3c9c6','#f4d58a','#a9c2df','#b9d3b8'][i%4];el.appendChild(p)}}
+const lights=`<svg class="lights" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 8 Q100 50 200 14 T400 10" fill="none" stroke="#2a2230" stroke-width="1.2" opacity=".6"/>${Array.from({length:16},(_,k)=>{const x=12+k*25,t=x/400;const y=t<.5?8+Math.sin(t*2*Math.PI)*28+4:14+Math.sin((t-.5)*2*Math.PI)*-4+6;return `<circle cx="${x}" cy="${y+4}" r="3.6" fill="${['#ffd98a','#f3b49f','#b9e0ff','#ffe9a8'][k%4]}"><animate attributeName="opacity" values="1;.55;1" dur="${2+k%3}s" repeatCount="indefinite"/></circle>`}).join('')}</svg>`;
+const cake=`<svg viewBox="0 0 120 110" class="cake"><rect x="18" y="58" width="84" height="40" rx="8" fill="#f7e3d0"/><rect x="18" y="58" width="84" height="12" rx="6" fill="#e58c8c"/><path d="M18 66 q7 10 14 0 q7 10 14 0 q7 10 14 0 q7 10 14 0 q7 10 14 0 q7 10 14 0" fill="#e58c8c"/><rect x="10" y="96" width="100" height="6" rx="3" fill="#c9a45c"/><g>${[40,60,80].map(x=>`<rect x="${x-2.5}" y="36" width="5" height="22" rx="2" fill="#a9c2df"/><path d="M${x} 24 q5 7 0 11 q-5 -4 0 -11z" fill="#ffcf6a"><animate attributeName="transform" type="scale" values="1;1.1;1" dur="1.2s" repeatCount="indefinite" additive="sum"/></path>`).join('')}</g></svg>`;
+
+// ===== 標題 =====
+function title(){const next=Math.min(save.lv||0,2);
+  const el=screen(`<div class="sky">${A.skyline('dusk',11,{h:260})}${lights}</div><div class="fade"></div>
+  <div class="tcard"><h1>紐約生日趴</h1>
+  <svg class="orn" viewBox="0 0 200 20"><path d="M0 10H84M116 10H200" stroke="currentColor" stroke-width="1"/><path d="M100 2 l3 6 6 1 -4.5 4 1 6 -5.5 -3 -5.5 3 1 -6 -4.5 -4 6 -1z" fill="currentColor"/></svg>
+  <div class="sub">一週觀察・一場派對</div>
+  <div class="acts"><button class="btn gold" id="go">${save.tut?`開始 ${S.LEVELS[next].label}`:'開始第一場'}</button>${save.tut?'<button class="small" id="tut">重玩教學</button>':''}</div></div>`,'title');
+  petals(el,16,'conf');
+  el.querySelector('#go').onclick=()=>{newGame(save.tut?next:0,Q.has('seed')?+Q.get('seed'):(Date.now()%1e6));story()};
+  const t=el.querySelector('#tut');if(t)t.onclick=()=>{newGame(0,Date.now()%1e6);story()};
+}
+
+// ===== 開場故事 =====
+function story(){const w=G.w,L=w.L;
+  const el=screen(`<div class="top"><h2>${L.label}</h2><span class="chip">${dayName(0)}早上</span></div>
+  <div class="invite story"><div class="scene">${A.skyline('dusk',31,{h:200})}${lights}<div class="cakebox">${cake}</div></div>
+   <h3>下週六是你的生日</h3>
+   <p>搬來紐約快一年，交了一群朋友。想在布魯克林的公寓頂樓辦個小派對，可是頂樓只擠得下 <b>${cap()} 個人</b>。</p>
+   <p>要邀誰？什麼時候邀？讓誰跟誰待在同一區？接下來 ${days()} 天，慢慢觀察大家吧。</p>
+  </div><div class="foot"><button class="btn" id="go">想想要邀誰</button></div>`,'story');
+  el.querySelector('#go').onclick=ranking;
+}
+function ranking(){const w=G.w;const tiers=[3,2,1].map(c=>w.P.filter(p=>p.close===c).sort((a,b)=>a.rank-b.rank));
+  const kn=G.entries.filter(e=>e.src==='known'&&e.k==='rel');
+  const el=screen(`<div class="top"><h2>心中的朋友排序</h2><span class="chip">${w.n} 人・${cap()} 個位子</span></div>
+   <div class="rank">${tiers.map((ps,k)=>`<div class="tier"><div class="tl" style="color:${TIER[3-k][1]}">${TIER[3-k][0]}</div><div class="tp">${ps.map(p=>`<div class="rp"><div class="a">${A.avatar(p,'smile')}</div><b>${p.rank}</b><span>${p.name}</span></div>`).join('')}</div></div>`).join('')}</div>
+   <div class="card knownc"><b class="serif">你本來就知道的事</b><div class="list">${kn.map(e=>`<div class="rl"><span class="k">${RELI[e.t]}</span><span class="n">${esc(label(e))}</span></div>`).join('')}</div>
+    <div class="hint" style="margin:.4em 0 0;text-align:left">排越前面，來了你越開心；沒邀到很要好的朋友，對方也會很難過。</div></div>
+   <div class="foot"><button class="btn" id="go">開始這一週</button></div>`,'rankscr');
+  el.querySelector('#go').onclick=city;
+}
+
+// ===== 城市 =====
+function news(d){const ev=G.w.events.filter(e=>e.day===d);if(!ev.length)return null;const e=ev[0];const c=G.w.circles[G.w.P[e.a].circle];
+  return {breakup:'有人把 IG 上的情侶照全刪了…',fight:`${c}的群組昨晚突然吵起來…`,makeup:'聽說有兩個冤家最近走得很近…'}[e.type]}
+function city(){const w=G.w,d=G.day,sl=G.slot,left=days()-d;
+  const tutEnd=G.tut&&G.step===3;if(tutEnd){G.tut=false;G.step=4}
+  const sky=sl===0?(d%2?'day':'dawn'):(d%2?'night':'dusk');
+  const segs=[];for(let i=0;i<days()*slots();i++)segs.push(`<i class="${i<d*2+sl?'done':i===d*2+sl?'now':''}"></i>`);
+  const nw=sl===0?news(d):null;
+  const flav=nw?`📰 ${nw}`:sl===0?S.pick(G.r,['咖啡香飄過街角，大家的限動已經更新了。','地鐵上每個人都在滑手機。','陽光照進公寓，今天約誰好呢？']):S.pick(G.r,['下班時間，酒吧開始熱鬧起來。','屋頂上看得到整排亮燈的大樓。','晚餐時間，群組又在吵要吃什麼。']);
+  const tutInv=G.tut&&G.step===2&&G.st[G.tutMeet].inv<0;
+  const lock=G.tut?(tutInv?'none':({0:'feed',1:'meet',2:'party'})[G.step]):null;
+  const acc=accepted().length;
+  const A3=(k,ic,col,t,s)=>`<button class="act ${lock&&lock!==k?'off':lock===k?'hi':''}" data-a="${k}"><div class="ic" style="background:${col}">${ic}</div><div><b>${t}</b><span>${s}</span></div></button>`;
+  const el=screen(`<div class="hud"><div><div class="day">${dayName(d)}</div><div class="slot">${sl?'晚上':'上午'}</div></div>
+   <div class="cd">距離生日趴<br><b>${left}</b> 天</div></div><div class="week">${segs.join('')}</div>
+   <div class="hero">${A.skyline(sky,20+d*3+sl,{h:240})}<div class="cap"><b>${sl?'晚上的紐約':'早安，紐約'}</b>${esc(flav)}</div></div>
+   <div class="acts3">${A3('feed',A.I.feed,'var(--coral)','滑動態','看大家最近在幹嘛・動態上的都是真的')}${A3('meet',A.I.coffee,'var(--ink)','約人碰面','一對一深聊・問得到秘密和行程')}${A3('party',A.I.cheers,'var(--sage)','參加聚會','一次見三個人・多聽幾種說法')}</div>
+   <div class="nav"><button class="btn ghost" id="book">${A.I.book}情報本 <span class="badge">${G.entries.length}</span></button><button class="btn ${tutInv?'gold hi2':''}" id="inv" ${G.tut&&!tutInv?'style="opacity:.3;pointer-events:none"':''}>${A.I.ring}邀請 <span class="badge" style="background:var(--gold)">${acc}/${cap()}</span></button></div>`,'city');
+  el.querySelectorAll('.act').forEach(b=>b.onclick=()=>({feed,meet:pickPerson,party:pickCircle})[b.dataset.a]());
+  el.querySelector('#book').onclick=()=>book(city);
+  el.querySelector('#inv').onclick=()=>invite(city);
+  if(tutEnd)coach('教學結束，接下來自由打聽。<b>邀請隨時可以寄，不花時間</b>，但太晚邀有人會來不了。','top','🎉');
+  else if(G.tut){const m=tutInv?`邀請不花時間。${nm(G.tutMeet)}${dayName(1)}前要約，<b>先把${nm(G.tutMeet)}邀起來</b>吧！`:{0:'先<b>滑動態</b>，看看大家最近在幹嘛。',1:'動態看不到秘密和行程。<b>約人碰面</b>才問得到。',2:'<b>聚會</b>一次見三個人。不過別人轉述的事叫「傳聞」，可能是假的。'}[G.step];if(m)coach(m,'top')}
+  else if(nw&&!G.newsShown){G.newsShown=d;toast('📰 '+nw,2400)}
+}
+function advance(){closeCoach();if(G.tut)G.step++;G.slot++;if(G.slot>=slots()){G.slot=0;G.day++;G.newsShown=0}
+  if(G.day>=days())seat(true);else city()}
+
+// ===== 動態 =====
+function postOf(f,by){const o=f.k==='rel'?(f.a===by?f.b:f.a):-1,spot=S.pick(G.r,SPOTS);const P=a=>S.pick(G.r,a);
+  if(f.k==='rel')return {friend:{tx:P([`跟 ${nm(o)} 在${spot}混了一下午 ☀️`,`今天被 ${nm(o)} 拉去${spot}，意外好玩`,`和 ${nm(o)} 的${spot}打卡 📸`]),ph:[by,o],cap:spot},
+    bff:{tx:P([`跟 ${nm(o)} 認識第十年，一輩子的朋友 💛`,`半夜三點還會接我電話的只有 ${nm(o)}`,`${nm(o)} 生日快樂！沒有你我在紐約活不下去 🎂`]),ph:[by,o]},
+    couple:{tx:P([`交往週年快樂 @${nm(o)} 🌹`,`週末跟 ${nm(o)} 去看百老匯 ❤️`,`@${nm(o)} 煮的晚餐，十分 💕`]),ph:[by,o]},
+    feud:{tx:P(['有些人說話真的很過分。','我是不是對某些人太好了？']),cm:`<b>${nm(o)}</b>：你自己心裡有數。`,big:'💢'},
+    ex:{tx:'有些人走了就別再出現了。',cm:`<b>${nm(o)}</b> 已讀`,big:'💔'}}[f.t];
+  if(f.k==='busy')return {tx:`週末可能要去外地，${dayName(f.v)}前沒約的話就先訂票囉 ✈️`,big:'🧳'};
+  return {extro:{tx:'今晚又是三攤 🍸🍸🍸',big:'🍸'},homebody:{tx:'週末最棒的行程：沙發＋外送',big:'🛋️'},single:{tx:'紐約有沒有人要約會啦 🙃',big:'💘'},drama:{tx:'我真的受夠了！某些人自己心裡有數 😤',big:'🌋'},proud:{tx:'剛升職，以後請叫我經理 💼✨',big:'🏆'}}[f.t]}
+async function feed(){const posts=S.feed(V(),knownKeys(),G.r,G.seen);
+  const el=screen(`<div class="top"><h2>動態</h2><span class="chip">${dayName(G.day)}${G.slot?'晚上':'上午'}</span></div><div class="phone"></div><div class="foot"><button class="btn" id="go" style="opacity:0">回到城市</button></div>`,'feed');
+  const ph=el.querySelector('.phone');
+  for(const [k,p] of posts.entries()){G.seen.add(p.fact.key+'|'+(p.fact.t??p.fact.v));const c=postOf(p.fact,p.by),g=GRAD[(p.by+k)%GRAD.length];const res=learn(p,'feed',p.by);
+    const pics=c.ph?c.ph.map(x=>`<div class="a">${av(x,'happy')}</div>`).join(''):`<span class="big">${c.big}</span>`;
+    const d=document.createElement('div');d.className='post';d.style.animationDelay=k*.12+'s';
+    d.innerHTML=`<div class="hd"><div class="a">${av(p.by,'smile')}</div><div><b>${nm(p.by)}</b><small>${1+Math.floor(G.r()*11)} 小時前・${esc(G.w.P[p.by].job)}</small></div></div>
+     <div class="tx">${esc(c.tx)}</div>${c.cm?`<div class="cm">${c.cm}</div>`:''}<div class="ph" style="background:linear-gradient(135deg,${g[0]},${g[1]})">${pics}${c.cap?`<em>📍${c.cap}</em>`:''}</div><div class="got"></div>`;
+    ph.appendChild(d);await wait(D(380));d.querySelector('.got').innerHTML=chip(res)}
+  const b=el.querySelector('#go');b.style.opacity=1;b.onclick=advance;
+  if(G.tut)coach('動態上看到的都是真的（綠色 ✓），會自動記進<b>情報本</b>。','bottom');
+}
+
+// ===== 約人 =====
+function pickPerson(){const w=G.w,cols=w.n>12?5:w.n>9?4:3;
+  const el=screen(`<div class="top"><button class="iconbtn" id="bk">${A.I.back}</button><h2>約誰碰面？</h2></div>
+   <div class="grid" style="grid-template-columns:repeat(${cols},1fr)">${w.P.map(p=>`<button class="pp ${G.talked.has(p.id)?'done':''} ${G.tut&&G.step===1?(p.id===G.tutMeet?'hi':'off'):''}" data-i="${p.id}"><div class="a">${A.avatar(p,'smile')}</div><b>${p.name}</b><small>${esc(p.job)}</small></button>`).join('')}</div>
+   <div class="foot"><span class="hint">聊過的人也能再約，這週大家的關係可能會變。</span></div>`,'pick');
+  el.querySelector('#bk').onclick=city;if(G.tut)el.querySelector('#bk').style.visibility='hidden';
+  el.querySelectorAll('.pp').forEach(b=>b.onclick=()=>chat(+b.dataset.i));
+  if(G.tut&&G.step===1)coach(`找 <b>${nm(G.tutMeet)}</b> 聊聊看。`,'bottom');
+}
+function placeHdr(name,who){const sky=G.slot?'night':'day';return `<div class="place">${A.skyline(sky,50+G.day,{h:120,bridge:false})}<b>${name}</b><div class="who">${who.map(i=>`<div class="a">${av(i,'smile')}</div>`).join('')}</div></div>`}
+async function chat(x){G.talked.add(x);const place=S.pick(G.r,G.slot?PLACE_PM:PLACE_AM);
+  const opt={};if(G.tut&&G.step===1)opt.force=`busy:${x}`;
+  const items=S.talk(V(),x,knownKeys(),G.r,3,opt);
+  const el=screen(`<div class="top"><h2>和${nm(x)}碰面</h2></div>${placeHdr(place,[x])}<div class="msgs"></div><div class="foot"><button class="btn" id="go" style="opacity:0">謝謝，回去整理</button></div>`,'chat');
+  const box=el.querySelector('.msgs');
+  const me=t=>{const d=document.createElement('div');d.className='msg me';d.innerHTML=`<div class="bb">${esc(t)}</div>`;box.appendChild(d)};
+  const them=(who,t,res)=>{const d=document.createElement('div');d.className='msg';d.innerHTML=`<div class="a">${av(who,'smile')}</div><div class="bb">${esc(t)}${res?`<br>${chip(res)}`:''}</div>`;box.appendChild(d)};
+  me(S.pick(G.r,['最近好嗎？週末有空嗎？','欸，我在想生日要怎麼辦…','好久不見！最近怎麼樣？']));await wait(D(550));
+  if(!items.length)them(x,'我知道的都跟你說過啦！');
+  for(const [k,it] of items.entries()){const res=learn(it,it.self?'self':'said',x);them(x,say(x,it),res);await wait(D(650));
+    if(k===0&&items.length>1){me(S.pick(G.r,['那其他人呢？','還有什麼八卦嗎？','你覺得誰跟誰不要待在一起？']));await wait(D(500))}}
+  const b=el.querySelector('#go');b.style.opacity=1;b.onclick=advance;
+  if(G.tut&&G.step===1)coach(`${nm(x)}說<b>${dayName(G.w.P[x].busy)}前</b>沒約就會排別的事。有些人要早點邀，有些人可以等最後。`,'top','⏰');
+}
+
+// ===== 聚會 =====
+function pickCircle(){const w=G.w;const evs=G.slot?EVT_PM:EVT_AM;
+  const rows=w.circles.map((c,ci)=>({ci,c,m:w.P.filter(p=>p.circle===ci)})).filter(o=>o.m.length>=2);
+  const el=screen(`<div class="top"><button class="iconbtn" id="bk">${A.I.back}</button><h2>去哪個聚會？</h2></div>
+   <div class="grid" style="grid-template-columns:1fr">${rows.map(o=>`<button class="circ ${G.tut&&G.step===2?(o.ci===G.tutCircle?'hi':'off'):''}" data-c="${o.ci}"><div class="fs">${o.m.slice(0,5).map(p=>`<div class="a">${A.avatar(p,'smile')}</div>`).join('')}</div><div><b>${o.c}的${evs[o.ci%evs.length]}</b><span>${o.m.map(p=>p.name).join('、')}</span></div></button>`).join('')}</div>
+   <div class="foot"><span class="hint">每人聊一件事，人多嘴雜，傳聞也多。</span></div>`,'pick');
+  el.querySelector('#bk').onclick=city;if(G.tut)el.querySelector('#bk').style.visibility='hidden';
+  el.querySelectorAll('.circ').forEach(b=>b.onclick=()=>party(+b.dataset.c,b.querySelector('b').textContent));
+}
+async function party(ci,title){const w=G.w;let m=S.shuffle(G.r,w.P.filter(p=>p.circle===ci).map(p=>p.id)).slice(0,3);
+  if(G.tut&&G.step===2&&!m.includes(G.tutGossip))m[2]=G.tutGossip;
+  const el=screen(`<div class="top"><h2>${esc(title)}</h2></div>${placeHdr('🥂 '+title,m)}<div class="msgs"></div><div class="foot"><button class="btn" id="go" style="opacity:0">回到城市</button></div>`,'chat');
+  const box=el.querySelector('.msgs');
+  const d0=document.createElement('div');d0.className='msg me';d0.innerHTML=`<div class="bb">${esc(S.pick(G.r,['大家最近有什麼八卦？','我下週生日，想辦個派對…','來來來，說點新鮮的！']))}</div>`;box.appendChild(d0);await wait(D(500));
+  for(const x of m){const opt={};if(G.tut&&G.step===2&&x===G.tutGossip)opt.forceLie=true;
+    const it=S.talk(V(),x,knownKeys(),G.r,1,opt)[0];const d=document.createElement('div');d.className='msg';
+    if(!it)d.innerHTML=`<div class="a">${av(x,'smile')}</div><div class="bb"><small>${nm(x)}</small>我沒什麼新鮮事耶～</div>`;
+    else{const res=learn(it,it.self?'self':'said',x);d.innerHTML=`<div class="a">${av(x,'smile')}</div><div class="bb"><small>${nm(x)}</small>${esc(say(x,it))}<br>${chip(res)}</div>`}
+    box.appendChild(d);await wait(D(700))}
+  const b=el.querySelector('#go');b.style.opacity=1;b.onclick=advance;
+  if(G.tut&&G.step===2)coach('<b>橘色的是傳聞</b>，可能是真的，也可能是亂講。想確認，可以找當事人本人聊。','top','🤔');
+}
+
+// ===== 邀請 =====
+function invite(back){const w=G.w,cols=w.n>12?5:w.n>9?4:3;let sel=G.tut&&G.st[G.tutMeet].inv<0?G.tutMeet:-1,msg=null;
+  const el=screen(`<div class="top"><button class="iconbtn" id="bk">${A.I.back}</button><h2>寄邀請</h2><span class="chip" id="cnt"></span></div>
+   <div class="grid invg" style="grid-template-columns:repeat(${cols},1fr)"></div><div class="card invc"></div><div class="foot"><button class="btn ghost" id="bk2">回到城市</button></div>`,'inv');
+  el.querySelector('#bk').onclick=el.querySelector('#bk2').onclick=back;
+  function stTag(i){const s=G.st[i];if(s.inv<0)return '';return s.dec?'<em class="no">不來</em>':'<em class="yes">會來</em>'}
+  function draw(){const acc=accepted().length;el.querySelector('#cnt').textContent=`會來 ${acc}/${cap()}`;
+    const lockT=G.tut&&G.st[G.tutMeet].inv<0;
+    el.querySelector('.invg').innerHTML=w.P.slice().sort((a,b)=>a.rank-b.rank).map(p=>`<button class="pp ${p.id===sel?'hi':''} ${lockT&&p.id!==G.tutMeet?'off':''} ${G.st[p.id].inv>=0?'sent':''}" data-i="${p.id}"><div class="a" style="box-shadow:0 0 0 2.5px ${TIER[p.close][1]}">${A.avatar(p,G.st[p.id].inv<0?'smile':G.st[p.id].dec?'sad':'happy')}</div><b>${p.name}</b><small>第 ${p.rank}・${TIER[p.close][0]}</small>${stTag(p.id)}</button>`).join('');
+    el.querySelectorAll('.invg .pp').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;msg=null;draw()});
+    const c=el.querySelector('.invc');
+    if(sel<0){c.innerHTML=`<div class="hint">點一個人看你知道的事，再決定要不要邀。<br>邀請不花時間；答應了就會來，<b>寄出去不能收回</b>。</div>`;return}
+    const s=G.st[sel];
+    c.innerHTML=`<div class="strip2">${seatInfo(sel)}</div>${msg?`<div class="msg"><div class="a">${av(sel,msg.m)}</div><div class="bb">${esc(msg.t)}${msg.res?'<br>'+chip(msg.res):''}</div></div>`:''}
+      <div class="row">${s.inv>=0?`<span class="hint" style="margin:0">${dayName(s.inv)}寄出・${s.dec?'不來':'會來'}</span>`:acc>=cap()?'<span class="hint" style="margin:0">位子滿了</span>':`<button class="btn gold" id="send">寄出邀請給${nm(sel)}</button>`}</div>`;
+    const sb=c.querySelector('#send');if(sb)sb.onclick=()=>{const rp=S.reply(w,sel,G.day,accepted());const st=G.st[sel];st.inv=G.day;
+      if(rp.r==='yes'){msg={m:'happy',t:S.pick(G.r,['好啊！一定到 🎉','太好了，我會準時到！','當然要去！要帶什麼嗎？'])}}
+      else if(rp.r==='busy'){st.dec='busy';msg={m:'sad',t:'啊…週末已經排了別的事，下次早點跟我說嘛！',res:learn({fact:{key:`busy:${sel}`,k:'busy',a:sel,v:w.P[sel].busy}},'self',sel)}}
+      else{st.dec='ex';st.j=rp.j;msg={m:'sad',t:`聽說${nm(rp.j)}會去…我還是不去好了。`,res:learn({fact:{key:S.rk(sel,rp.j),k:'rel',a:sel,b:rp.j,t:rp.rel}},'self',sel)}}
+      draw();if(G.tut&&sel===G.tutMeet)setTimeout(()=>coach('寄出了！回到城市去參加聚會吧。','bottom','💌'),300)};
+  }
+  draw();
+  if(G.tut&&sel>=0)coach(`點「寄出邀請」。${nm(sel)}排第 ${w.P[sel].rank}，又要早點約，先邀最保險。`,'top');
+}
+
+// ===== 情報本 =====
+function book(back){const w=G.w,n=w.n;let sel=-1,page=0;
+  const el=screen(`<div class="top"><button class="iconbtn" id="bk">${A.I.back}</button><h2>情報本</h2><span class="chip">${G.entries.length} 條</span></div>
+   <div class="web"><svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+   <div class="legend"><span><i style="border-color:${RELC.bff}"></i>死黨/朋友</span><span><i style="border-color:${RELC.couple}"></i>情侶/暗戀</span><span><i style="border-color:${RELC.feud}"></i>不合</span><span><i style="border-color:${RELC.ex}"></i>前任</span><span><i style="border-color:#999;border-top-style:dashed"></i>傳聞</span></div>
+   <div class="card"></div><div class="foot" style="padding-top:calc(var(--u)*2.5)"><button class="btn ghost" id="bk2">返回</button></div>`,'book');
+  el.querySelector('#bk').onclick=el.querySelector('#bk2').onclick=back;
+  const web=el.querySelector('.web'),svg=web.querySelector('svg'),pos=w.P.map((p,i)=>{const t=-Math.PI/2+i/n*Math.PI*2;return [50+41*Math.cos(t),50+40*Math.sin(t)]});
+  w.P.forEach((p,i)=>{const d=document.createElement('button');d.className='node';d.style.left=pos[i][0]+'%';d.style.top=pos[i][1]+'%';d.innerHTML=`<div class="a">${A.avatar(p,'smile')}</div><span>${p.name}</span>`;d.onclick=()=>{sel=sel===i?-1:i;page=0;draw()};web.appendChild(d)});
+  function draw(){let h='';const done=new Set();
+    for(const e of G.entries){if(e.k!=='rel'&&e.k!=='crush')continue;const pk=S.rk(e.a,e.b);if(done.has(pk))continue;done.add(pk);
+      const cs=latest(e.a,e.b),top=cs.slice().sort((x,y)=>y.when-x.when||y.sure-x.sure);const main=top[0];
+      const types=[...new Set(cs.filter(c=>c.when===main.when||c.sure===main.sure).map(c=>c.t))];
+      const conflict=types.length>1&&!(types.length===2&&types.includes('crush'));
+      const col=conflict?'#d29a2e':RELC[main.t]||'#999',dash=main.sure&&!conflict?'':'3 2.5',wd=main.t==='bff'||main.t==='couple'?3.4:main.t==='friend'?1.6:2.6;
+      const on=sel<0||e.a===sel||e.b===sel;const [x1,y1]=pos[e.a],[x2,y2]=pos[e.b];
+      h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${wd}" stroke-dasharray="${dash}" vector-effect="non-scaling-stroke" opacity="${on?(main.sure?.9:.6):.1}" stroke-linecap="round"/>`;
+      if(conflict&&on)h+=`<circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="2.6" fill="#d29a2e"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2+1.3}" font-size="3.6" text-anchor="middle" fill="#fff" font-weight="700">?</text>`}
+    svg.innerHTML=h;
+    web.querySelectorAll('.node').forEach((d,i)=>{d.classList.toggle('sel',i===sel);d.classList.toggle('dim',sel>=0&&i!==sel&&!latest(sel,i).length)});
+    const card=el.querySelector('.card');
+    if(sel<0){card.innerHTML=`<div class="hint">點頭像，看你對這個人知道多少。<br>實線是確認過的，虛線是聽來的傳聞，<br>黃色問號代表說法不一。這週關係可能會變，<br>每條情報都記了是哪天聽到的。</div>`;return}
+    card.innerHTML=personCard(sel);paginate(card,page,p=>{page=p;draw()})}
+  draw();
+}
+function personCard(i){const p=G.w.P[i];const es=G.entries.filter(e=>e.a===i||e.b===i);
+  const tr=es.filter(e=>e.k==='trait'),bz=es.find(e=>e.k==='busy'),s=G.st[i];
+  const trH=tr.map(e=>`<span class="chip ${e.sure?'ok':'rum'}">${e.sure?'':'傳聞・'}${S.TRAITS[e.t].n}｜${S.TRAITS[e.t].d}</span>`).join('')+'<span class="chip">？</span>'.repeat(Math.max(0,2-new Set(tr.map(e=>e.t)).size));
+  const rows=es.filter(e=>e.k==='rel'||e.k==='crush').sort((a,b)=>b.when-a.when).map(e=>{const o=e.a===i?e.b:e.a;const who=e.k==='crush'?(e.a===i?`暗戀 ${nm(e.b)}`:`被 ${nm(e.a)} 暗戀`):`${e.breakup?'分手了':RELN[e.t]}・${nm(o)}`;
+    const src=e.src==='known'?'<span class="chip ok">本來就知道</span>':e.src==='feed'?`<span class="chip ok">${dayName(e.when)}動態</span>`:e.src==='self'?`<span class="chip ok">${dayName(e.when)}${nm(e.by)}本人</span>`:`<span class="chip rum">${dayName(e.when)}${nm(e.by)}說</span>`;
+    return `<div class="rl"><span class="k">${e.breakup?'💔':RELI[e.t]}</span><span class="n">${who}</span><span class="s">${src}</span></div>`});
+  return `<div class="ph"><div class="a">${A.avatar(p,'smile')}</div><div><b>${p.name}</b><small>${esc(p.job)}・${G.w.circles[p.circle]}</small>
+   <small>排第 ${p.rank}・${TIER[p.close][0]}${bz?`・<b style="color:var(--coral)">⏰ ${dayName(bz.t)}前要約</b>`:''}${s.inv>=0?`・${s.dec?'不來':'會來'}`:''}</small></div></div><div class="tr">${trH}</div><div class="list">${rows.join('')||'<div class="hint" style="margin:.4em 0">還不知道這個人跟誰有關係。</div>'}</div><div class="pager"></div>`}
+function paginate(card,page,go){const list=card.querySelector('.list'),pg=card.querySelector('.pager');if(!list)return;
+  list.style.flex='1';list.style.minHeight='0';list.style.overflow='hidden';
+  const rows=[...list.children];if(!rows.length)return;rows.forEach(r=>r.style.display='');
+  const H=list.clientHeight;const pages=[[]];let acc=0;
+  for(const r of rows){const h=r.offsetHeight||30;if(acc+h>H&&pages[pages.length-1].length){pages.push([]);acc=0}pages[pages.length-1].push(r);acc+=h}
+  page=Math.min(page,pages.length-1);rows.forEach(r=>r.style.display='none');pages[page].forEach(r=>r.style.display='');
+  if(pages.length>1){pg.innerHTML=`<button ${page?'':'disabled'}>‹</button><span>${page+1}/${pages.length}</span><button ${page<pages.length-1?'':'disabled'}>›</button>`;const bs=pg.querySelectorAll('button');bs[0].onclick=()=>page&&go(page-1);bs[1].onclick=()=>page<pages.length-1&&go(page+1)}else pg.innerHTML=''}
+
+// ===== 派對當天：分區 =====
+function tableLayout(hall,T){const W=hall.clientWidth,H=hall.clientHeight;
+  if(T===2){if(H>W*1.05){const Dm=Math.min(W*.64,H*.47);return {D:Dm,c:[[W*.5,H*.26],[W*.5,H*.74]]}}const Dm=Math.min(W*.47,H*.86);return {D:Dm,c:[[W*.27,H*.5],[W*.73,H*.5]]}}
+  const Dm=Math.min(W*.44,H*.5);return {D:Dm,c:[[W*.5,H*.26],[W*.26,H*.74],[W*.74,H*.74]]}}
+function seatPos(s,k,Dm){const a=-Math.PI/2+k/s*Math.PI*2+(s===4?Math.PI/4:0);return [Dm/2+Math.cos(a)*Dm*.4,Dm/2+Math.sin(a)*Dm*.4]}
+function assign(){return G.seat.map(s=>s?s.t:-1)}
+const AREA_IC=['🛋️','🌃','🍹'];
+function knownBadge(i){const s=G.seat[i];if(!s)return '';const tm=G.seat.map((x,j)=>x&&x.t===s.t&&j!==i?j:-1).filter(j=>j>=0);
+  const cur=(a,b)=>{const es=latest(a,b);if(!es.length)return [];const mw=Math.max(...es.map(e=>e.when));return es.filter(e=>e.when===mw||e.k==='crush').map(e=>e)};
+  let bad=false,good=false;for(const j of tm){const cs=cur(i,j);if(cs.some(c=>c.t==='ex'||c.t==='feud'))bad=true;if(cs.some(c=>['friend','bff','couple'].includes(c.t)||(c.t==='crush'&&c.a===i)))good=true}
+  const pj=G.w.P.findIndex((q,j)=>j!==i&&cur(i,j).some(c=>c.t==='couple'));
+  const intro=G.entries.some(e=>e.k==='trait'&&e.a===i&&e.t==='intro');
+  if(bad)return `<span class="bd bad">${A.I.bolt}</span>`;
+  if(pj>=0&&G.seat[pj]&&G.seat[pj].t!==s.t)return `<span class="bd warn">${A.I.heart}</span>`;
+  if(intro&&!good)return `<span class="bd warn">…</span>`;
+  if(good)return `<span class="bd good">${A.I.heart}</span>`;return ''}
+function seatInfo(i){const p=G.w.P[i];const es=G.entries.filter(e=>e.a===i||e.b===i);
+  const tr=[...new Set(es.filter(e=>e.k==='trait').map(e=>S.TRAITS[e.t].n))];const bz=es.find(e=>e.k==='busy');
+  const rel=es.filter(e=>e.k==='rel'||e.k==='crush').sort((a,b)=>b.when-a.when).slice(0,4).map(e=>{const o=e.a===i?e.b:e.a;return `${e.k==='crush'?(e.a===i?'暗戀':'被暗戀'):e.breakup?'分手':RELN[e.t]}${nm(o)}${e.sure?'':'?'}`});
+  return `<div class="a">${A.avatar(p,'smile')}</div><div><b>${p.name}</b>　第 ${p.rank}・${tr.join('、')||'個性？'}${bz?`・<b style="color:var(--coral)">⏰${dayName(bz.t)}前</b>`:''}<br>${rel.join('・')||'還沒有關係情報'}</div>`}
+function seat(fromWeek){const w=G.w,L=w.L;let sel=-1;const come=accepted();
+  G.seat=G.seat.map((s,i)=>come.includes(i)?s:null);
+  const el=screen(`<div class="top"><button class="iconbtn" id="bk" title="情報本">${A.I.book}</button><h2>週六・生日趴</h2><button class="btn gold" id="go" style="height:calc(var(--u)*10);font-size:.9em">開趴</button></div>
+   <div class="headt"><div class="a">${meAv()}</div><div style="text-align:center"><b>你的頂樓派對</b><br><small>${AREA_IC[0]} ${S.AREAS[0]}就在你身邊</small></div><div class="cakemini">${cake}</div></div>
+   <div class="hall"></div><div class="strip"></div>
+   <div class="tray"><div class="in"></div><div class="lbl">今天會來的 ${come.length} 人：每個人都要排到一區</div></div><div style="height:calc(var(--u)*4 + env(safe-area-inset-bottom));flex:none"></div>`,'seat');
+  const hall=el.querySelector('.hall'),tray=el.querySelector('.tray'),strip=el.querySelector('.strip');
+  el.querySelector('#bk').onclick=()=>book(()=>seat());
+  el.querySelector('#go').onclick=()=>{const left=come.filter(i=>!G.seat[i]);if(left.length)return toast(`還有 ${left.length} 個人沒排到位子`);partyDay()};
+  function tok(i){return `<div class="tok ${i===sel?'sel':''}" data-i="${i}"><div class="a">${av(i,'smile')}</div>${knownBadge(i)}<span class="nm">${nm(i)}</span></div>`}
+  function render(){const lay=tableLayout(hall,L.tables);let h='';
+    for(let t=0;t<L.tables;t++){const [cx,cy]=lay.c[t],Dm=lay.D,sz=Dm*(L.seats>4?.27:.3);
+      h+=`<div class="tbl" style="left:${cx}px;top:${cy}px;width:${Dm}px;height:${Dm}px;--sz:${sz}px"><div class="cloth"><div><span class="fl">${AREA_IC[t]}</span><b>${S.AREAS[t]}</b><small>${G.seat.filter(s=>s&&s.t===t).length}/${L.seats}</small></div></div>`;
+      for(let k=0;k<L.seats;k++){const [x,y]=seatPos(L.seats,k,Dm);const i=G.seat.findIndex(s=>s&&s.t===t&&s.s===k);
+        h+=`<div class="seat ${i>=0?'full':''}" data-t="${t}" data-s="${k}" style="left:${x}px;top:${y}px">${i>=0?tok(i):''}</div>`}
+      h+='</div>'}
+    hall.innerHTML=h;tray.querySelector('.in').innerHTML=come.map(i=>G.seat[i]?'':tok(i)).join('')||'<span class="hint" style="grid-column:1/-1;margin:.4em auto">大家都排好了！</span>';
+    strip.innerHTML=sel>=0?seatInfo(sel):`<span class="hint" style="margin:0">點一個人，再點位子（也可以拖）。${AREA_IC[0]} ${S.AREAS[0]}在你身邊。</span>`}
+  function placeAt(i,t,s){const j=G.seat.findIndex(x=>x&&x.t===t&&x.s===s);const from=G.seat[i];if(j>=0&&j!==i)G.seat[j]=from?{...from}:null;G.seat[i]={t,s}}
+  function swap(i,j){const a=G.seat[i],b=G.seat[j];G.seat[i]=b?{...b}:null;G.seat[j]=a?{...a}:null}
+  function tapTok(i){if(sel<0||sel===i)sel=sel===i?-1:i;else{swap(sel,i);sel=-1}render()}
+  let st=null,ghost=null;
+  el.addEventListener('pointerdown',e=>{const tk=e.target.closest('.tok');if(!tk)return;st={i:+tk.dataset.i,x:e.clientX,y:e.clientY,moved:false};e.preventDefault()});
+  el.addEventListener('pointermove',e=>{if(!st)return;if(!st.moved&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>9){st.moved=true;ghost=document.createElement('div');ghost.className='dragghost';ghost.innerHTML=av(st.i,'smile');document.body.appendChild(ghost)}
+    if(st.moved){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';el.querySelectorAll('.target').forEach(x=>x.classList.remove('target'));const tg=dropTarget(e);if(tg)tg.classList.add('target')}});
+  function dropTarget(e){const u=document.elementFromPoint(e.clientX,e.clientY);if(!u)return null;return u.closest('.seat')||u.closest('.tray')}
+  el.addEventListener('pointerup',e=>{if(!st)return;const s0=st;st=null;
+    if(!s0.moved){const tk=e.target.closest('.tok');if(tk&&+tk.dataset.i===s0.i)tapTok(s0.i);return}
+    ghost.remove();ghost=null;const tg=dropTarget(e);el.querySelectorAll('.target').forEach(x=>x.classList.remove('target'));
+    if(!tg)return;if(tg.classList.contains('tray'))G.seat[s0.i]=null;else placeAt(s0.i,+tg.dataset.t,+tg.dataset.s);sel=-1;render()});
+  el.addEventListener('click',e=>{if(e.target.closest('.tok'))return;const s=e.target.closest('.seat');if(s&&!s.classList.contains('full')&&sel>=0){placeAt(sel,+s.dataset.t,+s.dataset.s);sel=-1;render();return}
+    if(e.target.closest('.tray')&&sel>=0&&G.seat[sel]){G.seat[sel]=null;sel=-1;render();return}
+    if(e.target.closest('.hall')&&sel>=0){sel=-1;render()}});
+  requestAnimationFrame(render);window.onresize=()=>document.querySelector('#seat')&&render();
+  if(fromWeek)toast('週六到了！朋友們快到了，先想好誰待哪一區 🎂',2200);
+  if(!save.seatTut){save.seatTut=1;persist();setTimeout(()=>coach('只有<b>答應要來的人</b>會出現。點一個人再點位子，也可以直接拖。紅色 ⚡ 代表你知道兩人有過節。','bottom'),fromWeek?1300:200)}
+}
+
+// ===== 派對進行中 =====
+async function partyDay(){const w=G.w,L=w.L,a=assign();const res=S.score(w,a,false,G.st);G.res=res;G.assignFinal=a;
+  const el=screen(`<div class="top"><h2>派對進行中</h2><button class="btn ghost" id="skip" style="height:calc(var(--u)*9);font-size:.8em">跳過</button></div>
+   <div class="headt"><div class="a">${meAv()}</div><div style="text-align:center"><b>生日快樂！</b><br><small>布魯克林的頂樓</small></div><div class="cakemini">${cake}</div></div>
+   <div class="hall"></div><div class="ticker"></div><div class="foot"><button class="btn gold" id="go" style="opacity:.25;pointer-events:none">計算中…</button></div>`,'wed');
+  petals(el,16,'conf');
+  const hall=el.querySelector('.hall');const lay=tableLayout(hall,L.tables);let h='';
+  for(let t=0;t<L.tables;t++){const [cx,cy]=lay.c[t],Dm=lay.D,sz=Dm*(L.seats>4?.27:.3);
+    h+=`<div class="tbl" style="left:${cx}px;top:${cy}px;width:${Dm}px;height:${Dm}px;--sz:${sz}px"><div class="cloth"><div><span class="fl">${AREA_IC[t]}</span><b>${S.AREAS[t]}</b></div></div>`;
+    for(let k=0;k<L.seats;k++){const [x,y]=seatPos(L.seats,k,Dm);const i=G.seat.findIndex(s=>s&&s.t===t&&s.s===k);
+      h+=`<div class="seat ${i>=0?'full':''}" style="left:${x}px;top:${y}px">${i>=0?`<div class="tok" data-i="${i}"><div class="a">${av(i,'smile')}</div><span class="nm">${nm(i)}</span></div>`:''}</div>`}
+    h+='</div>'}
+  hall.innerHTML=h;let skip=false;el.querySelector('#skip').onclick=()=>{skip=true};
+  await wait(60);G.opt=S.optimize(w,30000,4,w.seed);G.base=S.baseline(w);if(res.total>G.opt.total)G.opt={assign:a.slice(),total:res.total};
+  const tk=el.querySelector('.ticker');const lines=moments(res,a);
+  const order=res.per.filter(p=>a[p.id]>=0);let li=0;
+  const push=l=>{const d=document.createElement('div');d.innerHTML=l;tk.appendChild(d);while(tk.children.length>3)tk.firstChild.remove()};
+  for(const [k,p] of order.entries()){const tkn=hall.querySelector(`.tok[data-i="${p.id}"]`);tkn.querySelector('.a').innerHTML=A.avatar(w.P[p.id],A.moodOf(p.s));
+    tkn.insertAdjacentHTML('beforeend',`<span class="mood ${p.s>0?'pos':p.s<0?'neg':'zero'}">${p.s>0?'+':''}${p.s}</span>`);
+    if(!skip&&k%Math.max(1,Math.floor(order.length/Math.max(1,lines.length)))===0&&li<lines.length)push(lines[li++]);
+    if(!skip)await wait(D(260))}
+  while(li<lines.length&&!skip){push(lines[li++]);await wait(D(500))}
+  const b=el.querySelector('#go');b.textContent='看結果與分析';b.style.cssText='';b.onclick=result;el.querySelector('#skip').style.visibility='hidden';
+}
+function moments(res,a){const out=[];const all=[];res.per.forEach(p=>p.items.forEach(it=>all.push({i:p.id,...it})));
+  const neg=all.filter(x=>x.v<=-2&&a[x.i]>=0).sort((x,y)=>x.v-y.v),pos=all.filter(x=>x.v>=2).sort((x,y)=>y.v-x.v);
+  const seen=new Set();const add=(x,fmt)=>{const k=x.facts[0]||x.txt;if(seen.has(k))return;seen.add(k);out.push(fmt(x))};
+  if(pos[0])add(pos[0],x=>`😊 <b>${nm(x.i)}</b>：${esc(x.txt)}`);
+  for(const x of neg.slice(0,3))add(x,x=>`😣 <b>${nm(x.i)}</b>：${esc(x.txt)}`);
+  const hurt=res.per.filter(p=>a[p.id]<0&&G.st[p.id].inv<0).sort((x,y)=>x.s-y.s)[0];if(hurt&&hurt.s<=-2)out.push(`📱 <b>${nm(hurt.id)}</b>看到大家的限動，才發現自己沒被邀…`);
+  const busy=res.per.find(p=>G.st[p.id].dec==='busy');if(busy)out.push(`✈️ <b>${nm(busy.id)}</b>在外地傳了一句生日快樂`);
+  const relief=res.per.find(p=>a[p.id]<0&&p.s>0);if(relief)out.push(`🛋️ <b>${nm(relief.id)}</b>在家追劇很快樂`);
+  if(pos[1])add(pos[1],x=>`🥂 <b>${nm(x.i)}</b>：${esc(x.txt)}`);
+  return out.slice(0,5)}
+
+// ===== 結果 =====
+function truthAt(key,day){const f=S.view(G.w,day).facts.find(f=>f.key===key);return f?(f.t??f.v):'none'}
+function kstat(it){let worst='known',hint='';if(!it.facts.length)return {s:'none'};
+  for(const key of it.facts){if(key.startsWith('close:'))continue;const f=G.w.facts.find(f=>f.key===key);if(!f)continue;const truth=f.t??f.v;const es=G.entries.filter(e=>e.key===key);
+    if(es.some(e=>e.t===truth&&!e.lie))continue;
+    const old=es.find(e=>!e.lie&&truthAt(key,e.when)===e.t);
+    if(old)return {s:'old',hint:`你在${dayName(old.when)}知道的是「${label(old)}」，之後變了`};
+    const wrong=es.find(e=>e.t!==truth);if(wrong)return {s:'misled',hint:`你聽到的是「${label(wrong)}」（${nm(wrong.by)}說）`};
+    worst='unknown';hint=hintFor(f)}
+  return {s:worst,hint}}
+function hintFor(f){const a=nm(f.a),b=f.b!=null?nm(f.b):'';
+  if(f.k==='busy')return `找${a}聊，或看${a}的動態`;
+  if(f.k==='crush')return `只有${a}自己會說，或大嘴巴會講`;
+  const ev=G.w.events.find(e=>S.rk(e.a,e.b)===f.key);if(ev)return `${dayName(ev.day)}才發生的事，之後再打聽就會知道`;
+  if(f.pub)return '動態上看得到';
+  if(f.k==='trait')return f.t==='gossip'?`${a}同圈子的朋友會提醒你`:`找${a}本人或${a}的好朋友聊`;
+  return `找${a}或${b}本人聊才問得到`}
+function result(){const w=G.w,a=G.assignFinal,res=G.res,opt=G.opt,rt=S.rate(w,res.total,opt.total,G.base);
+  const first=!save.tut;if(rt.pass&&w.lv>=(save.lv||0))save.lv=Math.min(2,w.lv+1);if(w.lv===0)save.tut=1;persist();
+  let tab='guests',sel=res.per.slice().sort((x,y)=>x.s-y.s)[0].id,page=0;
+  const el=screen(`<div class="rhead"><h2>${rt.grade}</h2><div class="stars">${'★'.repeat(rt.stars)}<i>${'★'.repeat(5-rt.stars)}</i></div>
+    <div class="bar"><i style="width:${Math.round(rt.pct*100)}%"></i><u style="left:${w.L.pass*100}%"></u></div>
+    <div class="rnum">全場開心指數 <b>${res.total}</b>　｜　理想 <b>${opt.total}</b>　｜　${rt.pass?'過關 🎉':'差一點，再試試'}</div></div>
+   <div class="tabs"><button data-t="guests">每個人</button><button data-t="ana">分析</button><button data-t="best">理想排法</button></div>
+   <div id="tabc" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+   <div class="foot"><button class="btn ghost" id="re">重排分區</button><button class="btn" id="nx">${rt.pass?'下一場':'換一場再試'}</button></div>`,'result');
+  el.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;page=0;draw()});
+  el.querySelector('#re').onclick=()=>seat();
+  el.querySelector('#nx').onclick=()=>{const lv=rt.pass?Math.min(2,w.lv+1):w.lv;newGame(lv,Date.now()%1e6);story()};
+  const box=el.querySelector('#tabc');
+  const badge=s=>`<b class="${s>0?'pos':s<0?'neg':'zero'}">${s>0?'+':''}${s}</b>`;
+  function draw(){el.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+    if(tab==='guests'){box.innerHTML=`<div class="rgrid"><button class="rg host ${sel===-1?'sel':''}" data-i="-1"><div class="a">${A.avatar(ME,A.moodOf(Math.round(res.host.s/3)))}</div>${badge(res.host.s)}<span>你</span></button>${res.per.map(p=>`<button class="rg ${a[p.id]<0?'out':''} ${p.id===sel?'sel':''}" data-i="${p.id}" data-o="${G.st[p.id].dec?'婉拒':'沒邀'}"><div class="a">${A.avatar(w.P[p.id],A.moodOf(p.s))}</div>${badge(p.s)}<span>${w.P[p.id].name}</span>${a[p.id]<0?`<em>${G.st[p.id].dec?'婉拒':'沒邀'}</em>`:''}</button>`).join('')}</div><div class="why">${sel<0?hostCard():whyCard(sel)}</div>`;
+      box.querySelectorAll('.rg').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;page=0;draw()});paginate(box.querySelector('.why'),page,p=>{page=p;draw()})}
+    else if(tab==='ana'){box.innerHTML=`<div class="why"><div class="list">${analyze().map(x=>`<div class="an"><span class="e">${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div><div class="pager"></div></div>`;paginate(box.querySelector('.why'),page,p=>{page=p;draw()})}
+    else{const b=opt.assign;const tbls=[];for(let t=0;t<w.L.tables;t++)tbls.push(`<div class="t"><small>${AREA_IC[t]} ${S.AREAS[t]}</small><div class="fs">${b.map((x,i)=>x===t?`<div class="a">${A.avatar(w.P[i],'happy')}</div>`:'').join('')}</div><small>${b.map((x,i)=>x===t?nm(i):'').filter(Boolean).join('、')}</small></div>`);
+      const out=b.map((x,i)=>x<0?nm(i):'').filter(Boolean);const bm=S.bestMove(w,a.slice(),G.st);
+      box.innerHTML=`<div class="why"><b>理想排法 ${opt.total} 分</b><span style="font-size:.8em;color:var(--ink2)">（電腦知道全部真相、邀請時機也剛好；你的是 ${res.total} 分）</span><div class="mini">${tbls.join('')}</div>
+        <div class="an" style="margin-top:.5em"><span class="e">🚪</span><span>不邀：${out.join('、')||'全部都邀'}</span></div>
+        ${bm.gain>0?`<div class="an"><span class="e">🔁</span><span>同樣這些人，光是${bm.j!=null?`把 <b>${nm(bm.i)}</b> 和 <b>${nm(bm.j)}</b> 對調`:`把 <b>${nm(bm.i)}</b> 換到${S.AREAS[bm.t]}`}，就能 +${bm.gain}。可以按「重排分區」試試。</span></div>`:`<div class="an"><span class="e">🏆</span><span>同樣這些人，你的分區已經挑不出可以再改進的一步了。</span></div>`}</div>`}}
+  draw();
+  if(first)setTimeout(()=>coach('點每個人（也包括你自己），看開心或難過的<b>原因</b>。「分析」分頁有整場檢討。','bottom','🔍'),600);
+}
+function itemRows(items,host){return items.map(it=>{const k=host?{s:'none'}:kstat(it);
+  const tag=k.s==='known'?'<small class="kn">✓ 你有這條情報</small>':k.s==='unknown'?`<small class="un">？ 你沒查到：${esc(k.hint)}</small>`:k.s==='misled'?`<small class="ml">✗ 被假消息誤導：${esc(k.hint)}</small>`:k.s==='old'?`<small class="un">⌛ 情報過期：${esc(k.hint)}</small>`:'';
+  return `<div class="it"><span class="v ${it.v>0?'p':it.v<0?'m':'z'}">${it.v>0?'+':''}${it.v}</span><span class="t">${esc(it.txt)}${tag}</span></div>`})}
+function hostCard(){const r=G.res.host;return `<div class="h"><div class="a">${A.avatar(ME,A.moodOf(Math.round(r.s/3)))}</div><div><b>你（壽星）</b><small>排越前面的朋友來了，你越開心</small></div><span class="tot" style="color:${r.s>0?'var(--sage)':'var(--coral)'}">${r.s>0?'+':''}${r.s}</span></div>
+  <div class="list">${itemRows(r.items,true).join('')||'<div class="hint">沒有人來…</div>'}</div><div class="pager"></div>`}
+function whyCard(i){const w=G.w,p=w.P[i],r=G.res.per[i],inv=G.assignFinal[i]>=0,s=G.st[i];
+  const where=inv?`・${S.AREAS[G.assignFinal[i]]}`:s.dec?'・婉拒':'・沒邀';
+  return `<div class="h"><div class="a">${A.avatar(p,A.moodOf(r.s))}</div><div><b>${p.name}${where}</b><small>第 ${p.rank}・${p.traits.map(t=>S.TRAITS[t].n).join('、')}${s.inv>=0?`・${dayName(s.inv)}邀`:''}${p.busy!=null?`・${dayName(p.busy)}前要約`:''}</small></div><span class="tot" style="color:${r.s>0?'var(--sage)':r.s<0?'var(--coral)':'var(--mute)'}">${r.s>0?'+':''}${r.s}</span></div>
+   <div class="list">${itemRows(r.items).join('')||'<div class="hint">沒什麼特別的感覺。</div>'}</div><div class="pager"></div>`}
+function analyze(){const w=G.w,a=G.assignFinal,res=G.res,out=[];const all=[];res.per.forEach(p=>p.items.forEach(it=>all.push({i:p.id,...it})));
+  const grp={};for(const x of all){const k=x.facts.find(f=>f.startsWith('rel:')||f.startsWith('crush:'));if(!k)continue;(grp[k]||(grp[k]={k,v:0,xs:[]})).v+=x.v;grp[k].xs.push(x)}
+  const gs=Object.values(grp);const best=gs.filter(g=>g.v>0).sort((x,y)=>y.v-x.v)[0],worst=gs.filter(g=>g.v<0&&g.xs.every(z=>a[z.i]>=0)).sort((x,y)=>x.v-y.v)[0];
+  const pairN=k=>{const [,x,y]=k.split(':').map(Number);return [nm(x),nm(y)]};
+  const fRel=k=>{const f=w.facts.find(f=>f.key===k);return f?RELN[f.t]:''};
+  if(best){const [x,y]=pairN(best.k);out.push(['👍',`最漂亮的一步：<b>${x}</b>和<b>${y}</b>（${fRel(best.k)}）待在一起，合計 +${best.v}。`])}
+  if(worst){const [x,y]=pairN(worst.k),k=kstat(worst.xs[0]);
+    out.push(['💥',`最大失分：<b>${x}</b>和<b>${y}</b>是${fRel(worst.k)}，${worst.xs.some(z=>z.txt.includes('同一區')||z.txt.includes('待在一起'))?'卻待在同一區':worst.xs.some(z=>z.txt.includes('沒來'))?'卻只來了一個':worst.xs.some(z=>z.txt.includes('不同區'))?'卻被分到不同區':'卻都在派對上'}，合計 ${worst.v}。${k.s==='known'?'這條你其實知道。':k.s==='misled'?'你被假消息誤導了。':k.s==='old'?`你的情報過期了：${esc(k.hint)}。`:`你沒查到這件事：${esc(k.hint)}。`}`])}
+  // 邀請時機
+  const late=w.P.filter(p=>G.st[p.id].dec==='busy');
+  if(late.length){const p=late[0],k=kstat({facts:[`busy:${p.id}`]});out.push(['⏰',`<b>${p.name}</b>${dayName(p.busy)}前沒約就會排別的事，你${dayName(G.st[p.id].inv)}才邀。${k.s==='known'?'你其實知道，下次先寄這封。':`你沒查到：${esc(hintFor(w.facts.find(f=>f.key==='busy:'+p.id)))}。`}`])}
+  const exd=w.P.find(p=>G.st[p.id].dec==='ex');if(exd){const j=G.st[exd.id].j;out.push(['🚫',`你先邀了<b>${nm(j)}</b>，<b>${exd.name}</b>知道後就不來了。想兩個都要，得先邀跟你比較要好的那個，而且後邀的人要夠隨和或跟你夠好。`])}
+  const proudLate=all.find(x=>x.txt.startsWith('最後一天才被邀'));if(proudLate)out.push(['🎭',`<b>${nm(proudLate.i)}</b>愛面子，最後一天才邀，覺得自己是備胎。`]);
+  for(const e of G.entries.filter(e=>e.lie)){const tr=w.R[e.a][e.b];const trn=RELN[tr]||'不熟';const together=a[e.a]>=0&&a[e.a]===a[e.b];
+    const pv={bff:6,couple:10,friend:2}[tr]||0;
+    if(pv&&!together)out.push(['🕳',`上當了：<b>${nm(e.by)}</b>說「${esc(label(e))}」，其實兩人是${trn}。你把兩人分開，少拿了約 ${pv} 分。<b>${nm(e.by)}</b>是大嘴巴。`]);
+    else out.push(['🧐',`<b>${nm(e.by)}</b>說的「${esc(label(e))}」是假的（其實${trn}），還好沒影響你。`]);break}
+  const ev=w.events[0];if(ev){const k=kstat({facts:[S.rk(ev.a,ev.b)]});out.push(['📰',`這週${dayName(ev.day)}，<b>${nm(ev.a)}</b>和<b>${nm(ev.b)}</b>從${RELN[ev.from]}變成${RELN[ev.to]}。${k.s==='known'?'你有跟上這個變化。':'你的情報沒跟上。'}`])}
+  const outP=res.per.filter(p=>a[p.id]<0&&G.st[p.id].inv<0);
+  const good=outP.find(p=>p.s>0);if(good)out.push(['🏠',`沒邀 <b>${nm(good.id)}</b> 是對的：${esc(res.per[good.id].items[0].txt)}。`]);
+  const hurt=outP.filter(p=>p.s<=-3).sort((x,y)=>x.s-y.s)[0];if(hurt)out.push(['💌',`沒邀 <b>${nm(hurt.id)}</b> 代價很大：${esc(res.per[hurt.id].items.map(x=>x.txt).join('，'))}（${hurt.s}）。`]);
+  const gap=G.opt.total-res.total;out.push(['📈',gap>0?`理想排法是 ${G.opt.total} 分，你差 ${gap} 分。到「理想排法」分頁看差在哪。`:'你排出了理想解，完美！']);
+  return out.slice(0,7)}
+
+// ===== 測試用 =====
+window.API={get G(){return G},newGame,story,ranking,city,feed,pickPerson,chat,pickCircle,party,invite,seat,partyDay,result,book,advance,
+  inviteNow(i){const rp=S.reply(G.w,i,G.day,accepted());G.st[i].inv=G.day;if(rp.r!=='yes'){G.st[i].dec=rp.r;G.st[i].j=rp.j}return rp},
+  place(a){G.seat=a.map(()=>null);const c=new Array(G.w.L.tables).fill(0);a.forEach((t,i)=>{if(t>=0)G.seat[i]={t,s:c[t]++}})}};
+if(Q.has('lv')){save.tut=1;newGame(+Q.get('lv'),+(Q.get('seed')||1));story()}else title();
+})();
+
+</script>
+</body></html>
