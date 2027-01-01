@@ -80,7 +80,11 @@ header small{font-size:12px;color:var(--soft);white-space:nowrap}
 <script>
 
 
-let list=GAMES.filter(g=>g.home&&!g.probe).sort((a,b)=>a.home-b.home).slice(0,7),cur=0,anim=null;
+let UPD={};
+function homeList(){const ok=GAMES.filter(g=>!g.hidden&&(!g.probe||g._ok));const fold=g=>(g.play[0][1].match(/^([a-z0-9-]+)\//)||[])[1];
+  const pin=ok.filter(g=>g.home).sort((a,b)=>a.home-b.home),rest=ok.filter(g=>!g.home).sort((a,b)=>(UPD[fold(b)]||0)-(UPD[fold(a)]||0));
+  return pin.concat(rest).slice(0,7)}
+let list=homeList(),cur=0,anim=null;
 const $=id=>document.getElementById(id);
 function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
@@ -114,9 +118,12 @@ $('stage').addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){swiped=true;pick(cur+(dx<0?1:-1))}});
 $('stage').addEventListener('click',e=>{if(swiped){e.preventDefault();swiped=false;return}if(e.target.closest('a'))return;location.href=list[cur].play[0][1]});
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')pick(cur+1);if(e.key==='ArrowLeft')pick(cur-1);if(e.key==='Enter')location.href=list[cur].play[0][1]});
-renderStage();renderStrip();
+renderStage();
+let stripT=setTimeout(renderStrip,1200);
 // probe games whose folder may not be up yet
-GAMES.filter(g=>g.probe).forEach(g=>fetch(g.play[0][1],{method:'HEAD'}).then(r=>{if(r.ok){g._ok=true;if(g.home){const id=list[cur].id;list=GAMES.filter(x=>x.home&&(!x.probe||x._ok)).sort((a,b)=>a.home-b.home).slice(0,7);cur=Math.max(0,list.findIndex(x=>x.id===id))}renderStrip()}}).catch(()=>{}));
+function relist(){const id=list[cur].id;list=homeList();const k=list.findIndex(x=>x.id===id);if(k<0){cur=0;renderStage()}else cur=k;renderStrip()}
+GAMES.filter(g=>g.probe).forEach(g=>fetch(g.play[0][1],{method:'HEAD'}).then(r=>{if(r.ok){g._ok=true;relist()}}).catch(()=>{}));
+fetch('updated.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;clearTimeout(stripT);relist()}).catch(()=>{clearTimeout(stripT);renderStrip()});
 
 /* ===== 道館動態預覽：月夜、兩名劍士對峙、墨色劍光 ===== */
 function dojo(cv){
