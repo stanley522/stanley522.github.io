@@ -83,9 +83,18 @@ function landed(w, o) { const mv = w.b.move; if (!mv || mv.hit || mv.blocked) re
   if (guard) { say(m.zone === 'throat' ? '刺被帶開' : '架住', '#9fd3ff'); w.b.stun = .3; thunk(.6); return }
   S.score[w.id === 'A' ? 0 : 1]++; S.freeze = 1.6; o.hp = 0; say(m.n + '！一本', w.id === 'A' ? '#ffd27a' : '#ff8a7f'); thunk(1.2) }
 
+/* ---------- 力量掌控 (Jan 1, Stanley): same physics for everyone; this ability only changes how well a fighter reads blades.
+   He sees your blade's angle and press through a blur that shrinks with the ability (like 距離判斷), and a skilled one chains:
+   he picks the cut whose first pose is nearest where his blade already is, and holds off when your blade sits where his cut would meet it. */
+const EF = x => (1 - Math.exp(-.1 * x)) / .1;
+let FC = 0; /* the computer's 力量掌控, −7 to +7 */
+function blurOf() { return .42 * Math.exp(-.12 * (FC + 7)) + .04 } /* about 0.42 rad at −7, 0.1 at 0, 0.05 at +7 */
+function seen(y) { const bl = blurOf(); if (!seen.t || S.t - seen.t > .25) { seen.t = S.t; seen.ep = (Math.random() * 2 - 1) * bl; seen.ey = (Math.random() * 2 - 1) * bl } return { p: y.p + seen.ep, y: y.y + seen.ey, stun: y.stun, move: y.move } }
+function pickCut(me, d) { const b = me.b, opts = d < 76 ? ['tsuki', 'men', 'kesaR', 'doR'] : ['men', 'kesaR', 'kesaL', 'doR', 'doL'], skill = (FC + 7) / 14;
+  let best = null, bs = 1e9; for (const k of opts) { const st = MOVES[k].steps[0], cost = Math.abs(b.p - st.p) + Math.abs(b.y - st.y) + Math.random() * (1.6 - skill * 1.4); if (cost < bs) { bs = cost; best = k } } return best }
 /* ---------- the computer: holds the centre, presses back, reacts to a raised blade, punishes an opening ---------- */
 function ai(dt) {
-  const me = S.B, you = S.A, b = me.b, y = you.b, d = Math.abs(me.x - you.x), A = S.ai;
+  const me = S.B, you = S.A, b = me.b, y = seen(you.b), d = Math.abs(me.x - you.x), A = S.ai;
   b.press = S.bind > 0 ? .9 : .4;
   if (!b.move) { b.tp = .22; b.ty = 0; b.gain = .85 }
   A.next -= dt;
@@ -96,8 +105,9 @@ function ai(dt) {
   /* an opening: your blade off the line or stuck after a miss */
   const open = y.stun > 0 || Math.abs(y.y) > .42 || (y.p < -.3);
   if (A.next <= 0 && !b.move && b.stun <= 0 && S.freeze <= 0) {
-    if (open && d < 104) { strike(me, d < 76 ? 'tsuki' : 'men'); A.next = .9 + Math.random() * .6 }
-    else if (d < 100 && Math.random() < .35) { strike(me, ['men', 'kesaR', 'doR', 'tsuki'][Math.floor(Math.random() * 4)]); A.next = 1.3 + Math.random() }
+    const k = pickCut(me, d), st = MOVES[k].steps[MOVES[k].steps.length - 1], inWay = S.bind > .05 && Math.sign(st.y - MOVES[k].steps[0].y) === -b.side; /* he reads that this side is shut while bound */
+    if (open && d < 104 && !inWay) { strike(me, k); A.next = .9 + Math.random() * .6 }
+    else if (d < 100 && !inWay && Math.random() < .35) { strike(me, k); A.next = 1.3 + Math.random() }
     else A.next = .4 }
 }
 
@@ -119,13 +129,25 @@ const up = e => { const now = performance.now();
       if (an > 60 && an < 120) strike(S.A, 'men'); else if (an >= 20 && an <= 60) strike(S.A, 'kesaR'); else if (an >= 120 && an <= 160) strike(S.A, 'kesaL'); else if (Math.abs(an) < 20) strike(S.A, 'doL'); else if (Math.abs(an) > 160) strike(S.A, 'doR') }
   } }; /* a slow release: the blade simply settles back to 中段 */
 pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
-/* keyboard for testing on a computer */
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'j') strike(S.A, 'tsuki'); if (k === 'i') strike(S.A, 'men'); if (k === 'u') strike(S.A, 'kesaL'); if (k === 'o') strike(S.A, 'kesaR'); if (k === 'k') strike(S.A, 'doL'); if (k === 'w') S.A.v = 60; if (k === 's') S.A.v = -60; if (k === ' ') { S.A.b.hold = !S.A.b.hold; if (S.A.b.hold) { S.A.b.tp = 1.2; S.A.b.ty = 0 } } });
+/* ---------- mouse (Jan 1, Stanley: 滑鼠的話就不要畫在格子 就直接感應滑鼠位置/移動): the blade follows the cursor over the scene; a fast flick cuts the way it went; a click thrusts; hold the button to press when bound. W/S or ↑/↓ step ---------- */
+const MS = { on: 0, x: 0, y: 0, hist: [], btn: 0, cd: 0, t: 0 }, KEYS = {};
+const stage = document.querySelector('.stage');
+stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = stage.getBoundingClientRect(), now = performance.now(); MS.on = 1; MS.t = now; MS.x = (e.clientX - r.left) / r.width * 2 - 1; MS.y = (e.clientY - r.top) / r.height * 2 - 1; MS.hist.push([now, e.clientX, e.clientY]); while (MS.hist.length && now - MS.hist[0][0] > 90) MS.hist.shift();
+  if (MS.hist.length > 2 && now > MS.cd && !S.A.b.move) { const a = MS.hist[0], z = MS.hist[MS.hist.length - 1], dt = Math.max(16, z[0] - a[0]), vx = (z[1] - a[1]) / dt, vy = (z[2] - a[2]) / dt, sp = Math.hypot(vx, vy) / (r.height / 500);
+    if (sp > 2.6) { const an = Math.atan2(vy, vx) * 180 / Math.PI; let k = null; if (an > 60 && an < 120) k = 'men'; else if (an >= 20 && an <= 60) k = 'kesaR'; else if (an >= 120 && an <= 160) k = 'kesaL'; else if (Math.abs(an) < 20) k = 'doL'; else if (Math.abs(an) > 160) k = 'doR';
+      if (k && strike(S.A, k)) { MS.cd = now + 450; MS.hist = [] } } } });
+stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; audio(); MS.btn = 1; MS.down = performance.now(); MS.dx = e.clientX; MS.dy = e.clientY });
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse' || !MS.btn) return; MS.btn = 0; if (performance.now() - MS.down < 200 && Math.hypot(e.clientX - MS.dx, e.clientY - MS.dy) < 6) strike(S.A, 'tsuki') }); /* a click: thrust */
+stage.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') MS.on = 0 });
+addEventListener('keydown', e => { KEYS[e.key.toLowerCase()] = 1; audio() }); addEventListener('keyup', e => { KEYS[e.key.toLowerCase()] = 0 });
+if (matchMedia('(pointer:fine)').matches) document.body.classList.add('mouse');
 
 function player(dt) { const me = S.A, b = me.b;
+  if (MS.on && !IN.blade && !b.move) { b.tp = clamp(.22 - MS.y * 1.3, -.6, 1.35); b.ty = clamp(-MS.x * .95, -.9, .9); b.gain = 1.05; b.press = MS.btn ? 1.2 : .5 } /* the cursor is the tip: up raises, sideways takes it off the line */
+  const kv = (KEYS.w || KEYS.arrowup ? 1 : 0) - (KEYS.s || KEYS.arrows || KEYS.arrowdown ? 1 : 0); if (kv) { me.v = kv * 70; KEYV = 1 } else KEYV = 0;
   if (IN.blade && !b.move) { const B = IN.blade, r = padRect(), dx = (B.x - B.x0) / (r.width * .5), dy = (B.y0 - B.y) / (r.height * .6); /* the finger held on the pad: the blade follows it, up = raise toward 上段, sideways = off the line */
     b.tp = clamp(.22 + dy * 1.6, -.6, 1.35); b.ty = clamp(-dx * 1.1, -.9, .9); b.gain = .9; b.press = clamp(Math.abs(dx) * 2, 0, 1.2) }
-  else if (!b.move) { if (!b.hold) { b.tp = .22; b.ty = 0 } b.gain = .85; b.press = .45 } /* no input: back to 中段, tip on his throat: 制中 */
+  else if (!b.move && !MS.on) { if (!b.hold) { b.tp = .22; b.ty = 0 } b.gain = .85; b.press = .45 } /* no input: back to 中段, tip on his throat: 制中 */
   if (IN.feet) { const dy = IN.feet.y - IN.feet.y0; me.v = clamp(-dy * 3, -90, 90) } else if (!KEYV) me.v *= .8 }
 let KEYV = 0;
 
@@ -178,5 +200,6 @@ function drawPad() { const W = pc.clientWidth, H = pc.clientHeight, dpr = Math.m
   const b = S.A.b, ox = W * .67, oy = H * .78, L = 34; px.strokeStyle = 'rgba(239,227,200,.35)'; px.lineWidth = 1; px.beginPath(); px.arc(ox, oy, L, -Math.PI * .55, .35); px.stroke(); px.strokeStyle = S.A.b.move ? '#ffd27a' : 'rgba(239,227,200,.9)'; px.lineWidth = 3; px.beginPath(); px.moveTo(ox, oy); px.lineTo(ox + Math.cos(-b.p) * L, oy + Math.sin(-b.p) * L); px.stroke();
   px.fillStyle = 'rgba(221,208,182,.45)'; px.font = '11px InkSerif,serif'; px.textAlign = 'center'; px.fillText(b.p > 1 ? '上段' : b.p < -.2 ? '下段' : '中段', ox, oy + 18) }
 $('camBtn').onclick = () => { cam = cam === 'A' ? 'E' : cam === 'E' ? 'S' : 'A'; $('camBtn').textContent = '視角・' + ({ A: '第一人稱', E: '側面', S: '斜追尾' }[cam]) };
-window.PHX = { S, strike: k => strike(S.A, k), hold: (p, y) => { S.A.b.hold = true; S.A.b.tp = p; S.A.b.ty = y || 0 }, release: () => { S.A.b.hold = false }, cam: k => { cam = k } };
+const fcI = $('fc'); if (fcI) { fcI.oninput = () => { FC = +fcI.value; $('fcv').textContent = (FC > 0 ? '+' : '') + FC } }
+window.PHX = { setFC: v => { FC = v }, S, strike: k => strike(S.A, k), hold: (p, y) => { S.A.b.hold = true; S.A.b.tp = p; S.A.b.ty = y || 0 }, release: () => { S.A.b.hold = false }, cam: k => { cam = k } };
 say('始'); requestAnimationFrame(frame);
