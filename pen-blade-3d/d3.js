@@ -209,6 +209,7 @@ const lerp = (a, b, t) => a + (b - a) * t, L3 = (p, q, t) => p.map((v, i) => ler
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
 function poseOf(f, F) {
+  if (f.bo) return { h: f.bo.h, d: f.bo.d, lean: f.bo.lean || 0, crouch: f.bo.crouch || 0, lunge: f.bo.lunge || 0 }; /* an outside driver (the blade-physics test) sets the hands and blade directly */
   let sw = { k: 0, A: null }; try { sw = swing(f) } catch (e) { }
   const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k = sw.k;
   let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0;
@@ -245,15 +246,15 @@ function place(root, f, F, time, other) {
   /* the hands on the hilt and the blade: eased toward the pose, so a guard or parry turns smoothly instead of jumping */
   const dt = Math.min(.1, Math.max(0, time - (U.lt ?? time))); U.lt = time;
   let th = P.h.slice(), td = P.d;
-  if (U.fp && U.fp !== 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [36, 74, 6]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 36, 86 - 74, -6]; const n = Math.hypot(...td); td = td.map(v => v / n) } /* 完全第一人稱: hands low in the middle, the blade straight at his throat */
-  else if (U.fp === 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [40, 76, 11]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 40, 88 - 76, -11]; const n = Math.hypot(...td); td = td.map(v => v / n) } else if (U.fp) { th = [th[0] + 20, th[1] + 4, th[2] + 6] } /* while cutting, your hands stay out in front of the eyes */ /* first person, at rest: hands low on your right, the tip rising toward his face, like the drawn version */
+  if (!f.bo && U.fp && U.fp !== 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [36, 74, 6]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 36, 86 - 74, -6]; const n = Math.hypot(...td); td = td.map(v => v / n) } /* 完全第一人稱: hands low in the middle, the blade straight at his throat */
+  else if (!f.bo && U.fp === 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [40, 76, 11]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 40, 88 - 76, -11]; const n = Math.hypot(...td); td = td.map(v => v / n) } else if (U.fp && !f.bo) { th = [th[0] + 20, th[1] + 4, th[2] + 6] } /* while cutting, your hands stay out in front of the eyes */ /* first person, at rest: hands low on your right, the tip rising toward his face, like the drawn version */
   const fast = P.lunge > .5 ? 70 : 26, e = 1 - Math.exp(-dt * fast);
-  if (!U.sh_h || dt === 0 || U.snap) { U.sh_h = th; U.sh_d = td; U.snap = 0 } else { U.sh_h = L3(U.sh_h, th, e); U.sh_d = L3(U.sh_d, td, e) }
+  if (!U.sh_h || dt === 0 || U.snap || f.bo) { U.sh_h = th; U.sh_d = td; U.snap = 0 } else { U.sh_h = L3(U.sh_h, th, e); U.sh_d = L3(U.sh_d, td, e) }
   U.hand = V(U.sh_h); U.bd = V(U.sh_d).normalize(); U.shY = 52 - P.crouch * .3 + 28;
   const wl = (f.wp && f.wp.len) || 1, wood = (typeof WOOD === 'function') ? WOOD() : true; U.BL = 60 * wl;
   { const key = wood ? 'bokken' : swordKey(f); if (U.swKey !== key) { U.swKey = key; U.blade.clear(); U.blade.add(swordModel(wood ? 'std' : key, wood).clone()) } U.blade.scale.set(1, wl, 1); U.blade.position.set(0, 0, 0) }
   U.sword.position.copy(U.hand); U.sword.quaternion.setFromUnitVectors(UP, U.bd);
-  U.striking = P.lunge > 1 && (swing(f).k > 1); U.f = f;
+  U.striking = f.bo ? !!f.bo.trail : P.lunge > 1 && (swing(f).k > 1); U.f = f;
   U.hit = f.flash || 0;
 }
 /* blades have a body: a blade that meets the other blade or the other fighter stops there, pushed off along the contact */
@@ -282,6 +283,7 @@ function pushOff(g, other, R, isBlade) {
   }
   return true }
 function resolve(a, b) {
+  if (D3.noResolve) return; /* the blade-physics test does its own contact */
   const A = a.userData, B = b.userData;
   /* the one cutting moves; a blade held still (guard, parry) stays where it is */
   const first = A.striking && !B.striking ? [a, b] : B.striking && !A.striking ? [b, a] : [a, b];
