@@ -464,6 +464,7 @@ function sfx(x){if(window.__REC)window.__EV.push({k:x.k?1:0,par:x.par?1:0,w:x.w?
   if(x.w){if(x.v==='招架'){bell([1050,1580,2300],.26,.26);slap(.025,.7,2000)}else slap(.12,.5,500)}else if(x.g){bell([900,1370,2010],.18,.2);slap(.02,.6,1800)}
   else{slap(.05,1.3,1300);thud(170,70,.11,.7)}} /* a cut that lands: 啪 with weight, short and not sharp */
 let FOEPOS=null;
+const WOOD=()=>!(typeof heroNow==='function'&&heroNow())&&!window.__road; /* Jan 1 (Stanley): inside the dojo everyone uses bokken; a master's challenge and the road use real katana. Look only */
 let SPK=[];
 /* ---------- first-person rendering: you stand behind your own blade, the opponent faces you ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let VW=1,VH=1,shake=0;
@@ -721,7 +722,8 @@ function drawFoe(b,F,time){
   else if(b.act==='stun'&&b.downS)squash=.62;
   ctx.globalAlpha=alpha;ctx.translate(cx,fy);ctx.scale(1,squash);ctx.translate(-cx,-fy);
   FOEPOS={cx,fy,s};
-  const hip=fy-30*s,sh=fy-50*s,head=fy-57*s,bob=(b.mv?Math.sin(time*10)*s*.6:Math.sin(time*(b.breath?6:2.2))*s*(b.breath?.9:.35))+(b.wt||0)*2.4*s+(()=>{const A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 0;return Math.min(1,b.el/Math.max(.05,(A.prep||.1)*(b.wm||1)))*3*s})(); /* leaning in: the head drops toward you; a real swing loads the front foot, a feint doesn't */
+  const crouch=(()=>{if(TYPE[b.act]!=='l'||!b.phase)return 0;const w=ACT[b.act]&&ACT[b.act].wind?ACT[b.act].wind*(b.wm||1):.3;return b.phase==='wind'?Math.min(1,b.el/w)*7*s:7*s*Math.max(0,1-(b.el-w)/.35)})();
+  const hip=fy-30*s+crouch*.6,sh=fy-50*s,head=fy-57*s,bob=crouch+(b.mv?Math.sin(time*10)*s*.6:Math.sin(time*(b.breath?6:2.2))*s*(b.breath?.9:.35))+(b.wt||0)*2.4*s+(()=>{const A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 0;return Math.min(1,b.el/Math.max(.05,(A.prep||.1)*(b.wm||1)))*3*s})(); /* leaning in: the head drops toward you; a real swing loads the front foot, a feint doesn't */
   const helm=()=>{
   /* helmet */
   {const g=ctx.createRadialGradient(cx-2*s,head-2*s+bob,1*s,cx,head+bob,7*s);g.addColorStop(0,'#3a4458');g.addColorStop(1,'#151a26');ctx.fillStyle=g}ctx.beginPath();ctx.arc(cx,head+bob,6.5*s,0,7);ctx.fill();
@@ -781,7 +783,7 @@ function drawFoe(b,F,time){
   if(b.breath&&!F.over){ty+=16*s;tx+=8*s;toward=Math.min(toward,.3)} /* breathing: the tip sags */
   {const wl=b.wp?b.wp.len:1;tx=hx+(tx-hx)*wl;ty=hy+(ty-hy)*wl}
   if(typ&&!A.fake&&k>1.15&&k<1.4)window.__fpTip={act,k,whiff:b.whiff,d,ty,VH,tipS,s,t:F.t}; /* for the reach check */
-  const tw=Math.min(tipS,s*6)*(.7+toward*1.3);ctx.fillStyle=INK()?'#a9a398':b.wp&&b.wp.len>1.5?'#cfd6e2':'#dfe8f5';ctx.beginPath();const an=Math.atan2(ty-hy,tx-hx),px=Math.cos(an+Math.PI/2),py=Math.sin(an+Math.PI/2);
+  const tw=Math.min(tipS,s*6)*(.7+toward*1.3);ctx.fillStyle=WOOD()?'#8d6a44':INK()?'#a9a398':b.wp&&b.wp.len>1.5?'#cfd6e2':'#dfe8f5';ctx.beginPath();const an=Math.atan2(ty-hy,tx-hx),px=Math.cos(an+Math.PI/2),py=Math.sin(an+Math.PI/2);
   ctx.moveTo(hx+px*s*.6,hy+py*s*.6);ctx.lineTo(tx+px*tw,ty+py*tw);ctx.lineTo(tx-px*tw,ty-py*tw);ctx.lineTo(hx-px*s*.6,hy-py*s*.6);ctx.fill();
   if(toward>.9){ctx.globalAlpha=Math.min(1,toward-.9);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(tx,ty,tw*1.6,0,7);ctx.fill();ctx.globalAlpha=alpha}
   if(INK())inkHilt(hx,hy,tx,ty,s);else{ctx.fillStyle='#111';ctx.fillRect(hx-2.5*s,hy-.8*s,5*s,1.6*s)}
@@ -816,8 +818,8 @@ function drawMine(a,F,time){
   if(trail){const g=ctx.createLinearGradient(trail[0],trail[1],tx,ty);g.addColorStop(0,'rgba(255,248,232,0)');g.addColorStop(.7,'rgba(255,248,232,.25)');g.addColorStop(1,'rgba(255,252,244,.7)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(trail[0],trail[1]);ctx.quadraticCurveTo((trail[0]+tx)/2+(ty-trail[1])*.18,(trail[1]+ty)/2-(tx-trail[0])*.18,tx,ty);ctx.closePath();ctx.fill(); /* a smear fanning from your hands, not a line */
     if(!drawMine.kT||time-drawMine.kT>.4){drawMine.kT=time;shake=Math.max(shake,7);FPZ=Math.max(FPZ,1.05)}} /* the snap: a jolt of the view */
   const an=Math.atan2(ty-hy,tx-hx),px=Math.cos(an+Math.PI/2),py=Math.sin(an+Math.PI/2),wb=H*.022,wt=H*.006;
-  if(INK()){const g=ctx.createLinearGradient(hx+px*wb,hy+py*wb,hx-px*wb,hy-py*wb);g.addColorStop(0,'#cfc9bd');g.addColorStop(.45,'#9c978e');g.addColorStop(1,'#4d4a47');ctx.fillStyle=g}else ctx.fillStyle='#e9eef7';ctx.beginPath();ctx.moveTo(hx+px*wb,hy+py*wb);ctx.lineTo(tx+px*wt,ty+py*wt);ctx.lineTo(tx-px*wt,ty-py*wt);ctx.lineTo(hx-px*wb,hy-py*wb);ctx.fill();
-  ctx.strokeStyle='rgba(120,140,170,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
+  if(WOOD()){const g=ctx.createLinearGradient(hx+px*wb,hy+py*wb,hx-px*wb,hy-py*wb);g.addColorStop(0,'#c29a68');g.addColorStop(.5,'#8e6a42');g.addColorStop(1,'#4a331d');ctx.fillStyle=g}else if(INK()){const g=ctx.createLinearGradient(hx+px*wb,hy+py*wb,hx-px*wb,hy-py*wb);g.addColorStop(0,'#cfc9bd');g.addColorStop(.45,'#9c978e');g.addColorStop(1,'#4d4a47');ctx.fillStyle=g}else ctx.fillStyle='#e9eef7';ctx.beginPath();ctx.moveTo(hx+px*wb,hy+py*wb);ctx.lineTo(tx+px*wt,ty+py*wt);ctx.lineTo(tx-px*wt,ty-py*wt);ctx.lineTo(hx-px*wb,hy-py*wb);ctx.fill();
+  ctx.strokeStyle=WOOD()?'rgba(60,38,18,.45)':'rgba(120,140,170,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
   /* guard and red gloves */
   const gx=fL(hx,tx,.12),gy=fL(hy,ty,.12);ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.ellipse(gx,gy,H*.045,H*.016,an,0,7);ctx.fill();
   { /* your forearms in their sleeves, coming up from the bottom of the view to the hilt */
@@ -875,7 +877,7 @@ function drawBack(a,b,F,time){const LAT=BLAT,d=Math.abs(a.x-b.x),hero=heroNow(a)
   const H=P.h,T=[H[0]+wl*cp*cy,H[1]+wl*spi,H[2]+wl*cp*sy];
   const h=pt(...H),tp=pt(...T),hip=pt(0,30,0),head=pt(0,57,0),s=pt(0,50,0)[2],tw=P.w*R;
   const shL=pt(-9*Math.sin(tw),50,-11*Math.cos(tw)),shR=pt(9*Math.sin(tw),50,11*Math.cos(tw)); /* shoulders turn with the waist */
-  const blade=()=>{const n=8;ctx.fillStyle='#dfe8f5';for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n,q0=pt(...H.map((v,j)=>v+(T[j]-v)*u0)),q1=pt(...H.map((v,j)=>v+(T[j]-v)*u1)),an=Math.atan2(q1[1]-q0[1],q1[0]-q0[0]),px=Math.cos(an+Math.PI/2),py=Math.sin(an+Math.PI/2),w0=q0[2]*.55*(1-u0*.5),w1=q1[2]*.55*(1-u1*.5);
+  const blade=()=>{const n=8;ctx.fillStyle=WOOD()?'#9a7650':'#dfe8f5';for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n,q0=pt(...H.map((v,j)=>v+(T[j]-v)*u0)),q1=pt(...H.map((v,j)=>v+(T[j]-v)*u1)),an=Math.atan2(q1[1]-q0[1],q1[0]-q0[0]),px=Math.cos(an+Math.PI/2),py=Math.sin(an+Math.PI/2),w0=q0[2]*.55*(1-u0*.5),w1=q1[2]*.55*(1-u1*.5);
       ctx.beginPath();ctx.moveTo(q0[0]+px*w0,q0[1]+py*w0);ctx.lineTo(q1[0]+px*w1,q1[1]+py*w1);ctx.lineTo(q1[0]-px*w1,q1[1]-py*w1);ctx.lineTo(q0[0]-px*w0,q0[1]-py*w0);ctx.fill()} /* the blade in depth: wider where it is nearer */
     ctx.fillStyle='#111';ctx.beginPath();ctx.arc(h[0],h[1],h[2]*1.4,0,7);ctx.fill();
     if(sw.ph==='wind'){ctx.fillStyle='rgba(255,233,168,.8)';ctx.beginPath();ctx.arc(tp[0],tp[1],Math.max(2,tp[2]*2),0,7);ctx.fill()}};
@@ -1036,9 +1038,9 @@ const SKIN={
     ctx.strokeStyle=k.col;ctx.lineWidth=2.5;const w=Math.sin(k.time*9)*3;line(-11,-4,-24,-1+w);line(-11,-4,-22,4+w);ctx.restore()},
   sword:(b,k)=>boneSpace(b,L=>{
     ctx.strokeStyle='#2b2118';ctx.lineWidth=5;line(-13,0,0,0);
-    ctx.fillStyle='#c9a24a';ctx.beginPath();ctx.ellipse(1,0,2.5,6,0,0,7);ctx.fill();
-    L*=k.wl||1;ctx.strokeStyle=(k.wl||1)>1.5?'#8a6a43':'#f4f7fc';ctx.lineWidth=3.2;line(3,0,(k.wl||1)>1.5?L-12:L,0);if((k.wl||1)>1.5){ctx.strokeStyle='#f4f7fc';ctx.lineWidth=3;line(L-14,0,L,0)} /* a spear: wooden shaft, steel head */
-    ctx.strokeStyle='rgba(150,170,205,.9)';ctx.lineWidth=1;line(5,1.2,L-2,1.2);
+    const wd=WOOD();ctx.fillStyle=wd?'#2b2118':'#c9a24a';ctx.beginPath();ctx.ellipse(1,0,wd?1.6:2.5,wd?4:6,0,0,7);ctx.fill();
+    L*=k.wl||1;ctx.strokeStyle=wd?'#9a7650':(k.wl||1)>1.5?'#8a6a43':'#f4f7fc';ctx.lineWidth=wd?3.8:3.2;line(3,0,(k.wl||1)>1.5?L-12:L,0);if((k.wl||1)>1.5){ctx.strokeStyle='#f4f7fc';ctx.lineWidth=3;line(L-14,0,L,0)} /* a spear: wooden shaft, steel head */
+    if(!wd){ctx.strokeStyle='rgba(150,170,205,.9)';ctx.lineWidth=1;line(5,1.2,L-2,1.2)} /* bokken in the dojo: no steel line */
     if(k.wind){ctx.fillStyle=k.col;ctx.globalAlpha=.5+.5*Math.sin(k.time*30);ctx.beginPath();ctx.arc(L,0,4,0,7);ctx.fill();ctx.globalAlpha=1}
   })
 };
