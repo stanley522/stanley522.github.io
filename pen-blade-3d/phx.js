@@ -15,7 +15,7 @@ const TAU = Math.PI * 2;
 const BL = 60;
 function blade() { return { p: .22, y: 0, vp: 0, vy: 0, tp: .22, ty: 0, gain: 1, press: 0, open: 0, move: null, lunge: 0, lv: 0, trail: false, hold: false, side: 0, stun: 0 } }
 /* hands follow the blade: low and forward in 中段, up over the head in 上段 */
-function hands(b) { const s = clamp((b.p - .2) / 1.1, 0, 1), sl = clamp(-b.p / .8, 0, 1); return [lerp(22, 6, s) + b.lunge * .2, lerp(56, 102, s) - sl * 12, -b.y * 9] }
+function hands(b) { const s = clamp((b.p - .2) / 1.1, 0, 1), sl = clamp(-b.p / .8, 0, 1); const cl = S.close || 0; return [lerp(lerp(22, 6, s), 4, cl) + b.lunge * .2, lerp(lerp(56, 102, s), 70, cl) - sl * 12, -b.y * 9] }
 function dirOf(b) { return [Math.cos(b.p) * Math.cos(b.y), Math.sin(b.p), Math.cos(b.p) * Math.sin(b.y)] }
 /* world positions: A stands at xA facing +x; B at xB facing −x (his left is world −z) */
 function seg(F, who) { const b = who.b, h = hands(b), d = dirOf(b), s = who.id === 'A' ? 1 : -1, bx = who.x + 20 + s * b.lunge;
@@ -37,7 +37,13 @@ const MOVES = {
 const MAXA = 95, MAXV = 15; /* angular accel and speed the arms can give a blade */
 function drive(b, dt) {
   let tp = b.tp, ty = b.ty, gain = b.gain;
-  if (b.move) { const st = b.move.steps[b.move.i]; tp = st.p; ty = st.y; gain = st.k; b.lunge = lerp(b.lunge, st.lunge || 0, 1 - Math.exp(-dt * 14)); b.trail = !!st.cut;
+  if (b.move && b.move.steps[b.move.i].cut) { const mv = b.move, st = mv.steps[mv.i]; b.trail = true; /* Jan 1 (Stanley: 比較喜歡原本的質感): the cut itself is a set arc with the old snap; physics only decides where it starts and whether a blade stops it */
+    if (!mv.c0) { mv.c0 = { p: b.p, y: b.y, t: 0, dur: st.thrust ? .11 : .14 }; whoosh(st.thrust ? .6 : 1) }
+    const c = mv.c0; c.t += dt; const u = Math.min(1, c.t / c.dur), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, pp = b.p, py = b.y;
+    b.p = lerp(c.p, st.p, e); b.y = lerp(c.y, st.y, e); b.vp = (b.p - pp) / Math.max(dt, 1e-3); b.vy = (b.y - py) / Math.max(dt, 1e-3);
+    b.lunge = lerp(0, st.lunge || 0, Math.min(1, u * 1.6)); if (u >= 1) { mv.done = 1; b.vp *= .15; b.vy *= .15 } return }
+  if (!b.move) { const cl = S.close || 0; tp = lerp(tp, 1.38, cl); ty = lerp(ty, 0, cl); if (cl > .5) gain = Math.max(gain, 1.5) } /* 鍔迫り: too close to point the tip at him, both blades stand up, guards together */ /* too close for the tip to point at him: it rises */
+  if (b.move) { const st = b.move.steps[b.move.i]; tp = st.p; ty = st.y; gain = st.k * 1.25; b.lunge = lerp(b.lunge, st.lunge || 0, 1 - Math.exp(-dt * 14)); b.trail = !!st.cut;
     if (Math.abs(b.p - tp) + Math.abs(b.y - ty) < (st.tol || .12)) { if (b.move.i < b.move.steps.length - 1) b.move.i++; else { b.move.done = 1 } } }
   else b.lunge = lerp(b.lunge, 0, 1 - Math.exp(-dt * 6)), b.trail = false;
   /* a spring toward the target with limited torque: how long a move takes falls out of where the blade starts */
@@ -47,11 +53,13 @@ function drive(b, dt) {
 }
 
 /* ---------- the fight ---------- */
-const S = { A: { id: 'A', x: 150, v: 0, b: blade(), hp: 1 }, B: { id: 'B', x: 285, v: 0, b: blade(), hp: 1 }, t: 0, msg: '', msgT: 0, bind: 0, centre: 0, score: [0, 0], freeze: 0, ai: { next: 1.2, mood: 0 }, fx: [] };
+const S = { hs: 0, flash: 0, slash: null, A: { id: 'A', x: 130, v: 0, b: blade(), hp: 1 }, B: { id: 'B', x: 300, v: 0, b: blade(), hp: 1 }, t: 0, msg: '', msgT: 0, bind: 0, centre: 0, score: [0, 0], freeze: 0, ai: { next: 1.2, mood: 0 }, fx: [] };
+function shove(w, o) { if (S.close < .6 || o.b.stun > 0) return; const s = o.id === 'A' ? -1 : 1; o.x += s * 34; o.b.stun = .35; w.v = 0; say(w.id === 'A' ? '體當・推開' : '被推開', '#f1e4c4'); impact(.6, 0) }
+function impact(v, hit) { S.hs = hit ? .11 : .065; X.shake = hit ? 10 : 5.5; S.flash = hit ? .35 : .12; crack(v, hit) }
 function say(m, c = '#f1e4c4') { S.msg = m; S.msgT = 1.6; S.msgC = c }
-function reset() { for (const w of [S.A, S.B]) { w.b = blade(); w.v = 0 } S.A.x = 150; S.B.x = 285; S.freeze = 0; S.ai.next = 1.2; S.bind = 0 }
+function reset() { for (const w of [S.A, S.B]) { w.b = blade(); w.v = 0 } S.A.x = 130; S.B.x = 300; S.close = 0; S.tsuba = 0; S.freeze = 0; S.ai.next = 1.2; S.bind = 0 }
 
-function strike(w, key) { const b = w.b; if (b.move || b.stun > 0) return false; b.move = { key, i: 0, steps: MOVES[key].steps, m: MOVES[key], t0: S.t, hit: 0, blocked: 0 }; b.hold = false; return true }
+function strike(w, key) { const b = w.b; if (b.move || b.stun > 0) return false; b.move = { key, i: 0, steps: MOVES[key].steps, m: MOVES[key], t0: S.t, hit: 0, blocked: 0, hiki: w.v < -15 }; if (b.move.hiki) say('引き' + MOVES[key].n, '#f1e4c4'); b.hold = false; return true }
 
 function contact(dt) {
   const [HA, TA] = seg(S, S.A), [HB, TB] = seg(S, S.B), c = closest(HA, TA, HB, TB); const R = 3.6;
@@ -68,7 +76,7 @@ function contact(dt) {
   A.side = Math.sign(n[2]) || A.side; B.side = -Math.sign(n[2]) || B.side;
   /* a cut that meets a blade held firm is deflected; if it loses the push it opens its own line */
   for (const [w, o, my] of [[S.A, S.B, share], [S.B, S.A, 1 - share]]) { const mv = w.b.move; if (!mv || mv.blocked) continue; const st = mv.steps[mv.i]; if (!st.cut) continue;
-    if (my < .58) { mv.blocked = 1; w.b.move = null; w.b.stun = .32; w.b.vp *= -.3; w.b.vy *= -.3; S.fx.push({ t: 0, x: (c.q1[0] + c.q2[0]) / 2, y: (c.q1[1] + c.q2[1]) / 2, z: (c.q1[2] + c.q2[2]) / 2 }); thunk(.5); say(o.id === 'A' ? '擋下' : '被擋下', '#9fd3ff') } }
+    if (my < .58) { mv.blocked = 1; w.b.move = null; w.b.stun = .32; w.b.vp *= -.3; w.b.vy *= -.3; S.fx.push({ t: 0, x: (c.q1[0] + c.q2[0]) / 2, y: (c.q1[1] + c.q2[1]) / 2, z: (c.q1[2] + c.q2[2]) / 2 }); impact(.7, 0); say(o.id === 'A' ? '擋下' : '被擋下', '#9fd3ff') } }
   return c;
 }
 
@@ -78,10 +86,11 @@ function landed(w, o) { const mv = w.b.move; if (!mv || mv.hit || mv.blocked) re
   const shut = S.bind > .05 && ((m.zone !== 'head' && m.zone !== 'throat') && Math.sign(st.y - mv.steps[0].y) === -w.b.side); /* cutting from the side his blade is pressed against: no way through */
   const guard = o.b.p > .95 && (m.zone === 'head') || (m.zone === 'throat' && Math.abs(o.b.y) < .18 && o.b.p < .5 && o.b.p > -.1 && !o.b.move); /* overhead guard stops 面; a centred blade carries a thrust off */
   mv.hit = 1;
+  if (S.close > .6 && !(w.v < -15 || mv.hiki)) { say('太近・卡住', '#9fd3ff'); w.b.stun = .3; impact(.5, 0); return }
   if (d > m.reach) { say(m.n + '・差 ' + Math.round(d - m.reach), '#8a8070'); w.b.stun = .25; return }
   if (shut) { say('這邊被封住', '#9fd3ff'); w.b.stun = .35; return }
-  if (guard) { say(m.zone === 'throat' ? '刺被帶開' : '架住', '#9fd3ff'); w.b.stun = .3; thunk(.6); return }
-  S.score[w.id === 'A' ? 0 : 1]++; S.freeze = 1.6; o.hp = 0; say(m.n + '！一本', w.id === 'A' ? '#ffd27a' : '#ff8a7f'); thunk(1.2) }
+  if (guard) { say(m.zone === 'throat' ? '刺被帶開' : '架住', '#9fd3ff'); w.b.stun = .3; impact(.8, 0); return }
+  S.score[w.id === 'A' ? 0 : 1]++; S.freeze = 1.6; o.hp = 0; say(m.n + '！一本', w.id === 'A' ? '#ffd27a' : '#ff8a7f'); impact(1.2, 1); const h = hands(w.b), dd = dirOf(w.b), sx = w.id === 'A' ? 1 : -1, bx = w.x + 20 + sx * w.b.lunge; S.slash = { t: 0, x: bx + sx * (h[0] + dd[0] * BL * .8), y: h[1] + dd[1] * BL * .8, z: sx * (h[2] + dd[2] * BL * .8) } }
 
 /* ---------- 力量掌控 (Jan 1, Stanley): same physics for everyone; this ability only changes how well a fighter reads blades.
    He sees your blade's angle and press through a blur that shrinks with the ability (like 距離判斷), and a skilled one chains:
@@ -100,8 +109,12 @@ function ai(dt) {
   A.next -= dt;
   /* you raise to 上段: he either steps back or lifts his guard for a moment */
   if (y.p > 1 && !y.move && A.mood <= 0) { A.mood = 1.1; A.react = Math.random() < .5 ? 'back' : 'lift' }
-  if (A.mood > 0) { A.mood -= dt; if (A.react === 'back') me.v = 60; else if (!b.move) { b.tp = .9; b.gain = 1.1 } }
-  else me.v = d > 126 ? -30 : d < 100 ? 26 : 0;
+  if (A.mood > 0) { A.mood -= dt; if (A.react === 'back') me.v = -60; else if (!b.move) { b.tp = .9; b.gain = 1.1 } }
+  else me.v = d > 150 ? 30 : d < 118 ? -26 : 0; /* he holds 一足一刀 a step outside reach and steps in to cut */
+  if (A.next <= .15 && d > 104 && !b.move && A.mood <= 0) me.v = 70;
+  if (S.tsuba > .6 && !b.move && b.stun <= 0 && A.next <= 0) { const r = Math.random(); A.next = 1 + Math.random() * .8;
+    if (r < .35) shove(me, you); else if (r < .8) { me.v = -90; const k = Math.random() < .6 ? 'men' : 'doR'; strike(me, k); me.b.move.hiki = 1 } else me.v = -40; return }
+  if (S.tsuba > 0) { me.v = 0; return }
   /* an opening: your blade off the line or stuck after a miss */
   const open = y.stun > 0 || Math.abs(y.y) > .42 || (y.p < -.3);
   if (A.next <= 0 && !b.move && b.stun <= 0 && S.freeze <= 0) {
@@ -143,12 +156,12 @@ addEventListener('keydown', e => { KEYS[e.key.toLowerCase()] = 1; audio() }); ad
 if (matchMedia('(pointer:fine)').matches) document.body.classList.add('mouse');
 
 function player(dt) { const me = S.A, b = me.b;
-  if (MS.on && !IN.blade && !b.move) { b.tp = clamp(.22 - MS.y * 1.3, -.6, 1.35); b.ty = clamp(-MS.x * .95, -.9, .9); b.gain = 1.05; b.press = MS.btn ? 1.2 : .5 } /* the cursor is the tip: up raises, sideways takes it off the line */
-  const kv = (KEYS.w || KEYS.arrowup ? 1 : 0) - (KEYS.s || KEYS.arrows || KEYS.arrowdown ? 1 : 0); if (kv) { me.v = kv * 70; KEYV = 1 } else KEYV = 0;
+  if (MS.on && !IN.blade && !b.move) { b.tp = clamp(.22 - MS.y * 1.3, -.6, 1.35); b.ty = clamp(-MS.x * .95, -.9, .9); b.gain = 1.7; b.press = MS.btn ? 1.2 : .5 } /* the cursor is the tip: up raises, sideways takes it off the line */
+  const kv = (KEYS.w || KEYS.arrowup ? 1 : 0) - (KEYS.s || KEYS.arrows || KEYS.arrowdown ? 1 : 0); if (kv) { me.v = kv * 70; KEYV = 1; if (kv > 0 && S.tsuba > .25) shove(me, S.B) } else KEYV = 0;
   if (IN.blade && !b.move) { const B = IN.blade, r = padRect(), dx = (B.x - B.x0) / (r.width * .5), dy = (B.y0 - B.y) / (r.height * .6); /* the finger held on the pad: the blade follows it, up = raise toward 上段, sideways = off the line */
-    b.tp = clamp(.22 + dy * 1.6, -.6, 1.35); b.ty = clamp(-dx * 1.1, -.9, .9); b.gain = .9; b.press = clamp(Math.abs(dx) * 2, 0, 1.2) }
+    b.tp = clamp(.22 + dy * 1.6, -.6, 1.35); b.ty = clamp(-dx * 1.1, -.9, .9); b.gain = 1.6; b.press = clamp(Math.abs(dx) * 2, 0, 1.2) }
   else if (!b.move && !MS.on) { if (!b.hold) { b.tp = .22; b.ty = 0 } b.gain = .85; b.press = .45 } /* no input: back to 中段, tip on his throat: 制中 */
-  if (IN.feet) { const dy = IN.feet.y - IN.feet.y0; me.v = clamp(-dy * 3, -90, 90) } else if (!KEYV) me.v *= .8 }
+  if (IN.feet) { const dy = IN.feet.y - IN.feet.y0; me.v = clamp(-dy * 3, -90, 90); if (me.v > 40 && S.tsuba > .25) shove(me, S.B) } else if (!KEYV) me.v *= .8 }
 let KEYV = 0;
 
 /* ---------- sound ---------- */
@@ -156,30 +169,38 @@ let AC = null; function audio() { if (!AC) try { AC = new (window.AudioContext |
 function thunk(v) { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180 + 120 * v, t); o.frequency.exponentialRampToValueAtTime(60, t + .12); g.gain.setValueAtTime(.35 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .17);
   const n = AC.createBufferSource(), buf = AC.createBuffer(1, 2200, AC.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / 300); n.buffer = buf; const g2 = AC.createGain(); g2.gain.value = .25 * v; n.connect(g2).connect(AC.destination); n.start(t) }
 
+function noise(len, dec) { const buf = AC.createBuffer(1, len, AC.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / dec); const n = AC.createBufferSource(); n.buffer = buf; return n }
+function whoosh(v) { if (!AC) return; const t = AC.currentTime, n = noise(Math.round(AC.sampleRate * .2), AC.sampleRate * .09), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2600, t + .12); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3 * v, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .18); n.connect(f).connect(g).connect(AC.destination); n.start(t) }
+function crack(v, hit) { if (!AC) return; const t = AC.currentTime, n = noise(Math.round(AC.sampleRate * .08), AC.sampleRate * .012), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'highpass'; f.frequency.value = hit ? 1400 : 2200; g.gain.value = .7 * v; n.connect(f).connect(g).connect(AC.destination); n.start(t); thunk(v * (hit ? 1 : .6));
+  if (navigator.vibrate) try { navigator.vibrate(hit ? 40 : 15) } catch (e) { } }
 /* ---------- the game loop ---------- */
 let cam = 'A', last = performance.now();
 const X = { swing: () => ({ k: 0, A: null, ph: null }), TYPE: {}, ACT: {}, WOOD: () => true, heroNow: () => null, G: { mode: 'phx', camSide: 'A' }, STAGES: {}, shake: 0 };
-D3.noResolve = true;
+D3.noResolve = true; D3.fpFov = 60; D3.fpBack = 18; D3.sideMul = 1.55;
 function fighterView(w) { const b = w.b, h0 = hands(b), fp = w === S.A && cam === 'A', s = clamp((b.p - .2) / 1.1, 0, 1), h = fp ? [h0[0] + 10 + s * 12, h0[1] + s * 8, h0[2] + 5] : h0; /* first person: your hands a little further out, so a raised blade stays in front of the eyes, not through them */
-  return { id: w.id, x: w.x, act: 'idle', hp: w.hp, mv: Math.abs(w.v) > 5 ? w.v : 0, bo: { h, d: dirOf(b), lunge: b.lunge, trail: b.trail && !!b.move, lean: b.move ? 4 : 0 } } }
+  return { id: w.id, x: w.x, act: 'idle', hp: 1, mv: Math.abs(w.v) > 5 ? w.v : 0, bo: { h, d: dirOf(b), lunge: b.lunge, trail: b.trail && !!b.move, lean: b.move ? 4 : 0 } } }
 function frame(now) {
   const dt = Math.min(.033, (now - last) / 1000); last = now; S.t += dt;
-  if (S.freeze > 0) { S.freeze -= dt; if (S.freeze <= 0) { S.A.hp = S.B.hp = 1; reset(); say('始', '#f1e4c4') } }
+  X.shake *= Math.exp(-dt * 14); if (S.hs > 0) { S.hs -= dt } /* hit stop: everything holds for a moment when blade meets blade or body */
+  else if (S.freeze > 0) { S.freeze -= dt; if (S.freeze <= 0) { S.A.hp = S.B.hp = 1; reset(); say('始', '#f1e4c4') } }
   else {
     player(dt); ai(dt);
     for (const w of [S.A, S.B]) { const s = w.id === 'A' ? 1 : -1; w.x += s * w.v * dt; if (w.b.stun > 0) w.b.stun -= dt; drive(w.b, dt); if (w.b.move && w.b.move.done) { landed(w, w === S.A ? S.B : S.A); w.b.move = null } }
-    const gap = S.B.x - S.A.x; if (gap < 46) { S.A.x -= (46 - gap) / 2; S.B.x += (46 - gap) / 2 } S.A.x = clamp(S.A.x, -200, 700); S.B.x = clamp(S.B.x, -200, 760);
+    let gap = S.B.x - S.A.x; if (gap < 72) { S.A.x -= (72 - gap) / 2; S.B.x += (72 - gap) / 2; if (S.A.v > 0) S.A.v = 0; if (S.B.v > 0) S.B.v = 0; gap = 72 } /* bodies are solid */
+    S.close = clamp((104 - gap) / 22, 0, 1); S.tsuba = S.close > .6 ? (S.tsuba || 0) + dt : 0; S.A.x = clamp(S.A.x, -200, 700); S.B.x = clamp(S.B.x, -200, 760);
     for (let i = 0; i < 3; i++) contact(dt / 3);
     for (const w of [S.A, S.B]) if (w.b.move && !w.b.move.hit) { const st = w.b.move.steps[w.b.move.i]; if (st.cut && w.b.move.i === w.b.move.steps.length - 1) landed(w, w === S.A ? S.B : S.A) }
     /* who holds the centre: the blade nearer the line, pointed at the other */
     const ca = Math.abs(S.A.b.y) + Math.abs(S.A.b.p - .22) * .5, cb = Math.abs(S.B.b.y) + Math.abs(S.B.b.p - .22) * .5; S.centre = lerp(S.centre, clamp((cb - ca) * 3, -1, 1), 1 - Math.exp(-dt * 4));
   }
   const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) } ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const F = { f: [fighterView(S.A), fighterView(S.B)], t: S.t, over: S.freeze > 0 ? (S.A.hp ? 'A' : 'B') : null, kill: null, fx: [] };
+  const F = { f: [fighterView(S.A), fighterView(S.B)], t: S.t, over: null, kill: null, fx: [] };
   if (D3.ok && D3.render(F, S.t, cam, true, W, H, X)) ctx.drawImage(D3.canvas, 0, 0, W, H);
   /* sparks where the blades met */
   for (const f of S.fx) { f.t += dt; const q = D3.project(f.x, f.y, f.z); if (q[2] < 1) { ctx.globalAlpha = Math.max(0, 1 - f.t * 3); ctx.strokeStyle = '#fff3c8'; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const an = i * .8 + f.t * 4, r1 = 4 + f.t * 90, r2 = r1 + 10; ctx.beginPath(); ctx.moveTo(q[0] + Math.cos(an) * r1, q[1] + Math.sin(an) * r1); ctx.lineTo(q[0] + Math.cos(an) * r2, q[1] + Math.sin(an) * r2); ctx.stroke() } ctx.globalAlpha = 1 } }
   S.fx = S.fx.filter(f => f.t < .4);
+  if (S.slash) { const sl = S.slash; sl.t += dt; const q = D3.project(sl.x, sl.y, sl.z), a = Math.max(0, 1 - sl.t * 1.6); if (q[2] < 1 && a > 0) { const L = Math.min(W, H) * .32, g = ctx.createLinearGradient(q[0] - L, q[1] - L * .5, q[0] + L, q[1] + L * .5); g.addColorStop(0, 'rgba(255,240,210,0)'); g.addColorStop(.5, 'rgba(255,246,226,' + a + ')'); g.addColorStop(1, 'rgba(255,240,210,0)'); ctx.strokeStyle = g; ctx.lineWidth = 3 + 7 * a; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(q[0] - L, q[1] - L * .45); ctx.quadraticCurveTo(q[0], q[1] + L * .08, q[0] + L, q[1] + L * .45); ctx.stroke() } if (sl.t > .7) S.slash = null }
+  if (S.flash > 0) { S.flash -= dt; ctx.fillStyle = 'rgba(255,248,232,' + Math.max(0, S.flash) * .9 + ')'; ctx.fillRect(0, 0, W, H) }
   /* vignette */
   { const g = ctx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H * .45, Math.max(W, H) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(6,5,8,.62)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H) }
   /* centre-line meter: who holds 中線 */
@@ -199,7 +220,8 @@ function drawPad() { const W = pc.clientWidth, H = pc.clientHeight, dpr = Math.m
   /* a little side view of your blade: where it is now */
   const b = S.A.b, ox = W * .67, oy = H * .78, L = 34; px.strokeStyle = 'rgba(239,227,200,.35)'; px.lineWidth = 1; px.beginPath(); px.arc(ox, oy, L, -Math.PI * .55, .35); px.stroke(); px.strokeStyle = S.A.b.move ? '#ffd27a' : 'rgba(239,227,200,.9)'; px.lineWidth = 3; px.beginPath(); px.moveTo(ox, oy); px.lineTo(ox + Math.cos(-b.p) * L, oy + Math.sin(-b.p) * L); px.stroke();
   px.fillStyle = 'rgba(221,208,182,.45)'; px.font = '11px InkSerif,serif'; px.textAlign = 'center'; px.fillText(b.p > 1 ? '上段' : b.p < -.2 ? '下段' : '中段', ox, oy + 18) }
-$('camBtn').onclick = () => { cam = cam === 'A' ? 'E' : cam === 'E' ? 'S' : 'A'; $('camBtn').textContent = '視角・' + ({ A: '第一人稱', E: '側面', S: '斜追尾' }[cam]) };
+const CAMS = ['A', 'C', 'T', 'E', 'S'], CNM = { A: '第一人稱', C: '偏重心', T: '肩後', E: '側面', S: '斜追尾' };
+$('camBtn').onclick = () => { cam = CAMS[(CAMS.indexOf(cam) + 1) % CAMS.length]; $('camBtn').textContent = '視角・' + CNM[cam] };
 const fcI = $('fc'); if (fcI) { fcI.oninput = () => { FC = +fcI.value; $('fcv').textContent = (FC > 0 ? '+' : '') + FC } }
 window.PHX = { setFC: v => { FC = v }, S, strike: k => strike(S.A, k), hold: (p, y) => { S.A.b.hold = true; S.A.b.tp = p; S.A.b.ty = y || 0 }, release: () => { S.A.b.hold = false }, cam: k => { cam = k } };
 say('始'); requestAnimationFrame(frame);

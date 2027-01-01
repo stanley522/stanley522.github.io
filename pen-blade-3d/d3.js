@@ -326,12 +326,12 @@ function aim(k, F, time, W) {
   let p, l, fov = 40;
   A_.visible = B_.visible = true; hideFirst(null);
   if (k === 'A' || k === 'B' || k === 'C') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
-    if (k === 'C') { p = [ax + dir * (2 + lu * .9), 90 + Math.abs(st) * 1.6, -dir * 6 + st * .8]; l = [bx, 74, dir * 2]; fov = 38 } /* 偏重心: a little to one side, your hands in view */
-    else { p = [ax + dir * (2 + lu * .9), 97 + Math.abs(st) * 1.4, st * .5]; l = [bx, 88, 0]; fov = 40 } } /* 完全第一人稱: straight ahead from the eyes */ /* at the eyes: a narrower view makes him bigger, your steps bob the view, a cut carries you forward */
+    const bk = D3.fpBack || 0; if (k === 'C') { p = [ax + dir * (2 + lu * .9 - bk), 90 + Math.abs(st) * 1.6 + bk * .3, -dir * 6 + st * .8]; l = [bx, 74, dir * 2]; fov = D3.fpFov ? D3.fpFov - 2 : 38 } /* 偏重心: a little to one side, your hands in view */
+    else { p = [ax + dir * (2 + lu * .9 - bk), 97 + Math.abs(st) * 1.4 + bk * .3, st * .5]; l = [bx, 88 - bk * .4, 0]; fov = D3.fpFov || 40 } } /* D3.fpFov / D3.fpBack: a page can pull the eye back and widen the view */ /* 完全第一人稱: straight ahead from the eyes */ /* at the eyes: a narrower view makes him bigger, your steps bob the view, a cut carries you forward */
   else if (k === 'T') { p = [ax - dir * 80, 158, -34]; l = [ax + dir * (gap * .6 + 20), 58, 8]; fov = 56 } /* behind your shoulder, a little to the side, so he stays in view */
   else if (k === 'S') { const dr = Math.sin(time * .23) * 30; p = [ax - dir * 110, 175 + Math.sin(time * .31) * 10, 120 + dr]; l = [mid + dir * 20, 55, 0]; fov = 50 }
   else if (k === 'G') { p = [mid, 300, 420]; l = [mid, 40, 0]; fov = 42 }
-  else { const z = Math.max(230, gap * 1.15 + 170); p = [mid, 95, z]; l = [mid, 62, 0]; fov = 38 } /* E: from the side */
+  else { const z = Math.max(230, gap * 1.15 + 170) * (D3.sideMul || 1); p = [mid - dir * z * (D3.sideAng || 0), 95, z]; l = [mid, 62, 0]; fov = 38 } /* E: from the side */
   const sm = 'ABC'.includes(k) ? .5 : .12;
   if (CS.x == null || CS.k !== k) { Object.assign(CS, { x: p[0], y: p[1], z: p[2], lx: l[0], ly: l[1], lz: l[2], k }) }
   CS.x = lerp(CS.x, p[0], sm); CS.y = lerp(CS.y, p[1], sm); CS.z = lerp(CS.z, p[2], sm); CS.lx = lerp(CS.lx, l[0], sm); CS.ly = lerp(CS.ly, l[1], sm); CS.lz = lerp(CS.lz, l[2], sm);
