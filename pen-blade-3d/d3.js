@@ -44,7 +44,16 @@ function bladeGeo(L, wd, sori, thick) { const sh = new THREE.Shape(), N = 14, sp
 function swordModel(key, wood) {
   const id = wood ? 'bokken' : key; if (SWC[id]) return SWC[id];
   const g = new THREE.Group(), C = SWD[key] || SWD.std;
-  if (wood) { const mat = toon(0xa07a4e); const b = M(bladeGeo(60, 3.2, 1.4, 2.4), mat, 1.1); b.position.y = 0; g.add(b); const t = M(new THREE.CylinderGeometry(1.5, 1.6, 17, 8), mat, 1.1); t.position.y = -8; g.add(t); const guard = M(new THREE.CylinderGeometry(2.6, 2.6, 1.2, 10), toon(0x2b2118), 1.1); guard.position.y = .5; g.add(guard) }
+  if (wood) { /* the dojo's shinai: four bamboo slats, leather tip and grip, a string along the back, a small round guard */
+    const bam = toon(0xd8c48a), leather = toon(0xf0ead8), dk = toon(0x2a2420);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, sl = M(new THREE.CylinderGeometry(.62, .85, 56, 5), bam, 1.08); sl.position.set(Math.cos(a) * .72, 30, Math.sin(a) * .72); g.add(sl) }
+    for (const y of [14, 28, 42]) { const n = new THREE.Mesh(new THREE.TorusGeometry(1.5, .22, 4, 10), toon(0x8a7040)); n.rotation.x = Math.PI / 2; n.position.y = y; g.add(n) } /* bamboo nodes */
+    const tip = M(new THREE.CylinderGeometry(1.45, 1.5, 4, 10), leather, 1.08); tip.position.y = 58.5; g.add(tip);
+    const band = M(new THREE.CylinderGeometry(1.55, 1.55, 1.6, 10), leather, 1.08); band.position.y = 44; g.add(band);
+    const tsuru = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, 56, 4), dk); tsuru.position.set(0, 30, 1.6); g.add(tsuru); /* the string on the back of the blade */
+    const grip = M(new THREE.CylinderGeometry(1.5, 1.6, 18, 10), leather, 1.1); grip.position.y = -8.5; g.add(grip);
+    const tsuba = M(new THREE.CylinderGeometry(3.6, 3.6, .8, 14), dk, 1.1); tsuba.position.y = .6; g.add(tsuba);
+    const stop = M(new THREE.CylinderGeometry(1.7, 1.7, .9, 10), toon(0x8a2a22), 1.08); stop.position.y = 1.5; g.add(stop) }
   else { const bg = bladeGeo(60, 2.6, 1.8, .7), pos = bg.attributes.position, col = []; const c0 = new THREE.Color(C.b[0]), c1 = new THREE.Color(C.b[1]), c2 = new THREE.Color(C.b[2]);
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) + 1.3, y = pos.getY(i), sp = 1.8 * (y / 60) ** 2, t = (x - sp) / 2.6, ham = .55 + .09 * Math.sin(y * .7) + .04 * Math.sin(y * 2.3); const c = t > ham ? c0 : t > .2 ? c1.clone().lerp(c0, .35) : c2; col.push(c.r, c.g, c.b) }
     bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const bl = M(bg, toon(0xffffff, { vertexColors: true }), 1.08); bl.position.y = 1.5; g.add(bl);
