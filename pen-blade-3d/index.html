@@ -930,7 +930,7 @@ function draw(F,time){
     if(ck==='T'){ZB=92-hit*14;CAMH=74;BLAT=-24}else{const dr=Math.sin(time*.23)*12;ZB=104-hit*14+Math.sin(time*.17)*6;CAMH=96+Math.sin(time*.31)*5;LATC=74+dr;BLAT=-74-dr} /* 斜追尾: a slow drifting film camera */
     fit();const f0=VH*1.3,d0=Math.abs(a0.x-b0.x);HZ=(ck==='T'?1.16:1.08)-f0*CAMH/(18+ZB)/VH; /* close behind your shoulder, your legs below the frame */ /* look down: your feet near the bottom edge */
     const s0=f0/(18+ZB),sf=f0/(d0*.9+18+ZB),xm=BLAT*s0,xf=-LATC*sf*.92;PANX=-(xm+xf)/2} /* 追尾: right behind you, above; 斜追尾: behind and off to your right, higher, looking down on both */
-  const D3W=!!(window.D3&&D3.ok&&D3.cams.includes(ck))&&(fit(),D3.render(F,time,ck,W,VW,VH,{swing,TYPE,ACT,WOOD,heroNow,G,shake})); /* 3D: one scene, the camera picks the view */
+  const D3W=!!(window.D3&&D3.ok&&D3.cams.includes(ck))&&(fit(),D3.render(F,time,ck,W,VW,VH,{swing,TYPE,ACT,WOOD,heroNow,G,STAGES,shake})); /* 3D: one scene, the camera picks the view */
   if(!D3W&&W&&'EFGH'.includes(G.camK)&&typeof SIDE!=='undefined'){if(INK()){SIDEINK.on=1;SIDEINK.bgOnly=1;SIDE.draw(F,time,G.camK);SIDEINK.bgOnly=0;SIDEINK.fig=1;inkLayer(()=>SIDE.draw(F,time,G.camK),0);SIDEINK.fig=0;SIDEINK.on=0;SIDE.fg();inkPaper()}else{SIDE.draw(F,time,G.camK);SIDE.fg()}return} /* E-H: third-person side cameras */
 
   fit();const rdt=Math.min(.1,Math.max(0,time-(draw.lt??time)));draw.lt=time;

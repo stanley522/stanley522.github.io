@@ -4,7 +4,7 @@
 import * as THREE from './three.module.min.js';
 
 const D3 = { ok: false, cams: 'ABTSEG' };
-let swing, TYPE, ACT, WOOD, heroNow, G, shake = 0; /* the game's own helpers, handed in on each frame */
+let swing, TYPE, ACT, WOOD, heroNow, G, STAGES, mySword, shake = 0; /* the game's own helpers, handed in on each frame */
 window.D3 = D3;
 let R, scene, cam, cvs, W0 = 0, H0 = 0;
 const FX = [];
@@ -33,8 +33,36 @@ const shoji = () => ctex(256, 256, (g, w, h) => {
 }, [1, 1]);
 const paper = () => ctex(256, 256, (g, w, h) => { g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(90,70,40,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2) } });
 
+/* ---------- swords: the masters' katana from Gemini's sword sheet (look only), and the dojo's bokken ---------- */
+const SWD = {std:{b:['#cfc9bd','#9c978e','#4d4a47'],w:'#1a1418',g:'#2a2630',ts:'round'},musashi:{w:'#6c6054',b:['#c1beb7','#6b685f','#3a3832'],g:'#574c3d',ts:'ring'},kojiro:{w:'#3a394f',b:['#cccbdb','#8f8ca8','#3e3c5c'],g:'#b08a40',ts:'mokko'},bokuden:{w:'#70573b',b:['#e9d7b6','#ac8959','#735531'],g:'#8a7048',ts:'round'},ittosai:{w:'#8a2e28',b:['#ccb8b2','#84615a','#3c2823'],g:'#524134',ts:'mokko'},nobutsuna:{w:'#7f9a7a',b:['#d6e3d6','#98ad99','#6f8473'],g:'#b09060',ts:'ring'},jubei:{w:'#222325',b:['#cececc','#5b5b57','#2c2c2a'],g:'#3a3a36',ts:'square'},okita:{w:'#a8b4ba',b:['#e0eaec','#aac2c7','#779ea3'],g:'#8e908c',ts:'kiku'}};
+const SWC = {};
+function wrapTex(col) { return ctex(64, 256, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(235,225,200,.85)'; for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(w / 2, y + 4); g.lineTo(w * .8, y + 16); g.lineTo(w / 2, y + 28); g.lineTo(w * .2, y + 16); g.closePath(); g.fill() } g.strokeStyle = 'rgba(0,0,0,.35)'; for (let y = 0; y < h; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + 16); g.stroke() } }) }
+function bladeGeo(L, wd, sori, thick) { const sh = new THREE.Shape(), N = 14, sp = y => sori * (y / L) ** 2, wv = y => wd * (1 - .3 * y / L);
+  sh.moveTo(0, 0); for (let i = 1; i <= N; i++) { const y = L * .92 * i / N; sh.lineTo(sp(y), y) } sh.lineTo(sp(L) - wd * .1, L);
+  for (let i = N; i >= 0; i--) { const y = L * .92 * i / N; sh.lineTo(sp(y) + wv(y), y) }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false }); g.translate(-wd * .5, 0, -thick / 2); g.computeVertexNormals(); return g }
+function swordModel(key, wood) {
+  const id = wood ? 'bokken' : key; if (SWC[id]) return SWC[id];
+  const g = new THREE.Group(), C = SWD[key] || SWD.std;
+  if (wood) { const mat = toon(0xa07a4e); const b = M(bladeGeo(60, 3.2, 1.4, 2.4), mat, 1.1); b.position.y = 0; g.add(b); const t = M(new THREE.CylinderGeometry(1.5, 1.6, 17, 8), mat, 1.1); t.position.y = -8; g.add(t); const guard = M(new THREE.CylinderGeometry(2.6, 2.6, 1.2, 10), toon(0x2b2118), 1.1); guard.position.y = .5; g.add(guard) }
+  else { const bg = bladeGeo(60, 2.6, 1.8, .7), pos = bg.attributes.position, col = []; const c0 = new THREE.Color(C.b[0]), c1 = new THREE.Color(C.b[1]), c2 = new THREE.Color(C.b[2]);
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) + 1.3, y = pos.getY(i), sp = 1.8 * (y / 60) ** 2, t = (x - sp) / 2.6, ham = .55 + .09 * Math.sin(y * .7) + .04 * Math.sin(y * 2.3); const c = t > ham ? c0 : t > .2 ? c1.clone().lerp(c0, .35) : c2; col.push(c.r, c.g, c.b) }
+    bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const bl = M(bg, toon(0xffffff, { vertexColors: true }), 1.08); bl.position.y = 1.5; g.add(bl);
+    const hb = M(new THREE.BoxGeometry(2.8, 3, 1.4), toon(0xc9a24a), 1.08); hb.position.y = 1.6; g.add(hb); /* habaki */
+    let ts; const gc = toon(new THREE.Color(C.g).getHex());
+    if (C.ts === 'square') ts = M(new THREE.BoxGeometry(8, 1, 7), gc, 1.08);
+    else { const sh = new THREE.Shape(), n = C.ts === 'kiku' ? 16 : C.ts === 'mokko' ? 4 : 1, R0 = 4.2; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, r = R0 * (n > 1 ? (C.ts === 'kiku' ? 1 - .12 * Math.abs(Math.sin(a * n / 2)) : 1 - .16 * Math.abs(Math.sin(a * 2)) ** .6) : 1); const x = Math.cos(a) * r * (C.ts === 'mokko' ? 1.1 : 1), y = Math.sin(a) * r; i ? sh.lineTo(x, y) : sh.moveTo(x, y) }
+      if (C.ts === 'ring') { const h = new THREE.Path(); h.absarc(0, 0, 2.6, 0, Math.PI * 2, true); sh.holes.push(h) }
+      const tg = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false }); tg.rotateX(Math.PI / 2); tg.translate(0, .5, 0); ts = M(tg, gc, 1.08);
+      if (C.ts === 'ring') { const cr = new THREE.Mesh(new THREE.BoxGeometry(5.4, .9, 1.4), gc); g.add(cr) } }
+    ts.position.y = 0; g.add(ts);
+    const tk = M(new THREE.CylinderGeometry(1.35, 1.45, 17, 10), toon(0xffffff, { map: wrapTex(C.w) }), 1.1); tk.position.y = -8.5; g.add(tk);
+    const kas = M(new THREE.CylinderGeometry(1.5, 1.5, 1.4, 10), toon(0x2a2420), 1.1); kas.position.y = -17.2; g.add(kas) }
+  SWC[id] = g; return g }
+function swordKey(f) { try { const H = heroNow(f); if (H) return H.k; if (G && G.mode !== 'watch' && f.id === 'A' && mySword) return mySword() } catch (e) { } return 'std' }
+
 /* ---------- the dojo ---------- */
-let ROOM, BACKDROP, backKey = '';
+let ROOM, BACKDROP, HAZE, backKey = '';
 function buildDojo() {
   ROOM = new THREE.Group(); scene.add(ROOM);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700), toon(0xffffff, { map: planks() })); fl.rotation.x = -Math.PI / 2; fl.position.set(350, 0, 0); fl.receiveShadow = true; ROOM.add(fl);
@@ -53,18 +81,51 @@ function buildDojo() {
   for (const x of [60, 640]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 20, 12), new THREE.MeshBasicMaterial({ color: 0xff6a3a })); l.position.set(x, 160, -235); ROOM.add(l); const pl = new THREE.PointLight(0xff7a40, 900, 420, 1.6); pl.position.set(x, 160, -215); ROOM.add(pl) }
   /* the painted scenery far behind, for the masters' places */
   BACKDROP = new THREE.Mesh(new THREE.CylinderGeometry(1600, 1600, 1200, 64, 1, true), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }));
-  BACKDROP.position.set(350, 380, 0); BACKDROP.visible = false; scene.add(BACKDROP);
+  BACKDROP.position.set(350, 330, 0); BACKDROP.visible = false; scene.add(BACKDROP);
+  HAZE = new THREE.Mesh(new THREE.CylinderGeometry(1150, 1150, 320, 48, 1, true), new THREE.MeshBasicMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, map: ctex(8, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.55, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,.95)'); g.fillStyle = gr; g.fillRect(0, 0, w, h) }) }));
+  HAZE.position.set(350, 150, 0); HAZE.visible = false; scene.add(HAZE); /* haze where the ground meets the painted distance */
 }
 const TL = new THREE.TextureLoader();
 function setPlace() {
   let H = null; try { H = heroNow() } catch (e) { }
   const k = H ? H.k : '';
   if (k === backKey) return; backKey = k;
-  if (!k) { ROOM.visible = true; BACKDROP.visible = false; scene.fog.color.set(0x1a1410); scene.background.set(0x120d0a); return }
-  ROOM.visible = false; BACKDROP.visible = true; scene.background.set(0x1a1a1e); scene.fog.color.set(0x2a2a2e);
-  TL.load('art/bg_' + k + '.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(2, 1); BACKDROP.material.map = t; BACKDROP.material.needsUpdate = true });
+  if (!k) { ROOM.visible = true; BACKDROP.visible = false; HAZE.visible = false; if (PROPS) PROPS.visible = false; if (setPlace.ground) setPlace.ground.visible = false; scene.fog.color.set(0x1a1410); scene.background.set(0x120d0a); return }
+  ROOM.visible = false; BACKDROP.visible = true; HAZE.visible = true; scene.background.set(0x1a1a1e); scene.fog.color.set(0x2a2a2e);
+  TL.load('art/bg_' + k + '.jpg', t => { groundFrom(t.image); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(2, 1); t.offset.set(.25, 0); BACKDROP.material.map = t; /* the mirror seams fall between the side view and the chase views */ BACKDROP.material.needsUpdate = true });
   if (!setPlace.ground) { const g = new THREE.Mesh(new THREE.CircleGeometry(900, 48), toon(0x5a5048)); g.rotation.x = -Math.PI / 2; g.position.set(350, -.5, 0); g.receiveShadow = true; scene.add(g); setPlace.ground = g }
-  setPlace.ground.visible = true;
+  setPlace.ground.visible = true; props(H);
+}
+/* the floor of a master's place: the bottom of its painting, tiled, so the ground under them matches the scene and moves as you step */
+function groundFrom(img) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  const sy = img.height * .78, sh = img.height * .2, sx = img.width * .3, sw = img.width * .4; g.drawImage(img, sx, sy, sw, sh, 0, 0, 512, 512);
+  g.globalAlpha = .5; g.drawImage(img, sx + sw * .5, sy, sw * .5, sh, 0, 0, 256, 512); g.globalAlpha = 1;
+  const d = g.getImageData(0, 0 ,512, 512).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4 * 97) { r += d[i]; gg += d[i + 1]; b += d[i + 2] } const n = d.length / (4 * 97);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(9, 9); t.anisotropy = 4;
+  setPlace.ground.material = toon(0xffffff, { map: t }); const fc = new THREE.Color(r / n / 255, gg / n / 255, b / n / 255).multiplyScalar(.8); scene.fog.color.copy(fc); scene.fog.near = 260; scene.fog.far = 1250; HAZE.material.color.copy(fc).multiplyScalar(1.15);
+}
+/* things standing between them and the painting, chosen by the place */
+let PROPS = null;
+function props(H) {
+  if (PROPS) { scene.remove(PROPS); PROPS = null } PROPS = new THREE.Group(); scene.add(PROPS);
+  const nm = (H && STAGES && STAGES[H.k] && STAGES[H.k].name) || '', stone = toon(0x8a8478), dark = toon(0x2a2420), wood = toon(0x4a3020), red = toon(0x8a2a1e);
+  const rnd = (() => { let x = 7; return () => (x = (x * 16807) % 2147483647) / 2147483647 })();
+  const spots = []; for (let i = 0; i < 18; i++) { const sd = i % 2 ? 1 : -1, x = -300 + rnd() * 1300, z = sd * (170 + rnd() * 380); spots.push([x, z]) }
+  const lantern = (x, z) => { const g = new THREE.Group(); const b = M(new THREE.CylinderGeometry(6, 9, 6, 8), stone, 1.04); b.position.y = 3; const p = M(new THREE.CylinderGeometry(3, 3, 30, 8), stone, 1.04); p.position.y = 21; const h = M(new THREE.BoxGeometry(14, 11, 14), stone, 1.04); h.position.y = 41; const l = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 14.5), new THREE.MeshBasicMaterial({ color: 0xffb060 })); l.position.y = 41; const r = M(new THREE.ConeGeometry(14, 10, 4), stone, 1.04); r.position.y = 51; r.rotation.y = Math.PI / 4; g.add(b, p, h, l, r); g.position.set(x, 0, z); g.scale.setScalar(1.3); PROPS.add(g) };
+  const rock = (x, z, s) => { const r = M(new THREE.DodecahedronGeometry(s, 0), stone, 1.04); r.scale.set(1.4, .7, 1); r.position.set(x, s * .35, z); r.rotation.y = x; PROPS.add(r) };
+  const pine = (x, z, h) => { const g = new THREE.Group(); const t = M(new THREE.CylinderGeometry(3, 5, h, 6), wood, 1.04); t.position.y = h / 2; t.rotation.z = .12; g.add(t); for (let i = 0; i < 3; i++) { const c = M(new THREE.SphereGeometry(h * .22, 7, 5), toon(0x2c3a2a), 1.03); c.scale.set(1.6, .45, 1.2); c.position.set((i - 1) * h * .18, h * (.72 + i * .12), 0); g.add(c) } g.position.set(x, 0, z); PROPS.add(g) };
+  const bamboo = (x, z) => { for (let i = 0; i < 5; i++) { const h = 260 + rnd() * 160, b = M(new THREE.CylinderGeometry(2.2, 2.6, h, 6), toon(0x56704a), 1.05); b.position.set(x + rnd() * 40, h / 2, z + rnd() * 40); b.rotation.z = (rnd() - .5) * .08; PROPS.add(b) } };
+  const wall = (z) => { const w = M(new THREE.BoxGeometry(1600, 70, 30), stone, 1.02); w.position.set(350, 35, z); PROPS.add(w); const cap = M(new THREE.BoxGeometry(1620, 8, 40), dark, 0); cap.position.set(350, 74, z); PROPS.add(cap) };
+  const post = (x, z, c) => { const p = M(new THREE.CylinderGeometry(7, 7, 180, 10), c || red, 1.04); p.position.set(x, 90, z); PROPS.add(p) };
+  const torch = (x, z) => { post(x, z, wood); PROPS.children[PROPS.children.length - 1].scale.set(.4, .6, .4); PROPS.children[PROPS.children.length - 1].position.y = 54; const f = new THREE.Mesh(new THREE.SphereGeometry(5, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8a30 })); f.position.set(x, 112, z); PROPS.add(f); const l = new THREE.PointLight(0xff8a40, 700, 300, 1.6); l.position.set(x, 115, z); PROPS.add(l) };
+  if (/寺|神社/.test(nm)) { spots.slice(0, 8).forEach(([x, z], i) => i % 3 ? lantern(x, z) : pine(x, z * 1.4, 120)); post(-60, -330); post(760, -330) }
+  else if (/城/.test(nm)) { wall(-300); wall(330); [-100, 250, 600, 900].forEach(x => { torch(x, -250); torch(x + 120, 280) }) }
+  else if (/竹/.test(nm)) { spots.forEach(([x, z]) => bamboo(x, z)) }
+  else if (/海|島/.test(nm)) { spots.slice(0, 10).forEach(([x, z], i) => i % 2 ? rock(x, z, 18 + rnd() * 30) : pine(x, z * 1.3, 110 + rnd() * 60)) }
+  else if (/石疊|京都/.test(nm)) { spots.slice(0, 10).forEach(([x, z], i) => i % 2 ? lantern(x, z) : post(x, z * 1.2, wood)) }
+  else spots.slice(0, 8).forEach(([x, z]) => rock(x, z, 20 + rnd() * 20));
+  ROOM.visible = false;
 }
 
 /* ---------- a fighter ---------- */
@@ -95,9 +156,7 @@ function fighter(id) {
   for (const z of [-11, 11]) { const up = M(new THREE.CapsuleGeometry(3.6, 13, 4, 8), navy, 1.06), lo = M(new THREE.CapsuleGeometry(3.4, 12, 4, 8), navy2, 1.06), gl = M(new THREE.SphereGeometry(4, 10, 8), navy2, 1.08); body.add(up, lo, gl); arms.push({ z, up, lo, gl }) }
   /* sword: bokken in the dojo, a katana against a master */
   const sword = new THREE.Group(); body.add(sword);
-  const blade = M(new THREE.BoxGeometry(1, 1, 1), toon(0xa07a4e), 1.12); sword.add(blade);
-  const tsuka = M(new THREE.CylinderGeometry(1.3, 1.3, 16, 8), toon(0x1a1410), 1.1); sword.add(tsuka);
-  const tsuba = M(new THREE.CylinderGeometry(4, 4, 1, 14), toon(0x2a2018), 1.1); sword.add(tsuba);
+  const blade = new THREE.Group(); sword.add(blade); const tsuka = null, tsuba = null; /* the sword model is put in per frame */
   root.userData = { body, chest, head, hak, folds, feet, arms, sword, blade, tsuka, tsuba, id, trail: [], shake: 0 };
   return root;
 }
@@ -143,23 +202,53 @@ function place(root, f, F, time, other) {
   U.hak.scale.set(1, 1 - P.crouch * .012, 1 + (f.mv ? Math.abs(Math.sin(walk)) * .06 : 0)); U.folds.rotation.y = Math.sin(time * 2.3) * .04;
   /* falling down */
   if (down) { const t = Math.min(1, (F.kill ? F.kill.t : 1) / .6); root.rotation.z = (dir > 0 ? 1 : -1) * 1.45 * eo(t) * (dir > 0 ? 1 : -1); U.body.rotation.z = 1.4 * eo(t); U.body.position.y = -eo(t) * 6 } else root.rotation.z = 0;
-  /* the hands on the hilt and the blade */
-  const sh = 52 - P.crouch * .3 + 28, hand = V(P.h), bd = V(P.d).normalize();
-  const swd = U.sword; swd.position.copy(hand); swd.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), bd);
-  const wl = (f.wp && f.wp.len) || 1, BL = 60 * wl, wood = (typeof WOOD === 'function') ? WOOD() : true;
-  U.blade.scale.set(wood ? 2.2 : 1.6, BL, wood ? 2.8 : 3.2); U.blade.position.set(0, BL / 2 + 1, 0); U.blade.material.color.set(wood ? 0xa07a4e : 0xd8dde6);
-  U.tsuka.position.set(0, -6, 0); U.tsuba.position.set(0, 1, 0); U.tsuba.visible = !wood;
-  /* two-bone arms from the shoulders to the two grips on the hilt */
-  for (const [i, a] of U.arms.entries()) {
-    const S = new THREE.Vector3(0, sh, a.z * .9).applyAxisAngle(new THREE.Vector3(0, 0, 1), U.body.rotation.z);
-    const grip = hand.clone().addScaledVector(bd, i ? -3 : -11);
-    ik(S, grip, a, 14, 14, a.z);
-  }
-  /* blade tip for the trail, in world space */
-  const tip = new THREE.Vector3(0, BL + 1, 0); U.blade.parent.localToWorld(tip); const base = new THREE.Vector3(0, 8, 0); U.blade.parent.localToWorld(base);
-  const tr = U.trail, striking = P.lunge > 1 && (swing(f).k > 1);
-  if (striking) { tr.push([tip.clone(), base.clone(), time]); } while (tr.length && (time - tr[0][2] > .12 || tr.length > 14)) tr.shift(); if (!striking && tr.length) tr.shift();
+  /* the hands on the hilt and the blade: eased toward the pose, so a guard or parry turns smoothly instead of jumping */
+  const dt = Math.min(.1, Math.max(0, time - (U.lt ?? time))); U.lt = time;
+  let th = P.h.slice(), td = P.d;
+  if (U.fp) { th[0] += 16; th[1] += 18 } /* first person: your hands a little higher and further out, so you see them at the bottom of the view */
+  const fast = P.lunge > .5 ? 70 : 26, e = 1 - Math.exp(-dt * fast);
+  if (!U.sh_h || dt === 0 || U.snap) { U.sh_h = th; U.sh_d = td; U.snap = 0 } else { U.sh_h = L3(U.sh_h, th, e); U.sh_d = L3(U.sh_d, td, e) }
+  U.hand = V(U.sh_h); U.bd = V(U.sh_d).normalize(); U.shY = 52 - P.crouch * .3 + 28;
+  const wl = (f.wp && f.wp.len) || 1, wood = (typeof WOOD === 'function') ? WOOD() : true; U.BL = 60 * wl;
+  { const key = wood ? 'bokken' : swordKey(f); if (U.swKey !== key) { U.swKey = key; U.blade.clear(); U.blade.add(swordModel(wood ? 'std' : key, wood).clone()) } U.blade.scale.set(1, wl, 1); U.blade.position.set(0, 0, 0) }
+  U.sword.position.copy(U.hand); U.sword.quaternion.setFromUnitVectors(UP, U.bd);
+  U.striking = P.lunge > 1 && (swing(f).k > 1); U.f = f;
   U.hit = f.flash || 0;
+}
+/* blades have a body: a blade that meets the other blade or the other fighter stops there, pushed off along the contact */
+const Q = new THREE.Quaternion();
+function segSeg(p1, d1, p2, d2) { /* closest points between segments p1+s*d1 and p2+t*d2, s,t in 0..1 */
+  const r = p1.clone().sub(p2), a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r), c = d1.dot(r), b = d1.dot(d2), den = a * e - b * b;
+  let s = den > 1e-6 ? Math.max(0, Math.min(1, (b * f - c * e) / den)) : 0, t = (b * s + f) / e;
+  if (t < 0) { t = 0; s = Math.max(0, Math.min(1, -c / a)) } else if (t > 1) { t = 1; s = Math.max(0, Math.min(1, (b - c) / a)) }
+  const q1 = p1.clone().addScaledVector(d1, s), q2 = p2.clone().addScaledVector(d2, t); return { s, t, q1, q2, d: q1.distanceTo(q2) } }
+function bladeW(g) { const U = g.userData; g.updateMatrixWorld(true); const h = U.sword.getWorldPosition(new THREE.Vector3()), d = UP.clone().applyQuaternion(U.sword.getWorldQuaternion(Q)); return { h: h.addScaledVector(d, 2), v: d.multiplyScalar(U.BL) } }
+function setBladeW(g, dirW) { const U = g.userData, qi = U.body.getWorldQuaternion(new THREE.Quaternion()).invert(); U.bd = dirW.clone().applyQuaternion(qi).normalize(); U.sword.quaternion.setFromUnitVectors(UP, U.bd) }
+function pushOff(g, other, R, isBlade) {
+  for (let it = 0; it < 24; it++) {
+    const B = bladeW(g); let c;
+    if (isBlade) { const O = bladeW(other); c = segSeg(B.h, B.v, O.h, O.v) }
+    else { const o = other.position, U2 = other.userData; c = segSeg(B.h, B.v, new THREE.Vector3(o.x + U2.body.position.x * Math.cos(other.rotation.y), 30, o.z), new THREE.Vector3(0, 74, 0)) }
+    if (c.d >= R || c.s < .12) return it > 0;
+    const n = c.q1.clone().sub(c.q2); if (n.lengthSq() < 1e-6) n.set(0, 1, 0); n.normalize();
+    const d = B.v.clone().normalize().addScaledVector(n, .09).normalize(); setBladeW(g, d);
+  }
+  return true }
+function resolve(a, b) {
+  const A = a.userData, B = b.userData;
+  /* the one cutting moves; a blade held still (guard, parry) stays where it is */
+  const first = A.striking && !B.striking ? [a, b] : B.striking && !A.striking ? [b, a] : [a, b];
+  for (const [g, o] of [first, [first[1], first[0]]]) { const clash = pushOff(g, o, 2.6, true); if (clash) g.userData.clash = 1; if (!(o.userData.f && o.userData.f.hp <= 0)) pushOff(g, o, 15, false) }
+}
+function finish(g, time) {
+  const U = g.userData, hand = U.hand, bd = U.bd;
+  for (const [i, a] of U.arms.entries()) {
+    const S = new THREE.Vector3(0, U.shY, a.z * .9).applyAxisAngle(new THREE.Vector3(0, 0, 1), U.body.rotation.z);
+    ik(S, hand.clone().addScaledVector(bd, i ? -3 : -11), a, 14, 14, a.z);
+  }
+  g.updateMatrixWorld(true);
+  const tip = new THREE.Vector3(0, U.BL + 1, 0); U.sword.localToWorld(tip); const base = new THREE.Vector3(0, 8, 0); U.sword.localToWorld(base);
+  const tr = U.trail; if (U.striking) tr.push([tip.clone(), base.clone(), time]); while (tr.length && (time - tr[0][2] > .12 || tr.length > 14)) tr.shift(); if (!U.striking && tr.length) tr.shift();
 }
 function ik(S, T, a, l1, l2, side) {
   const d = T.clone().sub(S), L = Math.min(d.length(), l1 + l2 - .01), dn = d.clone().normalize();
@@ -183,16 +272,17 @@ function trails(figs) {
 /* ---------- cameras ---------- */
 const CS = { x: null, y: 0, z: 0, lx: 0, ly: 0, lz: 0 };
 function aim(k, F, time, W) {
-  let [a, b] = F.f; if (W && (k === 'B' || (G.camSide === 'B' && 'TS'.includes(k)))) [a, b] = [b, a];
+  const [a, b] = F.f; /* the game hands the viewer over first */
   const ax = a.x + 20, bx = b.x + 20, dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
   let p, l, fov = 40;
   A_.visible = B_.visible = true; hideFirst(null);
-  if (k === 'A' || k === 'B') { const me = k === 'A' ? F.f[0] : F.f[1]; hideFirst(me.id); p = [ax - dir * 8, 100, -dir * 9]; l = [bx, 64, -dir * 4]; fov = 66 /* from the eyes, a little left of the hands: your blade sits right of centre */ }
+  if (k === 'A' || k === 'B') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
+    p = [ax + dir * (2 + lu * .9), 97 + Math.abs(st) * 1.6 - (me.userData.body.rotation.z ? 0 : 0), -dir * 7 + st * .8]; l = [bx, 72, -dir * 2]; fov = 48 } /* at the eyes: a narrower view makes him bigger, your steps bob the view, a cut carries you forward */
   else if (k === 'T') { p = [ax - dir * 80, 158, -34]; l = [ax + dir * (gap * .6 + 20), 58, 8]; fov = 56 } /* behind your shoulder, a little to the side, so he stays in view */
   else if (k === 'S') { const dr = Math.sin(time * .23) * 30; p = [ax - dir * 110, 175 + Math.sin(time * .31) * 10, 120 + dr]; l = [mid + dir * 20, 55, 0]; fov = 50 }
   else if (k === 'G') { p = [mid, 300, 420]; l = [mid, 40, 0]; fov = 42 }
   else { const z = Math.max(230, gap * 1.15 + 170); p = [mid, 95, z]; l = [mid, 62, 0]; fov = 38 } /* E: from the side */
-  const sm = k === 'A' || k === 'B' ? 1 : .12;
+  const sm = k === 'A' || k === 'B' ? .5 : .12;
   if (CS.x == null || CS.k !== k) { Object.assign(CS, { x: p[0], y: p[1], z: p[2], lx: l[0], ly: l[1], lz: l[2], k }) }
   CS.x = lerp(CS.x, p[0], sm); CS.y = lerp(CS.y, p[1], sm); CS.z = lerp(CS.z, p[2], sm); CS.lx = lerp(CS.lx, l[0], sm); CS.ly = lerp(CS.ly, l[1], sm); CS.lz = lerp(CS.lz, l[2], sm);
   let sx = 0, sy = 0; try { if (shake > .3) { sx = (Math.random() - .5) * shake * .6; sy = (Math.random() - .5) * shake * .6 } } catch (e) { }
@@ -217,11 +307,13 @@ function init() {
 }
 D3.render = (F, time, k, W, w, h, X) => {
   if (!D3.ok) return false;
-  ({ swing, TYPE, ACT, WOOD, heroNow, G, shake } = X);
+  ({ swing, TYPE, ACT, WOOD, heroNow, G, STAGES, shake } = X); mySword = window.mySword;
   const dpr = Math.min(2, devicePixelRatio || 1);
   if (w !== W0 || h !== H0) { W0 = w; H0 = h; R.setPixelRatio(dpr); R.setSize(w, h, false); cam.aspect = w / h }
   setPlace();
-  place(A_, F.f[0], F, time, F.f[1]); place(B_, F.f[1], F, time, F.f[0]);
+  const fa = F.f[0].id === 'B' ? F.f[1] : F.f[0], fb = fa === F.f[0] ? F.f[1] : F.f[0];
+  A_.userData.fp = (k === 'A' || k === 'B') && F.f[0].id === 'A'; B_.userData.fp = (k === 'A' || k === 'B') && F.f[0].id === 'B';
+  place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); finish(A_, time); finish(B_, time);
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
   aim(k, F, time, W); cam.updateProjectionMatrix();
   trails([A_, B_]);
