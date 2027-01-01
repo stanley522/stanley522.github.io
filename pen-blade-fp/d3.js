@@ -257,7 +257,8 @@ const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 function poseOf(f, F) {
   if (f.bo) return { h: f.bo.h, d: f.bo.d, lean: f.bo.lean || 0, crouch: f.bo.crouch || 0, lunge: f.bo.lunge || 0 }; /* an outside driver (the blade-physics test) sets the hands and blade directly */
   let sw = { k: 0, A: null }; try { sw = swing(f) } catch (e) { }
-  const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k = sw.k;
+  const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k0s = sw.k; let k = k0s;
+  if (A && !A.fake && A.wind) { const T = A.wind * (f.wm || 1), kc = Math.max(.5, 1 - .12 / T); k = k0s <= kc ? k0s / kc : k0s <= 1 ? 1 + (k0s - kc) / (1 - kc) * .34 : k0s + .34 } /* plan A (Jan 1): the raise takes the long part, the blade comes down in the last 0.12 s and lands on contact */
   let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0;
   if (typ && A) {
     const real = !A.fake, lim = real ? 1 : 1 - (1 - A.wind / ((ACT[A.like] || A).wind || 1)) * .35 /* Jan 1: a feint winds up nearly as far as the real cut */, w = WP[typ], s = SP[typ];
