@@ -2486,7 +2486,20 @@ const GROUPS=[['攻擊',['slash','kesa','do','sweep','thrust','lunge']],['假動
 const PD={up:'上',mid:'中',low:'下'};
 const look=o=>{const a=o.act;return ACT[a]&&ACT[a].fake?ACT[a].like:a};
 const phaseTxt=f=>f.stun>0?'硬直中':f.phase==='wind'?'起手中':f.phase==='rec'?'收招中':'';
-function state(){
+const QP=new URLSearchParams(location.search),WATCH=QP.get('watch');
+const CAMN={A:'第一人稱（赤）',B:'第一人稱（蒼）',C:'偏重心',T:'肩後追尾',S:'斜追尾',E:'側面',G:'全景'},CAMS=['T','A','C','S','E','G','B'];
+function wstate(){const a=F.f[0],b=F.f[1],d=Math.round(Math.abs(a.x-b.x)),LA=LV[G.wA]||{},LB=LV[G.wB]||{};
+  const log=(F.log||[]).slice(-6).map(l=>`${l.t.toFixed(1)} 秒 ${l.who==='A'?'赤':l.who==='B'?'蒼':''}：${l.txt}`).join('\n');
+  const over=F.over?(F.over==='A'?'這回合赤贏':F.over==='B'?'這回合蒼贏':'這回合平手'):'';
+  const txt=`觀戰：赤 ${LA.foe}（${LA.r} 分） 對 蒼 ${LB.foe}（${LB.r} 分）｜第 ${G.rd+1} 回合｜比分 ${G.sc.A} : ${G.sc.B}｜剩 ${Math.max(0,Math.ceil(MATCH_T-F.t))} 秒${G.end&&G.wait<=0?'｜比賽結束':''}
+視角：${CAMN[G.camK]||G.camK}｜距離 ${d}
+赤：${NAMES[a.act]||a.act}${phaseTxt(a)?' '+phaseTxt(a):''}｜崩 ${Math.round(a.pos||0)}/100
+蒼：${NAMES[b.act]||b.act}${phaseTxt(b)?' '+phaseTxt(b):''}｜崩 ${Math.round(b.pos||0)}/100
+${over}${over?'\n':''}最近：
+${log}`;
+  return {text:txt,watching:true,camera:G.camK,distance:d,red:{name:LA.foe,act:a.act,phase:a.phase||null},blue:{name:LB.foe,act:b.act,phase:b.phase||null},score:{...G.sc},matchOver:!!(G.end&&G.wait<=0)}}
+function setCam(k){G.camK=k;G.camSide='A';const cb=$('camBtn');if(cb)cb.textContent='視角・'+(CAMN[k]||k);return CAMN[k]||k}
+function state(){if(G.mode==='watch')return wstate();
   const a=F.f[0],b=F.f[1],d=Math.round(Math.abs(a.x-b.x)),L=LV[G.lv]||{};
   const rng=['thrust','do','kesa','slash','sweep','lunge'].map(k=>`${NAMES[k]} ${BAND[k][0]}–${BAND[k][1]}`).join('、');
   const who=w=>w==='A'?'你':w==='B'?'他':w;
@@ -2506,13 +2519,19 @@ function act(cmd,sec){
   if(k!=='wait'){if(!ACT[k])return{error:'不認得這個指令：'+cmd,state:state().text};queue([{g:k,act:k,q:.6,pdir:['up','mid','low'].includes(pdir)?pdir:'mid'}])}
   G.aiB=(G.aiB||0)+(sec||STEP);return{ok:k,state:state().text};
 }
-window.AIPLAY={state,act,wait:s=>act('wait',s),help:'AIPLAY.state() 讀狀態；AIPLAY.act("面"|"袈裟"|"胴"|"掃腿"|"點刺"|"突刺"|"假面"…|"格擋 上/中/下"|"閃身"|"前進"|"後退"…)，每個指令後遊戲走 0.3 秒再停；AIPLAY.wait(0.3) 只等待'};
+window.AIPLAY={state,act,wait:s=>act('wait',s),camera:k=>{const c=CAMS.includes(k)?k:CAMS[(CAMS.indexOf(G.camK)+1)%CAMS.length];return setCam(c)},watch:(a,b)=>{G.wA=a;G.wB=b;watch();G.aiB=0;return wstate().text},help:'觀戰：?ai=1&watch=赤,蒼（對手編號）、AIPLAY.watch(a,b)、AIPLAY.wait(秒)、AIPLAY.camera("T"|"A"|"C"|"S"|"E"|"G"|"B")；對打：AIPLAY.state() 讀狀態；AIPLAY.act("面"|"袈裟"|"胴"|"掃腿"|"點刺"|"突刺"|"假面"…|"格擋 上/中/下"|"閃身"|"前進"|"後退"…)，每個指令後遊戲走 0.3 秒再停；AIPLAY.wait(0.3) 只等待'};
 /* the panel over the drawing pad */
 const css=`#aip{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(10,10,16,.96);color:#e9e1cc;font:12px/1.45 "Noto Sans TC",sans-serif;padding:6px 8px 8px;border-top:1px solid rgba(255,255,255,.12);max-height:48vh;display:flex;flex-direction:column;gap:4px}
 #aip pre{margin:0;white-space:pre-wrap;font:11.5px/1.4 "Noto Sans TC",monospace;color:#f3ead5;flex:0 1 auto;overflow:hidden}
 #aip .row{display:flex;flex-wrap:wrap;gap:3px;align-items:center}#aip .row b{font-size:11px;color:#c9a96b;min-width:3.2em}
 #aip button{font:12px "Noto Sans TC",sans-serif;padding:3px 6px;border-radius:3px;border:1px solid rgba(255,255,255,.18);background:#221f2a;color:#f1e8d2}
 #aip button.w{background:#4a2a22;border-color:#b8412b}#aip input{flex:1;min-width:0;font:13px sans-serif;padding:4px;background:#15131b;color:#fff;border:1px solid #555;border-radius:3px}`;
+function buildW(){
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+  const p=document.createElement('div');p.id='aip';p.innerHTML='<pre id="aist"></pre><div class="row"><b>看</b><button class="w" data-w=".5">看 0.5 秒</button><button class="w" data-w="2">看 2 秒</button><button class="w" data-w="6">看 6 秒</button></div><div class="row"><b>視角</b>'+CAMS.map(k=>`<button data-k="${k}">${CAMN[k]}</button>`).join('')+'</div><div class="row"><b>換人</b><button data-n="1">換一組對手</button></div>';
+  document.body.appendChild(p);
+  p.addEventListener('click',e=>{const t=e.target&&e.target.dataset;if(!t)return;if(t.w)G.aiB=(G.aiB||0)+(+t.w);if(t.k)setCam(t.k);if(t.n){const n=NLV;let a=1+Math.floor(Math.random()*n),b=1+Math.floor(Math.random()*n);if(a===b)b=b%n+1;G.wA=a;G.wB=b;watch();G.aiB=0}show()});
+}
 function build(){
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const p=document.createElement('div');p.id='aip';p.innerHTML='<pre id="aist"></pre>'+GROUPS.map(([n,l])=>`<div class="row"><b>${n}</b>${l.map(c=>{const q=c.split(' ');return `<button data-c="${c}">${q[0]==='parry'?'格擋'+PD[q[1]]:NAMES[c]}</button>`}).join('')}</div>`).join('')+'<div class="row"><button class="w" data-c="wait">等待 0.3 秒</button><input id="aiin" placeholder="也可以打指令，例如：面、格擋 上、後退"><button id="aigo">送出</button></div>';
@@ -2521,7 +2540,8 @@ function build(){
   const go=()=>{const v=document.getElementById('aiin').value;document.getElementById('aiin').value='';const r=act(v);show(r.error)};document.getElementById('aigo').onclick=go;document.getElementById('aiin').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
 }
 let lastTxt='';function show(err){const t=(err?err+'\n':'')+state().text;if(t!==lastTxt){document.getElementById('aist').textContent=t;lastTxt=t}}
-function begin(){const lv=+(new URLSearchParams(location.search).get('lv'))||Math.min(NLV,Math.max(1,suggest()));G.tut=0;G.lv=lv;G.mode='play';G.aiB=0;store.ranked=store.ranked||0;startMatch();build();setInterval(show,150);show()}
+function begin(){if(WATCH!=null){const q=WATCH.split(',').map(Number);G.wA=q[0]||Math.max(1,NLV-3);G.wB=q[1]||NLV;G.aiB=0;watch();setCam(QP.get('cam')||'T');buildW();setInterval(show,150);show();return}
+  const lv=+(new URLSearchParams(location.search).get('lv'))||Math.min(NLV,Math.max(1,suggest()));G.tut=0;G.lv=lv;G.mode='play';G.aiB=0;store.ranked=store.ranked||0;startMatch();build();setInterval(show,150);show()}
 if(document.readyState==='complete')setTimeout(begin,300);else addEventListener('load',()=>setTimeout(begin,300));
 })();
 
