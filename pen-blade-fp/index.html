@@ -162,7 +162,7 @@ body.ink #vibBtn{background-image:url(art/ic_vib.webp)!important}body.ink #vibBt
 body.ink #astBtn{background-image:url(art/ic_assist.webp)!important;border:0!important}body.ink #astBtn[aria-pressed=false]{opacity:.4!important}body.ink #astBtn[aria-pressed=true]{opacity:1!important;filter:drop-shadow(0 0 6px rgba(233,196,106,.6))}
 body.ink #skinBtn{width:auto!important;font-size:12px!important;padding:0 6px!important;color:rgba(239,227,200,.75)!important;font-family:InkKai,serif!important;letter-spacing:1px;border:1px solid var(--hair)!important;height:24px;margin-left:4px;border-radius:2px!important}
 body.ink .hud{padding:0 2px 8px!important;font-size:12.5px!important;letter-spacing:2px}
-body.ink .hud .pb{position:relative;height:2px;margin-top:7px}
+body.ink .hud .pb{position:relative;height:2px;margin-top:7px}.pb{display:none!important}
 body.ink .hud .r .pb::after,body.ink .hud .b .pb::after{content:'崩';position:absolute;top:4px;font-size:9px;letter-spacing:0;color:rgba(221,208,182,.38);font-weight:400}
 body.ink .hud .r .pb::after{left:0}body.ink .hud .b .pb::after{right:0}
 body.ink .clock{width:34px!important;height:34px!important;border-width:1px!important;font-family:InkSerif,serif;font-size:14px!important}
@@ -292,7 +292,7 @@ function ww(f,a){const w=f.wp;return w?(w.wm[a]??w.wm._??1):1}
 function wmin(f){return f.wp&&f.wp.min||0}
 const posK=f=>1+Math.max(0,((f.pos||0)-50)/50)*.55;
 function pos(F,f,v){if(!(f.hp>0))return;f.pos=Math.max(0,Math.min(100,(f.pos||0)+v));
-  if(f.pos>=100&&!(f.stun>0)){f.pos=40;f.q=[];f.stun=f.stun0=.6;f.act='stun';f.phase=null;f.t=0;f.downS=false;f.broke=1;F.fx.push({x:f.x,y:0,v:'崩！',w:1,life:1.1});say(F,f.id,'架勢崩了')}}
+  if(false&&f.pos>=100&&!(f.stun>0)){f.pos=40;f.q=[];f.stun=f.stun0=.6;f.act='stun';f.phase=null;f.t=0;f.downS=false;f.broke=1;F.fx.push({x:f.x,y:0,v:'崩！',w:1,life:1.1});say(F,f.id,'架勢崩了')}}
 function seen(o,F,rf){const h=F.hist&&F.hist[o.id];if(!h||!h.length)return o;return Object.assign(Object.create(o),h[Math.max(0,h.length-1-(rf??REACT))])}
 function decide(f,o,rules,F){o=seen(o,F,f.react);
   for(let i=0;i<rules.length;i++){const r=rules[i];if(ACT[r.act]&&!(f.cd[r.act]>0)&&ruleOk(r,f,o,F))return[r.act,i,r.then]}
@@ -1867,7 +1867,7 @@ const LES={
   2:{gap:230,hint:'往下劃＝面（劈）',sub:'等他走近停下，再往下劃',ok:['slash'],blue:SM([{cs:[C('dist','le',92)],act:'idle'}],'creep'),bwm:1,win:'一本！面砍得比點刺遠。'},
   3:{gap:58,hint:FP?'往旁邊撥＝格擋':'中間畫一圈＝中擋',sub:FP?'他刺過來時，照他身上的金色箭頭撥開，再點一下反擊':'刺要用中擋：他舉劍時在中間畫圈，擋下後點一下反擊',ok:['parry','thrust'],blue:SM([{cs:[C('time','le',18.4),C('dist','le',66)],act:'thrust'}],'idle'),bwm:FP?7:10,win:'一本！先招架，再反擊。',lose:FP?'他刺過來時，照他身上的金色箭頭撥開。':'他舉劍的那一刻就畫圈。'},
   4:{gap:170,hint:'邊走邊劈＝踏',sub:FP?'按住左邊往上拖，走動中往下劃：重心在前，刀多出一截':'按住左邊往前拖，走動中往下劃：重心在前，刀多出一截',ok:['slash'],blue:SM([],'idle'),bwm:1,need:'step',
-     win:'一本！踏進去出手砍得更遠，往前踏時架勢也恢復最快。但踏進去也進了對手的距離，這時想退要先換腳，會慢一拍。',lose:'時間到了。按住左邊往前走，走到一半就往下劃。'},
+     win:'一本！踏進去出手砍得更遠。但踏進去也進了對手的距離，這時想退要先換腳，會慢一拍。',lose:'時間到了。按住左邊往前走，走到一半就往下劃。'},
   5:{gap:58,hint:'假的別擋',sub:'第一下是假動作：他重心沒往前壓、刀只舉一半。等真的那刀，身體往前壓時再擋，然後反擊',ok:['parry','thrust'],blue:SM([{cs:[C('time','le',18.6),C('time','ge',18.1)],act:'feintK'},{cs:[C('time','le',16.8)],act:'kesa'}],'idle'),bwm:FP?3.2:4,need:'parry',win:'一本！看穿假動作，擋下真的再反擊。真的那刀身體會往前壓，假的只有手在動。 你也可以騙他：同一招畫得很小、很短，就是假動作，真的那刀要畫滿。',lose:'第一下是假的：你擋空就僵住了。看他身體有沒有往前壓再擋。'}
 };
 ACT.parry.lock=.45; /* drawn parries get a slightly longer window than the rule game */
@@ -2012,7 +2012,7 @@ pad.addEventListener('pointermove',e=>{const s=strokes.get(e.pointerId);if(!s)re
     if(dd>=U*.035){const an=Math.atan2(q.y-s.anc.y,q.x-s.anc.x);if(s.ang!=null){let df=an-s.ang;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;s.turn+=df}s.ang=an;s.len+=dd;s.anc=q;
       if(Math.abs(s.turn)>Math.PI*1.1&&s.len>U*.3){s.fired=1;const my=s.p.reduce((t,r)=>t+r.y,0)/s.p.length,H=pad.clientHeight,pd=my<H*.38?'up':my>H*.66?'low':'mid'; /* a circle half drawn already reads as a parry: start it now */
         queue([{g:'○'+PDN[pd],act:'parry',q:1,pdir:pd,gt:q.t-s.p[0].t}]);trailCol('#9fd3ff')}}}
-  if(s.zone==='move'){const q=s.p[s.p.length-1],f=FP?s.p[0].y-q.y:q.x-s.p[0].x,held=performance.now()-s.p[0].t;JOY=held>160&&Math.abs(f)>14?(f>0&&f<46?.5:Math.sign(f)):0}e.preventDefault()});
+  if(s.zone==='move'){const q=s.p[s.p.length-1],f=FP?s.p[0].y-q.y:q.x-s.p[0].x,held=performance.now()-s.p[0].t;JOY=held>110&&Math.abs(f)>10?Math.sign(f)*Math.min(1,Math.abs(f)/80):0} /* Jan 2: the farther you drag, the faster you walk; a short drag is 碎步 */e.preventDefault()});
 const endStroke=e=>{const s=strokes.get(e.pointerId);if(!s)return;strokes.delete(e.pointerId);trail.push({p:s.p,t:performance.now(),c:s.fired?'#9fd3ff':undefined});if(s.fired)return;
   if(s.zone==='move'){const was=JOY;JOY=0;const p=s.p,T=p[p.length-1].t-p[0].t,dx=p[p.length-1].x-p[0].x,dy=p[p.length-1].y-p[0].y;
     /* along = toward/away from the opponent, side = the other axis (sidestep) */
@@ -2130,7 +2130,7 @@ function drawPad(now){
   const W=pad.clientWidth,H=pad.clientHeight,mx=W*MOVEW;px.clearRect(0,0,W,H);
   if(G.mode==='watch')return; /* watching: the pad is only the speed bar */
   px.fillStyle='rgba(69,179,255,.06)';px.fillRect(0,0,mx,H);px.strokeStyle='rgba(255,255,255,.12)';px.lineWidth=1;px.setLineDash([5,6]);px.beginPath();px.moveTo(mx,10);px.lineTo(mx,H-10);px.stroke();px.setLineDash([]);
-  px.font='700 13px "Noto Sans TC",sans-serif';px.textAlign='center';px.fillStyle=JOY?'#9fd3ff':'rgba(159,211,255,.55)';px.fillText(JOY>0?(FP?'▲ 前進':'前進 ▶'):JOY<0?(FP?'▼ 後退':'◀ 後退'):(FP?'▲進 ▼退':'移動'),mx/2,22);px.font='12px "Noto Sans TC",sans-serif';px.fillStyle='rgba(159,211,255,.4)';if(FINE){px.fillText(FP?'W/S 或 A/D 按住＝進/退':'A/D 按住＝走',mx/2,H-76);px.fillText('J點 I面 U斜 K胴 L掃',mx/2,H-60);px.fillText('點一下＝半步 Shift＝滑步',mx/2,H-44);px.fillText('連點兩下＝衝刺/後跳',mx/2,H-28);px.fillText('空白＝頓步 E＝閃身',mx/2,H-12)}else if(FP){px.fillText('上下拖＝走',mx/2,H-60);px.fillText('上下撥＝半步/滑步',mx/2,H-44);px.fillText('點一下＝頓步',mx/2,H-28);px.fillText('左右撥＝閃身',mx/2,H-12)}else{px.fillText('按住拖＝走',mx/2,H-60);px.fillText('左右撥＝半步/滑步',mx/2,H-44);px.fillText('點一下＝頓步',mx/2,H-28);px.fillText('上下撥＝閃身',mx/2,H-12)}
+  px.font='700 13px "Noto Sans TC",sans-serif';px.textAlign='center';px.fillStyle=JOY?'#9fd3ff':'rgba(159,211,255,.55)';px.fillText(JOY>=.95?(FP?'▲ 大步進':'大步 ▶'):JOY<=-.95?(FP?'▼ 大步退':'◀ 大步'):JOY>0?(FP?'▲ 前進':'前進 ▶'):JOY<0?(FP?'▼ 後退':'◀ 後退'):(FP?'▲進 ▼退':'移動'),mx/2,22);px.font='12px "Noto Sans TC",sans-serif';px.fillStyle='rgba(159,211,255,.4)';if(FINE){px.fillText(FP?'W/S 或 A/D 按住＝進/退':'A/D 按住＝走',mx/2,H-76);px.fillText('J點 I面 U斜 K胴 L掃',mx/2,H-60);px.fillText('點一下＝半步 Shift＝滑步',mx/2,H-44);px.fillText('連點兩下＝衝刺/後跳',mx/2,H-28);px.fillText('空白＝頓步 E＝閃身',mx/2,H-12)}else if(FP){px.fillText('上下拖＝走',mx/2,H-60);px.fillText('上下撥＝半步/滑步',mx/2,H-44);px.fillText('點一下＝頓步',mx/2,H-28);px.fillText('左右撥＝閃身',mx/2,H-12)}else{px.fillText('按住拖＝走',mx/2,H-60);px.fillText('左右撥＝半步/滑步',mx/2,H-44);px.fillText('點一下＝頓步',mx/2,H-28);px.fillText('上下撥＝閃身',mx/2,H-12)}
   wtMeter(mx,H);px.font='700 13px "Noto Sans TC",sans-serif';
   if(G.mode!=='drill'&&G.mode!=='skill'){px.fillStyle='rgba(255,201,77,.55)';px.fillText('攻擊',mx+(W-mx)/2,22)} /* practice puts its own title there */
   const lines=[...trail.map(s=>({p:s.p,k:(now-s.t)/500,a:1-(now-s.t)/500,c:s.c||'#fff'})),...[...strokes.values()].map(s=>({p:s.p,live:1,a:1,c:'#fff'}))];
@@ -2189,7 +2189,7 @@ function playerAct(a,Q,joy,now,delay=0){let A=[],used=0;
     a.rb=h.big?8:0;a.dside=h.side||1;a.arcNext=h.arcFrom||null;if(h.act==='parry'){a.pdir=h.pdir||'mid';if(a.id==='A'&&G.pl)G.pl.push({t:F.t,dir:a.pdir,gt:h.gt||0,qd:Math.max(0,(now-h.at)/1000)})}a.pside=h.side;h.act=act;
     if(combo)F.fx.push({x:a.x,y:0,v:'連',w:1,life:.8});
     A=[{cs:[],act:h.act}];used=1;h.done=1}
-  else if(!h&&freeNow(a)&&joy&&G.mode!=='drill')A=[{cs:[],act:joy>=1?'fwd':joy>0?'creep':'back'}]; /* a short drag forward is 碎步: slow, keeps the stance */
+  else if(!h&&freeNow(a)&&joy&&G.mode!=='drill')A=[{cs:[],act:Math.abs(joy)>=.95?(joy>0?'slidein':'slideout'):joy>.3?'fwd':joy>0?'creep':'back'}]; /* Jan 2 (Stanley: 很難大步前後): drag far and you take big sliding steps one after another; a medium drag walks, a short one is 碎步 */ /* a short drag forward is 碎步: slow, keeps the stance */
   return{A,used}}
 function rulesNow(){sideTick();
   const a=red(),b=blue(),T=G.tut&&LES[G.tut],now=window.AIM?F.t*1000:performance.now(); /* AI mode: a queued move waits in game time, since the clock only runs when the AI asks */
@@ -2697,6 +2697,22 @@ window.PBT=(()=>{const fs=f=>({x:+f.x.toFixed(1),act:f.act,phase:f.phase||null,e
   const sim=(sec=1)=>{const was=running;running=false;let n=Math.round(sec/DT);while(n-->0&&!F.over){step(F,rulesNow(),Math.random);if(rulesNow.used)PQ.shift()}if(F.over&&was){running=true;roundOver();running=false}running=was&&!F.over;return state()};
   const duel=(la,lb,n=20)=>{const r={A:0,B:0,timeout:0};const saveF=F,saveG={ai:G.ai,aiA:G.aiA};for(let i=0;i<n;i++){const sc={A:0,B:0};for(let rd=0;rd<5&&sc.A<NEED()&&sc.B<NEED();rd++){F=newFight(true,300);const a=F.f[0],b=F.f[1];a.wp=b.wp=WEP.katana;a.react=LV[la].react;b.react=LV[lb].react;a.wm=LV[la].wm;b.wm=LV[lb].wm;const sa={plan:[],pd:100,pdT:0,mem:{ad:[]}},sb={plan:[],pd:100,pdT:0,mem:{ad:[]}};
       while(!F.over){step(F,{A:aiAct(a,b,LV[la],sa),B:aiAct(b,a,LV[lb],sb)},Math.random)}if(F.tout)r.timeout++;if(F.over==='A'||F.over==='B')sc[F.over]++}r[sc.A>sc.B?'A':'B']++}F=saveF;G.ai=saveG.ai;G.aiA=saveG.aiA;return{...r,winA:+(r.A/n).toFixed(2)}};
+  const brk=(R=300,off=0)=>{const saveF=F,o={rounds:0,breaks:0,ptAfterBreak:0,pts:0,tout:0,dur:0};for(let i=0;i<R;i++){const la=1+Math.floor(Math.random()*NLV),lb=1+Math.floor(Math.random()*NLV);F=newFight(true,300);const a=F.f[0],b=F.f[1];a.wp=b.wp=WEP.katana;a.react=LV[la].react;b.react=LV[lb].react;a.wm=LV[la].wm;b.wm=LV[lb].wm;const sa={plan:[],pd:100,pdT:0,mem:{ad:[]}},sb={plan:[],pd:100,pdT:0,mem:{ad:[]}},bt={A:-9,B:-9};
+      while(!F.over){if(off){a.pos=0;b.pos=0}step(F,{A:aiAct(a,b,LV[la],sa),B:aiAct(b,a,LV[lb],sb)},Math.random);for(const f of [a,b])if(f.broke){f.broke=0;o.breaks++;bt[f.id]=F.t}}
+      o.rounds++;o.dur+=F.t;if(F.tout)o.tout++;if(F.over==='A'||F.over==='B'){o.pts++;const l=F.over==='A'?'B':'A';if(F.t-bt[l]<1.5)o.ptAfterBreak++}}F=saveF;o.dur=+(o.dur/o.rounds).toFixed(1);return o}; /* test: how often a posture break (崩) leads to the point */
+  const film=(la,lb,n=40,want=null)=>{const saveF=F,saveM=G.mode,saveLv=G.lv,saveWA=G.wA;let best=null;G.mode='watch';G.wA=la;G.lv=lb;
+      const scoreR=(fr,Fe)=>{const dur=Fe.t;let sc=dur>=6&&dur<=16?3:dur>=4&&dur<=22?1:-3;if(Fe.tout)sc-=4;if(Fe.over==='D')sc-=3;else if(Fe.kill)sc+=2;const cnt={par:0,fk:0,atk:0,rev:0,still:0};let st=0,mx=0;
+        for(let i=1;i<fr.length;i++){const P=fr[i-1],C=fr[i];for(let k=0;k<2;k++){const p=P.f[k],c=C.f[k];if(c.act!==p.act){if(c.act==='parry')cnt.par++;else if(/^feint/.test(c.act))cnt.fk++;else if(ACT[c.act]&&ACT[c.act].wind&&!ACT[c.act].fake)cnt.atk++}
+          if(i>1){const q=fr[i-2].f[k],v1=p.x-q.x,v2=c.x-p.x;if(Math.abs(v1)>1&&Math.abs(v2)>1&&Math.sign(v1)!==Math.sign(v2)&&c.act!=='stun')cnt.rev++}}
+          const still=Math.abs(C.f[0].x-P.f[0].x)<.4&&Math.abs(C.f[1].x-P.f[1].x)<.4;st=still?st+1:0;mx=Math.max(mx,st)}
+        sc+=Math.min(cnt.par,4)+Math.min(cnt.fk,4)*.8+Math.min(cnt.atk,8)*.4-(cnt.atk>14?3:0)-cnt.rev*.25-(mx/15>3?3:0);return {sc,dur,...cnt,still:+(mx/15).toFixed(1)}};
+      for(let i=0;i<n;i++){const sc={A:0,B:0},rounds=[],info=[];let tot=0;
+        for(let rd=0;rd<5&&sc.A<NEED()&&sc.B<NEED();rd++){F=newFight(true,300);const a=F.f[0],b=F.f[1],LA=LV[la],LB=LV[lb];a.wp=b.wp=WEP.katana;a.react=LA.react;b.react=LB.react;a.wm=LA.wm;b.wm=LB.wm;a.ms=LA.ms;a.wk=LA.wk;b.ms=LB.ms;b.wk=LB.wk;a.twin=LA.twin;b.twin=LB.twin;a.breath=0;
+          const sa={plan:[],pd:100,pdT:0,threat:null,mem:{ad:[]}},sb={plan:[],pd:100,pdT:0,mem:{ad:[]}},fr=[];let k=0;
+          while(!F.over&&F.t<60){if(typeof sideTick==='function')sideTick();step(F,{A:steadyMv(a,aiAct(a,b,LA,sa),sa,b),B:steadyMv(b,aiAct(b,a,LB,sb),sb,a)},Math.random);if((k++)%2===0){const{log,hist,...rest}=F;fr.push(structuredClone(rest))}}
+          {const{log,hist,...rest}=F;fr.push(structuredClone(rest))}const r=scoreR(fr,F);info.push(r);tot+=r.sc;rounds.push({w:F.over,fr:rpPack(fr)});if(F.over==='A'||F.over==='B')sc[F.over]++}
+        const w=sc.A>sc.B?'A':'B';if(want&&w!==want)continue;tot=tot/info.length+(info.length===3?3:0);if(!best||tot>best.score)best={score:+tot.toFixed(2),sc,info,rounds}}
+      F=saveF;G.mode=saveM;G.lv=saveLv;G.wA=saveWA;return best}; /* test: film many fights between two fighters and keep the best-looking one */
   const trace=(la,lb,dt=.2)=>{const saveF=F;F=newFight(true,300);const a=F.f[0],b=F.f[1];a.wp=b.wp=WEP.katana;a.react=LV[la].react;b.react=LV[lb].react;a.wm=LV[la].wm;b.wm=LV[lb].wm;const sa={plan:[],pd:100,pdT:0,mem:{ad:[]}},sb={plan:[],pd:100,pdT:0,mem:{ad:[]}},out=[];let nx=0;
     while(!F.over){step(F,{A:aiAct(a,b,LV[la],sa),B:aiAct(b,a,LV[lb],sb)},Math.random);if(F.t>=nx){nx+=dt;out.push(`${F.t.toFixed(1)} d${Math.abs(a.x-b.x).toFixed(0)} A:${a.act}${a.phase?'/'+a.phase:''}@${a.x.toFixed(0)} B:${b.act}${b.phase?'/'+b.phase:''}@${b.x.toFixed(0)}`)}}
     const r={over:F.over,tout:!!F.tout,t:+F.t.toFixed(1),log:(F.log||[]).slice(-8),trace:out};F=saveF;return r}; /* one round, sampled every dt seconds: for finding what a fighter is doing */
@@ -2715,7 +2731,7 @@ window.PBT=(()=>{const fs=f=>({x:+f.x.toFixed(1),act:f.act,phase:f.phase||null,e
   const help='PBT.state()  PBT.start(lv)  PBT.input("slash"|"kesa"|"do"|"sweep"|"thrust"|"parry",{pdir:"up|mid|low"})  PBT.sim(seconds)  PBT.duel(lvA,lvB,n)  PBT.ladder(n)  PBT.autotest(n)';
   const watchT=(a,b)=>{G.wA=a;G.wB=b;watch();return state()},cam=(k,side)=>{G.camK=k;G.camSide=side||"A";store.pcam=k;const cb=$('camBtn');if(cb)cb.textContent='視角・'+({A:'第一人稱',C:'偏重心',T:'追尾',S:'斜追尾'}[k]||k);return k};
   const spd=x=>{G.spd=x;return x},lv=()=>LV.map((L,i)=>({i,foe:L.foe,r:L.r,hero:!!L.hero}));
-  return{state,start,input,sim,duel,trace,ladder,autotest,help,watch:watchT,cam,spd,lv}})();
+  return{state,start,input,sim,duel,brk,film,trace,ladder,autotest,help,watch:watchT,cam,spd,lv}})();
 {const ov=document.createElement('div');ov.id='rot';ov.textContent='請把手機轉成直的';ov.style.cssText='position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#0b0e1d;color:#e8ecf8;font:700 20px "Noto Sans TC",sans-serif';document.body.appendChild(ov);
   const chk=()=>{const land=innerWidth>innerHeight&&innerHeight<500&&matchMedia('(pointer:coarse)').matches,w=document.body.classList.contains('watching');document.body.classList.toggle('land',land&&w);ov.style.display=land&&!w?'grid':'none'};addEventListener('resize',chk);new MutationObserver(chk).observe(document.body,{attributes:true,attributeFilter:['class']});chk()} /* the game is laid out for a phone held upright; watching may be held sideways (Jan 2: 觀戰橫向全螢幕應該更酷) */
 /* Jan 2 (Stanley: 寫入全螢幕的瀏覽 比較有投入感): full screen on the first tap, and a sideways full screen for watching */
