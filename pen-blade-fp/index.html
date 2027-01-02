@@ -2701,8 +2701,7 @@ function calMenu(){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hi
   $('calD').onclick=()=>{Object.assign(c,CALD);calMenu()};
   $('calX').onclick=()=>{d.remove();calApply();G.camK=store.camK||'T';home()}}
 /* Jan 2: which character model a fighter should wear, for the 3D-model work (window.lookKey(f) → key or null) */
-const LOOKK={'阿守':'ashu','小梅':'koume','小春':'koharu','源太':'genta','鷹野':'takano','霧島':'kirishima','岩倉':'iwakura','颯':'hayate','白鳥':'shiratori','赤城':'akagi','風間':'kazama'};
-window.lookKey=f=>{try{if(!f)return null;if(G.pv&&f.id==='A')return G.pv==='std'?null:G.pv;let L=null;if(G.rp&&G.rp.full)L=LV[f.id==='A'?G.wA:G.lv];else if(G.mode==='watch')L=LV[f.id==='A'?G.wA:G.lv];else if(G.mode==='play')L=f.id==='B'?LV[G.lv]:null;else if(G.tut&&f.id==='B')return 'shifu';if(f.id==='A'&&G.mode!=='watch'&&!(G.rp&&G.rp.full))return store.look&&store.look!=='std'?store.look:null;if(!L)return null;const k=(L.foe||'').split('・').pop();return LOOKK[k]||(L.mate?'m_home':null)}catch(e){return null}};
+window.lookKey=f=>{try{if(!f)return null;if(G.pv&&f.id==='A')return G.pv==='std'?null:G.pv;const R=G.rp&&G.rp.full?G.rp:null,m=R&&R.meta,A=f.id==='A',mine=G.mode!=='watch'&&!(m&&m.a&&m.a!=='你');if(A&&mine)return store.look&&store.look!=='std'?store.look:null;if(m&&m.mode==='net')return null;if(!R&&G.mode!=='watch'&&G.mode!=='play')return G.tut?'shifu':null;const L=LV[A?G.wA:G.lv];return L&&window.D3&&D3.who?D3.who(L.foe,L.mate):null}catch(e){return null}}; /* one person, one look: the list of faces is D3.who in d3.js */
 /* Jan 2 (Stanley: 遊戲剛開始時可以選角): pick your student before the story; change later in 其他 > 裝備 */
 function charSelect(done,back){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hidden=true;document.body.classList.remove('inHome');document.body.classList.add('watching');$('pad').classList.add('watching');$('wbar').hidden=true;
   let sel=store.look||'hero_boy_short';G.pv=sel;G.camK='B';G.camSide='B';F=newFight(true,300);const a=F.f[0],b=F.f[1];a.x=a.px=270;b.x=b.px=380; /* seen through 阿守's eyes, so your face shows */G.wA=1;G.lv=mate('阿守')||1;
@@ -2994,5 +2993,5 @@ if(document.readyState==='complete')setTimeout(begin,300);else addEventListener(
 
 
 }
-</script><script type="module" src="d3.js?v=d3453317"></script>
+</script><script type="module" src="d3.js?v=1fd726f8"></script>
 </body></html>
