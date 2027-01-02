@@ -348,6 +348,7 @@ function poseOf(f, F) {
   let sw = { k: 0, A: null }; try { sw = swing(f) } catch (e) { }
   const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k0s = sw.k; let k = k0s;
   if (A && !A.fake && A.wind) { const T = A.wind * (f.wm || 1), kc = Math.max(.5, 1 - .12 / T); k = k0s <= kc ? k0s / kc : k0s <= 1 ? 1 + (k0s - kc) / (1 - kc) * .34 : k0s + .34 } /* plan A (Jan 1): the raise takes the long part, the blade comes down in the last 0.12 s and lands on contact */
+  const JM = !D3.noJam && f.jam && f.jam.a === f.act && F && F.t - f.jam.t >= 0 && F.t - f.jam.t < 1.2 ? Math.min(1, (F.t - f.jam.t) / .28) : -1; if (JM >= 0 && k > 1) k = 1.02; /* Jan 2 (Stanley: 刀刀穿過肚子 還毫無反應): a cut ruled too close to count stops where it meets him, then draws back */
   let h = G_.h, d = G_.d, lean = 0, crouch = 0, lunge = 0, str = 0, wk = 0;
   if (typ && A) {
     const real = !A.fake, lim = real ? 1 : .55 /* Jan 2 (Stanley: 假動作明顯一點): a feint raises the blade only halfway, with the weight held back */, w = W_[typ], s = gm_ ? gmAt(f, typ, S_[typ]) : S_[typ];
@@ -368,6 +369,8 @@ function poseOf(f, F) {
   if (f.breath && !(F && F.over)) { d = L3(d, [1, -.2, 0], .5) }
   if (gm_ && F && winLow(F, f) && !(typ && A)) { h = [25, 56, 7, .03, .1]; d = [.62, -.6, .5] } /* won: the point comes down, so it does not stand between him and the man who lost */
   if (gm_ && !(typ && A)) { const q = f.act === 'parry' ? GMX['p_' + (f.pdir || 'mid')] || GMX.p_mid : GMX[f.act]; if (q) { h = q.h; d = q.d } }
+  if (JM >= 0) { const a = Math.min(1, JM * 3.5), u = Math.sin(Math.PI * Math.min(1, JM * 1.6)), gh = G_.h.slice(), P = gh.slice(); P[0] = gh[0] + 15; P[1] = gh[1] + 10; const hh = L3(gh, P, u), dd = L3(G_.d, [.08, 1, .04], Math.min(1, u * 1.5)); h = L3(h, hh, eo(a)); d = L3(d, dd, eo(a)); lunge = lunge * (1 - a) + 9 * u; lean = lean * (1 - a) + 7 * u; str = 0; crouch *= 1 - a } /* the hilt is driven into him, blade upright, then back to guard */
+  if (!D3.noJam && f.hilt != null && F && F.t - f.hilt >= 0 && F.t - f.hilt < .6 && f.act === 'stun') { const e = F.t - f.hilt, r = Math.min(1, e / .08) * Math.max(0, 1 - e / .6); lean -= 16 * r; lunge -= 12 * r; crouch += 5 * r; h = L3(h, [h[0] - 6, h[1] + 14, ...h.slice(2)], r) } /* struck by the hilt: he reels back, hands thrown up */
   return { h, d, lean, crouch, lunge, str, wk };
 }
 
