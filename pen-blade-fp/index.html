@@ -2400,10 +2400,10 @@ function replayFull(rounds,back,meta){const fr=[];for(const r of rounds){const q
   if(!fr.length){say2('這場沒有錄到','#ff8a7f');return}
   $('card').hidden=true;const W=$('wbar');if(W)W.hidden=false;const pw=$('pad').classList.contains('watching');$('pad').classList.add('watching');document.body.classList.add('watching');G.rp={fr,k:0,real:F,full:1,back,meta,lv0:G.lv,wA0:G.wA,pw};if(meta){if(meta.lv!=null)G.lv=meta.lv;if(meta.wA!=null)G.wA=meta.wA}if(!G.cine)say2('重播整場','#9fd3ff')}
 function replayMenu(){const A=rpLoad();if(!A.length){card('還沒有錄下的比賽','打完一場就會自動留下最近三場',[['返回',home]]);return}
-  card('重播','最近三場比賽',A.map((m,i)=>[`${new Date(m.when).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}　${m.a} ${m.sc[0]}:${m.sc[1]} ${m.b}`,()=>replayFull(m.rounds,replayMenu,m),i===0]).concat([['返回',home]]))}
+  card('重播','最近三場比賽',A.map((m,i)=>[`${new Date(m.when).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}　${m.a} ${m.sc[0]}:${m.sc[1]} ${m.b}`,()=>card(`${m.a} ${m.sc[0]}:${m.sc[1]} ${m.b}`,new Date(m.when).toLocaleString('zh-TW'),[['播放',()=>replayFull(m.rounds,replayMenu,m),1],['下載紀錄',()=>recSave(m)],['返回',replayMenu]]),i===0]).concat([['返回',watchMenu]]))}
 function review(i){G.ri=i??G.ri??Math.max(0,G.rounds.length-1);const r=G.rounds[G.ri];if(!r){card('沒有可以復盤的回合','',[['返回',finish]]);return}
   const res=r.w==='T'?'平手':r.w==='D'?'相打':NM(r.w)+'贏';
-  card(`復盤 ${G.ri+1}/${G.rounds.length}・${res}`,'',[['慢動作重播',()=>replay(G.ri),1],['重播整場',()=>replayFull(G.rounds,()=>review(G.ri))],['返回',finish]],
+  card(`復盤 ${G.ri+1}/${G.rounds.length}・${res}`,'',[['慢動作重播',()=>replay(G.ri),1],['重播整場',()=>replayFull(G.rounds,()=>review(G.ri))],['下載紀錄',()=>recSave({when:Date.now(),a:G.mode==='watch'?LV[G.wA].foe:'你',b:LV[G.lv]?LV[G.lv].foe:'對手',sc:[G.sc.A,G.sc.B],lv:G.lv,wA:G.wA,rounds:G.rounds.map(r=>({w:r.w,fr:rpPack(r.full||[])}))})],['返回',finish]],
    `<div class="opp"><button data-r="-1" aria-label="上一回合">◀</button><div><span style="color:var(--tx);font-size:14px">${r.why}</span>${(r.facts||[]).map(x=>`<span class="rf">・${x}</span>`).join('')}${r.good&&r.good.length?`<span class="rg">✅ ${r.gw}做得好：</span>${r.good.map(x=>`<span class="rf">・${x}</span>`).join('')}`:''}${r.par&&r.par.length?`<span class="rg" style="color:#9fd3ff!important">🛡 格擋判定：</span>${r.par.map(x=>`<span class="rf">・${x}</span>`).join('')}`:''}${r.tip?`<span class="rt">👉 ${r.tip}</span>`:''}</div><button data-r="1" aria-label="下一回合">▶</button></div>${timeline(r)}`);
   $('card').parentElement.classList.add('tall');
   $('card').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>review(Math.min(G.rounds.length-1,Math.max(0,G.ri+ +x.dataset.r))))}
@@ -2578,7 +2578,7 @@ function senseiAfter(L){const m=G.mst||{wh:0,pw:0,fk:0,hit:{}},who=L.foe.split('
 /* watch two computer swordsmen fight */
 function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB||9;if(S.ink&&FP){const op=[];for(let i=1;i<=NLV;i++)if(watchOpen(i))op.push(i);if(op.length>=2){if(!watchOpen(G.wA))G.wA=op[0];if(!watchOpen(G.wB)||G.wB===G.wA)G.wB=op.find(i=>i!==G.wA)}}$('wbar').hidden=true;
   const row=(k,lbl)=>{const L=LV[G[k]];return `<div class="opp"><button data-k="${k}" data-d="-1" aria-label="上一位">◀</button><div><b>${lbl}・${L.foe}</b><span>${L.r}分・${L.sty}・步法${FOOTN[L.foot]||'送足穩進'}</span></div><button data-k="${k}" data-d="1" aria-label="下一位">▶</button></div>`};
-  card('觀戰','',[['開始觀戰',watch,1],['重播',replayMenu],['返回',home]],row('wA','赤')+row('wB','蒼'));
+  card('觀戰','',[['開始觀戰',watch,1],['重播',replayMenu],['匯入',recImport],['返回',home]],row('wA','赤')+row('wB','蒼'));
   $('card').classList.add('home');
   $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});
   $('card').querySelectorAll('.opp>div').forEach((o,j)=>{const k=j?'wB':'wA';o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡換人 ▸</span>');o.onclick=()=>pickGrid(j?'選蒼方':'選赤方',G[k],i=>{if(S.ink&&FP&&!watchOpen(i)){say2('打贏他才能看他的比賽','#ffc94d');return}G[k]=i;watchMenu()},watchMenu,S.ink&&FP?2:0)})}
@@ -2676,6 +2676,29 @@ function faceMenu(back){let d=$('selp');if(!d){d=document.createElement('div');d
     c.putImageData(D,0,0);store.face=o.toDataURL('image/webp',.8);if(!/^data:image\/webp/.test(store.face))store.face=o.toDataURL('image/jpeg',.82);save();img=null;back&&back()};
   if($('fcDel'))$('fcDel').onclick=()=>{delete store.face;save();back&&back()};
   $('fcX').onclick=()=>{back&&back()}}
+/* Jan 2 (Stanley: 重播那裡可以下載對戰紀錄嗎; 在觀戰裡面再加一個匯入): a match as a file — a readable move list plus the frames the replay needs. Nothing of the player's own settings goes in. */
+const RECV=1,RECSKIP={idle:1,fwd:1,back:1,creep:1,stun:1};
+function recBuild(m){const nm={A:m.a,B:m.b},rounds=[],text=[`筆劍對戰紀錄　${m.a}（赤）對 ${m.b}（蒼）　${m.sc[0]}:${m.sc[1]}　${new Date(m.when).toLocaleString('zh-TW')}`];
+  (m.rounds||[]).forEach((r,ri)=>{const fr=r.fr||[],mv=[],ev=[];let prev=null;text.push(`— 第 ${ri+1} 回合 —`);
+    for(const fm of fr){if(!fm.f||fm.f.length<2)continue;const d=Math.round(Math.abs(fm.f[0].x-fm.f[1].x));
+      fm.f.forEach((f,k)=>{const p=prev&&prev.f[k],who=f.id||(k?'B':'A');if(f.act&&(!p||p.act!==f.act)&&!RECSKIP[f.act]){const e={t:+fm.t.toFixed(2),who,act:f.act,name:ACTN(f.act),dist:d};mv.push(e);text.push(`${fm.t.toFixed(1).padStart(5)} 秒　距離 ${String(d).padStart(3)}　${nm[who]}：${e.name}`)}
+        if(f.whiff&&!(p&&p.whiff)){ev.push({t:+fm.t.toFixed(2),who,type:'whiff'});text.push(`${fm.t.toFixed(1).padStart(5)} 秒　${nm[who]} 揮空`)}});
+      const pv=new Set(((prev&&prev.fx)||[]).map(x=>x.v));for(const x of fm.fx||[])if(x.v&&!pv.has(x.v)&&!/^[0-9]/.test(x.v)){ev.push({t:+fm.t.toFixed(2),type:'mark',text:x.v});text.push(`${fm.t.toFixed(1).padStart(5)} 秒　「${x.v}」`)}
+      prev=fm}
+    const last=fr[fr.length-1]||{},w=r.w;rounds.push({round:ri+1,winner:w||null,winnerName:w==='A'||w==='B'?nm[w]:null,seconds:last.t?+last.t.toFixed(2):null,moves:mv,events:ev});
+    text.push(`　結果：${w==='A'||w==='B'?nm[w]+' 得一本':w==='D'?'相打':'平手'}`)});
+  return {format:'penblade-match',version:RECV,game:'筆劍：道館',when:new Date(m.when).toISOString(),red:m.a,blue:m.b,score:m.sc,
+    about:{red:'赤 = 左邊／畫面上的 A',blue:'蒼 = 右邊／B',rounds:'每回合：winner A/B/D(相打)/T(時間到)；seconds 回合長度；moves 每次換動作（走路不列）：t 秒、who A/B、act 動作代號、name 中文名、dist 兩人距離（刀長約 60）；events：whiff 揮空、mark 畫面上跳出的字（招架、被擋開、一本…）',text:'text 是人看的逐招紀錄',replay:'replay.rounds[].fr 是每一格（1/30 秒）的狀態，給遊戲重播用：f[0]、f[1] 是兩人，x 位置、act 動作、phase 階段、el 已進行秒數'},
+    rounds,text,replay:{lv:m.lv,wA:m.wA,red:m.a,blue:m.b,rounds:m.rounds}}}
+async function recSave(m){try{const R=recBuild(m),js=JSON.stringify(R),d=new Date(m.when),z=n=>String(n).padStart(2,'0'),safe=x=>String(x).replace(/[\\/:*?"<>|\s]+/g,''),fn=`筆劍_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}_${safe(m.a)}_對_${safe(m.b)}.json`,file=new File([js],fn,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);say2('已下載：'+fn,'#9fe3b8')}catch(e){say2('下載失敗，再試一次','#ff8a7f')}}
+function recImport(){let inp=$('recIn');if(!inp){inp=document.createElement('input');inp.type='file';inp.id='recIn';inp.accept='.json,application/json';inp.hidden=true;document.body.appendChild(inp)}inp.value='';
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;if(f.size>30e6){say2('這個檔案太大，不像對戰紀錄','#ff8a7f');return}const rd=new FileReader();rd.onerror=()=>say2('讀不到這個檔案','#ff8a7f');
+    rd.onload=()=>{let R=null;try{R=JSON.parse(rd.result)}catch(e){}const P=R&&R.replay,ok=R&&R.format==='penblade-match'&&P&&Array.isArray(P.rounds)&&P.rounds.length&&P.rounds.length<=6&&P.rounds.every(r=>r&&Array.isArray(r.fr)&&r.fr.length&&r.fr.every(x=>x&&typeof x.t==='number'&&Array.isArray(x.f)&&x.f.length===2&&x.f.every(q=>q&&typeof q.x==='number'&&isFinite(q.x))));
+      if(!ok){say2('這不是筆劍的對戰紀錄，或檔案壞了','#ff8a7f');return}
+      const byName=n=>{for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].foe===n)return i;return 0};const clean=P.rounds.map(r=>({w:['A','B','D','T'].includes(r.w)?r.w:null,fr:r.fr.map(x=>({t:+x.t,over:x.over||null,kill:x.kill&&typeof x.kill==='object'?{by:x.kill.by==='B'?'B':'A',t:+x.kill.t||0,v:String(x.kill.v||'').slice(0,12)}:null,fx:[],f:x.f.map(q=>{const o={};for(const k of FK)if(q[k]!=null&&(typeof q[k]==='number'||typeof q[k]==='string'||typeof q[k]==='boolean'))o[k]=typeof q[k]==='string'?q[k].slice(0,16):q[k];return o}),log:[],hist:[]}))})); /* only plain values go back into the game */
+      G.mode='watch';replayFull(clean,watchMenu,{lv:byName(P.blue)||G.lv||1,wA:byName(P.red)||G.wA||1});say2(`${String(P.red||'赤').slice(0,16)} 對 ${String(P.blue||'蒼').slice(0,16)}`,'#9fd3ff')};rd.readAsText(f)};inp.click()}
 function cineEnd(){G.cine=0;document.body.classList.remove('cine');G.camK=store.camK||'T';G.camSide=store.camSide==='B'?'B':'A';if(typeof FSC!=='undefined')FSC.up()} /* back to holding the phone upright; the turn-back hint shows by itself */
 function cineWatch(a,b,kind){G.wA=a;G.wB=b;G.story=kind;showRot(()=>{G.cine=1;G.cn={t:0};document.body.classList.add('cine');watch()})}
 function cineTick(){if(!G.cine||!F||!F.f)return;const a=F.f[0],b=F.f[1],d=Math.abs(a.x-b.x),t=performance.now()/1000,C=G.cn||(G.cn={t:0}),wf=[a,b].find(f=>f.phase==='wind');let want=null;
