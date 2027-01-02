@@ -66,7 +66,9 @@ header small{font-size:12px;color:var(--soft);white-space:nowrap}
 .teaser[hidden]{display:none}
 .teaser{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,19,18,.0);transition:background .35s ease;z-index:3}
 .teaser>div{text-align:center;color:#f4ecdc;opacity:0;transform:translateY(10px);transition:opacity .5s ease .1s,transform .5s ease .1s;padding:24px}
-.teaser.on{background:rgba(20,19,18,.82)}
+.teaser.on{background:rgba(20,19,18,.9)}
+.view .info,.view .live{transition:opacity .3s}
+.view:has(.teaser.on) .info,.view:has(.teaser.on) .live{opacity:0}
 .teaser.on>div{opacity:1;transform:none}
 .teaser small{letter-spacing:.35em;font-size:12px;color:#c9a96a}
 .teaser h3{font-weight:400;font-size:clamp(40px,8vh,72px);letter-spacing:.3em;margin:6px 0 14px;text-indent:.3em}
