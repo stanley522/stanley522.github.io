@@ -62,6 +62,16 @@ header small{font-size:12px;color:var(--soft);white-space:nowrap}
 .stage{touch-action:pan-y}
 .dots{position:absolute;top:14px;right:14px;display:flex;gap:5px}
 .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff;width:14px;border-radius:3px}
+.live.soon{background:rgba(184,66,58,.85);letter-spacing:.2em}
+.teaser{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,19,18,.0);transition:background .35s ease;z-index:3}
+.teaser>div{text-align:center;color:#f4ecdc;opacity:0;transform:translateY(10px);transition:opacity .5s ease .1s,transform .5s ease .1s;padding:24px}
+.teaser.on{background:rgba(20,19,18,.82)}
+.teaser.on>div{opacity:1;transform:none}
+.teaser small{letter-spacing:.35em;font-size:12px;color:#c9a96a}
+.teaser h3{font-weight:400;font-size:clamp(40px,8vh,72px);letter-spacing:.3em;margin:6px 0 14px;text-indent:.3em}
+.teaser p{font-size:clamp(15px,2.3vh,19px);line-height:2;color:#e8e0cf}
+.teaser em{display:block;margin-top:18px;font-style:normal;font-size:11px;color:#8d867a;letter-spacing:.2em}
+.tile em.soon{top:auto;bottom:26px;right:6px;background:rgba(184,66,58,.9);color:#fff}
 /* landscape: big left, thumbnails right */
 @media (min-aspect-ratio:5/4){
   .wrap{flex-direction:row}
@@ -82,7 +92,7 @@ header small{font-size:12px;color:var(--soft);white-space:nowrap}
 
 
 let UPD={};
-function homeList(){const ok=GAMES.filter(g=>!g.hidden&&(!g.probe||g._ok));const fold=g=>(g.play[0][1].match(/^([a-z0-9-]+)\//)||[])[1];
+function homeList(){const ok=GAMES.filter(g=>!g.hidden&&(!g.probe||g._ok));const fold=g=>(((g.play[0]||[])[1]||'').match(/^([a-z0-9-]+)\//)||[])[1];
   const pin=ok.filter(g=>g.home).sort((a,b)=>a.home-b.home),rest=ok.filter(g=>!g.home).sort((a,b)=>(UPD[fold(b)]||0)-(UPD[fold(a)]||0));
   return pin.concat(rest).slice(0,7)}
 let list=homeList(),cur=0,anim=null;
@@ -94,9 +104,9 @@ function renderStage(){
   const old=st.querySelector('.view');
   const v=document.createElement('div');v.className='view out';
   v.innerHTML=(g.scene?'<canvas></canvas>':`<div class="svgbox" style="--tint:${g.tint}">${g.art}</div>`)+
-    `<div class="shade"></div><div class="dots">${list.map((x,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>${g.scene?'<div class="live"><i></i>道館</div>':''}
+    `<div class="shade"></div><div class="dots">${list.map((x,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>${g.scene?'<div class="live"><i></i>道館</div>':''}${g.soon?`<div class="live soon">敬請期待</div><div class="teaser" hidden><div><small>筆劍・第三章</small><h3>${esc(g.title.replace('筆劍：',''))}</h3><p>${esc(g.teaser||'').replace(/\n/g,'<br>')}</p><em>點一下收起</em></div></div>`:''}
      <div class="info"><div class="kicker">${esc(g.kicker||'')}</div><h2>${esc(g.title)}</h2><p>${esc(g.line)}</p>
-     <div class="acts">${g.play.map((p,i)=>`<a class="${i?'':'go'}" href="${p[1]}">${esc(i?p[0]:(p[0]==='開始玩'?'▶ 開始玩':'▶ '+p[0]))}</a>`).join('')}</div></div>`;
+     <div class="acts">${g.soon?'<a class="go" href="#" data-teaser>▶ 看預告</a>':''}${g.play.map((p,i)=>`<a class="${i?'':'go'}" href="${p[1]}">${esc(i?p[0]:(p[0]==='開始玩'?'▶ 開始玩':'▶ '+p[0]))}</a>`).join('')}</div></div>`;
   st.appendChild(v);
   requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.remove('out')));
   if(old){old.classList.add('out');setTimeout(()=>old.remove(),400)}
@@ -106,7 +116,7 @@ function renderStage(){
 function renderStrip(){
   const s=$('strip');s.innerHTML='';
   list.forEach((g,i)=>{const b=document.createElement('button');b.className='tile'+(i===cur?' on':'');b.style.setProperty('--tint',g.tint);b.style.animationDelay=i*30+'ms';
-    b.innerHTML=`${g.art}<span>${esc(g.title)}</span>${i===cur?'<em class="now">放大中</em>':''}`;
+    b.innerHTML=`${g.art}<span>${esc(g.title)}</span>${i===cur?'<em class="now">放大中</em>':''}${g.soon?'<em class="soon">敬請期待</em>':''}`;
     b.setAttribute('aria-label','放大 '+g.title);b.onclick=()=>pick(i);s.appendChild(b)});
   const all=document.createElement('a');all.className='tile all';all.href='all/';
   all.innerHTML=`<b>查看全部</b><small>${GAMES.filter(g=>!g.hidden&&(!g.probe||g._ok)).length} 款遊戲 ›</small>`;s.appendChild(all);
@@ -117,8 +127,9 @@ let sw=null,swiped=false;
 $('stage').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY};swiped=false});
 $('stage').addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
   if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2){swiped=true;pick(cur+(dx<0?1:-1))}});
-$('stage').addEventListener('click',e=>{if(swiped){e.preventDefault();swiped=false;return}if(e.target.closest('a'))return;location.href=list[cur].play[0][1]});
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')pick(cur+1);if(e.key==='ArrowLeft')pick(cur-1);if(e.key==='Enter')location.href=list[cur].play[0][1]});
+$('stage').addEventListener('click',e=>{if(swiped){e.preventDefault();swiped=false;return}const g=list[cur];if(g.soon){e.preventDefault();toggleTeaser();return}if(e.target.closest('a'))return;location.href=g.play[0][1]});
+function toggleTeaser(){const t=$('stage').querySelector('.view:last-child .teaser');if(!t)return;if(t.hidden){t.hidden=false;requestAnimationFrame(()=>t.classList.add('on'))}else{t.classList.remove('on');setTimeout(()=>t.hidden=true,350)}}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')pick(cur+1);if(e.key==='ArrowLeft')pick(cur-1);if(e.key==='Enter'){if(list[cur].soon)toggleTeaser();else location.href=list[cur].play[0][1]}});
 renderStage();
 let stripT=setTimeout(renderStrip,1200);
 // probe games whose folder may not be up yet

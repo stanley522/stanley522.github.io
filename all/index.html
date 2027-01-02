@@ -36,6 +36,8 @@ details{grid-column:1/-1;margin-top:6px}
 summary{cursor:pointer;color:var(--soft);font-size:13px;padding:8px 4px;list-style:none}
 summary::before{content:"▸ ";}details[open] summary::before{content:"▾ "}
 .sub{display:grid;gap:10px;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(min(46%,240px),1fr))}
+.home.soon{background:#b8423a;color:#fff}
+.wait{font-size:12px;padding:6px 11px;border-radius:99px;border:1px dashed rgba(255,255,255,.25);color:var(--soft)}
 .acts a.go{background:var(--ink);color:#1a171e;border-color:transparent}
 </style>
 <!--fs--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><script src="/fs.js"></script>
@@ -48,12 +50,12 @@ summary::before{content:"▸ ";}details[open] summary::before{content:"▾ "}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const url=u=>/^(\/|https?:)/.test(u)?u:'../'+u;
 function card(g,i){return `<div class="card" style="animation-delay:${i*25}ms">
-    <a class="art" href="${url(g.play[0][1])}" style="--tint:${g.tint}" aria-label="${esc(g.title)}">${g.art}${g.home?'<span class="home">首頁</span>':''}</a>
-    <div class="txt"><div class="k">${esc(g.kicker||'')}</div><h2>${esc(g.title)}</h2><p>${esc(g.line)}</p>
-    <div class="acts">${g.play.map((p,j)=>`<a class="${j?'':'go'}" href="${url(p[1])}">${esc(j?p[0]:'▶ '+p[0])}</a>`).join('')}</div></div></div>`}
+    ${g.soon?`<div class="art" style="--tint:${g.tint}">${g.art}<span class="home soon">敬請期待</span></div>`:`<a class="art" href="${url(g.play[0][1])}" style="--tint:${g.tint}" aria-label="${esc(g.title)}">${g.art}${g.home?'<span class="home">首頁</span>':''}</a>`}
+    <div class="txt"><div class="k">${esc(g.kicker||'')}</div><h2>${esc(g.title)}</h2><p>${g.soon&&g.teaser?esc(g.teaser).replace(/\n/g,''):esc(g.line)}</p>
+    <div class="acts">${g.soon?'<span class="wait">敬請期待</span>':''}${g.play.map((p,j)=>`<a class="${j?'':'go'}" href="${url(p[1])}">${esc(j?p[0]:'▶ '+p[0])}</a>`).join('')}</div></div></div>`}
 function render(){
   const open=document.querySelector('details')?.open;
-  const fold=g=>(g.play[0][1].match(/^([a-z0-9-]+)\//)||[])[1];
+  const fold=g=>(((g.play[0]||[])[1]||'').match(/^([a-z0-9-]+)\//)||[])[1];
   const gs=GAMES.filter(g=>(!g.probe||g._ok)&&!g.hidden).sort((a,b)=>(a.home||99)-(b.home||99)||(UPD[fold(b)]||0)-(UPD[fold(a)]||0)),hid=GAMES.filter(g=>g.hidden);
   document.getElementById('count').textContent=gs.length+' 款';
   document.getElementById('list').innerHTML=gs.map(card).join('')+(hid.length?`<details${open?' open':''}><summary>藏起來的（${hid.length}）</summary><div class="sub">${hid.map(card).join('')}</div></details>`:'');
