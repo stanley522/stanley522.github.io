@@ -263,6 +263,7 @@ function heroParts(U, k) {
   return { H, C, B };
 }
 function applyLook(root, f) {
+  root.userData.gk = gmKey(f);
   const U = root.userData; let k = '';
   try { if (!(G && G.mode === 'play' && f.id === 'A')) { const h = heroNow(f); if (h && HLOOK[h.k]) k = h.k } } catch (e) { }
   try { if (!k && window.lookKey) { const q = window.lookKey(f); if (q && HLOOK[q]) k = q } } catch (e) { } /* Jan 2: your own chosen student and the people of your dojo */
@@ -277,14 +278,18 @@ function applyLook(root, f) {
 
 /* ---------- 三視圖人物 (Jan 2, Stanley's Gemini turnaround sheets): a skinned model per master, loaded when he first appears.
    Off switch: D3.gm = false, or localStorage penblade-gm = '0' — then the shapes above are drawn as before ---------- */
-const GMK = { musashi: 1, kojiro: 1, bokuden: 1, ittosai: 1, nobutsuna: 1, jubei: 1, okita: 1 }, GMM = {}; let GMJ = null; D3.gm = true; try { D3.gm = localStorage.getItem('penblade-gm') !== '0' } catch (e) { }
+const GMK = { musashi: 1, kojiro: 1, bokuden: 1, ittosai: 1, nobutsuna: 1, jubei: 1, okita: 1, akagi: 1, shiratori: 1, hayate: 1, iwakura: 1, shifu: 1, koume: 1, koharu: 1, genta: 1, hero_boy_short: 1, hero_boy_bun: 1, hero_girl_tail: 1, hero_girl_bob: 1, m_home: 1, m_kirishima: 1, m_tesshin: 1, m_hayate: 1, m_shushin: 1, m_akagi: 1 }, GMM = {}; let GMJ = null; D3.gm = true; try { D3.gm = localStorage.getItem('penblade-gm') !== '0' } catch (e) { }
 function gmLoad(k) { if (GMM[k]) return GMM[k].m; const o = GMM[k] = { m: null }, dir = window.GM_DIR || 'gm/'; GMJ = GMJ || import(window.GM_JS || './gm/gm.js');
-  Promise.all([GMJ, fetch(dir + k + '.json').then(r => r.json()), new Promise((ok, no) => TL.load(dir + k + '.webp', ok, undefined, no))]).then(([j, d, t]) => { o.m = j.makeGM(THREE, d, t) }).catch(e => console.warn('gm', k, e)); return null }
-function gmDraw(g, time) { const U = g.userData, k = D3.gm && GMK[U.look] ? U.look : '', M0 = k ? gmLoad(k) : null; U.gms = U.gms || {};
+  Promise.all([GMJ, fetch(dir + k + '.json').then(r => r.json()), new Promise((ok, no) => TL.load(dir + k + '.webp', ok, undefined, no))]).then(([j, d, t]) => { o.m = j.makeGM(THREE, d, t) }).catch(e => { o.bad = 1; console.warn('gm', k, e) }); return null }
+function gmDraw(g, time) { const U = g.userData, k = D3.gm && GMK[U.gk] ? U.gk : '', M0 = k ? gmLoad(k) : null; U.gms = U.gms || {};
   if (U.gmk && (U.gmk !== k || !M0)) { U.gms[U.gmk].show(false); U.gmk = ''; U.gmOn = false }
+  if (k && !M0) { U.gmw = U.gmw || performance.now(); if (!GMM[k].bad && performance.now() - U.gmw < 2500) g.visible = false; return } U.gmw = 0; /* a breath of waiting rather than the old shapes flashing by */
   if (!M0) return; const i = U.gms[k] || (U.gms[k] = M0.attach(g)); U.gmk = k; U.gmOn = true; i.show(true, U.hak.visible); i.pose(time) }
 
-setTimeout(() => { if (D3.gm) Object.keys(GMK).reduce((p, k) => p.then(() => { gmLoad(k); return new Promise(r => setTimeout(r, 400)) }), Promise.resolve()) }, 1500); /* fetched early, so he never appears in the old shapes first */
+/* who wears what: masters by heroNow, named people by window.lookKey, everyone else a uniform (the home dojo's for the player and his mates, one of the five rival dojos' for outsiders) */
+const GMU = ['m_kirishima', 'm_tesshin', 'm_hayate', 'm_shushin', 'm_akagi'], GMF = { kazama: 'm_kirishima', kirishima: 'm_kirishima', ashu: 'm_home', takano: 'm_home' };
+function gmKey(f) { try { const H = heroNow(f); if (H && GMK[H.k]) return H.k; const q = window.lookKey && window.lookKey(f); if (q) return GMK[q] ? q : GMF[q] || 'm_home'; if (!G) return ''; const n = G.mode === 'watch' ? (f.id === 'A' ? G.wA : G.lv) : f.id === 'B' && G.mode === 'play' ? G.lv : 0; return n ? GMU[n % 5] : 'm_home' } catch (e) { return '' } }
+D3.gmWarm = ks => ks.reduce((p, k) => p.then(() => { if (D3.gm && GMK[k]) gmLoad(k); return new Promise(r => setTimeout(r, 250)) }), Promise.resolve()); setTimeout(() => { let me = ''; try { me = gmKey({ id: 'A' }) } catch (e) { } D3.gmWarm([me || 'm_home', 'musashi', 'kojiro', 'm_home', 'genta', 'koharu']) }, 1500); /* the first faces he meets are fetched early; the page can warm others: D3.gmWarm(['hero_boy_bun']) */
 
 /* pose tables in the fighter's own frame (x toward the foe, y up, z to his left): hands [x,y,z] and blade direction [x,y,z] */
 const GUARD = { h: [33, 50, 0], d: [.87, .5, 0] }; /* Jan 1 22:26: 中段 — hands out a fist before the navel, the tip up at his throat, so at 一足一刀 the tips just cross */ /* 中段: the tip at his throat */
