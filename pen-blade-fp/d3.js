@@ -556,6 +556,12 @@ function edgeDraw(F, k) { const sty = D3.EDGE[D3.edgeFor[backKey || 'dojo'] || '
   /* the screen edge seeps ink when the one you play is near the edge */
   let v = document.getElementById('inkv'); if (!v && D3.canvas && D3.canvas.parentNode) { v = document.createElement('div'); v.id = 'inkv'; v.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(8,7,11,.75) 100%)'; D3.canvas.parentNode.appendChild(v) }
   if (v) { const me = F.f.find(f => f.id === 'A') || F.f[0], dd = on ? Math.min(me.x - F.lo, F.hi - me.x) : 99; v.style.opacity = on ? Math.max(0, Math.min(.9, (26 - dd) / 22)).toFixed(2) : 0 } }
+
+/* Jan 2 (Stanley: 跪下的臉好畸形 / 畢竟這是我 我在意): whoever is speaking gets a portrait shot — camera at his eye height, a long lens, 12° off his front, head and shoulders, face in the upper third; never looking down on him */
+function talkCam(g) { const U = g.userData; g.updateMatrixWorld(true); const hp = U.head.getWorldPosition(new THREE.Vector3()); hp.y += 8; const fy = g.rotation.y, a = fy + (g.userData.id === 'A' ? -.21 : .21), dx = Math.cos(a), dz = -Math.sin(a), R0 = 92;
+  cam.position.set(hp.x + dx * R0, hp.y + 1, hp.z + dz * R0); cam.up.set(0, 1, 0); cam.lookAt(hp.x, hp.y - 9, hp.z); cam.fov = 24 }
+/* Jan 2 (Stanley: 因為總有輸的時候): once a bout is decided and the one you face is down, the first-person eye sinks smoothly to between his chest and eyes, so a kneeling man is never looked down on */
+let CROUCH = 0; function crouchCam(F, k) { const on = k === 'A' && F.over && F.over !== 'T' && F.over !== 'D'; CROUCH += ((on ? 1 : 0) - CROUCH) * .06; if (CROUCH < .01) return; const foe = F.f[0].id === 'A' ? B_ : A_, me = foe === B_ ? A_ : B_; if (F.over !== (me === A_ ? 'A' : 'B')) return; const hp = foe.userData.head.getWorldPosition(new THREE.Vector3()); const ty = Math.max(hp.y - 4, 30); cam.position.y += (ty - cam.position.y) * CROUCH; cam.lookAt(hp.x, hp.y + 2 - 6 * (1 - CROUCH), hp.z) }
 D3.render = (F, time, k, W, w, h, X) => {
   if (!D3.ok) return false;
   if (PL && PL.st && !D3.inStory) { D3.inStory = 1; try { PL.drawStory(D3, time, X, scene) } catch (e) { console.warn('story', e); PL.story(null) } D3.inStory = 0; if (D3.canvas) return true } /* the page is telling the story: its scene is drawn instead of the fight */
@@ -568,7 +574,7 @@ D3.render = (F, time, k, W, w, h, X) => {
   place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); gmFall(A_, time); gmFall(B_, time); finish(A_, time); finish(B_, time);
   { const B = bladeW(A_), O = bladeW(B_), c = segSeg(B.h, B.v, O.h, O.v), sd = sideOf(B, O); D3.cross = D3.cross || { n: 0, f: 0, last: 0 }; D3.cross.f++; if (D3.cross.last && sd && sd !== D3.cross.last && c.d < 4 && c.s > .05 && c.t > .05) D3.cross.n++; if (sd) D3.cross.last = sd } /* test counter: blades that crossed through each other */
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
-  aim(k, F, time, W); if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); if (PL) PL.tick(time, cam); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey && !(PL && PL.key) ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
+  aim(k, F, time, W); if (G && G.talkCam) talkCam(G.talkCam === 'A' ? A_ : B_); else try { crouchCam(F, k) } catch (e) { } if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); if (PL) PL.tick(time, cam); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey && !(PL && PL.key) ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
   trails([A_, B_]);
   try { edgeDraw(F, k) } catch (e) { D3.edgeErr = e.message }
   if (D3.probeOn) { try { (D3.probes || (D3.probes = [])).push({ ft: +F.t.toFixed(3), A: { act: F.f[0].act, ph: F.f[0].phase || '', el: +(F.f[0].el || 0).toFixed(3), x: +F.f[0].x.toFixed(1) }, B: { act: F.f[1].act, x: +F.f[1].x.toFixed(1) }, p: probeHit(A_, B_) }) } catch (e) { D3.probeErr = e.message } }
