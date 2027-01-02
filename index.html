@@ -105,7 +105,7 @@ function renderStage(){
   const old=st.querySelector('.view');
   const v=document.createElement('div');v.className='view out';
   v.innerHTML=(g.scene?'<canvas></canvas>':`<div class="svgbox" style="--tint:${g.tint}">${g.art}</div>`)+
-    `<div class="shade"></div><div class="dots">${list.map((x,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>${g.scene?'<div class="live"><i></i>道館</div>':''}${g.soon?`<div class="live soon">敬請期待</div><div class="teaser" hidden><div><small>筆劍・第三章</small><h3>${esc(g.title.replace('筆劍：',''))}</h3><p>${esc(g.teaser||'').replace(/\n/g,'<br>')}</p><em>點一下收起</em></div></div>`:''}
+    `<div class="shade"></div><div class="dots">${list.map((x,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>${g.scene?'<div class="live"><i></i>入道</div>':''}${g.soon?`<div class="live soon">敬請期待</div><div class="teaser" hidden><div><small>筆劍・第三章</small><h3>${esc(g.title.replace('筆劍：',''))}</h3><p>${esc(g.teaser||'').replace(/\n/g,'<br>')}</p><em>點一下收起</em></div></div>`:''}
      <div class="info"><div class="kicker">${esc(g.kicker||'')}</div><h2>${esc(g.title)}</h2><p>${esc(g.line)}</p>
      <div class="acts">${g.soon?'<a class="go" href="#" data-teaser>▶ 看預告</a>':''}${g.play.map((p,i)=>`<a class="${i?'':'go'}" href="${p[1]}">${esc(i?p[0]:(p[0]==='開始玩'?'▶ 開始玩':'▶ '+p[0]))}</a>`).join('')}</div></div>`;
   st.appendChild(v);
