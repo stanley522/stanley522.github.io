@@ -2141,7 +2141,7 @@ function fireShot() {
   P.cd = 1.6; P.lastFire = S.t; S.shots++;
   RND.doKick(); AU.shot(0, 0); AU.bolt();
   if (!S.alarm) alarmStart();
-  if (!S.dropAsked) { S.dropAsked = true; setTimeout(() => askDrop(), 900 / SPEED); }
+  if (!S.dropAsked) { S.dropAsked = true; setTimeout(() => { if (!S.civHit && !S.result) askDrop(); }, 900 / SPEED); }
 }
 function alarmStart() {
   const P = S.M.agents[0], M = S.M; S.alarm = true; S.alarmT = S.t; S.window = 0;
@@ -2150,6 +2150,7 @@ function alarmStart() {
   const V = CITY.venues[S.venue], d = Math.hypot(b.cx - V.x, b.cz - V.z);
   const ta = Math.max(7, 9 + d * .11 + (has('sil') ? 8 : 0) - (S.usedLift ? 5 : 0) - (mis().fast ? 3 : 0) + (mis().tut ? 10 : 0)); S.policeT = ta;
   toast(has('sil') ? '噗。' : '槍聲在街上迴盪', 1.6);
+  const T0 = M.agents[1], v0 = S.vip; if (v0 && !T0.out && v0.state !== 'gone') { v0.abort = 1; v0.leave = 1; v0.rt = Object.assign({}, v0.rt, { stop: null }); if (v0.state === 'stop') v0.state = 'drive'; S.abortT = S.t; }
   const dir = b.front === 'n' ? -1 : 1, fd = b.door;
   // 兩個警察沿著街跑來前門，一個繞到後門，一個上樓搜
   const add = (x, z, goal, o) => { const c = mk(M.agents.length, 'cop', x, z); Object.assign(c, { goal, run: 4.6 }, o || {}); M.agents.push(c); return c; };
@@ -2182,7 +2183,7 @@ function bulletStep(dt) {
       const A = hit.A; RND.spawnFx('dust', b.x + dx * ht, b.y + dy * ht, b.z + dz * ht, {});
       A.alive = false; A.sit = false;
       if (A.kind === 'target') { S.killDist = Math.hypot(A.x - M.agents[0].x, A.z - M.agents[0].z); S.head = hit.head; toast('命中 · ' + Math.round(S.killDist) + ' 公尺', 2); AU.hit(); }
-      else { S.civHit = 1; toast('打到別人了', 2); }
+      else { S.civHit = 1; toast('打到路人了', 2); sub('任務失敗', 2); setTimeout(() => { if (!S.result) dayEnd('civ'); }, 1400 / SPEED); }
       S.bullets.splice(i, 1); continue;
     }
     if (tw >= 0) { const x = b.x + dx * tw, z = b.z + dz * tw; RND.spawnFx('dust', x, b.y + dy * tw, z, {}); if (T.alive && !T.flee && Math.hypot(x - T.x, z - T.z) < 25) targetFlee(T); S.bullets.splice(i, 1); continue; }
