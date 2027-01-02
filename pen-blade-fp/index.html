@@ -2567,11 +2567,12 @@ function loop(now){
     draw(F,now/1000);drawPad(now);requestAnimationFrame(loop);return}
   const sp=G.mode==='watch'?G.spd||1:1;
   if(running&&!F.over){if(window.AIM&&!(G.aiB>0))acc=0;else acc+=dt*sp;while(acc>=DT&&!F.over&&(!window.AIM||G.aiB>0)){if(window.AIM)G.aiB-=DT;
-      step(F,rulesNow(),Math.random);if(rulesNow.used)PQ.shift();acc-=DT;if(G.mode!=='watch'&&G.mode!=='net')parryTrack();snap()}
+      for(const f of F.f)f.px=f.x;step(F,rulesNow(),Math.random);if(rulesNow.used)PQ.shift();acc-=DT;if(G.mode!=='watch'&&G.mode!=='net')parryTrack();snap()}
+    window.__alpha=Math.max(0,Math.min(1,acc/DT)); /* Jan 2 (Stanley: 人物移動的時候還在抖動): the fight steps 30 times a second but the screen draws 60–120; the drawing now slides between the last two steps instead of jumping every other frame */
     if(F.over)roundOver()}
   else if(running&&G.wait>0&&F.kill&&!F.kill.hs0){F.kill.hs0=1;G.hs=.06} /* hit stop: the instant the blade lands, everything holds for a moment */
   else if(running&&G.wait>0&&G.hs>0){G.hs-=dt}
-  else if(running&&G.wait>0){const sm=F.kill&&F.kill.t<1.3?.22:1;G.wait-=dt*(sm<1?.6:1);let k=dt*sm*sp;while(k>0){step(F,{A:[],B:[]},Math.random);k-=DT}if(G.wait<=0){if(G.end)finish();else newRound()}}
+  else if(running&&G.wait>0){const sm=F.kill&&F.kill.t<1.3?.22:1;G.wait-=dt*(sm<1?.6:1);window.__alpha=1;let k=dt*sm*sp;while(k>0){for(const f of F.f)f.px=f.x;step(F,{A:[],B:[]},Math.random);k-=DT}if(G.wait<=0){if(G.end)finish();else newRound()}}
   $('clock').textContent=Math.max(0,Math.ceil(MATCH_T-F.t));
   for(const f of F.f){const g=$('g'+f.id);if(g){g.style.width=(f.pos||0)+'%';g.className=(f.pos||0)>=50?'hi':''}}
   if(performance.now()-sayT>900)$('say').style.opacity=0;
