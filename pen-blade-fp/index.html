@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><script>window.AIM=/[?&]ai=/.test(location.search)</script><meta charset="utf-8"><link rel="preload" href="art/font_kai.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="art/font_serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="art/font_brush.woff2" as="font" type="font/woff2" crossorigin>
+<html lang="zh-Hant"><head><script>window.AIM=/[?&]ai=/.test(location.search)</script><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-192.png"><link rel="preload" href="art/font_kai.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="art/font_serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="art/font_brush.woff2" as="font" type="font/woff2" crossorigin>
 <style>html.fl body{visibility:hidden}</style><script>/* Jan 1 22:37 (Stanley: 字體還會閃爍一下): nothing is shown until the three fonts are in, at most 2.5 s */document.documentElement.classList.add('fl');(function(){var d=function(){document.documentElement.classList.remove('fl')};setTimeout(d,2500);if(document.fonts&&document.fonts.load)Promise.all(['16px InkKai','16px InkSerif','16px InkBrush'].map(function(f){return document.fonts.load(f,'劍道館')})).then(d,d);else d()})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>筆劍：道館</title>
@@ -57,6 +57,41 @@ body.ink .hb button{border-color:rgba(246,234,208,.15)}
 body.ink .opp img.hp{width:62px;height:62px;flex:0 0 62px;object-fit:cover;object-position:50% 18%;border-radius:10px;border:1px solid rgba(233,196,106,.35);background:#e8dcc4 url(art/paper.jpg) center/cover}
 body.ink .card{background-image:linear-gradient(rgba(14,12,18,.93),rgba(14,12,18,.93)),url(art/paper.jpg);background-size:cover}
 #gate{position:fixed;inset:0;z-index:50;background:#08070b;touch-action:none;cursor:pointer}#gate canvas{width:100%;height:100%}#gate.go{transition:opacity .45s;opacity:0}
+/* Jan 2: watching held sideways — the fight fills the screen, the controls in a slim column on the right */
+body.land #app{max-width:none;flex-direction:row;padding:env(safe-area-inset-top) max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));gap:6px}
+body.land header{display:none}
+body.land .box{flex:1 1 auto;min-width:0;padding:0}body.land #say{position:fixed;left:12px;right:240px;top:auto;bottom:10px;z-index:5;pointer-events:none}
+body.land #pad{flex:0 0 210px;min-height:0;border-radius:6px;background:rgba(12,10,14,.6)}
+body.land #wbar{top:auto;bottom:6px;flex-wrap:wrap;gap:4px}body.land #wbar button{padding:6px 8px;font-size:12px}
+body.land #landBtn{display:none}
+
+/* Jan 1 23:08: the hanging-scroll home (掛軸) */
+body.inHome .hud{visibility:hidden}
+#card.hA{position:absolute!important;inset:0!important;max-width:none!important;width:auto!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(rgba(11,11,16,.78),rgba(11,11,16,.35) 30%,rgba(11,11,16,.35) 60%,rgba(11,11,16,.88))!important;overflow:hidden!important;text-align:left;font-family:InkKai,InkSerif,serif;color:#efe6d2}
+#card.hA button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.hApts{position:absolute;right:16px;top:8px;text-align:right;font-size:12px;color:#c9b78f;letter-spacing:2px}.hApts b{display:block;font:400 26px InkSerif,serif;color:#f3ead6;letter-spacing:1px}
+.hAsw{position:absolute;left:16px;top:14px;font-size:12px!important;color:#c9b78f!important;letter-spacing:2px;border-bottom:1px solid rgba(201,183,143,.35)!important;padding-bottom:2px!important}
+.hAsc{position:absolute;right:26px;top:72px;width:94px;height:min(52%,380px);background:linear-gradient(90deg,#d6c8aa,#efe4cb 28%,#e8dcc0 72%,#cbbd9c);box-shadow:0 10px 28px rgba(0,0,0,.6);color:#2b2118;display:flex;flex-direction:column;align-items:center;padding-top:22px;cursor:pointer}
+.hAsc:before,.hAsc:after{content:'';position:absolute;left:-9px;right:-9px;height:11px;border-radius:6px;background:linear-gradient(#5a3a22,#2e1c10)}.hAsc:before{top:-7px}.hAsc:after{bottom:-7px}
+.hAsc .lb{writing-mode:vertical-rl;font-size:11px;letter-spacing:3px;color:#8a2a1c}
+.hAsc .nm{writing-mode:vertical-rl;font-size:30px;letter-spacing:5px;margin-top:10px;line-height:1.05;max-height:58%;overflow:hidden}
+.hAsc .mt{writing-mode:vertical-rl;font-size:12px;letter-spacing:2px;color:#5b4a38;margin-top:12px;line-height:1.7}
+.hAsc .seal{position:absolute;bottom:16px;width:28px;height:28px;border:2px solid #a3271b;color:#a3271b;font-size:12px;display:grid;place-items:center;transform:rotate(-6deg)}
+.hAarr{position:absolute;right:20px;top:calc(72px + min(52%,380px) + 14px);width:106px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c9b78f;letter-spacing:2px}.hAarr button{font-size:16px!important;color:#c9b78f!important;width:32px;height:32px}
+.hAhint{position:absolute;left:22px;right:140px;bottom:calc(22% + 150px);font-size:12px;color:#c9b78f;letter-spacing:1px;line-height:1.5}
+.hAgo{position:absolute;left:22px;bottom:22%;width:136px;height:136px;border-radius:50%!important;background:radial-gradient(circle at 45% 40%,#c23a28,#8e1f14 70%)!important;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.6);font-size:36px!important;color:#fff4e0!important;letter-spacing:6px;padding-left:6px!important;text-align:center}
+.hAgo small{display:block;font-size:11px;letter-spacing:2px;opacity:.82;margin-top:2px}
+.hAgo:active{transform:scale(.96)}
+.hAsub{position:absolute;left:0;right:0;bottom:18px;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;white-space:nowrap;font-size:15px;letter-spacing:2px}
+.hAsub button{padding:8px 3px!important;color:#e9dcc2!important;white-space:nowrap;flex:0 0 auto;writing-mode:horizontal-tb;font-size:15px!important;letter-spacing:2px}.hAsub i{opacity:.35;font-style:normal;color:#e9dcc2}
+/* the gate, same family: the live dojo behind, dimmed, the title down the middle */
+#gate.gA{background:rgba(9,9,13,.72);backdrop-filter:blur(3px) grayscale(.6);-webkit-backdrop-filter:blur(3px) grayscale(.6)}
+#gate.gA .v{position:absolute;left:50%;top:17%;transform:translateX(-50%);writing-mode:vertical-rl;font:400 92px InkBrush,InkKai,serif;letter-spacing:20px;color:#f3ead6;text-shadow:0 6px 30px #000}
+#gate.gA .seal{position:absolute;left:calc(50% + 40px);top:calc(17% + 250px);width:30px;height:52px;writing-mode:vertical-rl;letter-spacing:4px;background:#a3271b;color:#fff;font:14px InkKai,serif;display:grid;place-items:center;border-radius:3px}
+#gate.gA .tap{position:absolute;left:0;right:0;bottom:11%;text-align:center;font:15px InkBrush,InkKai,serif;letter-spacing:10px;padding-left:10px;color:#e9dcc2;animation:gAp 2.4s ease-in-out infinite}
+@keyframes gAp{50%{opacity:.35}}
+#gate.gA .ink{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,#0b0b10)}
+
 @font-face{font-family:InkSerif;src:url(art/font_serif.woff2) format('woff2');font-weight:100 900;font-display:block}
 @font-face{font-family:InkBrush;src:url(art/font_brush.woff2) format('woff2');font-display:block}
 @font-face{font-family:InkKai;src:url(art/font_kai.woff2) format('woff2');font-weight:100 900;font-display:block}
@@ -134,7 +169,7 @@ body.ink #say{letter-spacing:4px}
   <div class="stage"><canvas id="cv"></canvas><div class="ov"><div class="card" id="card" hidden></div></div></div>
 </section>
 <div id="say"></div>
-<div id="pad"><canvas id="pc"></canvas><div id="padTip"><span>左邊拖著走</span><span>右邊畫招式</span></div><div id="wbar" hidden><button data-s=".5">慢動作 0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button></div><div id="hint"></div>
+<div id="pad"><canvas id="pc"></canvas><div id="padTip"><span>左邊拖著走</span><span>右邊畫招式</span></div><div id="wbar" hidden><button data-s=".5">慢動作 0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button id="landBtn" aria-label="橫向全螢幕">⛶ 橫向</button></div><div id="hint"></div>
   <div id="legend"><span><em>點／↑</em> 點刺</span><span><em>走＋刺</em> 突刺</span><span><em>↓</em> 面</span><span><em>斜</em> 袈裟</span><span><em>→</em> 胴</span><span><em>下方橫</em> 掃</span><span><em>照箭頭撥</em> 格擋</span><span><em>畫小</em> 假動作</span></div></div>
 </div>
 <script>
@@ -1886,6 +1921,8 @@ const setUnl=v=>{store.unlockAll=v;save();try{localStorage.setItem('penblade.unl
 /* the gate: a first screen with the dojo's front doors; tap to push them open (each 畫風 has its own look) */
 const GIM={dojo:Object.assign(new Image(),{src:'art/char_dojo.webp'})};
 function showGate(){if(TEST||window.AIM||document.getElementById('gate'))return;const d=document.createElement('div');d.id='gate';const c=document.createElement('canvas');d.appendChild(c);document.body.appendChild(d);
+  if(S.ink&&FP){c.remove();d.className='gA';d.innerHTML='<div class="ink"></div><div class="v">筆劍</div><div class="seal">道館</div><div class="tap">點一下推門</div>';let gone=0; /* Jan 1 23:08: the gate in the scroll's style — the live dojo behind, the title brushed down the middle */
+    d.addEventListener('pointerdown',()=>{if(gone)return;gone=1;FSC.on();try{sfx&&sfx({v:'擋',g:1})}catch(e){}d.classList.add('go');setTimeout(()=>d.remove(),500)});return}
   const x=c.getContext('2d'),BG=new Image();if(S.ink&&FP)BG.src='art/bg_dojo.jpg';let op=0,t0=performance.now(),run=true;const pet=Array.from({length:30},()=>({x:Math.random(),y:Math.random(),v:.3+Math.random()*.7,r:Math.random()*6,s:.5+Math.random()}));
   function fr(now){if(!run)return;const dpr=Math.min(2,devicePixelRatio||1),W=d.clientWidth,H=d.clientHeight;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}x.setTransform(dpr,0,0,dpr,0,0);
     const t=(now-t0)/1000,ink=!!S.ink,K=Math.min(W,H*.62),cx=W/2,gy=H*.72,gw=K*.86,gh=K*.78,o=op?Math.min(1,(now-op)/700):0,oe=1-Math.pow(1-o,3);
@@ -2094,7 +2131,8 @@ function newRound(){
   G.ai={plan:[],pd:100,pdT:0,threat:null,mem:G.mem};b.breath=0;if(G.mode!=='watch')a.react=0;PQ=[];JOY=0;acc=0;running=true;$('card').hidden=true;
   $('hint').innerHTML=G.mode==='drill'?drillHint():T?`${T.hint}<small>${T.sub}</small>`:G.mode==='watch'?'觀戰中<small>看他們換氣、假動作、柄擊、擋空</small>':'';
 }
-function startMatch(){G.fin=null;$('say').style.opacity=0;G.asst=!!(FP&&store.assist&&G.mode==='play');G.mem={ad:[]};G.rounds=[];G.sc={A:0,B:0};G.rd=0;G.wait=0;G.end=false;setFoe();pips();newRound()}
+function startMatch(){document.body.classList.remove('inHome');$('card').classList.remove('hA');return startMatch0.apply(this,arguments)}
+function startMatch0(){G.fin=null;$('say').style.opacity=0;G.asst=!!(FP&&store.assist&&G.mode==='play');G.mem={ad:[]};G.rounds=[];G.sc={A:0,B:0};G.rd=0;G.wait=0;G.end=false;setFoe();pips();newRound()}
 /* each frame: what red (you) and blue (computer) should do now */
 /* a player's drawn moves become actions; delay holds them back a little (the host waits as long as the guest's line) */
 function playerAct(a,Q,joy,now,delay=0){let A=[],used=0;
@@ -2341,18 +2379,19 @@ function finish(){
   if(w==='A'&&!AS&&HKEY[L.foe]&&addSword(HKEY[L.foe]))setTimeout(()=>say2(`得到${L.foe}的刀，選單可以換`,'#ffc94d'),400);
   ((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>${wasNew?(store.ranked?`開始計分：你的分數 <b style="display:inline;font-size:inherit;color:#7fe0a0">${store.elo}</b>`:`新手期，還不計分（打贏第 ${RANKAT} 位後開始）`):`${AS?'輔助模式分數':'你的分數'} ${P} → <b style="display:inline;font-size:inherit;color:${dl>=0?'#7fe0a0':'#ff8a7f'}">${AS?store.eloA:store.elo}（${dl>=0?'+':''}${dl}）</b>${dl===0&&w==='A'?'<br>分差太大，這場不加分':''}`}`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],...(G.lv<NLV&&isOpen(G.lv+1)?[['下一位',()=>play(G.lv+1)]]:[]),['選單',home]]);
 }
-function card(t,p,btns,extra=''){const c=$('card');c.parentElement.classList.remove('tall');c.innerHTML=`<b>${t}</b>${p?`<p>${p}</p>`:''}${extra}${btns.length?'<div class="row">':''}${btns.map((b,i)=>`<button data-i="${i}"${b[3]?' class="off" disabled aria-disabled="true"':b[2]?' class="go"':''}>${b[0]}</button>`).join('')}${btns.length?'</div>':''}`;c.hidden=false;c.classList.toggle('home',G.mode==='home');c.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{audioOn();btns[+x.dataset.i][1]()});$('hint').innerHTML=''}
+function card(t,p,btns,extra=''){const c=$('card');c.parentElement.classList.remove('tall');c.classList.remove('hA');document.body.classList.remove('inHome');c.innerHTML=`<b>${t}</b>${p?`<p>${p}</p>`:''}${extra}${btns.length?'<div class="row">':''}${btns.map((b,i)=>`<button data-i="${i}"${b[3]?' class="off" disabled aria-disabled="true"':b[2]?' class="go"':''}>${b[0]}</button>`).join('')}${btns.length?'</div>':''}`;c.hidden=false;c.classList.toggle('home',G.mode==='home');c.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{audioOn();btns[+x.dataset.i][1]()});$('hint').innerHTML=''}
 function tut(n){G.tut=n;G.mode='tut';startMatch()}
 function play(lv){if(!isOpen(lv)){say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');return}G.tut=0;G.lv=lv;G.mode='play';startMatch()}
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
 function suggest(){const P=store.elo||1000;let k=1;for(let i=1;i<=NLV;i++)if(isOpen(i)&&Math.abs(LV[i].r-P)<Math.abs(LV[k].r-P))k=i;return k}
 const heroImg=L=>S.ink&&FP&&HKEY[L.foe]?`<img class="hp" src="art/hero_${HKEY[L.foe]}.webp" alt="" onerror="this.remove()">`:''; /* 水墨: the master's portrait on his card */
-function home(){running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
+function home(){if(typeof FSC!=='undefined')FSC.up();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
   if(G.pick==null)G.pick=store.tut?suggest():1;const L=LV[G.pick],P=store.elo||1000,E=Math.round(100/(1+10**((L.r-P)/400)));
   if(store.lad!==LADDER){store.beat={};store.best=0;store.lad=LADDER;save()} /* a new ladder: opponents unlock again from the first tier */ /* players from before keep what they had beaten */
   const op=isOpen(G.pick),t=tierOf(L.r);
   $('wbar').hidden=true;$('pad').classList.remove('watching');$('meN').textContent='你';
   const need=G.pick>1?LV[G.pick-1].foe:'';
+  if(S.ink&&FP){homeA(L,op,E,P);return}
   card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu],['重播',replayMenu]].concat((SWORDS().length||UNL())?[[(mySword()==='std'?'':`<i style="display:inline-block;width:54px;height:15px;vertical-align:-2px;margin-right:6px;background:url(art/swords/${mySword()}.webp) left center/auto 15px no-repeat"></i>`)+'刀・'+SWN[mySword()],()=>{const own=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=own.indexOf(mySword());store.sword=own[(i+1)%own.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}]]:[]),
    `<div class="opp"><button data-d="-1" aria-label="上一位">◀</button>${heroImg(L)}<div><b>${op?'':'🔒 '}${L.foe}${!LV[G.pick].ab&&G.pick>=10?'・古代劍豪':''}</b><span>${G.pick}/${NLV}・${L.r}分・${op?(store.ranked?`預估勝率${E}%`:'新手期'):lockTxt(G.pick)}</span><span>${L.sty}${L.foot?'・'+FOOTN[L.foot]:''}</span></div><button data-d="1" aria-label="下一位">▶</button></div>
 `);
@@ -2372,6 +2411,26 @@ function pickGrid(title,cur,onPick,back,lockable){const L0=LV[cur];if(!G._pc||G.
   const C=$('card');C.querySelectorAll('[data-cat]').forEach(x=>x.onclick=()=>{G._pc=x.dataset.cat;G._pg=0;pickGrid(title,cur,onPick,back,lockable)});
   C.querySelectorAll('[data-pgd]').forEach(x=>x.onclick=()=>{G._pg=(G._pg+ +x.dataset.pgd+np)%np;pickGrid(title,cur,onPick,back,lockable)});
   C.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{G._pcFor=null;onPick(+x.dataset.pick)});{const g=$('pgrid'),on=g&&g.querySelector(`[data-pick="${cur}"]`);if(on)g.scrollTop=Math.max(0,on.offsetTop-g.offsetTop-40)}}
+/* Jan 1 23:08 (Stanley picked 掛軸: 喜歡掛軸的色調和俐落感): the home screen as a hanging scroll — the opponent written down it, one vermilion button, the rest as a quiet line */
+const ZHD='〇一二三四五六七八九',zhN=n=>String(Math.round(n)).split('').map(d=>ZHD[+d]||d).join('');
+function homeA(L,op,E,P){const c=$('card');c.parentElement.classList.remove('tall');c.hidden=false;c.className='card home hA';document.body.classList.add('inHome');$('hint').innerHTML='';
+  const cat=catOf(L),sty=(L.sty||'').replace(/（能力全 −7）/,'').replace(/・(弱組|中組|強組)$/,''),tutd=!!store.tut;
+  const meta=op?(store.ranked?`${zhN(L.r)}分<br>勝率${E>=100?'十成':zhN(Math.floor(E/10))+'成'+(E%10?zhN(E%10):'')}`:`${zhN(L.r)}分<br>新手期`):`${zhN(L.r)}分<br>未解鎖`;
+  const goT=!tutd?'教學':op?'對戰':'🔒',goS=!tutd?'先學基本':op?'三本勝負':lockTxt(G.pick);
+  const subs=[tutd?['教學',()=>tut(1)]:null,['觀戰',watchMenu],['練習',drillMenu],['測驗',skMenu],['連線',netMenu],['重播',replayMenu]].filter(Boolean);
+  const own=(SWORDS().length||UNL());
+  c.innerHTML=`<div class="hAtop"></div><div class="hApts">${store.ranked?`你的分數<b>${P}</b>`:`新手期<b style="font-size:15px">還不計分</b>`}</div>
+   ${own?`<button class="hAsw">刀・${SWN[mySword()]}</button>`:''}
+   <div class="hAsc" role="button" aria-label="選對手"><div class="lb">這 一 場</div><div class="nm">${op?'':'🔒'}${L.foe}</div><div class="mt">${meta}</div><div class="seal">${cat==='英雄'?'英':cat}</div></div>
+   <div class="hAarr"><button data-d="-1" aria-label="上一位">◀</button><span>換人</span><button data-d="1" aria-label="下一位">▶</button></div>
+   <div class="hAhint">${sty}${L.foot?'・'+FOOTN[L.foot]:''}</div>
+   <button class="hAgo">${goT}<small>${goS}</small></button>
+   <div class="hAsub">${subs.map((x,i)=>(i?'<i>・</i>':'')+`<button data-s="${i}">${x[0]}</button>`).join('')}</div>`;
+  c.querySelector('.hAgo').onclick=()=>{audioOn();if(!tutd)tut(1);else if(op)play(G.pick);else say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')};
+  c.querySelector('.hAsc').onclick=()=>{audioOn();pickGrid('選對手',G.pick,i=>{G.pick=i;home()},home,1)};
+  c.querySelectorAll('[data-d]').forEach(x=>x.onclick=e=>{e.stopPropagation();G.pick=Math.min(NLV,Math.max(1,G.pick+ +x.dataset.d));home()});
+  c.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{audioOn();subs[+x.dataset.s][1]()});
+  const sw=c.querySelector('.hAsw');if(sw)sw.onclick=()=>{const o=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=o.indexOf(mySword());store.sword=o[(i+1)%o.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}}
 /* watch two computer swordsmen fight */
 function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB||9;$('wbar').hidden=true;
   const row=(k,lbl)=>{const L=LV[G[k]];return `<div class="opp"><button data-k="${k}" data-d="-1" aria-label="上一位">◀</button><div><b>${lbl}・${L.foe}</b><span>${L.r}分・${L.sty}・步法${FOOTN[L.foot]||'送足穩進'}</span></div><button data-k="${k}" data-d="1" aria-label="下一位">▶</button></div>`};
@@ -2380,6 +2439,7 @@ function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB|
   $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});
   $('card').querySelectorAll('.opp>div').forEach((o,j)=>{const k=j?'wB':'wA';o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡換人 ▸</span>');o.onclick=()=>pickGrid(j?'選蒼方':'選赤方',G[k],i=>{G[k]=i;watchMenu()},watchMenu,0)})}
 function watch(){G.tut=0;G.mode='watch';G.lv=G.wB;audioOn();startMatch()}
+{const lb=document.getElementById('landBtn');if(lb)lb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();FSC.land()}}
 document.querySelectorAll('#wbar button[data-s]').forEach(x=>x.onpointerdown=e=>{e.stopPropagation();e.preventDefault();G.spd=+x.dataset.s;document.querySelectorAll('#wbar button[data-s]').forEach(y=>y.classList.toggle('on',y===x))});
 if(FP){const W=$('wbar'),KS=TEST?'ABCTSEGH':'ABCTSEG',CN={A:'第一人稱・赤',B:'第一人稱・蒼',C:'偏重心',T:'追尾',S:'斜追尾',E:'側面',G:'全景',H:'正投影'},CL={C:'偏重心第一人稱：從選手的眼睛稍微偏一邊，看得到自己握刀的手',A:'第一人稱：從赤的眼睛看',B:'第一人稱：從蒼的眼睛看',T:'追尾：在選手正後方稍高處',S:'斜追尾：背後偏側面，從高處往下看',E:'側面：稍微斜上的立體側面',G:'全景：看步法和距離',H:'正投影：沒有遠近，量距離和刀長（測試用）'};
   G.camK=KS.includes(store.camK)?store.camK:'T';G.camSide=store.camSide==='B'?'B':'A';W.style.flexWrap='wrap';W.style.rowGap='6px';W.style.columnGap='6px';W.style.top='30%';const br=document.createElement('div');br.style.flexBasis='100%';br.style.height='0';W.appendChild(br);
@@ -2495,7 +2555,9 @@ window.PBT=(()=>{const fs=f=>({x:+f.x.toFixed(1),act:f.act,phase:f.phase||null,e
   const spd=x=>{G.spd=x;return x},lv=()=>LV.map((L,i)=>({i,foe:L.foe,r:L.r,hero:!!L.hero}));
   return{state,start,input,sim,duel,trace,ladder,autotest,help,watch:watchT,cam,spd,lv}})();
 {const ov=document.createElement('div');ov.id='rot';ov.textContent='請把手機轉成直的';ov.style.cssText='position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#0b0e1d;color:#e8ecf8;font:700 20px "Noto Sans TC",sans-serif';document.body.appendChild(ov);
-  const chk=()=>{ov.style.display=innerWidth>innerHeight&&innerHeight<500&&matchMedia('(pointer:coarse)').matches?'grid':'none'};addEventListener('resize',chk);chk()} /* the game is laid out for a phone held upright */
+  const chk=()=>{const land=innerWidth>innerHeight&&innerHeight<500&&matchMedia('(pointer:coarse)').matches,w=document.body.classList.contains('watching');document.body.classList.toggle('land',land&&w);ov.style.display=land&&!w?'grid':'none'};addEventListener('resize',chk);new MutationObserver(chk).observe(document.body,{attributes:true,attributeFilter:['class']});chk()} /* the game is laid out for a phone held upright; watching may be held sideways (Jan 2: 觀戰橫向全螢幕應該更酷) */
+/* Jan 2 (Stanley: 寫入全螢幕的瀏覽 比較有投入感): full screen on the first tap, and a sideways full screen for watching */
+const FSC={on:()=>{try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&matchMedia('(pointer:coarse)').matches)return d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}return Promise.resolve()},land:()=>{FSC.on().then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}})},up:()=>{try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}}; /* the game is laid out for a phone held upright */
 if(TEST){const pn=document.createElement('pre');pn.id='tpanel';pn.style.cssText='position:fixed;left:4px;bottom:4px;z-index:50;margin:0;padding:6px 8px;max-width:58vw;max-height:40vh;overflow:auto;background:rgba(0,0,0,.78);color:#9fe8a0;font:11px/1.35 monospace;border-radius:8px;white-space:pre-wrap;pointer-events:auto';document.body.appendChild(pn);
   const bt=document.createElement('button');bt.textContent='自動測試';bt.style.cssText='position:fixed;right:4px;bottom:4px;z-index:51;font:12px sans-serif;padding:6px 10px';document.body.appendChild(bt);
   bt.onclick=()=>{bt.textContent='測試中…';setTimeout(()=>{const t=PBT.autotest();pn.textContent=t;try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch(e){}bt.textContent='自動測試（報告已複製）'},30)};
