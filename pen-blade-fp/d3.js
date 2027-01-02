@@ -262,17 +262,6 @@ function applyLook(root, f) {
   const sleeve = L.haori || L.gi; m.navy.color.set(L.gi); m.navy2.color.set(sleeve); m.hak.color.set(L.hak); m.gl.forEach(g => g.color.set(sleeve)); m.lea.color.copy(m.skin.color); /* bare hands on the hilt, sleeves in the coat's colour */
 }
 
-/* ---------- 三視圖人物 (Jan 2, Stanley's Gemini turnaround sheets): a skinned model per master, loaded when he first appears.
-   Off switch: D3.gm = false, or localStorage penblade-gm = '0' — then the shapes above are drawn as before ---------- */
-const GMK = { musashi: 1 }, GMM = {}; let GMJ = null; D3.gm = true; try { D3.gm = localStorage.getItem('penblade-gm') !== '0' } catch (e) { }
-function gmLoad(k) { if (GMM[k]) return GMM[k].m; const o = GMM[k] = { m: null }, dir = window.GM_DIR || 'gm/'; GMJ = GMJ || import(window.GM_JS || './gm/gm.js');
-  Promise.all([GMJ, fetch(dir + k + '.json').then(r => r.json()), new Promise((ok, no) => TL.load(dir + k + '.webp', ok, undefined, no))]).then(([j, d, t]) => { o.m = j.makeGM(THREE, d, t) }).catch(e => console.warn('gm', k, e)); return null }
-function gmDraw(g, time) { const U = g.userData, k = D3.gm && GMK[U.look] ? U.look : '', M0 = k ? gmLoad(k) : null; U.gms = U.gms || {};
-  if (U.gmk && (U.gmk !== k || !M0)) { U.gms[U.gmk].show(false); U.gmk = ''; U.gmOn = false }
-  if (!M0) return; const i = U.gms[k] || (U.gms[k] = M0.attach(g)); U.gmk = k; U.gmOn = true; i.show(true, U.hak.visible); i.pose(time) }
-
-setTimeout(() => { if (D3.gm) Object.keys(GMK).reduce((p, k) => p.then(() => { gmLoad(k); return new Promise(r => setTimeout(r, 400)) }), Promise.resolve()) }, 1500); /* fetched early, so he never appears in the old shapes first */
-
 /* pose tables in the fighter's own frame (x toward the foe, y up, z to his left): hands [x,y,z] and blade direction [x,y,z] */
 const GUARD = { h: [33, 50, 0], d: [.87, .5, 0] }; /* Jan 1 22:26: 中段 — hands out a fist before the navel, the tip up at his throat, so at 一足一刀 the tips just cross */ /* 中段: the tip at his throat */
 const WP = { v: { h: [6, 104, 0], d: [-.55, .8, 0] }, d: { h: [4, 96, 13], d: [-.35, .75, .55] }, h: { h: [10, 92, -14], d: [-.2, .8, -.55] }, l: { h: [6, 50, -18], d: [-.55, -.2, -.8] }, t: { h: [6, 56, 0], d: [1, .25, 0] } };
@@ -280,37 +269,30 @@ const SP = { v: { h: [34, 66, 0], d: [1, -.08, 0] }, d: { h: [28, 44, -11], d: [
 const lerp = (a, b, t) => a + (b - a) * t, L3 = (p, q, t) => p.map((v, i) => lerp(v, q[i], t)), eo = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3), ei = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t) };
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
-/* the same moves with real arm lengths (Jan 2, Stanley: 突 手沉過肚子了): both fists stay in front of the body; h = the guard of the sword, the second fist sits 13 further back along it */
-const GMG = { h: [31, 59, 0], d: [.9, .42, 0] };
-const GMW = { v: { h: [13, 115, 0], d: [-.55, .8, 0] }, d: { h: [14, 104, 12], d: [-.35, .75, .5] }, h: { h: [18, 99, -11], d: [-.2, .8, -.5] }, l: { h: [20, 60, -15], d: [-.45, .1, -.8] }, t: { h: [30, 65, 2], d: [1, .12, -.03] } };
-const GMS = { v: { h: [40, 73, 0], d: [1, -.08, 0] }, d: { h: [34, 56, -9], d: [.62, -.66, -.42] }, h: { h: [34, 62, 8], d: [.5, -.05, .86] }, l: { h: [33, 53, 8], d: [.5, -.74, .5] }, t: { h: [46, 74, 0], d: [1, .08, 0] } };
-const GMX = { p_up: { h: [27, 102, 6], d: [.3, .3, -.87] }, p_mid: { h: [27, 69, 0], d: [.3, .9, .3] }, p_low: { h: [28, 56, 2], d: [.4, -.6, .65] }, guard: { h: [25, 72, 0], d: [.25, 1, .15] }, stun: { h: [29, 57, 8], d: [.55, -.5, .55] } };
 function poseOf(f, F) {
-  const gm_ = f._gm, G_ = gm_ ? GMG : GUARD, W_ = gm_ ? GMW : WP, S_ = gm_ ? GMS : SP;
   if (f.bo) return { h: f.bo.h, d: f.bo.d, lean: f.bo.lean || 0, crouch: f.bo.crouch || 0, lunge: f.bo.lunge || 0 }; /* an outside driver (the blade-physics test) sets the hands and blade directly */
   let sw = { k: 0, A: null }; try { sw = swing(f) } catch (e) { }
   const typ = (typeof TYPE !== 'undefined') && TYPE[f.act], A = sw.A, k0s = sw.k; let k = k0s;
   if (A && !A.fake && A.wind) { const T = A.wind * (f.wm || 1), kc = Math.max(.5, 1 - .12 / T); k = k0s <= kc ? k0s / kc : k0s <= 1 ? 1 + (k0s - kc) / (1 - kc) * .34 : k0s + .34 } /* plan A (Jan 1): the raise takes the long part, the blade comes down in the last 0.12 s and lands on contact */
-  let h = G_.h, d = G_.d, lean = 0, crouch = 0, lunge = 0, str = 0, wk = 0;
+  let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0, wk = 0;
   if (typ && A) {
-    const real = !A.fake, lim = real ? 1 : .55 /* Jan 2 (Stanley: 假動作明顯一點): a feint raises the blade only halfway, with the weight held back */, w = W_[typ], s = S_[typ];
-    if (real) wk = Math.min(1, k0s); const r = eo(Math.min(k, 1) * lim); h = L3(G_.h, w.h, r); d = L3(G_.d, w.d, r); lean = real ? 5 * Math.min(1, k) : -4 * Math.min(1, k); /* a real cut presses forward as it rises; a feint sits back */
+    const real = !A.fake, lim = real ? 1 : .55 /* Jan 2 (Stanley: 假動作明顯一點): a feint raises the blade only halfway, with the weight held back */, w = WP[typ], s = SP[typ];
+    if (real) wk = Math.min(1, k0s); const r = eo(Math.min(k, 1) * lim); h = L3(GUARD.h, w.h, r); d = L3(GUARD.d, w.d, r); lean = real ? 5 * Math.min(1, k) : -4 * Math.min(1, k); /* a real cut presses forward as it rises; a feint sits back */
     if (real && k > 1) { const t = eo((k - 1) * (typ === 't' ? 4 : 3)); h = L3(w.h, s.h, t); d = L3(w.d, s.d, t); lean = t * (typ === 't' ? 10 : 6); lunge = t * (typ === 't' ? 16 : 8); str = t;
-      if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, G_.h, u); d = L3(s.d, G_.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u } }
-    if (!real && k > 1) { const u = Math.min(1, (k - 1) * 2.6); h = L3(h, G_.h, eo(u)); d = L3(d, G_.d, eo(u)) }
+      if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, GUARD.h, u); d = L3(s.d, GUARD.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u } }
+    if (!real && k > 1) { const u = Math.min(1, (k - 1) * 2.6); h = L3(h, GUARD.h, eo(u)); d = L3(d, GUARD.d, eo(u)) }
     if (typ === 'l') crouch = (k <= 1 ? Math.min(1, k) : Math.max(0, 1 - (k - 1) * 2)) * 9;
     if (f._sd < 0 && /^(kesa|do|sweep|feintK|feintD|feintW)$/.test(f.act)) { h = [h[0], h[1], -h[2]]; d = [d[0], d[1], -d[2]] } /* from the other side */
   } else if (f.act === 'parry') { const pd = f.pdir || 'mid'; h = pd === 'up' ? [20, 92, 0] : pd === 'low' ? [22, 40, 0] : [22, 64, 0]; d = pd === 'up' ? [.35, .35, -.87] : pd === 'low' ? [.4, -.6, .7] : [.3, .9, .3] }
   else if (f.act === 'guard') { h = [18, 70, 0]; d = [.2, 1, .2] }
   else if (f.act === 'stun') { h = [14, 46, 6]; d = [.6, -.5, .6]; lean = -6 }
   if (f.breath && !(F && F.over)) { d = L3(d, [1, -.2, 0], .5) }
-  if (gm_ && !(typ && A)) { const q = f.act === 'parry' ? GMX['p_' + (f.pdir || 'mid')] || GMX.p_mid : GMX[f.act]; if (q) { h = q.h; d = q.d } }
   return { h, d, lean, crouch, lunge, str, wk };
 }
 
 function place(root, f, F, time, other) {
   const U = root.userData, dir = Math.sign(other.x - f.x) || (f.id === 'A' ? 1 : -1);
-  f._gm = !!U.gmOn; const P = poseOf(f, F); U.pw = P.wk || 0; U.ps = P.str || 0; U.pt = (TYPE && TYPE[f.act]) || '';
+  const P = poseOf(f, F);
   const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
   const K = D3.spread == null ? 1.5 : D3.spread, mid = 320 /* Jan 2 (Stanley: 抖動是純一般移動就有的跡象 方向錯誤): the spread is about the ring's fixed centre, not the moving midpoint — so a fighter standing still no longer slides back when the other walks in */, gap = Math.abs(other.x - f.x); { const tl = dir * (K - 1) * gap * Math.max(P.str || 0, .6 * (P.wk || 0)), tn = time, ld = Math.min(.1, Math.max(0, tn - (U.lxt ?? tn))); U.lxt = tn; if (U.lx == null || Math.abs(tl) >= Math.abs(U.lx) || Math.sign(tl) !== Math.sign(U.lx) && tl !== 0) U.lx = tl; else { const dxe = U.pfx == null ? 0 : (f.x - U.pfx) * dir * K, bk = tl - U.lx; let mv = 0;
       if (dxe > 0) mv = Math.min(Math.abs(bk), dxe); /* walking in: the body is already ahead, so it waits for the feet to catch up */
@@ -464,7 +446,7 @@ D3.render = (F, time, k, W, w, h, X) => {
   place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); finish(A_, time); finish(B_, time);
   { const B = bladeW(A_), O = bladeW(B_), c = segSeg(B.h, B.v, O.h, O.v), sd = sideOf(B, O); D3.cross = D3.cross || { n: 0, f: 0, last: 0 }; D3.cross.f++; if (D3.cross.last && sd && sd !== D3.cross.last && c.d < 4 && c.s > .05 && c.t > .05) D3.cross.n++; if (sd) D3.cross.last = sd } /* test counter: blades that crossed through each other */
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
-  aim(k, F, time, W); if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
+  aim(k, F, time, W); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
   trails([A_, B_]);
   if (D3.trace) { const wx = o => o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y); D3.trace.push({ t: time, a: +wx(A_).toFixed(2), b: +wx(B_).toFixed(2), az: +A_.position.z.toFixed(2), ea: +(F.f[0].id === 'A' ? F.f[0] : F.f[1]).x.toFixed(2), eb: +(F.f[0].id === 'A' ? F.f[1] : F.f[0]).x.toFixed(2), actA: (F.f[0].id === 'A' ? F.f[0] : F.f[1]).act, actB: (F.f[0].id === 'A' ? F.f[1] : F.f[0]).act, ft: +F.t.toFixed(3), cx: +cam.position.x.toFixed(1), ...(() => { const P = bladeW(A_), O = bladeW(B_); return { ta: +(P.h.x + P.v.x).toFixed(1), tb: +(O.h.x + O.v.x).toFixed(1), tya: +(P.h.y + P.v.y).toFixed(1), hya: +P.h.y.toFixed(1), bxa: +(A_.position.x).toFixed(1), bxb: +(B_.position.x).toFixed(2), byb: +(B_.userData.body.position.y).toFixed(2), pxb: fb.px, al: window.__alpha } })() }); if (D3.trace.length > 20000) D3.trace.shift() } /* test hook: where each body was drawn, frame by frame */
   { for (const o of (D3._occ || [])) o.visible = true; D3._occ = []; const tgt = k === 'B' || /蒼|2$/.test(String(G && G.camSide || '')) ? A_ : B_; const hp = tgt.position.clone(); hp.y = 80; const dv = hp.clone().sub(cam.position), dist = dv.length();

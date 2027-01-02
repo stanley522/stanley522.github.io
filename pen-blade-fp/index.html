@@ -68,7 +68,7 @@ body.land #app{max-width:none;flex-direction:row;padding:env(safe-area-inset-top
 body.land header{display:none}
 body.land .box{flex:1 1 auto;min-width:0;padding:0}body.land #say{position:fixed;left:12px;right:240px;top:auto;bottom:10px;z-index:5;pointer-events:none}
 body.land #pad{flex:0 0 210px;min-height:0;border-radius:6px;background:rgba(12,10,14,.6)}
-#calp{position:absolute;inset:0;z-index:8;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:7px;background:rgba(14,11,10,.94);color:#ece1c8;font:13px InkKai,InkSerif,serif}#calp .cr{display:flex;gap:6px}#calp .cr button{flex:1;padding:7px 0;border:1px solid rgba(236,225,200,.25);background:rgba(255,255,255,.04);color:inherit;border-radius:2px;font:inherit}#calp .cr button.on{background:#b8412b;border-color:#b8412b}#calp label{display:flex;align-items:center;gap:8px}#calp label input{flex:1;accent-color:#b8412b}#calp label b{width:30px;text-align:right;font-weight:500}#calp .cd{font-size:12px;opacity:.85;word-break:break-all}
+#scn{position:absolute;inset:0;z-index:5;background:#111 center/cover no-repeat;transition:filter .6s}#scn:after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,8,8,.15),rgba(10,8,8,.55))}#calp{position:absolute;inset:0;z-index:8;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:7px;background:rgba(14,11,10,.94);color:#ece1c8;font:13px InkKai,InkSerif,serif}#calp .cr{display:flex;gap:6px}#calp .cr button{flex:1;padding:7px 0;border:1px solid rgba(236,225,200,.25);background:rgba(255,255,255,.04);color:inherit;border-radius:2px;font:inherit}#calp .cr button.on{background:#b8412b;border-color:#b8412b}#calp label{display:flex;align-items:center;gap:8px}#calp label input{flex:1;accent-color:#b8412b}#calp label b{width:30px;text-align:right;font-weight:500}#calp .cd{font-size:12px;opacity:.85;word-break:break-all}
 body.cine #wbar,body.cine #camBtn,body.cine #rot{display:none!important}body.cine.land #pad{display:none!important}body.cine.land #app{padding:0;gap:0}body.cine.land .box{border-radius:0}#rotx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(14,11,10,.92);color:#ece1c8;transition:opacity .35s}#rotx[hidden]{display:none}#rotx.out{opacity:0}#rotx .rx{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:InkKai,InkSerif,serif}#rotx b{font-size:22px;letter-spacing:.15em;font-weight:500}#rotx span{font-size:13px;opacity:.7}#rotx .rxp{transform-origin:60px 55px;animation:rxr 1.6s ease-in-out infinite}@keyframes rxr{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 body.land #wbar{top:auto;bottom:6px;flex-wrap:wrap;gap:4px}body.land #wbar button{padding:6px 8px;font-size:12px}
 body.land #landBtn{display:none}
@@ -92,7 +92,7 @@ body.inHome .hud{visibility:hidden}
 .hAgo svg{position:absolute;inset:0;width:100%;height:100%}.hAgo span{position:relative;font-size:34px;letter-spacing:8px;padding-left:8px}
 .hAgo small{position:absolute;bottom:32px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:3px;opacity:.82;padding-left:3px}
 .hAgo:active{transform:scale(.96)}
-.hAsc{top:58px!important;height:auto!important;bottom:326px;padding-top:14px!important}.hAsc .nm{font-size:22px!important;letter-spacing:2px!important;margin-top:6px!important;max-height:none!important}.hAsc .mt{margin-top:6px!important;flex:none}.hAsc .lb{writing-mode:horizontal-tb!important;text-align:center;line-height:1.25}.hAsc .nm,.hAsc .mt{flex:none;writing-mode:horizontal-tb!important;text-align:center;max-height:none!important;overflow:visible!important}.hAsc .nm{line-height:1.12!important}.hAsc .mt{line-height:1.3!important}.hAsc .lb{flex:none}.hAsub .tag.long{font-size:13px!important;letter-spacing:1px!important}.hAsc .seal{bottom:10px!important}.hArail.r1{bottom:300px}.hAsub .tag{height:104px!important}.hAsub.r1{bottom:162px}.hAsub{height:104px}.hAsub .tag.back{cursor:default}.hAsub .tag.back .w svg{filter:brightness(.42) saturate(.6)}.hAsub .tag.back:after{background:#6b5238}.hAsub .tag.back span:before{content:'';}
+.hAsc{top:58px!important;height:auto!important;bottom:196px;padding-top:14px!important}.hAsc .nm{font-size:22px!important;letter-spacing:2px!important;margin-top:6px!important;max-height:none!important}.hAsc .mt{margin-top:6px!important;flex:none}.hAsc .lb{writing-mode:horizontal-tb!important;text-align:center;line-height:1.25}.hAsc .nm,.hAsc .mt{flex:none;writing-mode:horizontal-tb!important;text-align:center;max-height:none!important;overflow:visible!important}.hAsc .nm{line-height:1.12!important}.hAsc .mt{line-height:1.3!important}.hAsc .lb{flex:none}.hAsub .tag{writing-mode:horizontal-tb!important;letter-spacing:0!important;line-height:1.3;text-align:center}.hAsub .tag.long{font-size:14px!important;line-height:1.12}.hAsc .seal{bottom:10px!important}.hArail.r1{bottom:300px}.hAsub .tag{height:118px!important;width:42px!important}.hAsub.r1{bottom:162px}.hAsub{height:104px}.hAsub .tag.back{cursor:default}.hAsub .tag.back .w svg{filter:brightness(.42) saturate(.6)}.hAsub .tag.back:after{background:#6b5238}.hAsub .tag.back span:before{content:'';}
 .hArail{position:absolute;left:10px;right:10px;bottom:158px;height:7px;background:linear-gradient(#6b4a2c,#2e1c10);border-radius:2px;box-shadow:0 3px 6px rgba(0,0,0,.6)}
 .hAsub{position:absolute;left:14px;right:14px;bottom:20px;display:flex;justify-content:space-between}
 .hAsub .tag{width:44px;height:128px;position:relative;color:#2a1a0e!important;writing-mode:vertical-rl;font-size:16px!important;letter-spacing:6px;display:flex;align-items:center;justify-content:center;padding-top:8px!important;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}
@@ -178,8 +178,7 @@ body.ink .card button{letter-spacing:3px!important}
 body.menu.ink .card .row{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important}
 body.menu.ink .card .row button{padding:12px 4px!important;font-size:15px!important}
 body.ink #say{letter-spacing:4px}
-</style><!--fs--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><script src="/fs.js"></script>
-</head><body>
+</style></head><body>
 <div id="app">
 <header><h1><i>筆</i><b>劍</b>：道館</h1><span class="hb"><button id="homeBtn">選單</button> <button id="skinBtn" title="畫面">立體</button> <button id="sndBtn" aria-pressed="true">音效</button> <button id="vibBtn" aria-pressed="true">震動</button></span></header>
 <section class="box">
@@ -1864,13 +1863,14 @@ function comboOk(f,next){const A=ACT[f.act];
   if(f.whiff&&!(COMBO[f.act]||[]).includes(next))return false; /* after a miss only a natural flow can follow */
   return f.el-A.wind*(f.wm||1)>=.05} /* the blade has to land first */
 const freeNow=f=>!(F.stop>0)&&!(f.stun>0)&&f.t<=0&&!NOCTL[f.act]&&!(f.q&&f.q.length);
+/* Jan 2 (Stanley: 第三堂課沒得擋？): lesson timings were written for 20-second rounds; rounds are 30 s now, so they count from the start again */
 const LES={
   1:{gap:55,hint:'點一下＝點刺',sub:'最快的一招，但要很近',ok:['thrust'],blue:SM([],'idle'),bwm:1,win:'一本！點刺最快，但只有近身才砍得到。'},
   2:{gap:230,hint:'往下劃＝面（劈）',sub:'等他走近停下，再往下劃',ok:['slash'],blue:SM([{cs:[C('dist','le',92)],act:'idle'}],'creep'),bwm:1,win:'一本！面砍得比點刺遠。'},
-  3:{gap:58,hint:FP?'往旁邊撥＝格擋':'中間畫一圈＝中擋',sub:FP?'他刺過來時，照他身上的金色箭頭撥開，再點一下反擊':'刺要用中擋：他舉劍時在中間畫圈，擋下後點一下反擊',ok:['parry','thrust'],blue:SM([{cs:[C('time','le',18.4),C('dist','le',66)],act:'thrust'}],'idle'),bwm:FP?7:10,win:'一本！先招架，再反擊。',lose:FP?'他刺過來時，照他身上的金色箭頭撥開。':'他舉劍的那一刻就畫圈。'},
+  3:{gap:58,hint:FP?'往旁邊撥＝格擋':'中間畫一圈＝中擋',sub:FP?'他刺過來時，照他身上的金色箭頭撥開，再點一下反擊':'刺要用中擋：他舉劍時在中間畫圈，擋下後點一下反擊',ok:['parry','thrust'],blue:SM([{cs:[C('time','le',MATCH_T-1.6),C('dist','le',66)],act:'thrust'}],'idle'),bwm:FP?7:10,win:'一本！先招架，再反擊。',lose:FP?'他刺過來時，照他身上的金色箭頭撥開。':'他舉劍的那一刻就畫圈。'},
   4:{gap:170,hint:'邊走邊劈＝踏',sub:FP?'按住左邊往上拖，走動中往下劃：重心在前，刀多出一截':'按住左邊往前拖，走動中往下劃：重心在前，刀多出一截',ok:['slash'],blue:SM([],'idle'),bwm:1,need:'step',
      win:'一本！踏進去出手砍得更遠。但踏進去也進了對手的距離，這時想退要先換腳，會慢一拍。',lose:'時間到了。按住左邊往前走，走到一半就往下劃。'},
-  5:{gap:58,hint:'假的別擋',sub:'第一下是假動作：他重心沒往前壓、刀只舉一半。等真的那刀，身體往前壓時再擋，然後反擊',ok:['parry','thrust'],blue:SM([{cs:[C('time','le',18.6),C('time','ge',18.1)],act:'feintK'},{cs:[C('time','le',16.8)],act:'kesa'}],'idle'),bwm:FP?3.2:4,need:'parry',win:'一本！看穿假動作，擋下真的再反擊。真的那刀身體會往前壓，假的只有手在動。 你也可以騙他：同一招畫得很小、很短，就是假動作，真的那刀要畫滿。',lose:'第一下是假的：你擋空就僵住了。看他身體有沒有往前壓再擋。'}
+  5:{gap:58,hint:'假的別擋',sub:'第一下是假動作：他重心沒往前壓、刀只舉一半。等真的那刀，身體往前壓時再擋，然後反擊',ok:['parry','thrust'],blue:SM([{cs:[C('time','le',MATCH_T-1.4),C('time','ge',MATCH_T-1.9)],act:'feintK'},{cs:[C('time','le',MATCH_T-3.2)],act:'kesa'}],'idle'),bwm:FP?3.2:4,need:'parry',win:'一本！看穿假動作，擋下真的再反擊。真的那刀身體會往前壓，假的只有手在動。 你也可以騙他：同一招畫得很小、很短，就是假動作，真的那刀要畫滿。',lose:'第一下是假的：你擋空就僵住了。看他身體有沒有往前壓再擋。'}
 };
 ACT.parry.lock=.45; /* drawn parries get a slightly longer window than the rule game */
 /* real-time hands need snappier bodies: shorter steps and recoveries, quicker cooldowns */
@@ -1996,7 +1996,7 @@ function showGate(){if(TEST||window.AIM||document.getElementById('gate'))return;
     requestAnimationFrame(fr)}
   requestAnimationFrame(fr);
   d.addEventListener('pointerdown',()=>{if(op)return;op=performance.now();try{sfx&&sfx({v:'擋',g:1})}catch(e){}setTimeout(()=>d.classList.add('go'),650);setTimeout(()=>{run=false;d.remove()},1150)})}
-S.snd=store.snd!==false;S.vib=store.vib!==false;S.r3=store.r3!==false;S.ink=S.r3;const skin=()=>{document.body.classList.toggle('ink',S.ink);if(S.ink&&document.fonts)try{document.fonts.load('700 16px InkKai');document.fonts.load('400 16px InkBrush');document.fonts.load('600 14px InkSerif')}catch(e){}const b=$('skinBtn');if(b)b.textContent=S.r3?(gmOld()?'立體・舊':'立體'):'經典'},gmOld=()=>{try{return localStorage.getItem('penblade-gm')==='0'}catch(e){return false}};skin(); /* 畫風: 水墨 (new) or 經典 (the old look); remembered */
+S.snd=store.snd!==false;S.vib=store.vib!==false;S.r3=store.r3!==false;S.ink=S.r3;const skin=()=>{document.body.classList.toggle('ink',S.ink);if(S.ink&&document.fonts)try{document.fonts.load('700 16px InkKai');document.fonts.load('400 16px InkBrush');document.fonts.load('600 14px InkSerif')}catch(e){}const b=$('skinBtn');if(b)b.textContent=S.r3?'立體':'經典'};skin(); /* 畫風: 水墨 (new) or 經典 (the old look); remembered */
 showGate();
 const tog=()=>{$('sndBtn').setAttribute('aria-pressed',S.snd);$('vibBtn').setAttribute('aria-pressed',S.vib)};tog();
 const NEED=()=>G.tut?1:2,red=()=>F.f[0],blue=()=>F.f[1];
@@ -2048,7 +2048,7 @@ function recogAll(p){
   const ang=[];for(let i=1;i<r.length;i++)ang.push(Math.atan2(r[i].y-r[i-1].y,r[i].x-r[i-1].x));
   const df=(x,y)=>{let d=y-x;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
   let turn=0;for(let i=1;i<ang.length;i++)turn+=df(ang[i-1],ang[i]);
-  if(Math.abs(turn)>Math.PI*1.35&&Math.hypot(z.x-a.x,z.y-a.y)<L*.5&&L>U*.35){const my=p.reduce((t,q)=>t+q.y,0)/p.length,H=pad.clientHeight,pd=my<H*.38?'up':my>H*.66?'low':'mid';return{list:[{g:'○'+PDN[pd],act:'parry',q:cl((900-T)/500),pdir:pd,gt:T}]}} /* top = 上擋, middle = 中擋, bottom = 下擋 */
+  if(!(FP&&!window.CIRCLEP)&&Math.abs(turn)>Math.PI*1.35&&Math.hypot(z.x-a.x,z.y-a.y)<L*.5&&L>U*.35){ /* Jan 2 (Stanley: 畫圈的招架…很不直覺…可以先拿掉): in first person the circle no longer parries (the sideways 撥 does); set window.CIRCLEP=1 to bring it back */const my=p.reduce((t,q)=>t+q.y,0)/p.length,H=pad.clientHeight,pd=my<H*.38?'up':my>H*.66?'low':'mid';return{list:[{g:'○'+PDN[pd],act:'parry',q:cl((900-T)/500),pdir:pd,gt:T}]}} /* top = 上擋, middle = 中擋, bottom = 下擋 */
   /* a smooth bend: no sharp corner, but the direction swings 50°-150° from the first third to the last third */
   {let sharp=0;for(let i=2;i<ang.length-2;i++)if(Math.abs(df(ang[i-2],ang[i+1]))>.62)sharp=1;const n3=Math.max(2,Math.floor(r.length/3)),A0=r[0],A1=r[n3],B0=r[r.length-1-n3],B1=r[r.length-1];
    const a1=Math.atan2(A1.y-A0.y,A1.x-A0.x),a2=Math.atan2(B1.y-B0.y,B1.x-B0.x),bend=Math.abs(df(a1,a2));
@@ -2414,7 +2414,7 @@ function finish(){
   if(G.mode==='watch'&&G.cine)cineEnd();
   if(G.mode==='watch'&&G.story==='intro'){running=false;storyAfterWatch();return}
   if(G.mode==='watch'&&G.story==='raid'){running=false;storyAfterRaid(G.sc.A>G.sc.B);return}
-  if(G.story==='daily')G.story=0;
+  if(G.mode==='watch'&&G.story==='daily'){running=false;G.story=0;$('wbar').hidden=true;$('pad').classList.remove('watching');document.body.classList.remove('watching');G.mode='home';const wn=G.sc.A>G.sc.B?LV[G.wA].foe:G.sc.B>G.sc.A?LV[G.lv].foe:null;talk([['',wn?`${wn}贏了。兩個人互相行了禮，收起竹刀。`:'兩個人誰也沒贏，互相行了禮。']],home);return} /* Jan 2 (Stanley: 看完還是會跳出控制panel): story watching goes straight on, no panel or result card */
   if(G.mode==='watch'){running=false;const w=G.sc.A>G.sc.B?LV[G.wA].foe:G.sc.B>G.sc.A?LV[G.lv].foe:null;
     card(w?w+' 勝':'平手',`${LV[G.wA].foe} ${G.sc.A} : ${G.sc.B} ${LV[G.lv].foe}`,[['再看一場',watch,1],['復盤',()=>review()],['換人',watchMenu],['選單',home]]);return}
   running=false;const w=G.sc.A>=NEED()?'A':G.sc.B>=NEED()?'B':G.sc.A>G.sc.B?'A':G.sc.B>G.sc.A?'B':'D'; /* giving up leaves the score short of the target: the one ahead wins */
@@ -2476,12 +2476,12 @@ function homeA(L,op,E,P){if(!document.getElementById('hAdefs')){const d=document
   const cat=catOf(L),sty=(L.sty||'').replace(/（能力全 −7）/,'').replace(/・(弱組|中組|強組)$/,''),tutd=!!store.tut;
   const meta=op?(store.ranked?`${zhN(L.r)}分<br>勝率${E>=100?'十成':zhN(Math.floor(E/10))+'成'+(E%10?zhN(E%10):'')}`:`${zhN(L.r)}分<br>新手期`):`${zhN(L.r)}分<br>未解鎖`;
   const goT=!tutd?'教學':op?'對戰':'🔒',goS=!tutd?'先學基本':op?'三本勝負':lockTxt(G.pick);
-  const outOK=beatK('鷹野')||TEST,subs=[['教學',teachMenu],['同門',dojoMenu],outOK?['踢館',raidMenu]:['',()=>say2('先打贏大師兄鷹野，才能去外面踢館','#ffc94d'),'back'],['自由對戰',freeMenu],['觀戰',watchMenu],['外表',lookMenu],['測驗',skMenu],['連線',netMenu],['重播',replayMenu],['重來',resetAsk]],NX=storyNext();
+  const outOK=beatK('鷹野')||TEST,subs=[['教學',teachMenu],['同門',dojoMenu],outOK?['踢館',raidMenu]:['',()=>say2('先打贏大師兄鷹野，才能去外面踢館','#ffc94d'),'back'],['自由對戰',freeMenu],['觀戰',watchMenu],['連線',netMenu],['其他',otherMenu]],NX=storyNext(); /* Jan 2 (Stanley: 方成一排 測驗拿掉 外表改成裝備 和重來一起放進其他 重播放進觀戰) */
   const own=(SWORDS().length||UNL());
   c.innerHTML=`<div class="hAtop"></div><div class="hApts">${store.ranked?`你的分數<b>${P}</b>`:`新手期<b style="font-size:15px">還不計分</b>`}</div>
    ${own?`<button class="hAsw">刀・${SWN[mySword()]}</button>`:''}
    <div class="hAsc" role="button" aria-label="故事的下一步"><div class="lb">下<br>一<br>章</div><div class="nm">${[...NX.t].join('<br>')}</div><div class="mt">${[...NX.s].join('<br>')}</div><div class="seal">劇</div></div>
-   <div class="hArail r1"></div><div class="hArail"></div><div class="hAsub r1">${subs.slice(0,5).map((x,i)=>`<button data-s="${i}" class="tag${x[2]==='back'?' back':''}${x[0].length>3?' long':''}"><i class="w"><svg viewBox="0 0 44 140" preserveAspectRatio="none"><rect width="44" height="140" fill="url(#hAwg)"/><rect width="44" height="140" fill="#000" filter="url(#hAwood)" transform="translate(${i*7} 0)"/></svg></i><span>${x[0]}</span></button>`).join('')}</div><div class="hAsub">${subs.slice(5).map((x,j)=>{const i=j+5;return `<button data-s="${i}" class="tag${x[2]==='back'?' back':''}${x[0].length>3?' long':''}"><i class="w"><svg viewBox="0 0 44 140" preserveAspectRatio="none"><rect width="44" height="140" fill="url(#hAwg)"/><rect width="44" height="140" fill="#000" filter="url(#hAwood)" transform="translate(${i*7} 0)"/></svg></i><span>${x[0]}</span></button>`}).join('')}</div>`;
+   <div class="hArail"></div><div class="hAsub">${subs.map((x,i)=>`<button data-s="${i}" class="tag${x[2]==='back'?' back':''}${x[0].length>3?' long':''}"><i class="w"><svg viewBox="0 0 44 140" preserveAspectRatio="none"><rect width="44" height="140" fill="url(#hAwg)"/><rect width="44" height="140" fill="#000" filter="url(#hAwood)" transform="translate(${i*7} 0)"/></svg></i><span>${[...x[0]].join('<br>')}</span></button>`).join('')}</div>`;
   c.querySelector('.hAsc').onclick=()=>{audioOn();NX.go()};
   c.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{audioOn();subs[+x.dataset.s][1]()});
   const sw=c.querySelector('.hAsw');if(sw)sw.onclick=()=>{const o=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=o.indexOf(mySword());store.sword=o[(i+1)%o.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}}
@@ -2490,8 +2490,11 @@ const MATES=['師弟・阿守','師妹・小梅','師弟・阿健','師妹・千
 let _named=0;function dojoNames(){if(_named)return;_named=1;const ids=[];for(let i=1;i<=NLV;i++){const L=LV[i];if(L&&catOf(L)!=='英雄'&&abWeak(L)&&/^演化・/.test(L.foe))ids.push(i)}ids.sort((a,b)=>LV[a].r-LV[b].r);
   const n=Math.min(ids.length,MATES.length),nm=MATES.slice(MATES.length-n);ids.slice(ids.length-n).forEach((i,k)=>{const L=LV[i];L.orig=L.foe;L.foe=L.n=nm[k];L.mate=1;if(store.beat&&store.beat[L.orig])store.beat[L.foe]=1});}
 const mate=k=>{for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].foe&&LV[i].foe.endsWith(k))return i;return 0};
+/* Jan 2 (Stanley: 有畫面嗎; 序章每一頁都要有畫面): a painted backdrop behind the story pages */
+const SCN={town:['okita','brightness(.75) sepia(.35)'],isle:['musashi','brightness(.95)'],gate:['dojo','brightness(.35) saturate(.5) hue-rotate(190deg)'],dawn:['dojo','brightness(1.05) sepia(.45) saturate(1.2)'],dojo:['dojo','brightness(.9)']};
+function scnSet(k){let e=$('scn');if(!k||!SCN[k]){if(e)e.remove();return}const ov=document.querySelector('.stage .ov');if(!ov)return;if(!e){e=document.createElement('div');e.id='scn';ov.insertBefore(e,ov.firstChild)}const [a,f]=SCN[k];e.style.backgroundImage=`url(art/bg_${a}.jpg)`;e.style.filter=f}
 function talk(lines,done){const ov=document.querySelector('.stage .ov');if(!ov){done&&done();return}let d=$('dlg');if(!d){d=document.createElement('div');d.id='dlg';ov.appendChild(d)}$('card').hidden=true;document.body.classList.add('menu');let i=0; /* Jan 2 (Stanley: 沒有在戰鬥中都不用把底下這個顯示): no controls while people talk */
-  const show=()=>{if(i>=lines.length){d.remove();document.body.classList.toggle('menu',!$('card').hidden&&!running&&G.mode!=='watch');done&&done();return}const [w,t]=lines[i];d.innerHTML=`<b>${w}</b><p>${t}</p><span>點一下 ▸</span>`};d.onclick=e=>{e.stopPropagation();audioOn();i++;show()};show()}
+  const show=()=>{if(i<lines.length&&lines[i][2]!==undefined)scnSet(lines[i][2]);if(i>=lines.length){scnSet(null);d.remove();document.body.classList.toggle('menu',!$('card').hidden&&!running&&G.mode!=='watch');done&&done();return}const [w,t]=lines[i];d.innerHTML=`<b>${w}</b><p>${t}</p><span>點一下 ▸</span>`};d.onclick=e=>{e.stopPropagation();audioOn();i++;show()};show()}
 const MTIPS=['兩人劍尖剛好交叉，就是一足一刀。從這裡踏一步就砍得到他，他也砍得到你。','別看到他舉刀就擋。先看他身體有沒有往前壓，沒壓的那刀多半是假的。','砍空的時候整個人會停一下，那一下最危險。不確定就別出手。','被逼到後面不要慌，往旁邊閃一步，比硬擋好。','對手退的時候別追太深，他可能正等你踏進去。','贏一場不算什麼，看懂他為什麼輸才算。'];
 function sensei(){const L=LV[G.pick]||LV[1],t=MTIPS[Math.floor(Math.random()*MTIPS.length)],sty=(L.sty||'').split('・')[0];return [['師父',`下一個是${L.foe}。${sty?'這人的路數：'+sty+'。':''}`],['師父',t]]}
 function gossip(){let top=0;for(let i=1;i<=NLV;i++)if(LV[i]&&!LV[i].mate&&catOf(LV[i])!=='英雄'&&(!top||LV[i].r>LV[top].r))top=i;const h=[];for(let i=1;i<=NLV;i++)if(LV[i]&&catOf(LV[i])==='英雄')h.push(LV[i].foe);
@@ -2515,8 +2518,8 @@ const FILMS={pro:{a:'宮本武藏',b:'佐佐木小次郎',s:1035},intro:{a:'師�
 function filmIdx(n){for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].foe===n)return i;const k=n.split('・').pop();return mate(k)||0}
 function cineFilm(key,done,pre){const f=FILMS[key],a=filmIdx(f.a),b=filmIdx(f.b);if(!a||!b){done&&done(null);return}showRot(()=>{pre&&pre(a,b);const r=playFilm(a,b,f.s,()=>done&&done(r))})}
 function storyIntro(){const s=ST(),keep={seen:s.seen||{},day:s.day};store.story={v:2,s2:1,intro:1,seen:{},day:keep.day};save();
-  talk([['','那年我十四歲，在城外的茶屋端茶。'],['','那天傍晚，河邊的空地圍了好多人。有人說，兩個劍豪要在這裡比一場。'],['','一個穿著舊衣、頭髮亂糟糟的男人，腰上掛著葫蘆。大家叫他宮本武藏。'],['','另一個一身深藍，高高綁著馬尾，笑得很冷。佐佐木小次郎。'],['','兩個人面對面站著，誰都沒有動。'],['','我擠到了最前面。']],()=>cineFilm('pro',()=>{
-  talk([['','……我什麼都沒看清楚，勝負就分了。'],['','可是那一刀，我到現在都記得。'],['','那天晚上我跑遍半座城，找到城裡唯一一間道館，在門口跪了一整夜。'],['','天亮的時候，一個臉很嚴肅的男人打開門，看了我一眼，只說：「進來。」'],['','那就是師父。'],['','半年過去了。我每天擦地、補竹刀、燒洗澡水。師父只叫我做一件事：「看。」'],['師弟・阿守','喂！快過來，小春師姐和源太師兄要對練了！'],['','阿守是唯一會主動找我說話的人。他比我小，卻總是擺出師兄的樣子。'],['','道場一下子安靜下來。兩個人面對面站好，竹刀的尖端輕輕碰在一起。']],()=>cineFilm('intro',()=>storyAfterWatch()))}))}
+  talk([['','那年我十四歲，在港邊的茶屋端茶。','town'],['','那天清晨，渡口擠滿了人。聽說兩個劍豪要在對面的小島上比一場。'],['','我偷偷躲進一艘漁船，跟著過了海。','isle'],['','一個穿著舊衣、頭髮亂糟糟的男人，腰上掛著葫蘆。大家叫他宮本武藏。'],['','另一個一身深藍，高高綁著馬尾，笑得很冷。佐佐木小次郎。'],['','兩個人面對面站著，誰都沒有動。我躲在岩石後面，不敢呼吸。']],()=>cineFilm('pro',()=>{
+  talk([['','……我什麼都沒看清楚，勝負就分了。','isle'],['','可是那一刀，我到現在都記得。'],['','回到城裡的那天晚上，我找到城裡唯一一間道館，在門口跪了一整夜。','gate'],['','天亮的時候，一個臉很嚴肅的男人打開門，看了我一眼，只說：「進來。」','dawn'],['','那就是師父。'],['','半年過去了。我每天擦地、補竹刀、燒洗澡水。師父只叫我做一件事：「看。」'],['師弟・阿守','喂！快過來，小春師姐和源太師兄要對練了！','dojo'],['','阿守是唯一會主動找我說話的人。他比我小，卻總是擺出師兄的樣子。'],['','道場一下子安靜下來。兩個人面對面站好，竹刀的尖端輕輕碰在一起。']],()=>cineFilm('intro',()=>storyAfterWatch()))}))}
 function storyAfterWatch(){G.story=0;talk([['','……好快。他們出手之前，好像都在等什麼。'],['','我也想跟他們一樣。'],['','身後有人。是師父。他平常幾乎不笑。'],['師父','想拿刀？'],['','……想。'],['師父','他們剛來的時候，跟你一樣什麼都不會。好好練，你也可以。'],['師父',store.tut?'基本的你已經會了。去找阿守吧，他一直在等人陪他練。':'拿起竹刀。從怎麼站開始。']],()=>store.tut?home():tut(1))}
 /* beat lines: one scene per dojo mate the first time you beat them */
 function storyBeat(done){done=done||home;if(!(S.ink&&FP))return false;const s=ST();if(!s.s2){s.s2=1;s.seen={};save()} /* the first story's 'already said' marks hid the new scenes (Stanley: 打贏師弟我沒有解鎖新的劇情) */const seen=s.seen=s.seen||{};
@@ -2574,7 +2577,7 @@ function senseiAfter(L){const m=G.mst||{wh:0,pw:0,fk:0,hit:{}},who=L.foe.split('
 /* watch two computer swordsmen fight */
 function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB||9;if(S.ink&&FP){const op=[];for(let i=1;i<=NLV;i++)if(watchOpen(i))op.push(i);if(op.length>=2){if(!watchOpen(G.wA))G.wA=op[0];if(!watchOpen(G.wB)||G.wB===G.wA)G.wB=op.find(i=>i!==G.wA)}}$('wbar').hidden=true;
   const row=(k,lbl)=>{const L=LV[G[k]];return `<div class="opp"><button data-k="${k}" data-d="-1" aria-label="上一位">◀</button><div><b>${lbl}・${L.foe}</b><span>${L.r}分・${L.sty}・步法${FOOTN[L.foot]||'送足穩進'}</span></div><button data-k="${k}" data-d="1" aria-label="下一位">▶</button></div>`};
-  card('觀戰','',[['開始觀戰',watch,1],['返回',home]],row('wA','赤')+row('wB','蒼'));
+  card('觀戰','',[['開始觀戰',watch,1],['重播',replayMenu],['返回',home]],row('wA','赤')+row('wB','蒼'));
   $('card').classList.add('home');
   $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});
   $('card').querySelectorAll('.opp>div').forEach((o,j)=>{const k=j?'wB':'wA';o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡換人 ▸</span>');o.onclick=()=>pickGrid(j?'選蒼方':'選赤方',G[k],i=>{if(S.ink&&FP&&!watchOpen(i)){say2('打贏他才能看他的比賽','#ffc94d');return}G[k]=i;watchMenu()},watchMenu,S.ink&&FP?2:0)})}
@@ -2596,7 +2599,8 @@ function teachMenu(){if(!store.tut){tut(1);return}card('教學','',[['師父的�
 function freeMenu(){pickGrid('自由對戰',G.pick,i=>{G.pick=i;G.back=null;play(i)},home,1)}
 function raidMenu(){card('踢館','外面的五間道館：霧島道場、鐵心館、疾風道場、守心館、赤城道場。<br>道館的挑戰還在準備中，現在可以先從自由對戰挑戰外面的劍士。',[['自由對戰',freeMenu,1],['返回',home]])}
 const LOOKS=[['std','深藍道著'],['kid','師弟的護手'],['ronin','浪人'],['armor','輕甲'],['white','白袍']];
-function lookMenu(){const cur=store.look||'std';card('外表','選你自己的樣子。其他造型的模型做好後，會在這裡開放。',[['距離校正（第一人稱）',calMenu]].concat(LOOKS.map(([k,n],i)=>i===0?[(cur===k?'✓ ':'')+n,()=>{store.look=k;save();lookMenu()},cur===k?1:0]:[`🔒 ${n}（製作中）`,()=>say2('這個造型還在做','#ffc94d'),0,1])).concat([['返回',home]]))}
+function otherMenu(){card('其他','',[['裝備',lookMenu,1],['距離校正（第一人稱）',calMenu],['重來',resetAsk],['返回',home]])}
+function lookMenu(){const cur=store.look||'std';card('裝備','選你自己的樣子。其他造型的模型做好後，會在這裡開放。',[].concat(LOOKS.map(([k,n],i)=>i===0?[(cur===k?'✓ ':'')+n,()=>{store.look=k;save();lookMenu()},cur===k?1:0]:[`🔒 ${n}（製作中）`,()=>say2('這個造型還在做','#ffc94d'),0,1])).concat([['返回',otherMenu]]))}
 /* Jan 2 (Stanley: 要觀看的對戰選好一點的seed 打起來好尬): story fights are chosen ahead of time — a seed that gave a good-looking fight is stored, and the same fight is re-run from it when the scene plays */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function filmScore(fr,Fe){const dur=Fe.t;let sc=dur>=6&&dur<=16?3:dur>=4&&dur<=22?1:-3;if(dur<3)sc-=8;if(Fe.tout)sc-=8;if(Fe.over==='D')sc-=3;else if(Fe.kill)sc+=2;const cnt={par:0,fk:0,atk:0,rev:0};let st=0,mx=0;
@@ -2611,7 +2615,7 @@ function filmOne(la,lb,seed){const R0=Math.random,saveF=F,saveM=G.mode,saveLv=G.
     const r=filmScore(fr,F);info.push(r);tot+=r.sc;rounds.push({w:F.over,fr:rpPack(fr)});if(F.over==='A'||F.over==='B')sc[F.over]++}}
   finally{Math.random=R0;F=saveF;G.mode=saveM;G.lv=saveLv;G.wA=saveWA}
   return {score:+(tot/info.length+(info.length===3?3:0)).toFixed(2),w:sc.A>sc.B?'A':'B',sc,info,rounds}}
-function playFilm(la,lb,seed,done){const r=filmOne(la,lb,seed);G.cine=1;G.cn={t:0};document.body.classList.add('cine');G.mode='watch';replayFull(r.rounds,()=>{cineEnd();G.mode='home';$('pad').classList.remove('watching');document.body.classList.remove('watching');done&&done()},{lv:lb,wA:la});return r}
+function playFilm(la,lb,seed,done){const r=filmOne(la,lb,seed);G.cine=1;G.cn={t:0};document.body.classList.add('cine');G.mode='watch';replayFull(r.rounds,()=>{cineEnd();G.mode='home';$('wbar').hidden=true;$('pad').classList.remove('watching');document.body.classList.remove('watching');done&&done()},{lv:lb,wA:la});return r}
 /* Jan 2 (Stanley: 第一人稱看起來很近但側看有距離 很誤導; 用一個校正的方式; 我自己校正過後就以那個為正值去調整): a page to tune the first-person eye against the side view */
 const CALD={fov:40,back:0,h:97,lh:88};
 function calApply(){const c=store.cal||{};if(window.D3){D3.fpFov=c.fov??CALD.fov;D3.fpBack=c.back??CALD.back;D3.fpH=c.h??CALD.h;D3.fpLH=c.lh??CALD.lh}}
@@ -2705,7 +2709,7 @@ function pause(){running=false;G.paused=1;card('暫停',G.mode==='play'?'放棄�
 if(FP){const st=document.createElement('style');st.textContent='h1{font-size:17px;white-space:nowrap}.hb{white-space:nowrap}.hb button{padding:5px 7px;font-size:13px}#astBtn[aria-pressed=false]{opacity:.75;text-decoration:none}#astBtn[aria-pressed=true]{color:#ffc94d;border-color:#ffc94d}';document.head.appendChild(st);const ab=document.createElement('button');ab.id='astBtn';ab.textContent='輔助';ab.setAttribute('aria-pressed',!!store.assist);ab.title='實戰中顯示該撥的方向';$('sndBtn').before(ab,' ');
   ab.onclick=()=>{store.assist=!store.assist;save();ab.setAttribute('aria-pressed',store.assist);say2(store.assist?'輔助開：實戰會出現金色箭頭，分數另外記':'輔助關','#ffc94d')}}
 $('sndBtn').onclick=()=>{S.snd=!S.snd;store.snd=S.snd;save();tog();if(S.snd)audioOn()};
-if($('skinBtn'))$('skinBtn').onclick=()=>{const gmSet=v=>{try{localStorage.setItem('penblade-gm',v?'1':'0')}catch(e){}if(window.D3)D3.gm=v};if(S.r3&&!gmOld()){gmSet(false);skin();return}gmSet(true);S.r3=!S.r3;S.ink=S.r3;store.r3=S.r3;save();skin();if(G.mode==='home')home()};
+if($('skinBtn'))$('skinBtn').onclick=()=>{S.r3=!S.r3;S.ink=S.r3;store.r3=S.r3;save();skin();if(G.mode==='home')home()};
 $('vibBtn').onclick=()=>{S.vib=!S.vib;store.vib=S.vib;save();tog();if(S.vib)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}};
 
 function loop(now){
