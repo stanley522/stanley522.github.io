@@ -149,14 +149,14 @@ function drawMatches(M){
     const L=lv[x.lv]=lv[x.lv]||[0,0,x.foe];L[0]++;if(x.res==='W')L[1]++;
     for(const k in (x.mvA||{})){const a=mv[k]=mv[k]||[0,0,0];const v=x.mvA[k];a[0]+=v[0]||0;a[1]+=v[1]||0;a[2]+=v[2]||0}}
   const fs=Object.entries(foe).sort((a,b)=>b[1][0]-a[1][0]).slice(0,6);
-  const totU=Object.values(mv).reduce((a,v)=>a+v[0],0)||1;
+  const totU=Object.values(mv).reduce((a,v)=>a+v[0],0)||1,maxU=Math.max(1,...Object.values(mv).map(v=>v[0]));
   const ms=Object.entries(mv).sort((a,b)=>b[1][0]-a[1][0]).slice(0,6);
   const stuck=Object.entries(lv).filter(([,v])=>v[0]>=5).sort((a,b)=>a[1][1]/a[1][0]-b[1][1]/b[1][0])[0];
   $('panel').innerHTML=`<h3>${M.length} 場・玩家勝率 ${pct(w,M.length)}%<em>平均一場 ${Math.round(dur/M.length)} 秒</em></h3>
    ${stuck?`<div class="stuck">最多人卡在第 ${stuck[0]} 關（${esc(stuck[1][2]||'')}）：${stuck[1][0]} 場只贏 ${pct(stuck[1][1],stuck[1][0])}%</div>`:''}
    <div class="two"><div><h3>各對手・玩家勝率</h3><div class="rows">${fs.map(([n,v])=>`<div class="row" style="grid-template-columns:4.6em 1fr auto"><span class="n">${esc(n)}</span><div class="bar"><i style="width:${pct(v[1],v[0])}%;background:var(--green)"></i></div><span class="v">${pct(v[1],v[0])}%</span></div>`).join('')}</div></div>
-   <div><h3>玩家出招・命中</h3><div class="rows">${ms.map(([k,v])=>`<div class="row" style="grid-template-columns:3.4em 1fr auto"><span class="n">${esc(MOVE[k]||k)}</span><div class="bar"><i style="width:${pct(v[0],totU)}%;background:var(--blue)"></i><i style="width:${pct(v[0],totU)*pct(v[1],v[0])/100}%;background:var(--gold)"></i></div><span class="v">${pct(v[1],v[0])}%</span></div>`).join('')}</div>
-   <div class="legend">藍＝使用率，金＝打中的部分，右邊是命中率</div></div></div>`}
+   <div><h3>玩家出招・命中</h3><div class="rows">${ms.map(([k,v])=>`<div class="row" style="grid-template-columns:3.4em 1fr auto"><span class="n">${esc(MOVE[k]||k)}</span><div class="bar"><i style="width:${pct(v[0],maxU)}%;background:var(--blue)"></i><i style="width:${pct(v[0],maxU)*pct(v[1],v[0])/100}%;background:var(--gold)"></i></div><span class="v">${pct(v[0],totU)}%・${pct(v[1],v[0])}%</span></div>`).join('')}</div>
+   <div class="legend">藍＝用了幾次，金＝打中的；右邊是 使用率・命中率</div></div></div>`}
 $('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.d;[...$('range').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
 $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[...$('tab').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
 boot();
