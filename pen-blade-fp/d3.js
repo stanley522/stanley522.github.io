@@ -114,10 +114,15 @@ function buildDojo() {
   HAZE.position.set(350, 150, 0); HAZE.visible = false; scene.add(HAZE); /* haze where the ground meets the painted distance */
 }
 const TL = new THREE.TextureLoader();
+/* Jan 2 (Stanley: 各場地豐富度提升): the richer places live in places.js; a place it doesn't have yet keeps the old look below.
+   window.placeKey() may name another place ('musashi', 'dojo'…) than the opponent's own — for choosing an arena */
+let PL = null; import(window.PLACES_JS || './places.js').then(m => { PL = D3.places = m.makePlaces(THREE, { TL, dir: 'art/' }); backKey = null }).catch(e => console.warn('places', e));
 function setPlace() {
   let H = null; try { H = heroNow() } catch (e) { }
-  const k = H ? H.k : '';
+  let k = H ? H.k : ''; try { const a = G && G.mode === 'watch' && heroNow({ id: 'A' }); if (k === 'kojiro' && a && a.k === 'musashi') k = 'musashi' } catch (e) { } /* 武藏 and 小次郎 meet on 巖流島 */
+  try { const q = window.placeKey && window.placeKey(); if (q) { k = q === 'dojo' ? '' : q; if (k && (!H || H.k !== k)) H = { k } } } catch (e) { }
   if (k === backKey) return; backKey = k;
+  if (PL) { if (PL.has(k)) { if (MIDS) { scene.remove(MIDS); MIDS = null } if (PROPS) { scene.remove(PROPS); PROPS = null } ROOM.visible = BACKDROP.visible = HAZE.visible = false; if (setPlace.ground) setPlace.ground.visible = false; PL.show(k, scene); return } PL.hide(scene) }
   if (!k) { if (MIDS) { scene.remove(MIDS); MIDS = null } /* back in the dojo: drop the painted ring from a master's place */ ROOM.visible = true; BACKDROP.visible = false; HAZE.visible = false; if (PROPS) PROPS.visible = false; if (setPlace.ground) setPlace.ground.visible = false; scene.fog.color.set(0x1a1410); scene.background.set(0x120d0a); return }
   ROOM.visible = false; BACKDROP.visible = true; HAZE.visible = true; scene.background.set(0x1a1a1e); scene.fog.color.set(0x2a2a2e);
   if (MIDS) { scene.remove(MIDS); MIDS = null }
@@ -492,7 +497,7 @@ D3.render = (F, time, k, W, w, h, X) => {
   place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); finish(A_, time); finish(B_, time);
   { const B = bladeW(A_), O = bladeW(B_), c = segSeg(B.h, B.v, O.h, O.v), sd = sideOf(B, O); D3.cross = D3.cross || { n: 0, f: 0, last: 0 }; D3.cross.f++; if (D3.cross.last && sd && sd !== D3.cross.last && c.d < 4 && c.s > .05 && c.t > .05) D3.cross.n++; if (sd) D3.cross.last = sd } /* test counter: blades that crossed through each other */
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
-  aim(k, F, time, W); if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
+  aim(k, F, time, W); if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); if (PL) PL.tick(time, cam); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
   trails([A_, B_]);
   if (D3.trace) { const wx = o => o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y); D3.trace.push({ t: time, a: +wx(A_).toFixed(2), b: +wx(B_).toFixed(2), az: +A_.position.z.toFixed(2), ea: +(F.f[0].id === 'A' ? F.f[0] : F.f[1]).x.toFixed(2), eb: +(F.f[0].id === 'A' ? F.f[1] : F.f[0]).x.toFixed(2), actA: (F.f[0].id === 'A' ? F.f[0] : F.f[1]).act, actB: (F.f[0].id === 'A' ? F.f[1] : F.f[0]).act, ft: +F.t.toFixed(3), cx: +cam.position.x.toFixed(1), ...(() => { const P = bladeW(A_), O = bladeW(B_); return { ta: +(P.h.x + P.v.x).toFixed(1), tb: +(O.h.x + O.v.x).toFixed(1), tya: +(P.h.y + P.v.y).toFixed(1), hya: +P.h.y.toFixed(1), bxa: +(A_.position.x).toFixed(1), bxb: +(B_.position.x).toFixed(2), byb: +(B_.userData.body.position.y).toFixed(2), pxb: fb.px, al: window.__alpha } })() }); if (D3.trace.length > 20000) D3.trace.shift() } /* test hook: where each body was drawn, frame by frame */
   { for (const o of (D3._occ || [])) o.visible = true; D3._occ = []; const tgt = k === 'B' || /蒼|2$/.test(String(G && G.camSide || '')) ? A_ : B_; const hp = tgt.position.clone(); hp.y = 80; const dv = hp.clone().sub(cam.position), dist = dv.length();
