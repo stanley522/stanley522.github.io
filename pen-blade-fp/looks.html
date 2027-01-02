@@ -28,7 +28,7 @@ const NAMES = [['劍豪', { musashi: '宮本武藏', kojiro: '佐佐木小次郎
   ['主角', { hero_boy_short: '少年・短髮', hero_boy_bun: '少年・小髻', hero_girl_tail: '少女・長髮', hero_girl_bob: '少女・短髮' }], ['門徒', { m_home: '自家道館', m_kirishima: '霧島道場', m_tesshin: '鐵心館', m_hayate: '疾風道場', m_shushin: '守心館', m_akagi: '赤城道場' }]];
 const $ = id => document.getElementById(id), HEROES = Object.keys(NAMES[0][1]), SHORT = { kojiro: '小次郎', musashi: '武藏', bokuden: '卜傳', ittosai: '一刀齋', nobutsuna: '信綱', jubei: '十兵衛', okita: '總司' };
 let cur = 'musashi'; const isHero = k => HEROES.includes(k); window.lookKey = f => f && f.id === 'B' && !isHero(cur) ? cur : null;
-await import('./d3.js?v=60a48dc5'); const D3 = window.D3; if (D3) D3.gm = true;
+await import('./d3.js?v=05f76452'); const D3 = window.D3; if (D3) D3.gm = true;
 const list = await fetch('gm/list.json', { cache: 'no-store' }).then(r => r.json()).catch(() => HEROES);
 const TY = { men: 'v', do: 'h', kesa: 'd', tsuki: 't', sweep: 'l' }, WIND = { men: .5, do: .42, kesa: .45, tsuki: .55, sweep: .45 }, REC = .3, LEN = { sweep: 1.5, men: 1.5, do: 1.5, kesa: 1.5, tsuki: 1.6, parry: 1.3 };
 const S = { a: .35, p: .1, z: 225, zt: 225, y: 52, sp: 1, mv: 'stand', t: 0, mt: 0, spin: 1 };
