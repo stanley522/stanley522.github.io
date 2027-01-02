@@ -1,6 +1,7 @@
 /* 三視圖人物 (Jan 2): a fighter built from his turnaround sheet, skinned, driven by the dojo's own poses.
    Frame: +x toward the foe, y up, +z his right. Parts ride on d3.js's fighter groups; the old shapes go to layer 1 (not drawn) while this is on. */
 import { HAND } from './hand.js?v=82c90edc';
+import { makeMen } from './men.js?v=be842cb2';
 export function makeGM(THREE, d, tex) {
   const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer };
   const pq = new Int16Array(raw(d.pos)), pos = new Float32Array(pq.length); for (let i = 0; i < pq.length; i++) pos[i] = pq[i] / 100;
@@ -14,6 +15,9 @@ export function makeGM(THREE, d, tex) {
   const mat = new THREE.MeshToonMaterial({ map: tex, gradientMap: gr, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
   const ink = new THREE.MeshBasicMaterial({ map: tex, color: 0x080608, alphaTest: .5, side: THREE.BackSide });
   ink.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .34;') };
+  /* the arm's outline steps back at the shoulder, so the sleeve runs into the jacket without a line between them (Jan 2) */
+  const inkA = new THREE.MeshBasicMaterial({ map: tex, color: 0x080608, alphaTest: .5, side: THREE.BackSide });
+  inkA.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .34; float shd = skinWeight.x > .5 && ' + `(abs(skinIndex.x - ${d.bones.upR}.) < .5 || abs(skinIndex.x - ${d.bones.upL}.) < .5)` + ' ? 1. - smoothstep(4., 11., position.x) : 0.;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 p2 = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - 7. * shd, 1.); gl_Position.z = p2.z / p2.w * gl_Position.w; }') };
   const N = Object.keys(d.bones).length, V3 = THREE.Vector3, UP = new V3(0, 1, 0);
 
   /* real hands (Jan 2, Stanley: 手沒辦法改嗎): one sculpted grip, mirrored for the left; it turns with the forearm and stays closed on the hilt */
@@ -31,13 +35,13 @@ export function makeGM(THREE, d, tex) {
     for (const k of ['upR', 'loR', 'upL', 'loL']) b(k).matrixAutoUpdate = false;
     g.add(b('footR'), b('footL')); for (const s of 'RL') { piv('shin' + s, 0, 6, 0); b('foot' + s).add(b('shin' + s)) }
     const TY = (d.neck || 88) + 15; if (d.bones.tail !== undefined) { U.body.add(b('tail')); piv('tail', -8, TY, 0) }
-    const sk = new THREE.Skeleton(B, inv), m = new THREE.SkinnedMesh(G0, mat), o = new THREE.SkinnedMesh(G1, ink), ma = new THREE.SkinnedMesh(G2, mat), oa = new THREE.SkinnedMesh(G3, ink), I4 = new THREE.Matrix4();
+    const sk = new THREE.Skeleton(B, inv), m = new THREE.SkinnedMesh(G0, mat), o = new THREE.SkinnedMesh(G1, ink), ma = new THREE.SkinnedMesh(G2, mat), oa = new THREE.SkinnedMesh(G3, inkA), I4 = new THREE.Matrix4();
     for (const q of [m, o, ma, oa]) { q.frustumCulled = false; q.bind(sk, I4); g.add(q) } m.castShadow = ma.castShadow = true;
     const HD = {}; for (const s of 'RL') { const h = HD[s] = new THREE.Group(); h.matrixAutoUpdate = false; const a = new THREE.Mesh(HG[s], hmat), k = new THREE.Mesh(HG[s], hink); a.castShadow = true; h.add(a, k); h.ax = new V3(); U.body.add(h) }
     const st = { tb: [0, 0], sw: { R: 0, L: 0 }, bw: 0, v: 0, next: null, ft: { R: { q: -1, l: [9, 6.5] }, L: { q: -1, l: [-13, -6.5] } }, on: null, t: 0, hx: 0, sv: 0, sx: 0, up: { R: new V3(0, 1, 0), L: new V3(0, 1, 0) } };
-    let old = [];
-    const show = (on, vis = true) => { st.fp = !vis; m.visible = o.visible = on && vis; ma.visible = oa.visible = HD.R.visible = HD.L.visible = on; if (st.on === on && st.look === U.look) return; if (st.on && on) old.forEach(q => q.layers.set(0)); st.on = on; st.look = U.look; /* a new look adds its own old-style parts: hide those too */
-      if (on) { const sw = new Set(); U.sword.traverse(q => sw.add(q)); U.sword.children.forEach(c => { if (c.type === 'Group' && c !== U.blade) c.traverse(q => sw.delete(q)) }); old = []; for (const p of [U.body, ...U.feet]) p.traverse(q => { if (q.isMesh && !sw.has(q) && q.parent !== HD.R && q.parent !== HD.L) { old.push(q); q.layers.set(1) } }) }
+    let old = [], men = null;
+    const show = (on, vis = true) => { st.fp = !vis; if (!on && men) men.visible = false; m.visible = o.visible = on && vis; ma.visible = oa.visible = HD.R.visible = HD.L.visible = on; if (st.on === on && st.look === U.look) return; if (st.on && on) old.forEach(q => q.layers.set(0)); st.on = on; st.look = U.look; /* a new look adds its own old-style parts: hide those too */
+      if (on) { const sw = new Set(); U.sword.traverse(q => sw.add(q)); U.sword.children.forEach(c => { if (c.type === 'Group' && c !== U.blade) c.traverse(q => sw.delete(q)) }); old = []; for (const p of [U.body, ...U.feet]) p.traverse(q => { if (q.isMesh && !sw.has(q) && q.parent !== HD.R && q.parent !== HD.L && !q.userData.men) { old.push(q); q.layers.set(1) } }) }
       else old.forEach(q => q.layers.set(0)) };
     const X = new V3(), Yv = new V3(), Z = new V3();
     function limb(bone, P, Q, L, key, w) { X.copy(Q).sub(P); const len = X.length() || 1e-3; X.multiplyScalar(1 / len); Yv.copy(UP).addScaledVector(X, -X.y); const n = Yv.length(); const p = st.up[key]; if (n > .25) p.lerp(Yv.multiplyScalar(1 / n), w).normalize(); Yv.copy(p).addScaledVector(X, -p.dot(X)).normalize(); Z.crossVectors(X, Yv); const s = len / L; bone.matrix.makeBasis(X.clone().multiplyScalar(s), Yv, Z); bone.matrix.setPosition(P); bone.matrixWorldNeedsUpdate = true }
@@ -45,7 +49,7 @@ export function makeGM(THREE, d, tex) {
       const dt = Math.min(.1, Math.max(0, time - st.t)); st.t = time; const e = q => 1 - Math.exp(-dt * q) || 1;
       const cy = U.chest.position.y - 52, hand = U.hand, bd = U.bd;
       /* the trunk carries the cut (Jan 2, Stanley: 腰跟背也可以有點向前): lean from the waist and turn of the shoulders come with each pose, so a feint and a real cut start alike */
-      const TB = st.tb, p = U.sh_h; { const w = p && p.length > 4 && isFinite(p[3] + p[4]) ? [p[3], p[4]] : [Math.max(0, hand.x - 24) * .006, -hand.z * .022]; const q = e(30); TB[0] += (w[0] - TB[0]) * q; TB[1] += (w[1] - TB[1]) * q }
+      const TB = st.tb, p = U.sh_h; { const w = p && p.length > 4 && isFinite(p[3] + p[4]) ? [p[3], p[4]] : [Math.max(0, hand.x - 24) * .006, -hand.z * .022]; const q = e(70); TB[0] += (w[0] - TB[0]) * q; TB[1] += (w[1] - TB[1]) * q }
       /* the fists never enter the body: both stay outside an oval round the trunk, and off the face */
       { let px = 0; const lean = Math.max(0, TB[0]); for (const o of [-3.4, -13.2]) { const x = hand.x + bd.x * o, y = hand.y + bd.y * o, z = hand.z + bd.z * o;
           if (y < 90 + cy) { const r = z / 17.5; if (Math.abs(r) < 1) px = Math.max(px, .5 + Math.max(0, y - 56) * lean + 16.6 * Math.sqrt(1 - r * r) - x) }
@@ -91,7 +95,8 @@ export function makeGM(THREE, d, tex) {
         st.sw[s] += (a0 - st.sw[s]) * e(24); put(st.sw[s]); h.ax.copy(ax); h.tk = tk; const X2 = ax.clone().addScaledVector(bd, tk); h.matrix.makeBasis(X2, bd, az); h.matrix.setPosition(C2); h.matrixWorldNeedsUpdate = true;
         (st.arm = st.arm || {})[s] = [S, E, T, k]; (st.hands = st.hands || {})[s] = { C: C2, ax, az, lay, roll }; limb(b('up' + s), S, E, d.LU, s, e(20)); limb(b('lo' + s), E, T, d.LF, s, 1) }
     }
-    return { show, pose, mesh: m, st, get on() { return st.on } };
+    const mask = (k, vis) => { if (k && !men) { men = makeMen(THREE, k, gr); b('head').add(men) } if (men) men.visible = !!k && vis };
+    return { show, pose, mask, mesh: m, st, get on() { return st.on } };
   }
   return { attach, tris: all.length / 3 };
 }

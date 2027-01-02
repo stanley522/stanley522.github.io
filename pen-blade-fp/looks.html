@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><script id="gmv">window.GM_V={"akagi":"42101f03","bokuden":"b070c158","genta":"0008b749","hayate":"b9fcc3c0","hero_boy_bun":"5d524356","hero_boy_short":"0f73a4ce","hero_girl_bob":"f885c5cd","hero_girl_tail":"7e6d5951","ittosai":"6119c5f4","iwakura":"54dbe7fb","jubei":"e76d2c8d","koharu":"8cebb5a5","kojiro":"c8c07cdc","koume":"3c5abfbe","list":"d9a9cae6","m_akagi":"8c0ffd05","m_hayate":"7b3e6165","m_home":"af344eab","m_kirishima":"f8ce5855","m_shushin":"8c3c927c","m_tesshin":"3eb2e319","musashi":"f3040520","nobutsuna":"5b97c369","okita":"3f6effbd","shifu":"312a2649","shiratori":"27022a4c"};window.GM_JS='./gm/gm.js?v=4af87cc1';window.PLACES_JS='./places.js?v=900f7e30'</script><meta charset="utf-8">
+<html lang="zh-Hant"><head><script id="gmv">window.GM_V={"akagi":"42101f03","bokuden":"b070c158","genta":"0008b749","hayate":"b9fcc3c0","hero_boy_bun":"5d524356","hero_boy_short":"0f73a4ce","hero_girl_bob":"f885c5cd","hero_girl_tail":"7e6d5951","ittosai":"6119c5f4","iwakura":"54dbe7fb","jubei":"e76d2c8d","koharu":"8cebb5a5","kojiro":"c8c07cdc","koume":"3c5abfbe","list":"d9a9cae6","m_akagi":"8c0ffd05","m_hayate":"7b3e6165","m_home":"af344eab","m_kirishima":"f8ce5855","m_shushin":"8c3c927c","m_tesshin":"3eb2e319","musashi":"f3040520","nobutsuna":"5b97c369","okita":"3f6effbd","shifu":"312a2649","shiratori":"27022a4c"};window.GM_JS='./gm/gm.js?v=f5dbe13c';window.PLACES_JS='./places.js?v=900f7e30'</script><meta charset="utf-8">
 <title>筆劍：造型館</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
@@ -28,7 +28,7 @@ const NAMES = [['劍豪', { musashi: '宮本武藏', kojiro: '佐佐木小次郎
   ['主角', { hero_boy_short: '少年・短髮', hero_boy_bun: '少年・小髻', hero_girl_tail: '少女・長髮', hero_girl_bob: '少女・短髮' }], ['門徒', { m_home: '自家道館', m_kirishima: '霧島道場', m_tesshin: '鐵心館', m_hayate: '疾風道場', m_shushin: '守心館', m_akagi: '赤城道場' }]];
 const $ = id => document.getElementById(id), HEROES = Object.keys(NAMES[0][1]), SHORT = { kojiro: '小次郎', musashi: '武藏', bokuden: '卜傳', ittosai: '一刀齋', nobutsuna: '信綱', jubei: '十兵衛', okita: '總司' };
 let cur = 'musashi'; const isHero = k => HEROES.includes(k); window.lookKey = f => f && f.id === 'B' && !isHero(cur) ? cur : null;
-await import('./d3.js?v=bb7d0622'); const D3 = window.D3; if (D3) D3.gm = true;
+await import('./d3.js?v=1a3ff868'); const D3 = window.D3; if (D3) D3.gm = true;
 const list = await fetch('gm/list.json', { cache: 'no-store' }).then(r => r.json()).catch(() => HEROES);
 const TY = { men: 'v', do: 'h', kesa: 'd', tsuki: 't', sweep: 'l' }, WIND = { men: .5, do: .42, kesa: .45, tsuki: .55, sweep: .45 }, REC = .3, LEN = { sweep: 1.5, men: 1.5, do: 1.5, kesa: 1.5, tsuki: 1.6, parry: 1.3 };
 const S = { a: .35, p: .1, z: 225, zt: 225, y: 52, sp: 1, mv: 'stand', t: 0, mt: 0, spin: 1 };
