@@ -33,6 +33,9 @@ header small{font-size:12px;color:var(--soft);white-space:nowrap}
 .stage .shade{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,transparent,rgba(10,9,13,.55) 40%,rgba(10,9,13,.9));pointer-events:none}
 .stage .info{position:absolute;left:0;right:0;bottom:0;padding:clamp(14px,2.4vh,22px) clamp(16px,3vw,26px)}
 .stage .kicker{font-size:12px;letter-spacing:.2em;color:var(--gold);opacity:.9}
+.stage h2.lg{display:flex;align-items:center;gap:.3em;margin:0 0 2px -4px}
+.stage h2.lg img{height:clamp(70px,12vh,120px);width:auto;filter:drop-shadow(0 3px 16px rgba(0,0,0,.7))}
+.stage h2.lg span{letter-spacing:.25em}
 .stage h2{font-weight:400;font-size:clamp(28px,5.2vh,46px);line-height:1.15;margin-top:2px;text-shadow:0 2px 18px rgba(0,0,0,.6)}
 .stage p{font-size:clamp(13px,1.9vh,15px);color:#d8d0c4;margin-top:4px;max-width:34em}
 .acts{display:flex;gap:8px;margin-top:clamp(10px,1.8vh,14px);flex-wrap:wrap}
@@ -90,7 +93,7 @@ header small{font-size:12px;color:var(--soft);white-space:nowrap}
   <div class="stage" id="stage"></div>
   <div class="strip" id="strip"></div>
 </div>
-<script src="games.js?v=5"></script>
+<script src="games.js?v=6"></script>
 <script>
 
 
@@ -108,7 +111,7 @@ function renderStage(){
   const v=document.createElement('div');v.className='view out';
   v.innerHTML=(g.scene?'<canvas></canvas>':`<div class="svgbox" style="--tint:${g.tint}">${g.art}</div>`)+
     `<div class="shade"></div><div class="dots">${list.map((x,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>${g.scene?'<div class="live"><i></i>入道</div>':''}${g.soon?`<div class="live soon">敬請期待</div><div class="teaser" hidden><div><small>一念・第三章</small><h3>${esc(g.title.replace(/^.*：/,''))}</h3><p>${esc(g.teaser||'').replace(/\n/g,'<br>')}</p><em>點一下收起</em></div></div>`:''}
-     <div class="info"><div class="kicker">${esc(g.kicker||'')}</div><h2>${esc(g.title)}</h2><p>${esc(g.line)}</p>
+     <div class="info"><div class="kicker">${esc(g.kicker||'')}</div>${g.logo?`<h2 class="lg"><img src="${g.logo}" alt="一念"><span>${esc(g.chap||'')}</span></h2>`:`<h2>${esc(g.title)}</h2>`}<p>${esc(g.line)}</p>
      <div class="acts">${g.soon?'<a class="go" href="#" data-teaser>▶ 看預告</a>':''}${g.play.map((p,i)=>`<a class="${i?'':'go'}" href="${p[1]}">${esc(i?p[0]:(p[0]==='開始玩'?'▶ 開始玩':'▶ '+p[0]))}</a>`).join('')}</div></div>`;
   st.appendChild(v);
   requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.remove('out')));

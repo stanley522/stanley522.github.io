@@ -29,6 +29,7 @@ header small{font-size:12px;color:var(--soft)}
 .txt{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
 .k{font-size:10px;letter-spacing:.15em;color:var(--gold)}
 h2{font-weight:400;font-size:16px}
+h2.lg{display:flex;align-items:center;gap:6px;letter-spacing:.2em}h2.lg img{height:34px;width:auto;margin-left:-3px}
 p{font-size:12px;color:var(--soft);line-height:1.4;flex:1}
 .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .acts a{font-size:12px;padding:6px 11px;border-radius:99px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
@@ -45,13 +46,13 @@ summary::before{content:"▸ ";}details[open] summary::before{content:"▾ "}
 <body>
 <header><a href="../">‹ 遊戲間</a><h1>遊戲庫</h1><small id="count"></small></header>
 <div class="list" id="list"></div>
-<script src="../games.js?v=5"></script>
+<script src="../games.js?v=6"></script>
 <script>
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const url=u=>/^(\/|https?:)/.test(u)?u:'../'+u;
 function card(g,i){return `<div class="card" style="animation-delay:${i*25}ms">
     ${g.soon?`<div class="art" style="--tint:${g.tint}">${g.art}<span class="home soon">敬請期待</span></div>`:`<a class="art" href="${url(g.play[0][1])}" style="--tint:${g.tint}" aria-label="${esc(g.title)}">${g.art}${g.home?'<span class="home">首頁</span>':''}</a>`}
-    <div class="txt"><div class="k">${esc(g.kicker||'')}</div><h2>${esc(g.title)}</h2><p>${g.soon&&g.teaser?esc(g.teaser).replace(/\n/g,''):esc(g.line)}</p>
+    <div class="txt"><div class="k">${esc(g.kicker||'')}</div>${g.logo?`<h2 class="lg"><img src="${g.logo}" alt="一念">${esc(g.chap||'')}</h2>`:`<h2>${esc(g.title)}</h2>`}<p>${g.soon&&g.teaser?esc(g.teaser).replace(/\n/g,''):esc(g.line)}</p>
     <div class="acts">${g.soon?'<span class="wait">敬請期待</span>':''}${g.play.map((p,j)=>`<a class="${j?'':'go'}" href="${url(p[1])}">${esc(j?p[0]:'▶ '+p[0])}</a>`).join('')}</div></div></div>`}
 function render(){
   const open=document.querySelector('details')?.open;
