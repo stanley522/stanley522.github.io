@@ -87,6 +87,7 @@ function buildDojo() {
   ROOM = new THREE.Group(); scene.add(ROOM);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700), toon(0xffffff, { map: planks() })); DOJOFL = fl; fl.rotation.x = -Math.PI / 2; fl.position.set(350, 0, 0); fl.receiveShadow = true; ROOM.add(fl);
   const wood = toon(0x3a2416), dark = toon(0x1c130c);
+  { const ce = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700), toon(0x6a5238, { map: planks() })); ce.rotation.x = Math.PI / 2; ce.position.set(350, 262, 0); ROOM.add(ce) } /* Jan 2: a wooden ceiling, so a tall view (no controls showing) isn't black above the beams */
   /* back wall: shoji panels between posts, a beam on top; the front side stays open for the side camera */
   for (let i = -5; i <= 16; i++) { const x = i * 70;
     const p = M(new THREE.BoxGeometry(9, 240, 9), wood, 1.04); p.position.set(x, 120, -260); ROOM.add(p);

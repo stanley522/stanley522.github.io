@@ -2386,13 +2386,14 @@ function finish(){
   if(G.mode==='net'){running=false;const w=G.sc.A>G.sc.B?'A':G.sc.B>G.sc.A?'B':'D';netSend({t:'end',sc:G.sc});
     card(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${NET.foeName}`,[['再來一場',netRematch,1],['復盤',()=>review()],['離開',netLeave]]);return}
   if(G.mode==='watch'&&G.story==='intro'){running=false;storyAfterWatch();return}
+  if(G.story==='daily')G.story=0;
   if(G.mode==='watch'){running=false;const w=G.sc.A>G.sc.B?LV[G.wA].foe:G.sc.B>G.sc.A?LV[G.lv].foe:null;
     card(w?w+' 勝':'平手',`${LV[G.wA].foe} ${G.sc.A} : ${G.sc.B} ${LV[G.lv].foe}`,[['再看一場',watch,1],['復盤',()=>review()],['換人',watchMenu],['選單',home]]);return}
   running=false;const w=G.sc.A>=NEED()?'A':G.sc.B>=NEED()?'B':G.sc.A>G.sc.B?'A':G.sc.B>G.sc.A?'B':'D'; /* giving up leaves the score short of the target: the one ahead wins */
   if(G.tut){const T=LES[G.tut];
     if(w==='A'&&T.need==='parry'&&!(G.pev||[]).some(e=>!e.fake&&e.res==='ok')){card('再一次','砍到了，但這課要先擋下他真的那刀再反擊。第一下假動作別擋，等他身體往前壓的那刀。',[['再試',()=>tut(G.tut),1]]);return}
     if(w==='A'&&T.need==='step'&&!(F.f[0].wb>0)){card('再一次','砍到了，但那一刀不是踏：你停下來才砍。邊往前走邊劃，畫面會跳出「踏」。',[['再試',()=>tut(G.tut),1]]);return}
-    if(w==='A'){if(G.tut<5)card('一本！',T.win,[['下一步',()=>tut(G.tut+1),1]]);else{store.tut=1;save();card('教學完成',T.win+' 來場真的吧。',[['挑戰新手',()=>play(1),1],['選單',()=>{G.pick=1;home()}]])}}
+    if(w==='A'){const SL=S.ink&&FP&&typeof SENSEI_L!=='undefined'?SENSEI_L[G.tut]:null,go=()=>{if(G.tut<5)card('一本！',T.win,[['下一步',()=>tut(G.tut+1),1]]);else{store.tut=1;save();card('教學完成',T.win+' 來場真的吧。',[['挑戰新手',()=>play(1),1],['選單',()=>{G.pick=1;home()}]])}};if(SL)talk(SL,go);else go()}
     else card('再一次',T.lose||'時間到了，再試一次。',[['再試',()=>tut(G.tut),1]]);return}
   const L=LV[G.lv],AS=G.asst;
   if(G.fin){const f=G.fin;card(f.t,f.p,f.b());return}
@@ -2417,7 +2418,7 @@ function home(){if(typeof FSC!=='undefined')FSC.up();dojoNames();running=false;G
   const op=isOpen(G.pick),t=tierOf(L.r);
   $('wbar').hidden=true;$('pad').classList.remove('watching');$('meN').textContent='你';
   const need=G.pick>1?LV[G.pick-1].foe:'';
-  if(S.ink&&FP){homeA(L,op,E,P);if(!store.tut&&!(store.story&&store.story.intro)&&!TEST&&!window.AIM)setTimeout(storyIntro,30);else if(!TEST&&!window.AIM)setTimeout(storyBeat,30);return}
+  if(S.ink&&FP){homeA(L,op,E,P);if(!store.tut&&!(store.story&&store.story.intro)&&!TEST&&!window.AIM)setTimeout(storyIntro,30);else if(!TEST&&!window.AIM)setTimeout(()=>{storyBeat()||dailyInvite()},30);return}
   card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu],['重播',replayMenu]].concat((SWORDS().length||UNL())?[[(mySword()==='std'?'':`<i style="display:inline-block;width:54px;height:15px;vertical-align:-2px;margin-right:6px;background:url(art/swords/${mySword()}.webp) left center/auto 15px no-repeat"></i>`)+'刀・'+SWN[mySword()],()=>{const own=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=own.indexOf(mySword());store.sword=own[(i+1)%own.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}]]:[]),
    `<div class="opp"><button data-d="-1" aria-label="上一位">◀</button>${heroImg(L)}<div><b>${op?'':'🔒 '}${L.foe}${!LV[G.pick].ab&&G.pick>=10?'・古代劍豪':''}</b><span>${G.pick}/${NLV}・${L.r}分・${op?(store.ranked?`預估勝率${E}%`:'新手期'):lockTxt(G.pick)}</span><span>${L.sty}${L.foot?'・'+FOOTN[L.foot]:''}</span></div><button data-d="1" aria-label="下一位">▶</button></div>
 `);
@@ -2430,7 +2431,7 @@ function catOf(L){if(!L)return'弱';if(L.hero!=null||L.hp||(typeof HKEY!=='undef
 function pickGrid(title,cur,onPick,back,lockable){const L0=LV[cur];if(!G._pc||G._pcFor!==title){G._pc=catOf(L0);G._pcFor=title;G._pg=-1}
   const ids=[];for(let i=1;i<=NLV;i++)if(LV[i]&&catOf(LV[i])===G._pc)ids.push(i);const np=1;G._pg=0; /* Jan 1 22:40 (Stanley: 這個還是慢慢scroll): the grid scrolls inside its own box; the page itself never scrolls */
   const tabs=`<div style="display:flex;gap:4px;margin:2px 0 6px">${CATS.map(c=>`<button data-cat="${c}" style="flex:1;padding:6px 0;font-size:13px;${c===G._pc?'background:#b8412b;color:#fff;border-color:#b8412b':''}">${c}</button>`).join('')}</div>`;
-  const tile=i=>{const L=LV[i],op=!lockable||isOpen(i),on=i===cur,sty=(L.sty||'').replace(/・(弱組|中組|強組)$/,'').replace(/（能力全 −7）/,'').slice(0,12);return `<button data-pick="${i}" style="text-align:left;padding:5px 7px;line-height:1.25;min-height:50px;${on?'border-color:#ffc94d;box-shadow:0 0 0 1px #ffc94d;':''}${op?'':'opacity:.55;'}"><b style="font-size:13px;display:block">${op?'':'🔒 '}${L.foe}</b><span style="font-size:11px;opacity:.8">${L.r} 分${sty?'・'+sty:''}</span></button>`};
+  const tile=i=>{const L=LV[i],op=!lockable||(lockable===2?watchOpen(i):isOpen(i)),on=i===cur,sty=(L.sty||'').replace(/・(弱組|中組|強組)$/,'').replace(/（能力全 −7）/,'').slice(0,12);return `<button data-pick="${i}" style="text-align:left;padding:5px 7px;line-height:1.25;min-height:50px;${on?'border-color:#ffc94d;box-shadow:0 0 0 1px #ffc94d;':''}${op?'':'opacity:.55;'}"><b style="font-size:13px;display:block">${op?'':'🔒 '}${L.foe}</b><span style="font-size:11px;opacity:.8">${L.r} 分${sty?'・'+sty:''}</span></button>`};
   const grid=`<div id="pgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:min(46vh,300px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px;touch-action:pan-y">${ids.map(tile).join('')}</div>`;
   const pager=np>1?`<div style="display:flex;justify-content:center;align-items:center;gap:14px;margin-top:6px"><button data-pgd="-1" style="padding:4px 14px">◀</button><span style="font-size:12px">${G._pg+1} / ${np}</span><button data-pgd="1" style="padding:4px 14px">▶</button></div>`:'';
   card(title,'',[['返回',back]],tabs+grid+pager);$('card').classList.add('home');
@@ -2463,8 +2464,8 @@ const MATES=['師弟・阿守','師妹・小梅','師弟・阿健','師妹・千
 let _named=0;function dojoNames(){if(_named)return;_named=1;const ids=[];for(let i=1;i<=NLV;i++){const L=LV[i];if(L&&catOf(L)==='弱'&&/^演化・/.test(L.foe))ids.push(i)}ids.sort((a,b)=>LV[a].r-LV[b].r);
   const n=Math.min(ids.length,MATES.length),nm=MATES.slice(MATES.length-n);ids.slice(ids.length-n).forEach((i,k)=>{const L=LV[i];L.orig=L.foe;L.foe=L.n=nm[k];L.mate=1;if(store.beat&&store.beat[L.orig])store.beat[L.foe]=1});}
 const mate=k=>{for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].foe&&LV[i].foe.endsWith(k))return i;return 0};
-function talk(lines,done){const ov=document.querySelector('.stage .ov');if(!ov){done&&done();return}let d=$('dlg');if(!d){d=document.createElement('div');d.id='dlg';ov.appendChild(d)}$('card').hidden=true;let i=0;
-  const show=()=>{if(i>=lines.length){d.remove();done&&done();return}const [w,t]=lines[i];d.innerHTML=`<b>${w}</b><p>${t}</p><span>點一下 ▸</span>`};d.onclick=e=>{e.stopPropagation();audioOn();i++;show()};show()}
+function talk(lines,done){const ov=document.querySelector('.stage .ov');if(!ov){done&&done();return}let d=$('dlg');if(!d){d=document.createElement('div');d.id='dlg';ov.appendChild(d)}$('card').hidden=true;document.body.classList.add('menu');let i=0; /* Jan 2 (Stanley: 沒有在戰鬥中都不用把底下這個顯示): no controls while people talk */
+  const show=()=>{if(i>=lines.length){d.remove();document.body.classList.toggle('menu',!$('card').hidden&&!running&&G.mode!=='watch');done&&done();return}const [w,t]=lines[i];d.innerHTML=`<b>${w}</b><p>${t}</p><span>點一下 ▸</span>`};d.onclick=e=>{e.stopPropagation();audioOn();i++;show()};show()}
 const MTIPS=['兩人劍尖剛好交叉，就是一足一刀。從這裡踏一步就砍得到他，他也砍得到你。','別看到他舉刀就擋。先看他身體有沒有往前壓，沒壓的那刀多半是假的。','砍空的時候整個人會停一下，那一下最危險。不確定就別出手。','被逼到後面不要慌，往旁邊閃一步，比硬擋好。','對手退的時候別追太深，他可能正等你踏進去。','贏一場不算什麼，看懂他為什麼輸才算。'];
 function sensei(){const L=LV[G.pick]||LV[1],t=MTIPS[Math.floor(Math.random()*MTIPS.length)],sty=(L.sty||'').split('・')[0];return [['師父',`下一個是${L.foe}。${sty?'這人的路數：'+sty+'。':''}`],['師父',t]]}
 function gossip(){let top=0;for(let i=1;i<=NLV;i++)if(LV[i]&&!LV[i].mate&&catOf(LV[i])!=='英雄'&&(!top||LV[i].r>LV[top].r))top=i;const h=[];for(let i=1;i<=NLV;i++)if(LV[i]&&catOf(LV[i])==='英雄')h.push(LV[i].foe);
@@ -2480,17 +2481,22 @@ function storyBeat(){if(!(S.ink&&FP))return false;store.story=store.story||{};co
   for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||!L.mate||!(store.beat&&store.beat[L.foe])||seen[L.foe])continue;seen[L.foe]=1;save();const k=L.foe.split('・')[1];
     if(k==='鷹野'){talk([['大師兄・鷹野','……是我輸了。'],['師父','鷹野是這個道館最穩的人。你贏了他，這裡就沒什麼能教你的了。'],['師父','外面的道館、那些劍豪，現在你可以去挑戰了。記住：在外面輸了，回來練；別把命丟在外面。']],home);return true}
     talk([[L.foe,BEATL[k]||'下次再比。']],home);return true}return false}
+const SENSEI_L={1:[['師父','嗯。手比腳先到，這一下夠快。']],2:[['師父','劈下去的時候別猶豫。猶豫的刀最慢。']],3:[['師父','擋，是為了下一刀。擋完就要想著砍。']],4:[['師父','腳跟著刀走，距離就是你的了。']],5:[['師父','看得出真假了。外面的人比我更會騙。'],['師父','好。從今天起你是這個道館的人了。先從師弟們打起，一個一個來。']]};
+const watchOpen=i=>{const L=LV[i];if(!L)return false;if(store.beat&&store.beat[L.foe])return true;return !!L.mate&&!/大師兄|師姐/.test(L.foe)}; /* Jan 2 (Stanley: 觀戰理論上要打贏的人 或是一開始親近的人 大師兄/大師姐一開始一定不行): you may watch people you have beaten, and your younger dojo mates */
+function dailyInvite(){if(!(S.ink&&FP)||!store.tut)return false;store.story=store.story||{};const day=new Date().toDateString();if(store.story.day===day)return false;store.story.day=day;save();
+  const ms=[];for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].mate)ms.push(i);if(ms.length<2)return false;const a=ms[Math.floor(Math.random()*ms.length)];let b=a;while(b===a)b=ms[Math.floor(Math.random()*ms.length)];
+  talk([['師父',`今天${LV[a].foe.split('・')[1]}和${LV[b].foe.split('・')[1]}會在道場練一場。`]],()=>card('師父邀你觀戰',`${LV[a].foe} 對 ${LV[b].foe}`,[['去看',()=>{G.wA=a;G.wB=b;G.story='daily';watch()},1],['改天',home]]));return true}
 function storyIntro(){store.story=store.story||{};store.story.intro=1;save();const a=mate('小春'),b=mate('鷹野');
   talk([['師父','你就是新來的？先別急著拿刀。'],['師父','今天小春和鷹野要練一場。坐到旁邊，看他們怎麼走、怎麼等、怎麼出手。'],['師父','看完我再親自試試你。']],()=>{if(a&&b){G.wA=a;G.wB=b;G.story='intro';watch()}else tut(1)})}
 function storyAfterWatch(){G.story=0;talk([['師父','看到了嗎？真正砍到人的那一刀，前面都等了很久。'],['大師兄・鷹野','……師父，他看得懂嗎？'],['師父','看不看得懂，打一場就知道。拿起竹刀，我來試你。']],()=>tut(1))}
 /* watch two computer swordsmen fight */
-function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB||9;$('wbar').hidden=true;
+function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB||9;if(S.ink&&FP){const op=[];for(let i=1;i<=NLV;i++)if(watchOpen(i))op.push(i);if(op.length>=2){if(!watchOpen(G.wA))G.wA=op[0];if(!watchOpen(G.wB)||G.wB===G.wA)G.wB=op.find(i=>i!==G.wA)}}$('wbar').hidden=true;
   const row=(k,lbl)=>{const L=LV[G[k]];return `<div class="opp"><button data-k="${k}" data-d="-1" aria-label="上一位">◀</button><div><b>${lbl}・${L.foe}</b><span>${L.r}分・${L.sty}・步法${FOOTN[L.foot]||'送足穩進'}</span></div><button data-k="${k}" data-d="1" aria-label="下一位">▶</button></div>`};
   card('觀戰','',[['開始觀戰',watch,1],['返回',home]],row('wA','赤')+row('wB','蒼'));
   $('card').classList.add('home');
   $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});
-  $('card').querySelectorAll('.opp>div').forEach((o,j)=>{const k=j?'wB':'wA';o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡換人 ▸</span>');o.onclick=()=>pickGrid(j?'選蒼方':'選赤方',G[k],i=>{G[k]=i;watchMenu()},watchMenu,0)})}
-function watch(){G.tut=0;G.mode='watch';G.lv=G.wB;audioOn();startMatch()}
+  $('card').querySelectorAll('.opp>div').forEach((o,j)=>{const k=j?'wB':'wA';o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡換人 ▸</span>');o.onclick=()=>pickGrid(j?'選蒼方':'選赤方',G[k],i=>{if(S.ink&&FP&&!watchOpen(i)){say2('打贏他才能看他的比賽','#ffc94d');return}G[k]=i;watchMenu()},watchMenu,S.ink&&FP?2:0)})}
+function watch(){if(S.ink&&FP&&!G.story&&!(watchOpen(G.wA)&&watchOpen(G.wB))){say2('要先打贏他們，才能看他們的比賽','#ffc94d');return}G.tut=0;G.mode='watch';G.lv=G.wB;audioOn();startMatch()}
 {const lb=document.getElementById('landBtn');if(lb){lb.onpointerdown=e=>e.stopPropagation();lb.onclick=e=>{e.stopPropagation();FSC.land()}}}
 document.querySelectorAll('#wbar button[data-s]').forEach(x=>x.onpointerdown=e=>{e.stopPropagation();e.preventDefault();G.spd=+x.dataset.s;document.querySelectorAll('#wbar button[data-s]').forEach(y=>y.classList.toggle('on',y===x))});
 if(FP){const W=$('wbar'),KS=TEST?'ABCTSEGH':'ABCTSEG',CN={A:'第一人稱・赤',B:'第一人稱・蒼',C:'偏重心',T:'追尾',S:'斜追尾',E:'側面',G:'全景',H:'正投影'},CL={C:'偏重心第一人稱：從選手的眼睛稍微偏一邊，看得到自己握刀的手',A:'第一人稱：從赤的眼睛看',B:'第一人稱：從蒼的眼睛看',T:'追尾：在選手正後方稍高處',S:'斜追尾：背後偏側面，從高處往下看',E:'側面：稍微斜上的立體側面',G:'全景：看步法和距離',H:'正投影：沒有遠近，量距離和刀長（測試用）'};
@@ -2506,7 +2512,7 @@ if(FP){const W=$('wbar'),KS=TEST?'ABCTSEGH':'ABCTSEG',CN={A:'第一人稱・赤'
   const PC={A:'第一人稱',C:'偏重心',T:'追尾',S:'斜追尾'},cb=document.createElement('button');cb.id='camBtn';store.pcam=PC[store.pcam]?store.pcam:'A';cb.textContent='視角・'+PC[store.pcam];document.querySelector('.stage').appendChild(cb);
   cb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();const o='ACTS',k=o[(o.indexOf(store.pcam)+1)%4];store.pcam=k;save();cb.textContent='視角・'+PC[k];say2('視角：'+PC[k],'#9fd3ff')}}
 /* before the fight the menu takes the whole screen; the drawing pad comes in when the fight starts */
-{const c=$('card'),sync=()=>document.body.classList.toggle('menu',!c.hidden&&!running&&G.mode!=='watch'&&!G.rp);new MutationObserver(sync).observe(c,{attributes:true,attributeFilter:['hidden']});sync()}
+{const c=$('card'),sync=()=>document.body.classList.toggle('menu',(!c.hidden||!!document.getElementById('dlg'))&&!running&&G.mode!=='watch'&&!G.rp);new MutationObserver(sync).observe(c,{attributes:true,attributeFilter:['hidden']});sync()}
 /* ---------- online: one opens a room, the other types its 5-letter code ---------- */
 let NET=null;const ROOMC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',NPFX='penblade-v1-';
 function loadPeer(){return new Promise((ok,no)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>window.Peer?ok():no();sc.onerror=no;document.head.append(sc)})}
