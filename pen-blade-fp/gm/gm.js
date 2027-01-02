@@ -36,7 +36,7 @@ export function makeGM(THREE, d, tex) {
     const HD = {}; for (const s of 'RL') { const h = HD[s] = new THREE.Group(); h.matrixAutoUpdate = false; const a = new THREE.Mesh(HG[s], hmat), k = new THREE.Mesh(HG[s], hink); a.castShadow = true; h.add(a, k); h.ax = new V3(); U.body.add(h) }
     const st = { bw: 0, v: 0, next: null, ft: { R: { q: -1, l: [9, 6.5] }, L: { q: -1, l: [-13, -6.5] } }, on: null, t: 0, hx: 0, sv: 0, sx: 0, up: { R: new V3(0, 1, 0), L: new V3(0, 1, 0) } };
     let old = [];
-    const show = (on, vis = true) => { m.visible = o.visible = on && vis; ma.visible = oa.visible = HD.R.visible = HD.L.visible = on; if (st.on === on) return; st.on = on;
+    const show = (on, vis = true) => { m.visible = o.visible = on && vis; ma.visible = oa.visible = HD.R.visible = HD.L.visible = on; if (st.on === on && st.look === U.look) return; if (st.on && on) old.forEach(q => q.layers.set(0)); st.on = on; st.look = U.look; /* a new look adds its own old-style parts: hide those too */
       if (on) { const sw = new Set(); U.sword.traverse(q => sw.add(q)); U.sword.children.forEach(c => { if (c.type === 'Group' && c !== U.blade) c.traverse(q => sw.delete(q)) }); old = []; for (const p of [U.body, ...U.feet]) p.traverse(q => { if (q.isMesh && !sw.has(q) && q.parent !== HD.R && q.parent !== HD.L) { old.push(q); q.layers.set(1) } }) }
       else old.forEach(q => q.layers.set(0)) };
     const X = new V3(), Yv = new V3(), Z = new V3();
