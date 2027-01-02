@@ -513,6 +513,34 @@ function probeHit(a, b) { a.updateMatrixWorld(true); b.updateMatrixWorld(true); 
   return { tip: [t.x, t.y, t.z].map(v => +v.toFixed(1)), hilt: [h.x, h.y, h.z].map(v => +v.toFixed(1)), H: +H.toFixed(0), head: +out.head.toFixed(1), torso: +out.torso.toFixed(1), legs: +out.legs.toFixed(1), cross: hit.length ? [...new Set(hit.map(x => x.point.y < cy ? 'legs' : x.point.y >= hy ? 'head' : 'torso'))] : [], bx: +b.position.x.toFixed(1), ax: +a.position.x.toFixed(1), model: !!U.gmOn }
 }
 D3.probe = () => ({ A: probeHit(A_, B_), B: probeHit(B_, A_) });
+
+/* ---------- Jan 2 (Stanley: 強迫戰鬥, 我最喜歡用墨; 英雄們的場地可以不同畫面): the closing ring's edge, drawn by a swappable style.
+   Every style gets the same facts each frame: st = { on, lo, hi (game x of the two edges), k (0→1 how far it has closed), wlo, whi (world x) }.
+   A place picks its style with D3.edgeFor[placeKey] = 'ink' | a style added later (tide, rockfall, fog, leaves, candles, bamboo, lanterns).
+   A style is { init(scene) → state, update(state, st, cam, view), splash(state, worldX) }. Only 'ink' exists now; every place uses it. */
+D3.EDGE = D3.EDGE || {};
+D3.edgeFor = D3.edgeFor || {};
+D3.EDGE.ink = {
+  init(scene) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const x = cv.getContext('2d'); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const wob = []; for (let j = 0; j <= 128; j += 4) wob.push(Math.sin(j * .19) * 6 + Math.sin(j * .53 + 1) * 3 + (rnd() - .5) * 5);
+    const edge = off => { x.beginPath(); x.moveTo(0, 0); wob.forEach((w, n) => x.lineTo(470 + w + off, n * 4)); x.lineTo(0, 128); x.closePath(); x.fill() };
+    for (let k = 0; k < 9; k++) { x.fillStyle = `rgba(10,9,14,${.24})`; edge(-k * 5) } /* soaked in the middle, feathered at the rim */
+    for (let n = 0; n < 60; n++) { x.fillStyle = `rgba(10,9,14,${.25 + rnd() * .4})`; x.beginPath(); x.arc(440 + rnd() * 50, rnd() * 128, 1 + rnd() * 4, 0, 7); x.fill() } /* a few drops past the rim */ const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1, 3);
+    const mk = flip => { const m = new THREE.Mesh(new THREE.PlaneGeometry(900, 700), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; if (flip) m.rotation.z = Math.PI; m.position.y = .6; m.renderOrder = 1; m.visible = false; scene.add(m); return m };
+    const hz = flip => { const c2 = document.createElement('canvas'); c2.width = 4; c2.height = 64; const g = c2.getContext('2d'), gr = g.createLinearGradient(0, 64, 0, 0); gr.addColorStop(0, 'rgba(10,9,14,.55)'); gr.addColorStop(1, 'rgba(10,9,14,0)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64); const t2 = new THREE.CanvasTexture(c2); const m = new THREE.Mesh(new THREE.PlaneGeometry(700, 26), new THREE.MeshBasicMaterial({ map: t2, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.rotation.y = Math.PI / 2; m.position.y = 13; m.visible = false; scene.add(m); return m };
+    return { L: mk(0), Rr: mk(1), hL: hz(0), hR: hz(1), dots: [] } },
+  update(S, st) { const on = st.on; for (const m of [S.L, S.Rr, S.hL, S.hR]) m.visible = on; if (!on) return;
+    S.L.position.x = st.wlo - 450 + 450 * (62 / 512) + 4; S.Rr.position.x = st.whi + 450 - 450 * (62 / 512) - 4; S.hL.position.x = st.wlo; S.hR.position.x = st.whi; /* the ragged edge sits on the real edge (±6) */
+    for (const d of S.dots) { d.life -= 1 / 60; d.m.material.opacity = Math.max(0, d.life * 1.6); d.m.scale.setScalar(1 + (1 - d.life) * 1.4); d.m.visible = d.life > 0 } },
+  splash(S, wx, scene) { for (let i = 0; i < 5; i++) { let d = S.dots.find(z => z.life <= 0); if (!d) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 10), new THREE.MeshBasicMaterial({ color: 0x0a090e, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .9; scene.add(m); d = { m, life: 0 }; S.dots.push(d) } d.life = .6 + Math.random() * .3; d.m.position.set(wx + (Math.random() - .5) * 16, .9 + i * .01, (Math.random() - .5) * 26); d.m.scale.setScalar(1); d.m.geometry.dispose(); d.m.geometry = new THREE.CircleGeometry(2 + Math.random() * 4, 10) } }
+};
+let EDGE_S = null, EDGE_K = '', EDGE_FX = new WeakSet(), EDGE_T = {}; D3._edgeS = () => EDGE_S; D3._edge = () => EDGE_S && { L: [EDGE_S.L.visible, EDGE_S.L.position.x, EDGE_S.L.position.y, EDGE_S.L.parent && EDGE_S.L.parent.type], R: [EDGE_S.Rr.visible, EDGE_S.Rr.position.x] };
+function edgeDraw(F, k) { const sty = D3.EDGE[D3.edgeFor[backKey || 'dojo'] || 'ink'] || D3.EDGE.ink; if (!EDGE_S || EDGE_K !== sty) { if (EDGE_S && EDGE_S.dispose) EDGE_S.dispose(); EDGE_S = sty.init(scene); EDGE_K = sty }
+  const K = D3.spread == null ? 1.5 : D3.spread, m0 = 320, wx = gx => m0 + (gx + 20 - m0) * K, on = !!(F.shK > 0 && F.lo != null), st = { on, lo: F.lo, hi: F.hi, k: F.shK || 0, wlo: wx(F.lo ?? 20) - 14, whi: wx(F.hi ?? 580) + 14 };
+  sty.update(EDGE_S, st); for (const e of F.fx || []) if (e.ink && !EDGE_FX.has(e)) { EDGE_FX.add(e); const kx = Math.round(e.x / 8), tn = performance.now(); if (tn - (EDGE_T[kx] || -1e9) > 500) { EDGE_T[kx] = tn; sty.splash(EDGE_S, wx(e.x), scene) } }
+  /* the screen edge seeps ink when the one you play is near the edge */
+  let v = document.getElementById('inkv'); if (!v && D3.canvas && D3.canvas.parentNode) { v = document.createElement('div'); v.id = 'inkv'; v.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(8,7,11,.75) 100%)'; D3.canvas.parentNode.appendChild(v) }
+  if (v) { const me = F.f.find(f => f.id === 'A') || F.f[0], dd = on ? Math.min(me.x - F.lo, F.hi - me.x) : 99; v.style.opacity = on ? Math.max(0, Math.min(.9, (26 - dd) / 22)).toFixed(2) : 0 } }
 D3.render = (F, time, k, W, w, h, X) => {
   if (!D3.ok) return false;
   if (PL && PL.st && !D3.inStory) { D3.inStory = 1; try { PL.drawStory(D3, time, X, scene) } catch (e) { console.warn('story', e); PL.story(null) } D3.inStory = 0; if (D3.canvas) return true } /* the page is telling the story: its scene is drawn instead of the fight */
