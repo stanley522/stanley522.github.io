@@ -420,9 +420,9 @@ function strike(F,f,o,A){
   if(B){const d=Math.abs(f.x-o.x);
     const cls=f.wp&&f.wp.close||'pommel';
     if(d<B[0]&&cls==='cut'&&d<52){} /* short blades cut fine up close: fall through to a hit */
-    else if(d<46&&f.act==='lunge'){o.kbv=f.dir*160;F.stop=.04;F.fx.push({x:o.x,y:0,v:'推開',g:1,p:1,life:.8});say(F,f.id,`${A.n}太近，只輕輕推開`);return 'push'}else if(d<46&&cls==='pommel'){if(o.phase==='wind'){o.q=[];o.act='idle';o.phase=null;o.t=.12}o.kbv=f.dir*330;f.kbv=-f.dir*90;o.q=[];o.act='stun';o.phase=null;o.t=0;o.stun=o.stun0=Math.max(o.stun||0,.6); /* knocks their swing off before it lands */F.stop=.08;o.flash=.4;pos(F,o,28); /* a pommel strike shoves them back out to cutting distance and staggers them: hugging the opponent at the wall is no longer safe (Dec 31: the commoner hero won by pinning) */
-      F.fx.push({x:o.x,y:0,v:'柄擊',w:1,life:1});say(F,f.id,`${A.n}太近，改用柄擊撞開對手`);return 'push'}
-    else if(d<B[0]+wmin(f)){o.kbv=f.dir*320;f.kbv=-f.dir*120;F.stop=.05;F.fx.push({x:o.x,y:0,v:'推開',g:1,p:1,life:1});say(F,f.id,`${A.n}太近，只把對手推開`);return 'push'}
+    else if(d<46&&f.act==='lunge'){o.kbv=f.dir*160;F.stop=.04;F.fx.push({x:o.x,y:0,v:'推開',g:1,p:1,life:.8});say(F,f.id,`${A.n}太近，只輕輕推開`);f.jam={a:f.act,t:F.t};return 'push'}else if(d<46&&cls==='pommel'){if(o.phase==='wind'){o.q=[];o.act='idle';o.phase=null;o.t=.12}o.kbv=f.dir*330;f.kbv=-f.dir*90;o.q=[];o.act='stun';o.phase=null;o.t=0;o.stun=o.stun0=Math.max(o.stun||0,.6);o.hilt=F.t; /* knocks their swing off before it lands */F.stop=.08;o.flash=.4;pos(F,o,28); /* a pommel strike shoves them back out to cutting distance and staggers them: hugging the opponent at the wall is no longer safe (Dec 31: the commoner hero won by pinning) */
+      F.fx.push({x:o.x,y:0,v:'柄擊',w:1,life:1});say(F,f.id,`${A.n}太近，改用柄擊撞開對手`);f.jam={a:f.act,t:F.t};return 'push'}
+    else if(d<B[0]+wmin(f)){o.kbv=f.dir*320;f.kbv=-f.dir*120;F.stop=.05;F.fx.push({x:o.x,y:0,v:'推開',g:1,p:1,life:1});say(F,f.id,`${A.n}太近，只把對手推開`);f.jam={a:f.act,t:F.t};return 'push'}
     if(d>B[1]+(f.rb||0)+(f.wb||0)+wr(f,f.act)){if(o.stun>0||o.immune>0){say(F,f.id,`${A.n}擦過`);return 'miss'}
       if(f.act==='lunge'&&d>B[1]+(f.rb||0)+(f.wb||0)+wr(f,f.act)+6){say(F,f.id,`${A.n}擦過`);return 'miss'} /* only the first 6 past the window still stuns */
       o.q=[];o.stun=o.stun0=GRAZE[B[2]];o.downS=B[2]==='down';o.act='stun';o.phase=null;o.t=0;o.kbv=f.dir*40;o.immNext=1;F.stop=.06;o.flash=.6;
@@ -2556,7 +2556,8 @@ function tutSkipBtn(){let b=$('skipT');if(!b){b=document.createElement('button')
 var IA_ON=/[?&]ia=1/.test(location.search);
 function IAk(){if(!IA_ON||typeof G==='undefined'||!F)return 0;if(G.mode==='tut')return Math.max(.6,store.iaK??.6);if(G.mode!=='play')return 0;if(G.free&&!store.assist)return 0;return Math.max(.2,Math.min(1,store.iaK??.6))}
 function iaLearn(w){if(!IA_ON||IAk()<=0||G.mode!=='play')return;const k=store.iaK??.6;store.iaK=w==='B'?Math.min(1,k+.15):w==='A'?Math.max(.3,k-.1):k;save()}
-function tutHold(){const ia=IAk();if(!((G.tut===3&&G.mode==='tut')||ia>0)||!F||F.over)return;const a=red(),b=blue(),A=ACT[b.act];if(a.act!=='parry'||!A||!A.wind||A.fake||b.phase!=='wind')return;const lk=ACT.parry.lock;if(!(G.tut===3&&G.mode==='tut')){const left=A.wind*(b.wm||1)-b.el;if(left>.3+.5*ia)return} /* assist: a guard raised a little early is held until his blade arrives */if(a.t!=null&&a.t<lk*.6)a.t=lk*.6;if(a.el!=null&&a.el>lk*.4)a.el=lk*.4;const p=G.pl&&G.pl[G.pl.length-1];if(p&&!p.used)p.t=Math.max(p.t,F.t-lk*.4)}
+const PH_ON=/[?&]ph=1/.test(location.search); /* trial: a correct parry made early in his wind-up holds until his blade arrives (off unless ?ph=1) */
+function tutHold(){const ia=IAk()||(PH_ON&&G.mode==='play'?.6:0);if(!((G.tut===3&&G.mode==='tut')||ia>0)||!F||F.over)return;const a=red(),b=blue(),A=ACT[b.act];if(a.act!=='parry'||!A||!A.wind||A.fake||b.phase!=='wind')return;const lk=ACT.parry.lock;if(!(G.tut===3&&G.mode==='tut')){const left=A.wind*(b.wm||1)-b.el;if(left>.3+.5*ia)return} /* assist: a guard raised a little early is held until his blade arrives */if(a.t!=null&&a.t<lk*.6)a.t=lk*.6;if(a.el!=null&&a.el>lk*.4)a.el=lk*.4;const p=G.pl&&G.pl[G.pl.length-1];if(p&&!p.used)p.t=Math.max(p.t,F.t-lk*.4)}
 window.__GX=()=>({stepOnce:()=>{for(const f of F.f)f.px=f.x;step(F,rulesNow(),Math.random);if(rulesNow.used)PQ.shift();tutHold();parryTrack()},newRound,setRun:v=>{running=v},qT:l=>{const w=running;running=true;try{queue(l)}finally{running=w}},deflectDir,G,F,ACT,red,blue,queue,IAk,fpFlick,recogAll,BAND,wr,tutSp,storyPeek,storyChip,store,beatK,LV,chMain,chAfter,chNow,charSelect,faceMenu,roundOver});function tutSp(){if(G.tut!==3||!F||F.over||G.mode!=='tut')return 1;const a=red(),b=blue(),A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 1;if(a.act==='parry'||(PQ&&PQ.length))return 1;const st=G.t3||0;if(st===0){const left=A.wind*(b.wm||1)-b.el;if(left<ACT.parry.lock*.55){if(!G.t3said){G.t3said=1;say2('就是現在！照金色箭頭往旁邊撥','#ffc94d')}return .02}return 1}return st===1?.45:.8}
 function play(lv){if(!G.chB&&!isOpen(lv)){ /* a chapter's bout is always open */say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');return}G.soft=!!(LV[lv]&&LV[lv].mate&&/鷹野/.test(LV[lv].foe)&&!(wonL(LV[lv])));G.tut=0;G.lv=lv;G.mode='play';startMatch()}
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
@@ -3572,5 +3573,5 @@ if(document.readyState==='complete')setTimeout(begin,300);else addEventListener(
 
 
 }
-</script><script type="module" src="road3d.js?v=a1f0547a"></script>
+</script><script type="module" src="road3d.js?v=d24f67cb"></script>
 </body></html>
