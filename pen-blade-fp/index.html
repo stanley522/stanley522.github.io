@@ -57,6 +57,12 @@ body.ink .hb button{border-color:rgba(246,234,208,.15)}
 body.ink .opp img.hp{width:62px;height:62px;flex:0 0 62px;object-fit:cover;object-position:50% 18%;border-radius:10px;border:1px solid rgba(233,196,106,.35);background:#e8dcc4 url(art/paper.jpg) center/cover}
 body.ink .card{background-image:linear-gradient(rgba(14,12,18,.93),rgba(14,12,18,.93)),url(art/paper.jpg);background-size:cover}
 #gate{position:fixed;inset:0;z-index:50;background:#08070b;touch-action:none;cursor:pointer}#gate canvas{width:100%;height:100%}#gate.go{transition:opacity .45s;opacity:0}
+/* Jan 2: story dialogue, a paper strip at the bottom of the scene */
+#dlg{position:absolute;left:10px;right:10px;bottom:14px;z-index:6;pointer-events:auto;background:linear-gradient(90deg,#d6c8aa,#efe4cb 20%,#e8dcc0 80%,#cbbd9c);color:#2b2118;padding:12px 16px 26px;box-shadow:0 10px 28px rgba(0,0,0,.6);font-family:InkKai,InkSerif,serif;cursor:pointer;min-height:96px}
+#dlg b{display:inline-block;font-size:13px;letter-spacing:3px;color:#fff5e2;background:#8e2318;padding:2px 10px;margin-bottom:6px}
+#dlg p{font-size:16px;line-height:1.6;letter-spacing:1px;margin:0}
+#dlg span{position:absolute;right:14px;bottom:6px;font-size:11px;color:#8a2a1c;letter-spacing:2px;animation:gAp 2s ease-in-out infinite}
+
 /* Jan 2: watching held sideways — the fight fills the screen, the controls in a slim column on the right */
 body.land #app{max-width:none;flex-direction:row;padding:env(safe-area-inset-top) max(6px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px,env(safe-area-inset-left));gap:6px}
 body.land header{display:none}
@@ -1930,7 +1936,7 @@ const setUnl=v=>{store.unlockAll=v;save();try{localStorage.setItem('penblade.unl
 const GIM={dojo:Object.assign(new Image(),{src:'art/char_dojo.webp'})};
 function showGate(){if(TEST||window.AIM||document.getElementById('gate'))return;const d=document.createElement('div');d.id='gate';const c=document.createElement('canvas');d.appendChild(c);document.body.appendChild(d);
   if(S.ink&&FP){c.remove();d.className='gA';d.innerHTML='<div class="ink"></div><svg class="ens" viewBox="0 0 128 128"><path d="M64 8 C 102 6, 124 36, 120 66 C 116 102, 86 122, 56 119 C 24 116, 6 92, 8 60 C 10 34, 32 12, 58 9" fill="none" stroke="#a3271b" stroke-width="6" stroke-linecap="round" opacity=".88"/></svg><div class="h">筆劍</div><div class="s">道　館</div><div class="tap">點一下推門</div>';let gone=0; /* Jan 1 23:08: the gate in the scroll's style — the live dojo behind, the title brushed down the middle */
-    d.addEventListener('pointerdown',()=>{if(gone)return;gone=1;FSC.on();try{sfx&&sfx({v:'擋',g:1})}catch(e){}d.classList.add('go');setTimeout(()=>d.remove(),500)});return}
+    d.addEventListener('pointerdown',()=>{if(gone)return;gone=1;try{sfx&&sfx({v:'擋',g:1})}catch(e){}d.classList.add('go');setTimeout(()=>d.remove(),500)});return}
   const x=c.getContext('2d'),BG=new Image();if(S.ink&&FP)BG.src='art/bg_dojo.jpg';let op=0,t0=performance.now(),run=true;const pet=Array.from({length:30},()=>({x:Math.random(),y:Math.random(),v:.3+Math.random()*.7,r:Math.random()*6,s:.5+Math.random()}));
   function fr(now){if(!run)return;const dpr=Math.min(2,devicePixelRatio||1),W=d.clientWidth,H=d.clientHeight;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}x.setTransform(dpr,0,0,dpr,0,0);
     const t=(now-t0)/1000,ink=!!S.ink,K=Math.min(W,H*.62),cx=W/2,gy=H*.72,gw=K*.86,gh=K*.78,o=op?Math.min(1,(now-op)/700):0,oe=1-Math.pow(1-o,3);
@@ -2125,7 +2131,7 @@ function tutGhost(now,W,H,mx){const k=((now/1300)%1),cx=mx+(W-mx)/2,cy=H*.5,u=Ma
   px.arc(cx,cy,u*.8,-Math.PI/2,-Math.PI/2+2*Math.PI*Math.min(1,k*1.3));px.stroke()}
 
 /* ---------- match flow ---------- */
-function setFoe(){const L=LV[G.lv];$('foeN').textContent=G.tut?'師兄':G.mode==='skill'?'蒼・測驗官':G.mode==='drill'?'蒼・陪練':G.mode==='net'?'蒼・'+(NET&&NET.foeName||'朋友'):'蒼・'+L.foe;$('meN').textContent=G.mode==='watch'?LV[G.wA].foe:'你'}
+function setFoe(){const L=LV[G.lv];$('foeN').textContent=G.tut?'師父':G.mode==='skill'?'蒼・測驗官':G.mode==='drill'?'蒼・陪練':G.mode==='net'?'蒼・'+(NET&&NET.foeName||'朋友'):'蒼・'+L.foe;$('meN').textContent=G.mode==='watch'?LV[G.wA].foe:'你'}
 function newRound(){
   G.rec=[];G.recAll=[];G.recN=0;
   const T=G.tut&&LES[G.tut];F=newFight(false,T?T.gap:G.mode==='drill'?70:300);const a=red(),b=blue();G.pl=[];G.pev=[];G.bph=null;G.lastL=0;if(G.mode==='drill')F.drill=true;
@@ -2368,6 +2374,7 @@ function finish(){
   if(!G.tut&&G.mode!=='drill'&&G.mode!=='skill')rpSave();
   if(G.mode==='net'){running=false;const w=G.sc.A>G.sc.B?'A':G.sc.B>G.sc.A?'B':'D';netSend({t:'end',sc:G.sc});
     card(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${NET.foeName}`,[['再來一場',netRematch,1],['復盤',()=>review()],['離開',netLeave]]);return}
+  if(G.mode==='watch'&&G.story==='intro'){running=false;storyAfterWatch();return}
   if(G.mode==='watch'){running=false;const w=G.sc.A>G.sc.B?LV[G.wA].foe:G.sc.B>G.sc.A?LV[G.lv].foe:null;
     card(w?w+' 勝':'平手',`${LV[G.wA].foe} ${G.sc.A} : ${G.sc.B} ${LV[G.lv].foe}`,[['再看一場',watch,1],['復盤',()=>review()],['換人',watchMenu],['選單',home]]);return}
   running=false;const w=G.sc.A>=NEED()?'A':G.sc.B>=NEED()?'B':G.sc.A>G.sc.B?'A':G.sc.B>G.sc.A?'B':'D'; /* giving up leaves the score short of the target: the one ahead wins */
@@ -2393,13 +2400,13 @@ function play(lv){if(!isOpen(lv)){say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');r
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
 function suggest(){const P=store.elo||1000;let k=1;for(let i=1;i<=NLV;i++)if(isOpen(i)&&Math.abs(LV[i].r-P)<Math.abs(LV[k].r-P))k=i;return k}
 const heroImg=L=>S.ink&&FP&&HKEY[L.foe]?`<img class="hp" src="art/hero_${HKEY[L.foe]}.webp" alt="" onerror="this.remove()">`:''; /* 水墨: the master's portrait on his card */
-function home(){if(typeof FSC!=='undefined')FSC.up();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
+function home(){if(typeof FSC!=='undefined')FSC.up();dojoNames();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
   if(G.pick==null)G.pick=store.tut?suggest():1;const L=LV[G.pick],P=store.elo||1000,E=Math.round(100/(1+10**((L.r-P)/400)));
   if(store.lad!==LADDER){store.beat={};store.best=0;store.lad=LADDER;save()} /* a new ladder: opponents unlock again from the first tier */ /* players from before keep what they had beaten */
   const op=isOpen(G.pick),t=tierOf(L.r);
   $('wbar').hidden=true;$('pad').classList.remove('watching');$('meN').textContent='你';
   const need=G.pick>1?LV[G.pick-1].foe:'';
-  if(S.ink&&FP){homeA(L,op,E,P);return}
+  if(S.ink&&FP){homeA(L,op,E,P);if(!store.tut&&!(store.story&&store.story.intro)&&!TEST&&!window.AIM)setTimeout(storyIntro,30);return}
   card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu],['重播',replayMenu]].concat((SWORDS().length||UNL())?[[(mySword()==='std'?'':`<i style="display:inline-block;width:54px;height:15px;vertical-align:-2px;margin-right:6px;background:url(art/swords/${mySword()}.webp) left center/auto 15px no-repeat"></i>`)+'刀・'+SWN[mySword()],()=>{const own=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=own.indexOf(mySword());store.sword=own[(i+1)%own.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}]]:[]),
    `<div class="opp"><button data-d="-1" aria-label="上一位">◀</button>${heroImg(L)}<div><b>${op?'':'🔒 '}${L.foe}${!LV[G.pick].ab&&G.pick>=10?'・古代劍豪':''}</b><span>${G.pick}/${NLV}・${L.r}分・${op?(store.ranked?`預估勝率${E}%`:'新手期'):lockTxt(G.pick)}</span><span>${L.sty}${L.foot?'・'+FOOTN[L.foot]:''}</span></div><button data-d="1" aria-label="下一位">▶</button></div>
 `);
@@ -2426,7 +2433,7 @@ function homeA(L,op,E,P){if(!document.getElementById('hAdefs')){const d=document
   const cat=catOf(L),sty=(L.sty||'').replace(/（能力全 −7）/,'').replace(/・(弱組|中組|強組)$/,''),tutd=!!store.tut;
   const meta=op?(store.ranked?`${zhN(L.r)}分<br>勝率${E>=100?'十成':zhN(Math.floor(E/10))+'成'+(E%10?zhN(E%10):'')}`:`${zhN(L.r)}分<br>新手期`):`${zhN(L.r)}分<br>未解鎖`;
   const goT=!tutd?'教學':op?'對戰':'🔒',goS=!tutd?'先學基本':op?'三本勝負':lockTxt(G.pick);
-  const subs=[tutd?['教學',()=>tut(1)]:null,['觀戰',watchMenu],['練習',drillMenu],['測驗',skMenu],['連線',netMenu],['重播',replayMenu]].filter(Boolean);
+  const subs=[tutd?['教學',()=>tut(1)]:null,['同門',dojoMenu],['觀戰',watchMenu],['練習',drillMenu],['測驗',skMenu],['連線',netMenu],['重播',replayMenu]].filter(Boolean);
   const own=(SWORDS().length||UNL());
   c.innerHTML=`<div class="hAtop"></div><div class="hApts">${store.ranked?`你的分數<b>${P}</b>`:`新手期<b style="font-size:15px">還不計分</b>`}</div>
    ${own?`<button class="hAsw">刀・${SWN[mySword()]}</button>`:''}
@@ -2440,6 +2447,26 @@ function homeA(L,op,E,P){if(!document.getElementById('hAdefs')){const d=document
   c.querySelectorAll('[data-d]').forEach(x=>x.onclick=e=>{e.stopPropagation();G.pick=Math.min(NLV,Math.max(1,G.pick+ +x.dataset.d));home()});
   c.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{audioOn();subs[+x.dataset.s][1]()});
   const sw=c.querySelector('.hAsw');if(sw)sw.onclick=()=>{const o=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=o.indexOf(mySword());store.sword=o[(i+1)%o.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}}
+/* Jan 2 (Stanley: 劇情什麼的先弄出來 讓新手有吸引力): story v1 — your own dojo. The weaker fighters become your dojo mates (names by rank), the master sets you a first watch and a test, and you can talk to people for advice and news */
+const MATES=['師弟・阿守','師妹・小梅','師弟・阿健','師妹・千代','師弟・阿勇','師姐・小夏','師兄・新藏','師姐・阿澄','師姐・小春','師兄・源太','大師兄・鷹野'];
+let _named=0;function dojoNames(){if(_named)return;_named=1;const ids=[];for(let i=1;i<=NLV;i++){const L=LV[i];if(L&&catOf(L)==='弱'&&/^演化・/.test(L.foe))ids.push(i)}ids.sort((a,b)=>LV[a].r-LV[b].r);
+  const n=Math.min(ids.length,MATES.length),nm=MATES.slice(MATES.length-n);ids.slice(ids.length-n).forEach((i,k)=>{const L=LV[i];L.orig=L.foe;L.foe=L.n=nm[k];L.mate=1;if(store.beat&&store.beat[L.orig])store.beat[L.foe]=1});}
+const mate=k=>{for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].foe&&LV[i].foe.endsWith(k))return i;return 0};
+function talk(lines,done){const ov=document.querySelector('.stage .ov');if(!ov){done&&done();return}let d=$('dlg');if(!d){d=document.createElement('div');d.id='dlg';ov.appendChild(d)}$('card').hidden=true;let i=0;
+  const show=()=>{if(i>=lines.length){d.remove();done&&done();return}const [w,t]=lines[i];d.innerHTML=`<b>${w}</b><p>${t}</p><span>點一下 ▸</span>`};d.onclick=e=>{e.stopPropagation();audioOn();i++;show()};show()}
+const MTIPS=['兩人劍尖剛好交叉，就是一足一刀。從這裡踏一步就砍得到他，他也砍得到你。','別看到他舉刀就擋。先看他身體有沒有往前壓，沒壓的那刀多半是假的。','砍空的時候整個人會停一下，那一下最危險。不確定就別出手。','被逼到後面不要慌，往旁邊閃一步，比硬擋好。','對手退的時候別追太深，他可能正等你踏進去。','贏一場不算什麼，看懂他為什麼輸才算。'];
+function sensei(){const L=LV[G.pick]||LV[1],t=MTIPS[Math.floor(Math.random()*MTIPS.length)],sty=(L.sty||'').split('・')[0];return [['師父',`下一個是${L.foe}。${sty?'這人的路數：'+sty+'。':''}`],['師父',t]]}
+function gossip(){let top=0;for(let i=1;i<=NLV;i++)if(LV[i]&&!LV[i].mate&&catOf(LV[i])!=='英雄'&&(!top||LV[i].r>LV[top].r))top=i;const h=[];for(let i=1;i<=NLV;i++)if(LV[i]&&catOf(LV[i])==='英雄')h.push(LV[i].foe);
+  const L=top?LV[top]:null,hr=h.length?h[Math.floor(Math.random()*h.length)]:'';return [['師姐・小春',L?`聽說外面有個叫${L.foe}的，最近連贏好幾場，師父都在問他是誰教的。`:'外面最近很安靜。'],['師姐・小春',hr?`還有，${hr}的道場換了地方，據說只見打贏過門下弟子的人。`:'等你打贏幾個師兄弟，再出去看看吧。']]}
+function mateTalk(){const k=mate('阿守'),big=mate('鷹野'),beat=n=>n&&store.beat&&store.beat[LV[n].foe];
+  return {big:beat(big)?[['大師兄・鷹野','你贏過我一次，不代表每次都贏。再來。']]:[['大師兄・鷹野','想出去挑戰別的道館？先過我這關。'],['大師兄・鷹野','觀戰也一樣，看不懂的人看再多也沒用。']],
+    kid:[['師弟・阿守',beat(k)?'我這幾天都在練退步，這次不會那麼快輸了！':'師兄你剛來吧？要不要跟我比一場？我可是很快的。']]}}
+function dojoMenu(){const M=mateTalk(),k=mate('阿守'),big=mate('鷹野');
+  card('同門','找人說說話',[['師父',()=>talk(sensei(),dojoMenu),1],['大師兄',()=>talk(M.big,()=>big?cardAsk(big,'和大師兄比一場？',dojoMenu):dojoMenu())],['師姐',()=>talk(gossip(),dojoMenu)],['師弟',()=>talk(M.kid,()=>k?cardAsk(k,'和師弟比一場？',dojoMenu):dojoMenu())],['返回',home]])}
+function cardAsk(i,q,back){card(q,`${LV[i].foe}・${(LV[i].sty||'').split('・')[0]}`,[[isOpen(i)?'比一場':`🔒 ${lockTxt(i)}`,()=>isOpen(i)?(G.pick=i,play(i)):say2(`${lockTxt(i)}就會解鎖`,'#ffc94d'),1,!isOpen(i)],['返回',back]])}
+function storyIntro(){store.story=store.story||{};store.story.intro=1;save();const a=mate('小春'),b=mate('鷹野');
+  talk([['師父','你就是新來的？先別急著拿刀。'],['師父','今天小春和鷹野要練一場。坐到旁邊，看他們怎麼走、怎麼等、怎麼出手。'],['師父','看完我再親自試試你。']],()=>{if(a&&b){G.wA=a;G.wB=b;G.story='intro';watch()}else tut(1)})}
+function storyAfterWatch(){G.story=0;talk([['師父','看到了嗎？真正砍到人的那一刀，前面都等了很久。'],['大師兄・鷹野','……師父，他看得懂嗎？'],['師父','看不看得懂，打一場就知道。拿起竹刀，我來試你。']],()=>tut(1))}
 /* watch two computer swordsmen fight */
 function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB||9;$('wbar').hidden=true;
   const row=(k,lbl)=>{const L=LV[G[k]];return `<div class="opp"><button data-k="${k}" data-d="-1" aria-label="上一位">◀</button><div><b>${lbl}・${L.foe}</b><span>${L.r}分・${L.sty}・步法${FOOTN[L.foot]||'送足穩進'}</span></div><button data-k="${k}" data-d="1" aria-label="下一位">▶</button></div>`};
@@ -2448,7 +2475,7 @@ function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB|
   $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});
   $('card').querySelectorAll('.opp>div').forEach((o,j)=>{const k=j?'wB':'wA';o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡換人 ▸</span>');o.onclick=()=>pickGrid(j?'選蒼方':'選赤方',G[k],i=>{G[k]=i;watchMenu()},watchMenu,0)})}
 function watch(){G.tut=0;G.mode='watch';G.lv=G.wB;audioOn();startMatch()}
-{const lb=document.getElementById('landBtn');if(lb)lb.onpointerdown=e=>{e.stopPropagation();e.preventDefault();FSC.land()}}
+{const lb=document.getElementById('landBtn');if(lb){lb.onpointerdown=e=>e.stopPropagation();lb.onclick=e=>{e.stopPropagation();FSC.land()}}}
 document.querySelectorAll('#wbar button[data-s]').forEach(x=>x.onpointerdown=e=>{e.stopPropagation();e.preventDefault();G.spd=+x.dataset.s;document.querySelectorAll('#wbar button[data-s]').forEach(y=>y.classList.toggle('on',y===x))});
 if(FP){const W=$('wbar'),KS=TEST?'ABCTSEGH':'ABCTSEG',CN={A:'第一人稱・赤',B:'第一人稱・蒼',C:'偏重心',T:'追尾',S:'斜追尾',E:'側面',G:'全景',H:'正投影'},CL={C:'偏重心第一人稱：從選手的眼睛稍微偏一邊，看得到自己握刀的手',A:'第一人稱：從赤的眼睛看',B:'第一人稱：從蒼的眼睛看',T:'追尾：在選手正後方稍高處',S:'斜追尾：背後偏側面，從高處往下看',E:'側面：稍微斜上的立體側面',G:'全景：看步法和距離',H:'正投影：沒有遠近，量距離和刀長（測試用）'};
   G.camK=KS.includes(store.camK)?store.camK:'T';G.camSide=store.camSide==='B'?'B':'A';W.style.flexWrap='wrap';W.style.rowGap='6px';W.style.columnGap='6px';W.style.top='30%';const br=document.createElement('div');br.style.flexBasis='100%';br.style.height='0';W.appendChild(br);
@@ -2566,6 +2593,7 @@ window.PBT=(()=>{const fs=f=>({x:+f.x.toFixed(1),act:f.act,phase:f.phase||null,e
 {const ov=document.createElement('div');ov.id='rot';ov.textContent='請把手機轉成直的';ov.style.cssText='position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#0b0e1d;color:#e8ecf8;font:700 20px "Noto Sans TC",sans-serif';document.body.appendChild(ov);
   const chk=()=>{const land=innerWidth>innerHeight&&innerHeight<500&&matchMedia('(pointer:coarse)').matches,w=document.body.classList.contains('watching');document.body.classList.toggle('land',land&&w);ov.style.display=land&&!w?'grid':'none'};addEventListener('resize',chk);new MutationObserver(chk).observe(document.body,{attributes:true,attributeFilter:['class']});chk()} /* the game is laid out for a phone held upright; watching may be held sideways (Jan 2: 觀戰橫向全螢幕應該更酷) */
 /* Jan 2 (Stanley: 寫入全螢幕的瀏覽 比較有投入感): full screen on the first tap, and a sideways full screen for watching */
+addEventListener('click',function fsOnce(){FSC.on();removeEventListener('click',fsOnce,true)},true); /* Jan 2 (Stanley: 遊戲開始還是會有網址列): on a phone a touch grants full screen only on its click, not on pointerdown — so the first tap anywhere (the gate included) asks for it */
 const FSC={on:()=>{try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&matchMedia('(pointer:coarse)').matches)return d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(e){}return Promise.resolve()},land:()=>{FSC.on().then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}})},up:()=>{try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}}; /* the game is laid out for a phone held upright */
 if(TEST){const pn=document.createElement('pre');pn.id='tpanel';pn.style.cssText='position:fixed;left:4px;bottom:4px;z-index:50;margin:0;padding:6px 8px;max-width:58vw;max-height:40vh;overflow:auto;background:rgba(0,0,0,.78);color:#9fe8a0;font:11px/1.35 monospace;border-radius:8px;white-space:pre-wrap;pointer-events:auto';document.body.appendChild(pn);
   const bt=document.createElement('button');bt.textContent='自動測試';bt.style.cssText='position:fixed;right:4px;bottom:4px;z-index:51;font:12px sans-serif;padding:6px 10px';document.body.appendChild(bt);
