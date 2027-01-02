@@ -331,6 +331,8 @@ export function makePlaces(THREE, host) {
     duel: { place: 'jubei', a: 'ittosai', b: 'jubei', ax: 268, bx: 470, real: 1, front: 2, cam: (u, w) => w ? { p: [352 + 26 * u, 62, 560], l: [368, 78, 0], f: 24 } : { p: [350 + 30 * u, 66, 720], l: [368, 96, 0], f: 36 } },
     gate: { place: 'gate', a: 'me', b: 'shifu', ax: 300, bx: 1400, sit: 1, hideB: 1, cam: (u, w) => w ? { p: [70 + 46 * u, 74, -58], l: [620, 112, 16], f: 34 } : { p: [-16 + 50 * u, 66, -40], l: [600, 118, 6], f: 47 } },
     dawn: { place: 'dawn', a: 'me', b: 'shifu', ax: 300, bx: 596, sit: 1, stand: 1, cam: (u, w) => w ? { p: [90 + 40 * u, 72, -52], l: [620, 92, 8], f: 32 } : { p: [30 + 52 * u, 64, -38], l: [600, 100, 4], f: 44 } },
+    kiri: { place: 'kirishima', a: 'me', b: 'm_kirishima', plain: 0, ax: 285, bx: 440, cam: (u, w) => w ? { p: [330 + 30 * u, 92, 300], l: [372, 74, 0], f: 36 } : { p: [150 + 24 * u, 120, 300], l: [366, 70, 0], f: 52 } },
+    kirim: { place: 'kirishima', a: 'me', b: 'kirishima', plain: 0, ax: 285, bx: 440, cam: (u, w) => w ? { p: [330 + 30 * u, 92, 300], l: [372, 74, 0], f: 36 } : { p: [150 + 24 * u, 120, 300], l: [366, 70, 0], f: 52 } },
     dojo: { place: 'dojo', a: 'genta', b: 'koharu', ax: 285, bx: 440, cam: (u, w) => w ? { p: [330 + 30 * u, 92, 300], l: [372, 74, 0], f: 36 } : { p: [150 + 24 * u, 120, 300], l: [366, 70, 0], f: 52 } },
     isle: { place: 'musashi', a: 'musashi', b: 'kojiro', ax: 262, bx: 478, real: 1, front: 1, cam: (u, w) => w ? { p: [352 + 26 * u, 52, 640], l: [368, 74, 0], f: 24 } : { p: [350 + 30 * u, 46, 760], l: [368, 92, 0], f: 36 } } };
   /* what the one watching hides behind: 1 rocks on the shore, 2 a clump of bamboo by the road */
@@ -576,7 +578,9 @@ export function makePlaces(THREE, host) {
     return { G, mat, sky: S, sunAz: Math.PI / 2 - .3, sunEl: .7, hazeA: 0x2a3348, hazeB: 0x3c4660, fog: 0x2a3348, amb: [.58, .62, .78], lamps: [[620, 104, -170, .5], [250, 104, 178, .5]], lampC: [1, .36, .18], movers: [MV], onTick: cam => { const v = cam.position.z < 190 && cam.position.y < 250; near[0].visible = near[1].visible = v }, light: { sun: .5, hemi: .84, rim: 1.3, tone: 0xc2d2f6 }, info: { floor: { x0: -320, x1: 980, z: 80 }, edge: () => 1e3, ground: L, sea: null } };
   }
   /* ---------- what d3.js calls ---------- */
-  const DEF = { musashi, kojiro, bokuden, ittosai, nobutsuna, jubei, okita, dojo, gate: () => gate(0), dawn: () => gate(1) }, MADE = {}; let cur = null, curK = '';
+  /* ---------- 霧島道場 (Jan 2, the five-dojo arc): the same kind of hall, high in the mountains. Cold grey light, mist in the room, no warmth from the garden ---------- */
+  function kiriHall() { const P = dojo(); return { ...P, hazeA: 0x9aa6b0, hazeB: 0xc4ccd2, fog: 0x56616b, amb: [.70, .77, .86], light: { sun: .62, hemi: 1.08, rim: 1.0, tone: 0xdce6f0 } } }
+  const DEF = { kirishima: kiriHall, musashi, kojiro, bokuden, ittosai, nobutsuna, jubei, okita, dojo, gate: () => gate(0), dawn: () => gate(1) }, MADE = {}; let cur = null, curK = '';
   return {
     has: k => !!DEF[k], get key() { return curK },
     show(k, scene) { if (curK === k) return; this.hide(scene); const P = MADE[k] || (MADE[k] = DEF[k]()); cur = P; curK = k; scene.add(P.G); U.sun.value.set(Math.sin(P.sunAz), -Math.cos(P.sunAz), P.sunAz, P.sunEl); U.hazeA.value = C(P.hazeA); U.hazeB.value = C(P.hazeB); scene.fog.color.set(P.fog); scene.background.set(P.fog); scene.fog.near = 900; scene.fog.far = 2600; U.amb.value.set(...(P.amb || [1, 1, 1])); U.lampA.value.set(...((P.lamps || [])[0] || [0, 0, 0, 0])); U.lampB.value.set(...((P.lamps || [])[1] || [0, 0, 0, 0])); if (P.lampC) U.lampC.value.set(...P.lampC); lights(scene, P.light); U.tide.value = 0; U.ring.value.set(-1e5, 1e5) },
