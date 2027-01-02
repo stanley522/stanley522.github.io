@@ -1,10 +1,11 @@
 /* 三視圖人物 (Jan 2): a fighter built from his turnaround sheet, skinned, driven by the dojo's own poses.
    Frame: +x toward the foe, y up, +z his right. Parts ride on d3.js's fighter groups; the old shapes go to layer 1 (not drawn) while this is on. */
 import { HAND } from './hand.js?v=82c90edc';
-import { makeMen } from './men.js?v=7eb3f72f';
-export function makeGM(THREE, d, tex) {
+import { makeMen } from './men.js?v=c1f11cc5';
+import { SIZE, grow } from './size.js?v=01a82415';
+export function makeGM(THREE, d, tex, sz) { /* sz: a build of its own for the nameless ones, s or l */
   const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer };
-  const pq = new Int16Array(raw(d.pos)), pos = new Float32Array(pq.length); for (let i = 0; i < pq.length; i++) pos[i] = pq[i] / 100;
+  const pq = new Int16Array(raw(d.pos)), pos = new Float32Array(pq.length); for (let i = 0; i < pq.length; i++) pos[i] = pq[i] / 100; { const q = !d.K && (SIZE[sz] || SIZE[d.name]); if (q) d = grow(d, pos, new Uint8Array(raw(d.j)), new Uint8Array(raw(d.w)), q) }
   const at = (A, n, norm) => new THREE.BufferAttribute(A, n, norm), base = { position: at(pos, 3), normal: at(new Int8Array(raw(d.nor)), 3, true), uv: at(new Uint16Array(raw(d.uv)), 2, true), skinIndex: at(new Uint8Array(raw(d.j)), 4), skinWeight: at(new Uint8Array(raw(d.w)), 4, true) };
   const geo = idx => { const g = new THREE.BufferGeometry(); for (const k in base) g.setAttribute(k, base[k]); g.setIndex(at(idx, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 55, 0), 90); return g };
   const solid = new Uint16Array(raw(d.solid)), cards = new Uint16Array(raw(d.cards)), all = new Uint16Array(solid.length + cards.length); all.set(solid); all.set(cards, solid.length);
@@ -38,7 +39,7 @@ export function makeGM(THREE, d, tex) {
     piv('chest', 0, HP, 0); piv('head', -1, HY, 0); piv('sash', 11 * K, 58 * K, 0); piv('hemR', 0, HP, 0); piv('hemL', 0, HP, 0);
     inv[d.bones.loR].makeTranslation(-d.LU, 0, 0); inv[d.bones.loL].makeTranslation(-d.LU, 0, 0);
     for (const k of ['upR', 'loR', 'upL', 'loL']) b(k).matrixAutoUpdate = false;
-    g.add(b('footR'), b('footL')); for (const s of 'RL') { piv('shin' + s, 0, 6, 0); b('foot' + s).add(b('shin' + s)) }
+    g.add(b('footR'), b('footL')); for (const s of 'RL') { piv('shin' + s, 0, 6 * (d.FW || 1), 0); b('foot' + s).add(b('shin' + s)) }
     const TY = (d.neck || 88) + 15; if (d.bones.tail !== undefined) { U.body.add(b('tail')); piv('tail', -8, TY, 0) }
     const sk = new THREE.Skeleton(B, inv), m = new THREE.SkinnedMesh(G0, mat), o = new THREE.SkinnedMesh(G1, ink), ma = new THREE.SkinnedMesh(G2, matA), oa = new THREE.SkinnedMesh(G3, inkA), I4 = new THREE.Matrix4();
     for (const q of [m, o, ma, oa]) { q.frustumCulled = false; q.bind(sk, I4); g.add(q) } m.castShadow = ma.castShadow = true;
@@ -95,7 +96,7 @@ export function makeGM(THREE, d, tex) {
         const lx = f.l[0] - bx, rest = s === 'L' || lx < -8 ? Math.min(.55, Math.max(0, (-lx - 6) * .03)) : 0; f.hp = (f.hp || 0) + (rest - (f.hp || 0)) * Math.min(1, dt * 14); const p = Math.max(f.pitch || 0, f.hp) + Math.min(0, f.pitch || 0);
         q.rotation.set(0, down ? 0 : f.yaw - yaw, -p, 'YZX'); q.position.set(f.l[0], (f.lift || 0) + Math.sin(Math.max(0, p)) * 8.5, f.l[1]); b('shin' + s).rotation.z = Math.atan2(lx, 46 + U.body.position.y) * .92 + p; ft.push(lx) }
       const [fR, fL] = ft; st.legs = ft;
-      const sw = Math.sin(time * 1.9) * .35; b('hemR').position.set(fR * .95 + sw, HP, 1.5); b('hemL').position.set(fL * .95 + sw, HP, -1.5); if (kn) { for (const s of 'RL') { const q = b('hem' + s); q.position.lerp(new V3(0, HP + kd, 0), kn); q.rotation.y *= 1 - kn; const f = b('foot' + s); f.position.lerp(new V3(bx, U.body.position.y, 0), kn); f.rotation.set(0, f.rotation.y * (1 - kn), f.rotation.z * (1 - kn), 'YZX'); const h = b('shin' + s); h.position.y = 6; h.rotation.z *= 1 - kn } }
+      const sw = Math.sin(time * 1.9) * .35; b('hemR').position.set(fR * .95 + sw, HP, 1.5); b('hemL').position.set(fL * .95 + sw, HP, -1.5); if (kn) { for (const s of 'RL') { const q = b('hem' + s); q.position.lerp(new V3(0, HP + kd, 0), kn); q.rotation.y *= 1 - kn; const f = b('foot' + s); f.position.lerp(new V3(bx, U.body.position.y, 0), kn); f.rotation.set(0, f.rotation.y * (1 - kn), f.rotation.z * (1 - kn), 'YZX'); const h = b('shin' + s); h.position.y = 6 * (d.FW || 1); h.rotation.z *= 1 - kn } }
       const vx = dt ? (g.position.x + U.body.position.x - st.hx) / dt * Math.cos(g.rotation.y) : 0; st.hx = g.position.x + U.body.position.x * Math.cos(g.rotation.y);
       st.sv += ((-Math.max(-250, Math.min(250, vx)) * .0022 - st.sx) * 60 - st.sv * 7) * dt; st.sx += st.sv * dt; if (men && men.tail) { men.tail.rotation.z = Math.max(-.25, Math.min(1.1, st.sx * 2.6)) + ln * .6 + Math.sin(time * 2.1) * .04; men.tail.rotation.x = Math.sin(time * 1.3 + 1) * .05 } b('sash').rotation.z = Math.max(-.1, Math.min(.5, st.sx + (fR > 6 ? .12 : 0))) + Math.sin(time * 2.3) * .02;
       /* arms (Jan 2, Stanley: 手腕有點折的很怪): the hand keeps in line with the forearm. Each elbow swings to wherever lets the wrist reach the hilt without folding or twisting past what a wrist can do */
@@ -115,8 +116,8 @@ export function makeGM(THREE, d, tex) {
         st.sw[s] += (a0 - st.sw[s]) * e(24); put(st.sw[s]); h.ax.copy(ax); h.tk = tk; const X2 = ax.clone().addScaledVector(bd, tk); h.matrix.makeBasis(X2, bd, az); h.matrix.setPosition(C2); h.matrixWorldNeedsUpdate = true;
         (st.arm = st.arm || {})[s] = [S, E, T, k]; (st.hands = st.hands || {})[s] = { C: C2, ax, az, lay, roll }; limb(b('up' + s), S, E, d.LU, s, e(20), BULK); limb(b('lo' + s), E, T, d.LF, s, 1) }
     }
-    const mask = (k, vis) => { if (k && !men) { men = makeMen(THREE, k, gr); b('head').add(men) } if (men) men.visible = !!k && vis };
-    return { show, pose, mask, mesh: m, st, get on() { return st.on } };
+    const mask = (k, vis) => { if (k && !men) { men = makeMen(THREE, k, gr); men.scale.setScalar(d.HK || 1); b('head').add(men) } if (men) men.visible = !!k && vis };
+    return { K, show, pose, mask, mesh: m, st, get on() { return st.on } };
   }
   return { attach, tris: all.length / 3 };
 }

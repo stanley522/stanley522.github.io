@@ -27,7 +27,7 @@ function build(THREE) {
   const out = {}; for (const k in P) { const g = new THREE.BufferGeometry(), q = P[k]; for (let i = 0; i < q.p.length; i += 3) { q.p[i] += k === 'tail' ? 9 : 1; q.p[i + 1] -= k === 'tail' ? 98.7 : 88 } g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(q.c, 3)); g.setIndex(q.i); g.computeVertexNormals(); out[k] = g } return out;
 }
 export function makeMen(THREE, k, gr) {
-  G = G || build(THREE); const c = COL[k] || COL.m_home, ink = MT.ink = MT.ink || (() => { const m = new THREE.MeshBasicMaterial({ color: 0x080608, side: THREE.BackSide }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .24;') }; return m })();
+  G = G || build(THREE); const c = COL[k.split('.')[0]] || COL.m_home, ink = MT.ink = MT.ink || (() => { const m = new THREE.MeshBasicMaterial({ color: 0x080608, side: THREE.BackSide }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .24;') }; return m })();
   const mt = (n, col) => MT[n] = MT[n] || new THREE.MeshToonMaterial({ color: col, vertexColors: true, gradientMap: gr, side: THREE.DoubleSide }), g = new THREE.Group(); let a;
   g.add(a = new THREE.Mesh(G.cloth, mt(k + 'c', c[0]))); a.castShadow = true; g.add(new THREE.Mesh(G.cord, mt(k + 'r', c[1])), new THREE.Mesh(G.hard, mt('hard', 0xffffff)), new THREE.Mesh(G.cloth, ink), new THREE.Mesh(G.cord, ink)); const t = g.tail = new THREE.Group(); t.position.set(-8, 10.7, 0); t.add(new THREE.Mesh(G.tail, mt(k + 'r', c[1])), new THREE.Mesh(G.tail, ink)); g.add(t); g.traverse(q => q.userData.men = 1); return g;
 }
