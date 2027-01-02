@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121116">
+<title>數據</title>
+<style>
+:root{--bg:#121116;--ink:#f2ece2;--soft:#9a9289;--dim:#6d665f;--line:rgba(255,255,255,.08);--gold:#e9c46a;--red:#d9573b;--blue:#7fb2d9;--green:#8fc79a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(ellipse at 30% 0%,#26222e 0,var(--bg) 60%);background-color:var(--bg);
+  display:flex;flex-direction:column;gap:8px;height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;flex:none}
+h1{font-size:21px;font-weight:400;letter-spacing:.08em;flex:1}
+h1 small{font-size:11px;color:var(--soft);letter-spacing:0;margin-left:6px}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:99px;padding:2px;flex:none}
+.seg button{border:0;background:none;color:var(--soft);font:inherit;font-size:12px;padding:4px 10px;border-radius:99px}
+.seg button.on{background:var(--ink);color:#1a171e}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none}
+.kpi div{background:#1c1a22;border-radius:12px;padding:7px 8px;box-shadow:0 0 0 1px var(--line)}
+.kpi b{display:block;font-size:clamp(18px,3.2vh,24px);font-weight:500;font-variant-numeric:tabular-nums}
+.kpi span{font-size:10.5px;color:var(--soft)}
+.panel{flex:1;min-height:0;background:#1c1a22;border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.panel h3{font-size:12px;font-weight:400;color:var(--gold);letter-spacing:.12em;display:flex;justify-content:space-between}
+.panel h3 em{font-style:normal;color:var(--dim);letter-spacing:0}
+.spark{height:clamp(44px,9vh,80px);display:flex;align-items:flex-end;gap:2px;flex:none}
+.spark i{flex:1;background:linear-gradient(var(--blue),rgba(127,178,217,.35));border-radius:2px 2px 0 0;min-height:1px}
+.rows{display:flex;flex-direction:column;gap:5px;min-height:0;overflow:hidden}
+.row{display:grid;grid-template-columns:5.6em 1fr auto;align-items:center;gap:8px;font-size:12px}
+.row .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.row .v{color:var(--soft);font-variant-numeric:tabular-nums;font-size:11px;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.06);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.fun{display:flex;gap:2px;height:12px}
+.fun i{flex:1;border-radius:2px;background:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0;flex:1}
+.two>div{display:flex;flex-direction:column;gap:6px;min-height:0}
+.legend{font-size:10px;color:var(--dim)}
+.stuck{font-size:12px;color:var(--ink);background:rgba(217,87,59,.14);border-radius:10px;padding:6px 9px;flex:none}
+footer{display:flex;align-items:center;gap:8px;flex:none;font-size:12px;color:var(--soft)}
+footer label{display:flex;align-items:center;gap:6px;flex:1}
+footer button,.btn{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:var(--ink);font:inherit;font-size:12px;padding:6px 12px;border-radius:99px}
+.btn.go{background:var(--ink);color:#1a171e;border-color:transparent}
+.gate{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:var(--soft);font-size:13px;line-height:1.7}
+.gate code{font-size:12px;color:var(--ink);background:rgba(255,255,255,.07);padding:4px 8px;border-radius:6px;word-break:break-all}
+@media (min-aspect-ratio:5/4){.kpi{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>數據<small id="mode"></small></h1>
+  <div class="seg" id="range"><button data-d="7" class="on">7 天</button><button data-d="30">30 天</button></div></header>
+<div class="kpi" id="kpi"></div>
+<div class="seg" id="tab" style="align-self:flex-start"><button data-t="g" class="on">各遊戲</button><button data-t="m">一念：入道</button></div>
+<div class="panel" id="panel"></div>
+<footer><label><input type="checkbox" id="mine"> 這支手機不計算</label><button id="who" hidden></button></footer>
+<script src="/t.js"></script>
+<script src="/games.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CFG=(window.track&&track._test&&track._test.CFG)||{};
+const DEMO=/[?&]demo=1/.test(location.search)||!CFG.projectId;
+const FBV='13.5.1';
+/* folder → game title, from the hub's own list */
+const NAME={home:'首頁'};
+for(const g of (window.GAMES||[]))for(const p of (g.play||[])){const m=String(p[1]).match(/^\/?([a-z0-9-]+)\//);if(m&&!NAME[m[1]])NAME[m[1]]=(g.title||m[1])+(p[0]&&g.play.indexOf(p)>0?'・'+p[0]:'')}
+const MOVE={thrust:'點刺',lunge:'突刺',slash:'面',kesa:'袈裟',do:'胴',sweep:'掃腿',feint:'假動作',parry:'格擋'};
+let range=7,tab='g',DATA=null;
+
+/* ---- 這支手機不計算 ---- */
+$('mine').checked=!!(window.track&&track.off());
+$('mine').onchange=e=>window.track&&track.setOff(e.target.checked);
+
+/* ---- NY dates ---- */
+function nyDay(d){const a={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).forEach(x=>a[x.type]=x.value);return `${a.year}-${a.month}-${a.day}`}
+function daysBack(n){const out=[];for(let i=n-1;i>=0;i--)out.push(nyDay(new Date(Date.now()-i*864e5)));return out}
+
+/* ---- 示範資料 ---- */
+function demo(){
+  let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  const games=['pen-blade-fp','pen-blade-road','ny-party','one-shot','sniper','tidy-room-fp','rain-city','lights','elevator','home'];
+  const days=[];for(const d of daysBack(30))for(const g of games){const base=g==='home'?30:g==='pen-blade-fp'?22:6+r()*8;const o=Math.round(base*(.5+r()));
+    const st=Math.round(o*(.6+r()*.3)),m1=Math.round(st*.7),m3=Math.round(m1*.6),m10=Math.round(m3*.45),m30=Math.round(m10*.3);
+    const dd=Math.max(1,Math.round(o*.55)),nw=Math.round(dd*.4);days.push({id:d+'_'+g,open:o,start:st,m1,m3,m10,m30,dev_day:dd,dev_new:nw,dev_back:dd-nw})}
+  const foes=['莽撞劍士','小次郎','武藏','沖田','十兵衛','一刀齋','卜傳'],mv=Object.keys(MOVE).slice(0,6),M=[];
+  for(const d of daysBack(30))for(let k=0;k<6+r()*10;k++){const lv=1+Math.floor(r()*r()*7);const win=r()<Math.max(.15,.85-lv*.11);
+    const A={},B={};for(const m of mv){const u=Math.round(r()*6);A[m]=[u,Math.round(u*r()*.6),Math.round(u*r()*.3)];const u2=Math.round(r()*6);B[m]=[u2,Math.round(u2*r()*.6),Math.round(u2*r()*.3)]}
+    M.push({hr:d+'T'+String(Math.floor(r()*24)).padStart(2,'0'),g:'pen-blade-fp',foe:foes[lv-1],lv,res:win?'W':'L',dur:40+r()*140,rounds:3+Math.floor(r()*3),mvA:A,mvB:B,mode:'story'})}
+  return {days,matches:M}}
+
+/* ---- 真資料：Firebase（只有 Stanley 登入後讀得到） ---- */
+let FB=null;
+async function fb(){if(FB)return FB;
+  const app=await import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`);
+  const auth=await import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth.js`);
+  const fs=await import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore-lite.js`);
+  const A=app.initializeApp({apiKey:CFG.apiKey,projectId:CFG.projectId,authDomain:CFG.projectId+'.firebaseapp.com'});
+  FB={auth,fs,au:auth.getAuth(A),db:fs.getFirestore(A)};return FB}
+async function load(){const{fs,db}=await fb();const from=daysBack(30)[0];
+  const d=await fs.getDocs(fs.query(fs.collection(db,'days'),fs.where(fs.documentId(),'>=',from),fs.limit(2000)));
+  const m=await fs.getDocs(fs.query(fs.collection(db,'matches'),fs.where('hr','>=',from),fs.orderBy('hr','desc'),fs.limit(1500)));
+  return {days:d.docs.map(x=>({id:x.id,...x.data()})),matches:m.docs.map(x=>x.data())}}
+function gate(html){$('panel').innerHTML=`<div class="gate">${html}</div>`;$('kpi').innerHTML=''}
+async function boot(){
+  if(DEMO){$('mode').textContent='示範資料';DATA=demo();draw();return}
+  $('mode').textContent='讀取中';
+  try{const{auth,au}=await fb();
+    auth.onAuthStateChanged(au,async u=>{
+      $('who').hidden=!u;if(u){$('who').textContent='登出';$('who').onclick=()=>auth.signOut(au)}
+      if(!u){$('mode').textContent='';gate('細節只有你能看<br><button class="btn go" id="in">用 Google 登入</button>');
+        $('in').onclick=()=>auth.signInWithPopup(au,new auth.GoogleAuthProvider()).catch(()=>auth.signInWithRedirect(au,new auth.GoogleAuthProvider()));return}
+      try{DATA=await load();$('mode').textContent='';draw()}
+      catch(e){$('mode').textContent='';gate(`還沒開讀取權限。把這串編號貼給 Claude：<br><code id="uid">${esc(u.uid)}</code><button class="btn" id="cp">複製</button>`);
+        $('cp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(u.uid).then(()=>$('cp').textContent='已複製')}})}
+  catch(e){gate('連不上資料庫，等一下再試')}}
+
+/* ---- 畫面 ---- */
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function draw(){if(!DATA)return;
+  const keep=new Set(daysBack(range));const D=DATA.days.filter(x=>keep.has(x.id.slice(0,10)));
+  const M=DATA.matches.filter(x=>keep.has(String(x.hr).slice(0,10)));
+  const sum=(arr,k)=>arr.reduce((a,x)=>a+(x[k]||0),0);
+  const G=D.filter(x=>!x.id.endsWith('_home'));
+  $('kpi').innerHTML=[[sum(D,'open'),'打開'],[sum(G,'start'),'開始玩'],[sum(G,'m10'),'玩到 10 分'],[sum(G,'dev_back'),'回來玩']]
+    .map(([v,t])=>`<div><b>${v.toLocaleString()}</b><span>${t}</span></div>`).join('');
+  if(tab==='g')drawGames(D);else drawMatches(M)}
+function drawGames(D){
+  const days=daysBack(range),per={},byDay={};
+  for(const x of D){const d=x.id.slice(0,10),g=x.id.slice(11);byDay[d]=(byDay[d]||0)+(x.open||0);
+    const o=per[g]=per[g]||{open:0,start:0,m1:0,m3:0,m10:0,m30:0};for(const k in o)o[k]+=x[k]||0}
+  const mx=Math.max(1,...days.map(d=>byDay[d]||0));
+  const list=Object.entries(per).filter(([g])=>g!=='home').sort((a,b)=>b[1].open-a[1].open).slice(0,7);
+  const top=Math.max(1,...list.map(([,o])=>o.open));
+  $('panel').innerHTML=`<h3>每天打開<em>${days[0].slice(5)} – ${days.at(-1).slice(5)}</em></h3>
+   <div class="spark">${days.map(d=>`<i style="height:${Math.max(2,(byDay[d]||0)/mx*100)}%" title="${d} ${byDay[d]||0}"></i>`).join('')}</div>
+   <h3>各遊戲<em>打開・開始・1・3・10・30 分</em></h3>
+   <div class="rows">${list.map(([g,o])=>{const st=[o.open,o.start,o.m1,o.m3,o.m10,o.m30];
+     return `<div class="row"><span class="n">${esc(NAME[g]||g)}</span><div class="fun">${st.map((v,i)=>`<i style="opacity:${Math.max(.08,v/top)}" title="${v}"></i>`).join('')}</div>
+     <span class="v">${o.open}→${o.start}→${o.m10}</span></div>`}).join('')||'<div class="legend">還沒有資料</div>'}</div>
+   <div class="legend">格子越亮人越多；右邊是 打開→開始→玩到 10 分</div>`}
+function drawMatches(M){
+  M=M.filter(x=>x.g==='pen-blade-fp');
+  if(!M.length){$('panel').innerHTML='<div class="gate">這段時間還沒有對戰紀錄</div>';return}
+  const foe={},lv={},mv={};let dur=0,w=0;
+  for(const x of M){const f=foe[x.foe]=foe[x.foe]||[0,0];f[0]++;if(x.res==='W'){f[1]++;w++}dur+=x.dur||0;
+    const L=lv[x.lv]=lv[x.lv]||[0,0,x.foe];L[0]++;if(x.res==='W')L[1]++;
+    for(const k in (x.mvA||{})){const a=mv[k]=mv[k]||[0,0,0];const v=x.mvA[k];a[0]+=v[0]||0;a[1]+=v[1]||0;a[2]+=v[2]||0}}
+  const fs=Object.entries(foe).sort((a,b)=>b[1][0]-a[1][0]).slice(0,6);
+  const totU=Object.values(mv).reduce((a,v)=>a+v[0],0)||1;
+  const ms=Object.entries(mv).sort((a,b)=>b[1][0]-a[1][0]).slice(0,6);
+  const stuck=Object.entries(lv).filter(([,v])=>v[0]>=5).sort((a,b)=>a[1][1]/a[1][0]-b[1][1]/b[1][0])[0];
+  $('panel').innerHTML=`<h3>${M.length} 場・玩家勝率 ${pct(w,M.length)}%<em>平均一場 ${Math.round(dur/M.length)} 秒</em></h3>
+   ${stuck?`<div class="stuck">最多人卡在第 ${stuck[0]} 關（${esc(stuck[1][2]||'')}）：${stuck[1][0]} 場只贏 ${pct(stuck[1][1],stuck[1][0])}%</div>`:''}
+   <div class="two"><div><h3>各對手・玩家勝率</h3><div class="rows">${fs.map(([n,v])=>`<div class="row" style="grid-template-columns:4.6em 1fr auto"><span class="n">${esc(n)}</span><div class="bar"><i style="width:${pct(v[1],v[0])}%;background:var(--green)"></i></div><span class="v">${pct(v[1],v[0])}%</span></div>`).join('')}</div></div>
+   <div><h3>玩家出招・命中</h3><div class="rows">${ms.map(([k,v])=>`<div class="row" style="grid-template-columns:3.4em 1fr auto"><span class="n">${esc(MOVE[k]||k)}</span><div class="bar"><i style="width:${pct(v[0],totU)}%;background:var(--blue)"></i><i style="width:${pct(v[0],totU)*pct(v[1],v[0])/100}%;background:var(--gold)"></i></div><span class="v">${pct(v[1],v[0])}%</span></div>`).join('')}</div>
+   <div class="legend">藍＝使用率，金＝打中的部分，右邊是命中率</div></div></div>`}
+$('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;range=+b.dataset.d;[...$('range').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
+$('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;[...$('tab').children].forEach(x=>x.classList.toggle('on',x===b));draw()};
+boot();
+</script>
+</body>
+</html>
