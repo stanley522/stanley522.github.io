@@ -2093,21 +2093,21 @@ function recogAll(p){
    if(!sharp&&bend>.87&&bend<2.6&&L>U*.4){const s1=seg([A0,A1],A0,A1,U,W),s2=seg([B0,B1],B0,B1,U,W);const k1=s1.dir||s1.act,k2=s2.dir||s2.act;
      if(k1&&k2&&k1!==k2&&k2!=='thrust'){const from=k1==='thrust'?'kesa':k1;return{list:[{g:GL[from]+'⤳'+GL[k2],act:k2,arcFrom:from,q:.8,n:1}]}}}}
   /* corners: where the direction changes by more than ~35° across a few steps */
-  const cut=[0];for(let i=2;i<ang.length-2;i++){const d=Math.abs(df(ang[i-2],ang[i+1]));if(d>.62&&i-cut[cut.length-1]>=3){cut.push(i);i+=2}}
+  const CK=IAk()>0?1.2:.62,cut=[0];for(let i=2;i<ang.length-2;i++){const d=Math.abs(df(ang[i-2],ang[i+1]));if(d>CK&&i-cut[cut.length-1]>=3){cut.push(i);i+=2}} /* assist: only a real corner (about 70°) starts a second cut; a wobble doesn't */
   cut.push(r.length-1);
   const segs=[];for(let k=0;k<cut.length-1;k++){const s0=r[cut[k]],s1=r[cut[k+1]];segs.push(seg(r.slice(cut[k],cut[k+1]+1),s0,s1,U,W))}
   /* a short piece at a corner is just the corner itself: drop it */
   if(segs.length>1)for(let k=segs.length-1;k>=0;k--)if(segs[k].n<.17&&segs.length>1)segs.splice(k,1);
   if(segs.some(x=>x.fail)){ /* a slow hand wobbles: tiny corner pieces are not a combo. Drop failed scraps, or read the whole stroke as one cut */
     const good=segs.filter(x=>!x.fail);if(good.length&&segs.filter(x=>x.fail).every(x=>x.n<.17))return{list:good.slice(0,3)};
-    const whole=seg(r,r[0],r[r.length-1],U,W);if(!whole.fail)return{list:[whole]};
+    const whole=seg(r,r[0],r[r.length-1],U,W);if(!whole.fail)return{list:[whole]};if(IAk()>0&&Math.hypot(r[r.length-1].x-r[0].x,r[r.length-1].y-r[0].y)>U*.12){const w2=seg([r[0],r[r.length-1]],r[0],r[r.length-1],U,W);if(!w2.fail)return{list:[w2]}} /* assist: a stroke too bent to read is taken as the line from its start to its end */
     return segs.length>1?{fail:'連招有一段看不懂'}:{fail:whole.fail}}
   return{list:segs.slice(0,3)};
 }
 function seg(pts,a,z,U,W){
   let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
   const dx=z.x-a.x,dy=z.y-a.y,net=Math.hypot(dx,dy),T=Math.max(16,z.t-a.t),n=net/U;
-  if(net<U*.07)return{fail:L>=U*.2?'畫歪了：頭尾太近':'筆畫太短',n};const st=net/Math.max(1,L);if(st<.68)return{fail:'畫歪了',n};
+  if(net<U*.07)return{fail:L>=U*.2?'畫歪了：頭尾太近':'筆畫太短',n};const st=net/Math.max(1,L);if(st<.68-.2*IAk())return{fail:'畫歪了',n}; /* assist: a wobbly stroke still reads by where it went */
   window.__pSide=dx>=0?1:-1; /* Jan 2 (Stanley: 袈裟 胴 繞腿怎麼都只有一個方向): the stroke's direction picks which side the cut comes from */
   const an=Math.atan2(dy,dx)*180/Math.PI,sp=net/T*1000/U,q=cl((st-.68)/.24)*.45+cl((sp-1.2)/3)*.55;
   const H=pad.clientHeight,midY=(a.y+z.y)/2;
@@ -2117,7 +2117,7 @@ function seg(pts,a,z,U,W){
   else if(Math.abs(an)<22||Math.abs(an)>158)act=midY>H*.66?'sweep':'do'; /* sideways: low = legs, else waist */
   else act='kesa';                                 /* any diagonal */
   /* size decides how far the swing commits: a small stroke is only the start of it, a feint */
-  if(n<.3)return{g:GL[act]+'・小',dir:act,act:FAKE[act],q,n,fk:1};
+  if(n<.3&&!(IAk()>0&&L/U>=.42))return{g:GL[act]+'・小',dir:act,act:FAKE[act],q,n,fk:1}; /* assist: a long but wobbly stroke meant a real cut, not a feint */
   return{g:GL[act],dir:act,act,q,n,big:n>.62};
 }
 const GL={slash:'↓',lunge:'↑',sweep:'＿',do:'→',kesa:'↘',thrust:'↑'};
@@ -2126,9 +2126,9 @@ const GL={slash:'↓',lunge:'↑',sweep:'＿',do:'→',kesa:'↘',thrust:'↑'};
    It fires mid-stroke as soon as the direction is clear, so a long flick isn't slower than a short one. */
 const FLICKTOL=65; /* degrees either side of a right direction */
 function fpFlick(s,minL){if(s.zone!=='atk')return false;const dv=deflectDir();if(!dv)return false;const a=s.p[0],z=s.p[s.p.length-1],vx=z.x-a.x,vy=z.y-a.y,n=Math.hypot(vx,vy),U=Math.min(pad.clientWidth*(1-MOVEW),pad.clientHeight);
-  if(n<=U*minL)return false;const t=DTYPE[appAct(blue())];let c=-1,pd='mid';if(t==='h'||t==='l'){const an=Math.atan2(vy,vx*((blue()&&blue()._sd)||1))*180/Math.PI;if(an<-30||an>60)return false;queue([{g:'撥'+PDN[t==='l'?'low':'mid'],act:'parry',q:1,pdir:t==='l'?'low':'mid',gt:z.t-a.t,side:1}]);return true} /* Jan 1 (Stanley): a flat cut from the right is blocked by a flick to the right, from 30° above level to 60° below */
+  if(n<=U*minL)return false;const t=DTYPE[appAct(blue())];let c=-1,pd='mid';if(t==='h'||t==='l'){const an=Math.atan2(vy,vx*((blue()&&blue()._sd)||1))*180/Math.PI;{const w=30*IAk();if(an<-30-w||an>60+w)return false}queue([{g:'撥'+PDN[t==='l'?'low':'mid'],act:'parry',q:1,pdir:t==='l'?'low':'mid',gt:z.t-a.t,side:1}]);return true} /* Jan 1 (Stanley): a flat cut from the right is blocked by a flick to the right, from 30° above level to 60° below */
   if(dv==='side'){c=Math.abs(vx)/n;pd='mid'}else for(const [v0,l] of DEFL[t]||[[dv,'mid']]){const v=DEFL[t]?[v0[0]*((blue()&&blue()._sd)||1),v0[1]]:v0,cc=(vx*v[0]+vy*v[1])/(n*Math.hypot(v[0],v[1]));if(cc>c){c=cc;pd=l}}
-  if(c<Math.cos(FLICKTOL*Math.PI/180))return false;queue([{g:'撥'+PDN[pd],act:'parry',q:1,pdir:pd,gt:z.t-a.t,side:dv==='side'?Math.sign(vx):dv[1]<-.8?0:Math.sign(dv[0])}]);return true}
+  if(c<Math.cos(Math.min(89,FLICKTOL+30*IAk())*Math.PI/180))return false;queue([{g:'撥'+PDN[pd],act:'parry',q:1,pdir:pd,gt:z.t-a.t,side:dv==='side'?Math.sign(vx):dv[1]<-.8?0:Math.sign(dv[0])}]);return true}
 const DTYPE={slash:'v',feintS:'v',kesa:'d',feintK:'d',do:'h',feintD:'h',sweep:'l',feintW:'l',thrust:'t',feint:'t',lunge:'t',feintL:'t'};
 function deflectDir(){const b=blue(),a=red();if(!b||b.phase!=='wind')return null;const ba=appAct(b),A=ACT[ba],t=DTYPE[ba];if(!A||!t)return null;
   if(Math.abs(a.x-b.x)>(REACH[A.like||ba]||100)+wr(b,A.like||ba)+30)return null;const sd=b._sd||1,r={v:[0,-1],d:[-sd,-.5],h:[sd,0],l:[sd,.4],t:'side'}[t];return r} /* a cut from the other side is knocked away the other way */
@@ -2145,7 +2145,8 @@ function queue(list){
   if(G.mode==='drill'&&list.some(r=>r.act!=='parry')){say2(FP?'練習只擋：照箭頭撥':'練習只擋：在右邊畫圈','#9aa3c4');trailCol('#6b7399');return}
   if(G.mode==='skill'){const ok=SKT[G.sk.k].ok;if(list.some(r=>!ok.includes(r.act))){say2(`這個測驗不能用${SHORT[list.find(r=>!ok.includes(r.act)).act]||'這招'}`,'#9aa3c4');trailCol('#6b7399');return}}
   if(G.tut){const ok=LES[G.tut].ok;if(list.some(r=>!ok.includes(r.act))){say2(`這一步只練${ok.map(a=>SHORT[a]).join('和')}`,'#9aa3c4');trailCol('#6b7399');return}}
-  const now=performance.now();PQ=list.map((r,k)=>({act:r.act,q:r.q,g:r.g,big:r.big,side:r.side,pdir:r.pdir,gt:r.gt,at:now+k*1e5}));
+  const now=performance.now();{const ia=IAk();if(ia>0&&F&&F.f&&!F.over&&ATK(list[0].act)&&!ACT[list[0].act].fake){const me=F.f[0],d=Math.abs(F.f[0].x-F.f[1].x),B=BAND[list[0].act];if(B){const hi=B[1]+wr(me,list[0].act),g=d-hi;if(g>4&&g<=18+22*ia&&me.act!=='halfin')list=[{act:'halfin',g:'・',q:1},{...list[0],nl:1},...list.slice(1)]}}} /* assist: half a step short, it takes the half step first (at the usual speed) */
+  PQ=list.map((r,k)=>({act:r.act,q:r.q,g:r.g,big:r.big,side:r.side,pdir:r.pdir,gt:r.gt,nl:r.nl,at:now+k*1e5}));
   const atk=list.some(r=>ATK(r.act)),q0=list[0].q,tag=list.length>1?'連招 ':'';
   let far='';if(atk&&F&&F.f){const me=F.f[0],d=Math.abs(F.f[0].x-F.f[1].x),a0=list.find(r=>ATK(r.act)).act,B=BAND[a0];if(B){const hi=B[1]+wr(me,a0);if(d<46)far='・太近，會變柄擊';else if(d>hi+6){const g=d-hi,ok=Object.keys(BAND).filter(k=>SHORT[k]&&k!==a0&&d<=BAND[k][1]+wr(me,k)&&d>=BAND[k][0]).map(k=>SHORT[k].replace(/斬$/,''));far=`・${SHORT[a0].replace(/斬$/,'')}搆不到，${g<=35?'差半步':g<=70?'差一步':'還要走近'}`+(ok.length?`（現在${ok.slice(0,2).join('、')}砍得到）`:'')}}} /* Jan 2 (Stanley: 這麼近還差23才到？): no raw number; say which cut falls short by how many steps, and which cuts reach from here */ /* a range problem, not a drawing problem */
   say2(tag+list.map(r=>SHORT[r.act]?`${r.g} ${SHORT[r.act]}`:r.g).join(' → ')+(atk&&list.length===1?(q0>.7?'・快':q0<.35?'・慢':''):'')+far,atk?(q0>.7?'#ffc94d':q0<.35?'#c9a0ff':'#fff'):'#9fd3ff');
@@ -2231,8 +2232,8 @@ function playerAct(a,Q,joy,now,delay=0){let A=[],used=0;
     const nat=(COMBO[a.act]||[]).includes(h.act)||!!(ACT[a.act]&&ACT[a.act].fake),base=ATK(h.act)?(1+(1-h.q)*.6)*(h.big?1.08:1):1;
     a.wm=combo?base*(nat?.5:.75)*(1+.3*(1-h.q)):base; /* faster strokes, faster follow-ups; natural flows fastest */
     const step=(a.wt||0)>.35; /* weight forward: the cut carries farther (踏, in the engine) */
-    let act=h.act;if(act==='thrust'&&step&&!window.AIM&&!(a.cd.lunge>0)){act='lunge';F.fx.push({x:a.x,y:0,v:'突刺',w:1,life:.8})} /* move + stab = lunge */
-    a.rb=h.big?8:0;a.dside=h.side||1;a.arcNext=h.arcFrom||null;if(h.act==='parry'){a.pdir=h.pdir||'mid';if(G.tut===3&&a.id==='A'){const bk=blue()&&blue().act;if(PD[bk])a.pdir=PD[bk]}if(a.id==='A'&&G.pl)G.pl.push({t:F.t,dir:a.pdir,gt:h.gt||0,qd:Math.max(0,(now-h.at)/1000)})}a.pside=h.side;h.act=act;
+    let act=h.act;if(act==='thrust'&&step&&!h.nl&&!window.AIM&&!(a.cd.lunge>0)){act='lunge';F.fx.push({x:a.x,y:0,v:'突刺',w:1,life:.8})} /* move + stab = lunge */
+    a.rb=h.big?8:0;a.dside=h.side||1;a.arcNext=h.arcFrom||null;if(h.act==='parry'){a.pdir=h.pdir||'mid';if((G.tut===3||IAk()>=.3)&&a.id==='A'){const bk=blue()&&blue().act;if(PD[bk])a.pdir=PD[bk]}if(a.id==='A'&&G.pl)G.pl.push({t:F.t,dir:a.pdir,gt:h.gt||0,qd:Math.max(0,(now-h.at)/1000)})}a.pside=h.side;h.act=act;
     if(combo)F.fx.push({x:a.x,y:0,v:'連',w:1,life:.8});
     A=[{cs:[],act:h.act}];used=1;h.done=1}
   else if(!h&&freeNow(a)&&joy&&G.mode!=='drill')A=[{cs:[],act:Math.abs(joy)>=.95?(joy>0?'slidein':'slideout'):joy>.3?'fwd':joy>0?'creep':'back'}]; /* Jan 2 (Stanley: 很難大步前後): drag far and you take big sliding steps one after another; a medium drag walks, a short one is 碎步 */ /* a short drag forward is 碎步: slow, keeps the stance */
@@ -2473,7 +2474,7 @@ function finish(){
     if(false&&w==='A'&&G.tut===3&&(G.t3||0)<2){ /* Jan 2 (Stanley: 格擋不用練三次 之後格擋練習就好): one frozen try, then on */G.t3=(G.t3||0)+1;card('擋下了！',G.t3===1?'這次他會快一點。時機一樣：刀快到的時候往旁邊撥，再點一下反擊。':'最後一次，接近真的速度。',[['再來',()=>tut(3),1]]);return}
     if(w==='A'){const SL=S.ink&&FP&&typeof SENSEI_L!=='undefined'?SENSEI_L[G.tut]:null,go=()=>{const last=store.tut||!(S.ink&&FP)?5:3;if(G.tut<last)card('一本！',T.win,[['下一步',()=>tut(G.tut+1),1]]);else if(!store.tut&&S.ink&&FP){store.tut=1;save();const k=mate('阿守');talk([['師父','好。今天先到這裡。剩下的，慢慢練。'],['師弟・阿守','師兄！你也拿竹刀了？陪我打一場！'],['師弟・阿守','先拿兩本的人贏。我不會讓你喔！'],['','（「一本」就是乾淨地砍中一次。）']],()=>k?(G.chB=1,play(k)):home())}else{store.tut=1;save();card('教學完成',T.win+' 來場真的吧。',[['挑戰新手',()=>play(1),1],['選單',()=>{G.pick=1;home()}]])}};if(SL)setTimeout(()=>talk(SL,go),900);else go()}
     else{if(G.tut===3&&G.t3>0)G.t3--;card('再一次',T.lose||'時間到了，再試一次。',[['再試',()=>tut(G.tut),1]])}return}
-  const L=LV[G.lv],AS=G.asst;
+  const L=LV[G.lv],AS=G.asst;iaLearn(w);
   if(G.fin){const f=G.fin;card(f.t,f.p,f.b());return}
   if(TEST&&!G.testRate){((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>測試模式不計分`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],['選單',home]]);return} /* back from the review: show the same result; the rating was counted once already */
   const RK=!!G.free&&!AS&&G.mode==='play'; /* Jan 2 (Stanley: 分數不用一般顯示 劇情的戰鬥也不該影響分數 都在自由戰鬥中累積 然後變化可以大一點): only free fights move the score */
@@ -2494,8 +2495,14 @@ function tut(n){if(n===1&&!store.tut&&store.tutAt>1)n=store.tutAt; /* Jan 2: a l
 function tutSkipBtn(){let b=$('skipT');if(!b){b=document.createElement('button');b.id='skipT';b.textContent='略過教學 ›';(document.querySelector('.stage')||$('app')||document.body).appendChild(b)}b.hidden=!!store.tut||G.mode!=='tut';b.onclick=e=>{e.stopPropagation();b.hidden=true;running=false;store.tut=1;save();const k=mate('阿守');if(S.ink&&FP&&k&&chNow()===1)chFight(1,'阿守',[['師父','也好。先去跟阿守打一場。'],['師弟・阿守','師兄！陪我打一場！']]);else home()}}
 /* Jan 2 (Stanley: 第三課的格擋…很難擋到): lesson 3 is three tries. 1st: when his blade is about to land, time nearly stops until you parry. 2nd: his cut at half speed. 3rd: near full speed. Any side counts in this lesson */
 /* lesson 3: a guard raised early is held until his blade arrives, so a beginner who swipes when the arrow shows still blocks */
-function tutHold(){if(G.tut!==3||G.mode!=='tut'||!F||F.over)return;const a=red(),b=blue(),A=ACT[b.act];if(a.act!=='parry'||!A||!A.wind||A.fake||b.phase!=='wind')return;const lk=ACT.parry.lock;if(a.t!=null&&a.t<lk*.6)a.t=lk*.6;if(a.el!=null&&a.el>lk*.4)a.el=lk*.4;const p=G.pl&&G.pl[G.pl.length-1];if(p&&!p.used)p.t=Math.max(p.t,F.t-lk*.4)}
-window.__GX=()=>({G,F,ACT,red,blue,queue,tutSp,storyPeek,storyChip,store,beatK,LV,chMain,chAfter,chNow,charSelect,faceMenu,roundOver});function tutSp(){if(G.tut!==3||!F||F.over||G.mode!=='tut')return 1;const a=red(),b=blue(),A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 1;if(a.act==='parry'||(PQ&&PQ.length))return 1;const st=G.t3||0;if(st===0){const left=A.wind*(b.wm||1)-b.el;if(left<ACT.parry.lock*.55){if(!G.t3said){G.t3said=1;say2('就是現在！照金色箭頭往旁邊撥','#ffc94d')}return .02}return 1}return st===1?.45:.8}
+/* Jan 2 (Stanley: 想要做遊戲的輔助系統…根據人的意圖輔助): intent assist, trial behind ?ia=1. It only ever acts on the player's own input:
+   a parry flick roughly the right way and a little early still blocks; a crooked stroke reads as the cut it looks most like; a cut half a step short takes the half step first.
+   Blade and step speeds never change. On in the story and lessons, off in 自由對戰 (unless 輔助 is on there, which then scores separately). It grows after losses and fades after wins. */
+var IA_ON=/[?&]ia=1/.test(location.search);
+function IAk(){if(!IA_ON||typeof G==='undefined'||!F)return 0;if(G.mode==='tut')return Math.max(.6,store.iaK??.6);if(G.mode!=='play')return 0;if(G.free&&!store.assist)return 0;return Math.max(.2,Math.min(1,store.iaK??.6))}
+function iaLearn(w){if(!IA_ON||IAk()<=0||G.mode!=='play')return;const k=store.iaK??.6;store.iaK=w==='B'?Math.min(1,k+.15):w==='A'?Math.max(.3,k-.1):k;save()}
+function tutHold(){const ia=IAk();if(!((G.tut===3&&G.mode==='tut')||ia>0)||!F||F.over)return;const a=red(),b=blue(),A=ACT[b.act];if(a.act!=='parry'||!A||!A.wind||A.fake||b.phase!=='wind')return;const lk=ACT.parry.lock;if(!(G.tut===3&&G.mode==='tut')){const left=A.wind*(b.wm||1)-b.el;if(left>.3+.5*ia)return} /* assist: a guard raised a little early is held until his blade arrives */if(a.t!=null&&a.t<lk*.6)a.t=lk*.6;if(a.el!=null&&a.el>lk*.4)a.el=lk*.4;const p=G.pl&&G.pl[G.pl.length-1];if(p&&!p.used)p.t=Math.max(p.t,F.t-lk*.4)}
+window.__GX=()=>({stepOnce:()=>{for(const f of F.f)f.px=f.x;step(F,rulesNow(),Math.random);if(rulesNow.used)PQ.shift();tutHold();parryTrack()},newRound,setRun:v=>{running=v},qT:l=>{const w=running;running=true;try{queue(l)}finally{running=w}},deflectDir,G,F,ACT,red,blue,queue,IAk,fpFlick,recogAll,BAND,wr,tutSp,storyPeek,storyChip,store,beatK,LV,chMain,chAfter,chNow,charSelect,faceMenu,roundOver});function tutSp(){if(G.tut!==3||!F||F.over||G.mode!=='tut')return 1;const a=red(),b=blue(),A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 1;if(a.act==='parry'||(PQ&&PQ.length))return 1;const st=G.t3||0;if(st===0){const left=A.wind*(b.wm||1)-b.el;if(left<ACT.parry.lock*.55){if(!G.t3said){G.t3said=1;say2('就是現在！照金色箭頭往旁邊撥','#ffc94d')}return .02}return 1}return st===1?.45:.8}
 function play(lv){if(!G.chB&&!isOpen(lv)){ /* a chapter's bout is always open */say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');return}G.soft=!!(LV[lv]&&LV[lv].mate&&/鷹野/.test(LV[lv].foe)&&!(wonL(LV[lv])));G.tut=0;G.lv=lv;G.mode='play';startMatch()}
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
 function suggest(){const P=store.elo||1000;let k=1;for(let i=1;i<=NLV;i++)if(isOpen(i)&&Math.abs(LV[i].r-P)<Math.abs(LV[k].r-P))k=i;return k}
