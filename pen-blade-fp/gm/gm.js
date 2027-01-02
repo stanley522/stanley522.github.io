@@ -1,7 +1,7 @@
 /* 三視圖人物 (Jan 2): a fighter built from his turnaround sheet, skinned, driven by the dojo's own poses.
    Frame: +x toward the foe, y up, +z his right. Parts ride on d3.js's fighter groups; the old shapes go to layer 1 (not drawn) while this is on. */
 import { HAND } from './hand.js?v=82c90edc';
-import { makeMen } from './men.js?v=be842cb2';
+import { makeMen } from './men.js?v=7eb3f72f';
 export function makeGM(THREE, d, tex) {
   const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer };
   const pq = new Int16Array(raw(d.pos)), pos = new Float32Array(pq.length); for (let i = 0; i < pq.length; i++) pos[i] = pq[i] / 100;
@@ -15,6 +15,8 @@ export function makeGM(THREE, d, tex) {
   const mat = new THREE.MeshToonMaterial({ map: tex, gradientMap: gr, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
   /* a flat lock of hair seen exactly from its edge would smear into a grey line: drop it there */
   mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'if (diffuseColor.a < .99 && abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < .12) discard;\n#include <alphatest_fragment>') };
+  /* sleeves: the round of the shoulder must not light up against the chest beside it */
+  const grA = new THREE.DataTexture(new Uint8Array([150, 198, 216]), 3, 1, THREE.RedFormat); grA.minFilter = grA.magFilter = THREE.NearestFilter; grA.needsUpdate = true; const matA = mat.clone(); matA.gradientMap = grA; matA.onBeforeCompile = mat.onBeforeCompile;
   const ink = new THREE.MeshBasicMaterial({ map: tex, color: 0x080608, alphaTest: .5, side: THREE.BackSide });
   ink.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .34;') };
   /* the arm's outline steps back at the shoulder, so the sleeve runs into the jacket without a line between them (Jan 2) */
@@ -31,13 +33,14 @@ export function makeGM(THREE, d, tex) {
   function attach(g) { /* g: a d3.js fighter */
     const U = g.userData, B = [], inv = []; for (let i = 0; i < N; i++) { B.push(new THREE.Bone()); inv.push(new THREE.Matrix4()) }
     const b = k => B[d.bones[k]], piv = (k, x, y, z) => { b(k).position.set(x, y, z); inv[d.bones[k]].makeTranslation(-x, -y, -z) };
+    const K = d.K || 1, HP = 56 * K, HY = 88 * K, HL = 33 * K; /* K: how tall he is beside the others (大師兄 1.1) */
     for (const k of ['body', 'hemR', 'hemL', 'chest', 'head', 'sash', 'upR', 'loR', 'upL', 'loL']) U.body.add(b(k));
-    piv('chest', 0, 56, 0); piv('head', -1, 88, 0); piv('sash', 11, 58, 0); piv('hemR', 0, 56, 0); piv('hemL', 0, 56, 0);
+    piv('chest', 0, HP, 0); piv('head', -1, HY, 0); piv('sash', 11 * K, 58 * K, 0); piv('hemR', 0, HP, 0); piv('hemL', 0, HP, 0);
     inv[d.bones.loR].makeTranslation(-d.LU, 0, 0); inv[d.bones.loL].makeTranslation(-d.LU, 0, 0);
     for (const k of ['upR', 'loR', 'upL', 'loL']) b(k).matrixAutoUpdate = false;
     g.add(b('footR'), b('footL')); for (const s of 'RL') { piv('shin' + s, 0, 6, 0); b('foot' + s).add(b('shin' + s)) }
     const TY = (d.neck || 88) + 15; if (d.bones.tail !== undefined) { U.body.add(b('tail')); piv('tail', -8, TY, 0) }
-    const sk = new THREE.Skeleton(B, inv), m = new THREE.SkinnedMesh(G0, mat), o = new THREE.SkinnedMesh(G1, ink), ma = new THREE.SkinnedMesh(G2, mat), oa = new THREE.SkinnedMesh(G3, inkA), I4 = new THREE.Matrix4();
+    const sk = new THREE.Skeleton(B, inv), m = new THREE.SkinnedMesh(G0, mat), o = new THREE.SkinnedMesh(G1, ink), ma = new THREE.SkinnedMesh(G2, matA), oa = new THREE.SkinnedMesh(G3, inkA), I4 = new THREE.Matrix4();
     for (const q of [m, o, ma, oa]) { q.frustumCulled = false; q.bind(sk, I4); g.add(q) } m.castShadow = ma.castShadow = true;
     const HD = {}; for (const s of 'RL') { const h = HD[s] = new THREE.Group(); h.matrixAutoUpdate = false; const a = new THREE.Mesh(HG[s], hmat), k = new THREE.Mesh(HG[s], hink); a.castShadow = true; h.add(a, k); h.ax = new V3(); U.body.add(h) }
     const st = { tb: [0, 0], sw: { R: 0, L: 0 }, bw: 0, v: 0, next: null, ft: { R: { q: -1, l: [9, 6.5] }, L: { q: -1, l: [-13, -6.5] } }, on: null, t: 0, hx: 0, sv: 0, sx: 0, up: { R: new V3(0, 1, 0), L: new V3(0, 1, 0) } };
@@ -48,13 +51,14 @@ export function makeGM(THREE, d, tex) {
     const X = new V3(), Yv = new V3(), Z = new V3();
     /* 正坐 (Jan 2): the skirt folds over the thighs, round the knees and down to the floor; the feet go under him. Worked out once per figure, then blended in by kn 0..1 */
     let KG = null, knL = 0; const FL = 30.3;
-    function kneelGeo() { const n = pos.length / 3, to = pos.slice(), bn = d.bones, low = new Set([bn.body, bn.hemR, bn.hemL, bn.sash]), ft = new Set([bn.footR, bn.footL, bn.shinR, bn.shinL]); const tk = (w, pts) => { for (let i = 1; i < pts.length; i++) if (w <= pts[i][0]) { const [a, r0, y0] = pts[i - 1], [b2, r1, y1] = pts[i], q = (w - a) / (b2 - a), e = q * q * (3 - 2 * q) * .5 + q * .5; return [r0 + (r1 - r0) * e, y0 + (y1 - y0) * e] } return pts[pts.length - 1].slice(1) };
-      const FR = [[0, 11, 56], [.16, 14, 48], [.5, 27, 45.5], [.66, 34, 42], [.8, 36.5, 34], [.9, 38, 31.2], [1, 41, 30.5]], BK = [[0, 11, 56], [.3, 17, 49], [.6, 21, 40], [.8, 22.5, 33], [.9, 24, 31], [1, 27, 30.5]], SD = [[0, 13.5, 56], [.25, 17, 49], [.5, 20.5, 44], [.74, 22.5, 35], [.88, 24, 31.2], [1, 27, 30.5]]; let yh = 56; for (let i = 0; i < n; i++) if (low.has(J8[i * 4]) || W8[i * 4] < 128) { const y = pos[i * 3 + 1]; if (!ft.has(J8[i * 4]) && y < yh) yh = y } yh = Math.max(4, yh);
-      for (let i = 0; i < n; i++) { let big = 0; for (let q = 1; q < 4; q++) if (W8[i * 4 + q] > W8[i * 4 + big]) big = q; const j = J8[i * 4 + big], x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    function kneelGeo() { const pk = K === 1 ? pos : pos.map(v => v / K), n = pk.length / 3, to = pk.slice(), bn = d.bones, low = new Set([bn.body, bn.hemR, bn.hemL, bn.sash]), ft = new Set([bn.footR, bn.footL, bn.shinR, bn.shinL]); const tk = (w, pts) => { for (let i = 1; i < pts.length; i++) if (w <= pts[i][0]) { const [a, r0, y0] = pts[i - 1], [b2, r1, y1] = pts[i], q = (w - a) / (b2 - a), e = q * q * (3 - 2 * q) * .5 + q * .5; return [r0 + (r1 - r0) * e, y0 + (y1 - y0) * e] } return pts[pts.length - 1].slice(1) };
+      const FR = [[0, 11, 56], [.16, 14, 48], [.5, 27, 45.5], [.66, 34, 42], [.8, 36.5, 34], [.9, 38, 31.2], [1, 41, 30.5]], BK = [[0, 11, 56], [.3, 17, 49], [.6, 21, 40], [.8, 22.5, 33], [.9, 24, 31], [1, 27, 30.5]], SD = [[0, 13.5, 56], [.25, 17, 49], [.5, 20.5, 44], [.74, 22.5, 35], [.88, 24, 31.2], [1, 27, 30.5]]; let yh = 56; for (let i = 0; i < n; i++) if (low.has(J8[i * 4]) || W8[i * 4] < 128) { const y = pk[i * 3 + 1]; if (!ft.has(J8[i * 4]) && y < yh) yh = y } yh = Math.max(4, yh);
+      for (let i = 0; i < n; i++) { let big = 0; for (let q = 1; q < 4; q++) if (W8[i * 4 + q] > W8[i * 4 + big]) big = q; const j = J8[i * 4 + big], x = pk[i * 3], y = pk[i * 3 + 1], z = pk[i * 3 + 2];
         if (ft.has(j)) { to[i * 3] = -6 + x * .15; to[i * 3 + 1] = FL + 3 + y * .1; to[i * 3 + 2] = z * .3; continue } if (!low.has(j) || y > 57) continue;
         const v = Math.max(0, Math.min(1, (57 - y) / (57 - yh))), xc = -.5, a = Math.atan2(z, x - xc), own = Math.hypot(x - xc, z), c = Math.cos(a), s = Math.sin(a), f = tk(v, FR), k = tk(v, BK), sd = tk(v, SD), A = c > 0 ? f : k, P = 3.2, r = Math.pow(Math.pow(Math.abs(c) / A[0], P) + Math.pow(Math.abs(s) / sd[0], P), -1 / P), w = Math.pow(Math.abs(c), 1.5), mx = Math.min(1, w * 1.5);
         let Y = A[1] * mx + sd[1] * (1 - mx), R2 = r + own * .05 - .6 + Math.sin(a * 18) * .5 * v; const nx = xc + R2 * c, nz = R2 * s, lap = Math.max(0, Math.min(1, (nx - 10) / 10)) * (v < .78 ? 1 : 0); Y -= lap * 3.4 * Math.exp(-nz * nz / 14); Y = Math.max(FL, Y);
         const e = Math.min(1, v / .1), e2 = e * e * (3 - 2 * e); to[i * 3] = x + (nx - x) * e2; to[i * 3 + 1] = y + (Y - y) * e2; to[i * 3 + 2] = z + (nz - z) * e2 }
+      if (K !== 1) for (let i = 0; i < to.length; i++) to[i] *= K;
       const gs = [G0, G1].map(src => { const q = new THREE.BufferGeometry(); for (const k of ['uv', 'skinIndex', 'skinWeight']) q.setAttribute(k, base[k]); q.setIndex(src.index); q.boundingSphere = src.boundingSphere; return q }), P1 = at(pos.slice(), 3), N1 = at(new Float32Array(pos.length), 3); gs.forEach(q => { q.setAttribute('position', P1); q.setAttribute('normal', N1) });
       const nT = new Float32Array(pos.length), nB = new Float32Array(pos.length), nr = base.normal.array; for (let i = 0; i < nB.length; i++) nB[i] = nr[i] / 127; { const q = new THREE.BufferGeometry(); q.setAttribute('position', at(to, 3)); q.setIndex(at(all, 1)); q.computeVertexNormals(); const qn = q.attributes.normal.array, H = new Map(); for (let i = 0; i < n; i++) { const same = Math.abs(to[i * 3] - pos[i * 3]) + Math.abs(to[i * 3 + 1] - pos[i * 3 + 1]) < .01; if (same) { for (let e = 0; e < 3; e++) nT[i * 3 + e] = nB[i * 3 + e]; continue } const key = [0, 1, 2].map(e => Math.round(to[i * 3 + e] * 5)).join(); const h = H.get(key) || [0, 0, 0]; for (let e = 0; e < 3; e++) h[e] += qn[i * 3 + e]; H.set(key, h); nT[i * 3] = NaN } for (let i = 0; i < n; i++) if (nT[i * 3] !== nT[i * 3]) { const h = H.get([0, 1, 2].map(e => Math.round(to[i * 3 + e] * 5)).join()), l = Math.hypot(...h) || 1; for (let e = 0; e < 3; e++) nT[i * 3 + e] = h[e] / l } }
       return { gs, P1, N1, to, nT, nB, k: -1 } }
@@ -63,7 +67,7 @@ export function makeGM(THREE, d, tex) {
     function limb(bone, P, Q, L, key, w, fat = 1) { X.copy(Q).sub(P); const len = X.length() || 1e-3; X.multiplyScalar(1 / len); Yv.copy(UP).addScaledVector(X, -X.y); const n = Yv.length(); const p = st.up[key]; if (n > .25) p.lerp(Yv.multiplyScalar(1 / n), w).normalize(); Yv.copy(p).addScaledVector(X, -p.dot(X)).normalize(); Z.crossVectors(X, Yv); const s = len / L; bone.matrix.makeBasis(X.clone().multiplyScalar(s), fat === 1 ? Yv : Yv.multiplyScalar(fat), fat === 1 ? Z : Z.multiplyScalar(fat)); bone.matrix.setPosition(P); bone.matrixWorldNeedsUpdate = true }
     function pose(time) {
       const dt = Math.min(.1, Math.max(0, time - st.t)); st.t = time; const e = q => 1 - Math.exp(-dt * q) || 1;
-      const cy = U.chest.position.y - 52, hand = U.hand, bd = U.bd;
+      const kd = -FL * (K - 1) * (U.kn || 0), cy = U.chest.position.y - 52 + kd, hand = U.hand, bd = U.bd;
       /* the trunk carries the cut (Jan 2, Stanley: 腰跟背也可以有點向前): lean from the waist and turn of the shoulders come with each pose, so a feint and a real cut start alike */
       const TB = st.tb, p = U.sh_h; { const w = p && p.length > 4 && isFinite(p[3] + p[4]) ? [p[3], p[4]] : [Math.max(0, hand.x - 24) * .006, -hand.z * .022]; const q = e(70); TB[0] += (w[0] - TB[0]) * q; TB[1] += (w[1] - TB[1]) * q }
       /* the fists never enter the body: both stay outside an oval round the trunk, and off the face */
@@ -71,9 +75,9 @@ export function makeGM(THREE, d, tex) {
           if (y < 90 + cy) { const r = z / 17.5; if (Math.abs(r) < 1) px = Math.max(px, .5 + Math.max(0, y - 56) * lean + 16.6 * Math.sqrt(1 - r * r) - x) }
           const hy = y - 97 - cy, q = 169 - hy * hy - z * z; if (q > 0) px = Math.max(px, 1.5 + 40 * lean + Math.sqrt(q) - x) }
         if (px > 0) { hand.x += px; U.sword.position.copy(hand) } st.push = px }
-      b('chest').position.y = 56 + cy; b('head').position.y = 88 + cy; if (d.bones.tail !== undefined) { b('tail').position.y = TY + cy + Math.abs(st.sx) * 2; b('tail').rotation.z = Math.max(-.25, Math.min(.6, st.sx * 1.5)) + Math.sin(time * 1.7) * .03; b('tail').position.x = -8 }
-      const kn = U.kn || 0; kneel(kn); const ln = TB[0], tw = TB[1], hx = Math.sin(ln) * 33; b('chest').rotation.set(0, tw, -ln, 'ZYX'); b('body').rotation.y = tw * .3; b('hemR').rotation.y = b('hemL').rotation.y = tw * .22;
-      b('head').rotation.set(0, tw * .12, -ln * .12 - (U.nod || 0)); b('head').position.x = -1 + hx; b('head').position.y = 88 + cy - (1 - Math.cos(ln)) * 33; if (d.bones.tail !== undefined) { b('tail').position.x += hx; b('tail').position.y -= (1 - Math.cos(ln)) * 33 } /* the face stays on him */
+      b('chest').position.y = HP + cy; b('head').position.y = HY + cy; b('body').position.y = kd; b('sash').position.y = 58 * K + kd; if (d.bones.tail !== undefined) { b('tail').position.y = TY + cy + Math.abs(st.sx) * 2; b('tail').rotation.z = Math.max(-.25, Math.min(.6, st.sx * 1.5)) + Math.sin(time * 1.7) * .03; b('tail').position.x = -8 }
+      const kn = U.kn || 0; kneel(kn); const ln = TB[0], tw = TB[1], hx = Math.sin(ln) * HL; b('chest').rotation.set(0, tw, -ln, 'ZYX'); b('body').rotation.y = tw * .3; b('hemR').rotation.y = b('hemL').rotation.y = tw * .22;
+      b('head').rotation.set(0, tw * .12, -ln * .12 - (U.nod || 0)); b('head').position.x = -1 + hx; b('head').position.y = HY + cy - (1 - Math.cos(ln)) * HL; if (d.bones.tail !== undefined) { b('tail').position.x += hx; b('tail').position.y -= (1 - Math.cos(ln)) * HL } /* the face stays on him */
       /* steps (Jan 2, Stanley: 走的時候腳沒有動 是用滑的): okuri-ashi. A foot on the ground does not move at all; the foot on the side he is going to lifts and steps first, the other follows when it lands */
       const yaw = g.rotation.y, cw = Math.cos(yaw), sn = Math.sin(yaw), bx = U.body.position.x, bw = g.position.x + bx * cw, zw = g.position.z - bx * sn;
       const v0 = dt ? ((bw - st.bw) * Math.cos(yaw)) / dt : 0; st.bw = bw; if (Math.abs(v0) < 600) st.v += (v0 - st.v) * Math.min(1, dt * 14);
@@ -91,13 +95,13 @@ export function makeGM(THREE, d, tex) {
         const lx = f.l[0] - bx, rest = s === 'L' || lx < -8 ? Math.min(.55, Math.max(0, (-lx - 6) * .03)) : 0; f.hp = (f.hp || 0) + (rest - (f.hp || 0)) * Math.min(1, dt * 14); const p = Math.max(f.pitch || 0, f.hp) + Math.min(0, f.pitch || 0);
         q.rotation.set(0, down ? 0 : f.yaw - yaw, -p, 'YZX'); q.position.set(f.l[0], (f.lift || 0) + Math.sin(Math.max(0, p)) * 8.5, f.l[1]); b('shin' + s).rotation.z = Math.atan2(lx, 46 + U.body.position.y) * .92 + p; ft.push(lx) }
       const [fR, fL] = ft; st.legs = ft;
-      const sw = Math.sin(time * 1.9) * .35; b('hemR').position.set(fR * .95 + sw, 56, 1.5); b('hemL').position.set(fL * .95 + sw, 56, -1.5); if (kn) { for (const s of 'RL') { const q = b('hem' + s); q.position.lerp(new V3(0, 56, 0), kn); q.rotation.y *= 1 - kn; const f = b('foot' + s); f.position.lerp(new V3(bx, U.body.position.y, 0), kn); f.rotation.set(0, f.rotation.y * (1 - kn), f.rotation.z * (1 - kn), 'YZX'); const h = b('shin' + s); h.position.y = 6; h.rotation.z *= 1 - kn } }
+      const sw = Math.sin(time * 1.9) * .35; b('hemR').position.set(fR * .95 + sw, HP, 1.5); b('hemL').position.set(fL * .95 + sw, HP, -1.5); if (kn) { for (const s of 'RL') { const q = b('hem' + s); q.position.lerp(new V3(0, HP + kd, 0), kn); q.rotation.y *= 1 - kn; const f = b('foot' + s); f.position.lerp(new V3(bx, U.body.position.y, 0), kn); f.rotation.set(0, f.rotation.y * (1 - kn), f.rotation.z * (1 - kn), 'YZX'); const h = b('shin' + s); h.position.y = 6; h.rotation.z *= 1 - kn } }
       const vx = dt ? (g.position.x + U.body.position.x - st.hx) / dt * Math.cos(g.rotation.y) : 0; st.hx = g.position.x + U.body.position.x * Math.cos(g.rotation.y);
-      st.sv += ((-Math.max(-250, Math.min(250, vx)) * .0022 - st.sx) * 60 - st.sv * 7) * dt; st.sx += st.sv * dt; b('sash').rotation.z = Math.max(-.1, Math.min(.5, st.sx + (fR > 6 ? .12 : 0))) + Math.sin(time * 2.3) * .02;
+      st.sv += ((-Math.max(-250, Math.min(250, vx)) * .0022 - st.sx) * 60 - st.sv * 7) * dt; st.sx += st.sv * dt; if (men && men.tail) { men.tail.rotation.z = Math.max(-.25, Math.min(1.1, st.sx * 2.6)) + ln * .6 + Math.sin(time * 2.1) * .04; men.tail.rotation.x = Math.sin(time * 1.3 + 1) * .05 } b('sash').rotation.z = Math.max(-.1, Math.min(.5, st.sx + (fR > 6 ? .12 : 0))) + Math.sin(time * 2.3) * .02;
       /* arms (Jan 2, Stanley: 手腕有點折的很怪): the hand keeps in line with the forearm. Each elbow swings to wherever lets the wrist reach the hilt without folding or twisting past what a wrist can do */
       if (st.fp) ma.visible = oa.visible = HD.R.visible = HD.L.visible = hand.y < 96; /* through his own eyes: fists over the head are out of sight, and the sleeves must not hang in front of the man he is watching */
       for (const [s, z, off] of [['R', 1, -4.6], ['L', -1, -13.8]]) {
-        const h = HD[s], LU = d.LU * 1.07, full = LU + d.LF, RS = U.rest && U.rest.k > 0 ? U.rest : null, bd = RS ? U.bd.clone().lerp(new V3(...RS[s][1]), RS.k).normalize() : U.bd, C = hand.clone().addScaledVector(bd, off); if (RS) C.lerp(new V3(...RS[s][0]), RS.k); const S = new V3(-1.2, (d.sh ? d.sh[1] : 82.5) - 56, z * ((d.sh ? d.sh[2] : 11.8) + 1)).applyEuler(b('chest').rotation); S.y += 56 + cy; /* Jan 2 (Stanley: 手臂和軀幹的貼合感不好 都太前面了 往後一點 長一點點): the joint sits on the side seam under the ear, not on the chest */
+        const h = HD[s], LU = d.LU * 1.07, full = LU + d.LF, RS = U.rest && U.rest.k > 0 ? U.rest : null, bd = RS ? U.bd.clone().lerp(new V3(...RS[s][1]), RS.k).normalize() : U.bd, C = hand.clone().addScaledVector(bd, off); if (RS) C.lerp(new V3(...RS[s][0]), RS.k); const S = new V3(-1.2, (d.sh ? d.sh[1] : 82.5) - HP, z * ((d.sh ? d.sh[2] : 11.8) + 1)).applyEuler(b('chest').rotation); S.y += HP + cy; /* Jan 2 (Stanley: 手臂和軀幹的貼合感不好 都太前面了 往後一點 長一點點): the joint sits on the side seam under the ear, not on the chest */
         { const up = Math.max(0, Math.min(1, (C.y - S.y) / 26)); S.y += up * 3.6; S.z -= z * up * 1.2; const q = C.clone().sub(S), L0 = q.length(), sl = Math.max(0, Math.min(1, (L0 - full * .62) / (full * .45))); S.addScaledVector(q.multiplyScalar(1 / L0), sl * sl * 3.6 + Math.max(0, Math.min(5, L0 - full - 5))) } /* the shoulder blade lifts and slides with the arm; through his own eyes raised arms open wider, clear of the man in front */
         const hi = Math.max(0, Math.min(1, (C.y - S.y + 2) / 16)); if (st.fp) { S.x -= 26 * hi; S.z += z * 11 * hi } /* through his own eyes raised arms come in from wide, clear of the man in front */
         const N = new V3(-.25 + hi * .95, -1 + hi * .6, z * (.7 + hi * .35)), w = HAND.wrist;
