@@ -7,7 +7,7 @@
      PL.info()          -> { key, floor: {x0,x1,z}, edge(x,z) = distance to the water (+ on land, - in the sea), ground, sea }
      PL.setTide(units)  -> the sea comes in by this many units from its normal line (0 = normal; about 235 reaches the strip)
      PL.setRing(x0,x1)  -> water lies everywhere outside x0..x1 (world x), with its foam edge; PL.setRing() takes it away */
-const IMGV = '?v=53bf9fef'; /* written by build.py: a version for art/pl */
+const IMGV = '?v=5c998389'; /* written by build.py: a version for art/pl */
 export function makePlaces(THREE, host) {
   const TL = host.TL, dir = host.dir || 'art/', CX = 350, C = h => new THREE.Color(h).convertLinearToSRGB(); /* plain screen colours for the shaders below */
   const tex = (u, o = {}) => { const t = TL.load(dir + u + (/^pl\//.test(u) ? IMGV : '')); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = o.wrap || THREE.ClampToEdgeWrapping; t.anisotropy = o.aniso || 1; return t };
@@ -28,14 +28,14 @@ export function makePlaces(THREE, host) {
       vertexShader: `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.99999; }`, /* drawn last among the solid things, only where nothing else is */
       fragmentShader: `precision highp float; varying vec3 vD; uniform float t; uniform sampler2D map,nz; uniform vec3 tint,top,sunc,water,mul; uniform float disc0; ${HAZE}
         void main(){ float az=atan(vD.x,-vD.z), el=atan(vD.y,length(vD.xz)); float v=${o.hor}+el*${(57.2958 / o.span).toFixed(4)}; vec2 uv=vec2(az*${(o.rep / 6.28318).toFixed(5)}+${o.off || 0},min(v,.985));
-          vec3 a=texture2D(map,uv).rgb, b=texture2D(map,uv+vec2(t*.0011+.31,0.)).rgb; float up=smoothstep(.49,.60,v); vec3 c=mix(a,b,up);
+          vec3 a=texture2D(map,uv).rgb, b=${o.land ? 'a' : 'texture2D(map,uv+vec2(t*.0011+.31,0.)).rgb'}; float up=smoothstep(.49,.60,v); vec3 c=mix(a,b,up);
           c=mix(c,c*c*1.02,.55); /* a little more ink in the clouds */
           c*=mix(vec3(1.),tint,smoothstep(.42,1.,v)); c=mix(c,top,smoothstep(.9,1.7,v)*.6);
           vec2 d=vec2(mod(az-sun.z+3.14159,6.28318)-3.14159,el-sun.w); float r=length(d); vec4 q=texture2D(nz,d*3.1+.37);
           c*=mul; vec3 hz=haze(vD.xz); float low=exp(-max(el,0.)*9.); c=mix(c,hz*(.9+.1*c),low*.55);
           c=mix(c,c*vec3(1.,.86,.70),exp(-r*5.)*.75); /* the wash of light round the sun */
-          float disc=smoothstep(disc0,disc0-.003,r+(q.r-.5)*.006); disc*=.80+.20*smoothstep(.25,.6,q.g); disc*=smoothstep(-.035,.03,d.y+(q.r-.5)*.02)*.45+.55; c=mix(c,sunc,disc*.86);
-          float under=smoothstep(.0012,-.0012,el); vec3 fs=farsea(water,hz); float st=texture2D(nz,vec2(az*2.6,log(max(-el,.0008))*.9+t*.004)).g; fs=mix(fs,hz*1.03,smoothstep(.6,.85,st)*.5); fs*=1.-.07*smoothstep(.4,.15,st); c=mix(c,fs,under); gl_FragColor=vec4(c,1.); }` });
+          float disc=${o.disc < .001 ? '0.' : '1.'}; if(disc>0.) disc=smoothstep(disc0,disc0-.003,r+(q.r-.5)*.006); disc*=.80+.20*smoothstep(.25,.6,q.g); disc*=smoothstep(-.035,.03,d.y+(q.r-.5)*.02)*.45+.55; c=mix(c,sunc,disc*.86);
+          ${o.land ? 'float gd=texture2D(nz,vec2(az*1.3,el*3.)).r; c=mix(c,hz*(.93+.10*gd),smoothstep(.03,-.02,el));' : ''} float under=${o.land ? '0.' : 'smoothstep(.0012,-.0012,el)'}; vec3 fs=farsea(water,hz); float st=texture2D(nz,vec2(az*2.6,log(max(-el,.0008))*.9+t*.004)).g; fs=mix(fs,hz*1.03,smoothstep(.6,.85,st)*.5); fs*=1.-.07*smoothstep(.4,.15,st); c=mix(c,fs,under); gl_FragColor=vec4(c,1.); }` });
     const s = new THREE.Mesh(g, m); s.renderOrder = 10; s.frustumCulled = false; return s;
   }
 
@@ -87,7 +87,7 @@ export function makePlaces(THREE, host) {
   /* ---------- everything that stands there, gathered into one mesh ---------- */
   const INKC = { value: C(0x2b2624) };
   const SWAY = `attribute vec4 aw; uniform float t; vec3 sway(vec3 p){ return p+aw.xyz*(sin(t*1.5+aw.w)*.7+sin(t*3.3+aw.w*1.9)*.3); }`;
-  function solidMat(atlas) { return new THREE.ShaderMaterial({ side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...U, map: { value: atlas } },
+  function solidMat(atlas, soft) { return new THREE.ShaderMaterial({ side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...U, map: { value: atlas } },
     vertexShader: `${SWAY} attribute vec3 col; varying vec3 vW,vC; varying vec2 vUv; void main(){ vec3 p=position;
       #ifdef USE_INSTANCING
         vec4 w=modelMatrix*instanceMatrix*vec4(p,1.); vUv=aw.xy+uv*(aw.zw-aw.xy);
@@ -96,7 +96,7 @@ export function makePlaces(THREE, host) {
       #endif
       vC=col; vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `precision highp float; varying vec3 vW,vC; varying vec2 vUv; uniform sampler2D map; uniform vec3 eye; ${HAZE} ${LAMP}
-      void main(){ vec4 q=texture2D(map,vUv); float a=clamp((q.a-.45)/max(fwidth(q.a),.001)+.5,0.,1.); if(a<.02) discard; vec2 d=vW.xz-eye.xz; float r=length(d); vec3 c=q.rgb*mix(vC*lit(vW),vC*.6,step(1.6,vC.r)); c=mix(c,haze(d),.05+smoothstep(350.,1900.,r)*.72); gl_FragColor=vec4(c,a); }` }) }
+      void main(){ vec4 q=texture2D(map,vUv); float a=clamp((q.a-.45)/max(fwidth(q.a),.001)+.5,0.,1.); vec2 d=vW.xz-eye.xz; float r=length(d); ${soft ? 'a*=smoothstep(36.,80.,distance(vW,eye));' : ''} if(a<.02) discard; vec3 c=q.rgb*mix(vC*lit(vW),vC*.6,step(1.6,vC.r)); c=mix(c,haze(d),.05+smoothstep(350.,1900.,r)*.72); gl_FragColor=vec4(c,a); }` }) }
   const inkMat = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { ...U, ink: INKC },
     vertexShader: `${SWAY} uniform vec3 eye; attribute vec3 col; varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position+aw.xyz*0.+normal*(.5+distance(position,eye)*.0016)*col.x,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `precision highp float; varying vec3 vW; uniform vec3 eye,ink; ${HAZE} ${LAMP} void main(){ vec2 d=vW.xz-eye.xz; gl_FragColor=vec4(mix(ink*min(lit(vW),vec3(1.)),haze(d),.12+smoothstep(300.,1900.,length(d))*.75),1.); }` });
@@ -319,13 +319,80 @@ export function makePlaces(THREE, host) {
   const idle = (id, x, o) => Object.assign({ id, x, act: '', hp: 1, el: 0 }, o), X0 = wx => (wx - 320) / 1.5 + 300; /* world place -> the game's own x */
   const EASE = t => 1 - Math.exp(-t * .22);
   const STORY = {
+    road: { place: 'jubei', a: 'me', b: 'shifu', ax: 250, bx: 1400, bare: 1, hideB: 1, cam: (u, w) => w ? { p: [60 + 50 * u, 92, -46], l: [620, 96, 14], f: 34 } : { p: [-30 + 60 * u, 104, -44], l: [600, 112, 10], f: 46 } },
+    duel: { place: 'jubei', a: 'ittosai', b: 'jubei', ax: 268, bx: 470, real: 1, front: 2, cam: (u, w) => w ? { p: [352 + 26 * u, 62, 560], l: [368, 78, 0], f: 24 } : { p: [350 + 30 * u, 66, 720], l: [368, 96, 0], f: 36 } },
     gate: { place: 'gate', a: 'me', b: 'shifu', ax: 300, bx: 1400, sit: 1, hideB: 1, cam: (u, w) => w ? { p: [70 + 46 * u, 74, -58], l: [620, 112, 16], f: 34 } : { p: [-16 + 50 * u, 66, -40], l: [600, 118, 6], f: 47 } },
     dawn: { place: 'dawn', a: 'me', b: 'shifu', ax: 300, bx: 596, sit: 1, stand: 1, cam: (u, w) => w ? { p: [90 + 40 * u, 72, -52], l: [620, 92, 8], f: 32 } : { p: [30 + 52 * u, 64, -38], l: [600, 100, 4], f: 44 } },
     dojo: { place: 'dojo', a: 'genta', b: 'koharu', ax: 285, bx: 440, cam: (u, w) => w ? { p: [330 + 30 * u, 92, 300], l: [372, 74, 0], f: 36 } : { p: [150 + 24 * u, 120, 300], l: [366, 70, 0], f: 52 } },
     isle: { place: 'musashi', a: 'musashi', b: 'kojiro', ax: 262, bx: 478, real: 1, front: 1, cam: (u, w) => w ? { p: [352 + 26 * u, 52, 640], l: [368, 74, 0], f: 24 } : { p: [350 + 30 * u, 46, 760], l: [368, 92, 0], f: 36 } } };
-  let front = null; function rocksInFront(scene, on) { if (on && !front) { const K = builder(RC_M), g = new THREE.Group(); K.rock(318, 560, 34, { sy: .8, sx: 1.25, k: .42, ry: 1.1 }); K.rock(452, 606, 32, { sy: .5, sx: 1.6, k: .38, ry: 2 }); for (const [x, z, w, h] of [[232, 600, 74, 44], [330, 606, 60, 34], [402, 600, 70, 40], [470, 612, 84, 48]]) K.card(x % 4 ? 'grass0' : 'grass1', x, z, w, h, { fx: x, fz: 1200, sway: 3, k: [.5, .5, .54], y: -2 }); g.add(...K.done(MADE.musashi.mat)); g.traverse(o => { o.matrixAutoUpdate = false }); front = g } if (front) on ? scene.add(front) : scene.remove(front) }
+  /* what the one watching hides behind: 1 rocks on the shore, 2 a clump of bamboo by the road */
+  const FRONT = { 1: [() => builder(RC_M), () => MADE.musashi.mat, K => { K.rock(318, 560, 34, { sy: .8, sx: 1.25, k: .42, ry: 1.1 }); K.rock(452, 606, 32, { sy: .5, sx: 1.6, k: .38, ry: 2 }); for (const [x, z, w, h] of [[232, 600, 74, 44], [330, 606, 60, 34], [402, 600, 70, 40], [470, 612, 84, 48]]) K.card(x % 4 ? 'grass0' : 'grass1', x, z, w, h, { fx: x, fz: 1200, sway: 3, k: [.5, .5, .54], y: -2 }); }],
+    2: [() => builder(RC_W), () => wildMat(), K => { const k = [.42, .44, .44]; for (const [x, z, r, la, le] of [[262, 322, 6.5, 3.1, .05], [276, 338, 5, .4, .04], [470, 330, 5.5, .2, .06], [248, 345, 7, 2.9, .03], [486, 346, 7, 5.9, .05]]) bamboo(K, x, z, 430, r, { la, lean: le, k, leaf: 4, l0: .30, fx: x, fz: 900, ls: .62 }); for (const [x, z, w] of [[272, 318, 74], [300, 340, 60], [452, 326, 70], [428, 344, 58], [352, 356, 60], [392, 360, 52]]) K.card(x % 4 ? 'brush0' : 'fern', x, z, w, w * .5, { fx: x, fz: 1200, sway: 2, k: [.46, .48, .44], y: -4 }) }] }, FM = {}; let frontOn = null;
+  function inFront(scene, n) { if (frontOn && frontOn !== FM[n]) { scene.remove(frontOn); frontOn = null } if (!n || frontOn) return; if (!FM[n]) { const [mk, mat, f] = FRONT[n], K = mk(), g = new THREE.Group(); f(K); g.add(...K.done(mat())); g.traverse(o => { o.matrixAutoUpdate = false }); FM[n] = g } frontOn = FM[n]; scene.add(frontOn) }
+
+  /* ========== places out of doors: one sheet of brush-drawn pieces (pl/wild.webp) shared by all of them ========== */
+  const RC_W = /*ATLASW*/{"stalk": [0.00527, 0.61987, 0.0416, 0.99341], "grove0": [0.05215, 0.61987, 0.45098, 0.99341], "grove1": [0.46152, 0.61987, 0.86035, 0.99341], "crown": [0.00527, 0.40503, 0.2291, 0.60669], "spA": [0.23965, 0.43628, 0.43848, 0.60669], "spB": [0.44902, 0.43628, 0.64785, 0.60669], "rocktex": [0.6584, 0.44019, 0.85098, 0.60669], "planks": [0.00527, 0.26831, 0.2041, 0.39185], "grass0": [0.21465, 0.26831, 0.36348, 0.39185], "grass1": [0.37402, 0.26831, 0.52285, 0.39185], "fern": [0.5334, 0.28394, 0.68223, 0.39185], "brush0": [0.69277, 0.28394, 0.8916, 0.39185], "ribbon": [0.00527, 0.19409, 0.1541, 0.25513], "dust": [0.8709, 0.97144, 0.88848, 0.99341], "bleaf": [0.89902, 0.97534, 0.93535, 0.99341]};
+  let atlasW = null, matW = null; const wildMat = () => matW || (atlasW = tex('pl/wild.webp', { aniso: 4 }), matW = solidMat(atlasW, 1));
+  /* ground under them: a painted path along the fight, something growing outside it. o.path = GLSL for how far p is from the middle of the path */
+  function earth(o) {
+    const t = TL.load(dir + o.near); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 4; const v3 = c => `vec3(${c.map(e => e.toFixed(3)).join()})`;
+    const m = new THREE.MeshToonMaterial({ color: 0xffffff, map: t, gradientMap: grad, fog: false }); m.customProgramCacheKey = () => 'earth-' + o.key;
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { nz: nz() }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp; uniform sampler2D nz; uniform vec3 eye; uniform float t; ${HAZE} ${LAMP} float pathd(vec2 p){ ${o.path} }`)
+        .replace('#include <map_fragment>', `vec2 gp=vWp.xz; vec4 n1=texture2D(nz,gp*.0017), n2=texture2D(nz,vec2(gp.x*.8+gp.y*.6,gp.y*.8-gp.x*.6)*vec2(.0083,.0061)+.3); float pd=pathd(gp)+(n1.r-.5)*${(o.ragged || 46).toFixed(1)}+(n2.r-.5)*14.; float wild=smoothstep(-6.,16.,pd);
+          vec3 g1=texture2D(map,gp*${o.scale || 'vec2(.0036,.0062)'}).rgb, g2=texture2D(map,(gp.yx+gp*.3)*vec2(.0016,.0026)+.4).rgb; vec3 gc=mix(g1,g2,smoothstep(.35,.65,n1.g)*${(o.mixk ?? .5).toFixed(2)})*${v3(o.tint)};
+          gc=mix(gc,vec3(dot(gc,vec3(.34,.5,.16)))*vec3(1.05,1.,.86),.35); gc=mix(gc,vec3(.40,.365,.285),${(o.calm ?? .35).toFixed(2)}); vec3 mo=mix(${v3(o.wildA)},${v3(o.wildB)},smoothstep(.2,.85,n2.r*.4+n1.g*.6)); mo*=.82+.36*n2.g; gc=mix(gc,mo,wild*${(o.cover ?? .94).toFixed(2)}); gc*=1.-.30*smoothstep(14.,-2.,abs(pd-4.)); ${o.extra || ''} diffuseColor.rgb*=gc;`)
+        .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>\n ${o.lit || ''} gl_FragColor.rgb*=${o.lamps ? 'min(lit(vWp),vec3(1.9))' : 'amb'}; ${o.after || ''} gl_FragColor.rgb=mix(gl_FragColor.rgb,haze(gp-eye.xz),smoothstep(${(o.h0 || 420).toFixed(1)},${(o.h1 || 1700).toFixed(1)},distance(gp,eye.xz))*${(o.hk || .88).toFixed(2)});`) };
+    const g = new THREE.PlaneGeometry(4200, 4200); g.rotateX(-Math.PI / 2); g.translate(CX, -.5, 0); const q = new THREE.Mesh(g, m); q.receiveShadow = true; return q;
+  }
+  /* light coming down in slanting shafts: thin sheets that only add */
+  function shafts(list, col) { const p = [], u = [], a = [], ix = []; list.forEach(([x, z, w, h, lx, lz, k], i) => { const b = p.length / 3; for (const [s, t] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { p.push(x + lx * t, h * t, z + lz * t); u.push(s, t); a.push(w * (1 - .35 * t), k, i * 1.7) } ix.push(b, b + 1, b + 2, b, b + 2, b + 3) });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('a', new THREE.Float32BufferAttribute(a, 3)); g.setIndex(ix);
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { ...U, nz: nz(), c: { value: C(col) } }, vertexShader: `attribute vec3 a; varying vec2 vU; varying vec2 vK; uniform vec3 eye; void main(){ vec3 p=position; vec2 d=normalize(p.xz-eye.xz); p.xz+=vec2(-d.y,d.x)*uv.x*a.x; vU=uv; vK=vec2(a.y*smoothstep(90.,320.,distance(position.xz,eye.xz)),a.z); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+      fragmentShader: `precision mediump float; varying vec2 vU,vK; uniform float t; uniform sampler2D nz; uniform vec3 c; void main(){ float e=1.-vU.x*vU.x; float n=texture2D(nz,vec2(vU.x*.11+vK.y*.37,vU.y*.05+t*.006)).r; float k=e*e*smoothstep(.0,.25,vU.y)*smoothstep(1.,.7,vU.y)*(.45+1.1*smoothstep(.3,.7,n))*vK.x*(.85+.15*sin(t*.5+vK.y)); gl_FragColor=vec4(c*k,k); }` });
+    const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 12; return q }
+  /* one bamboo: a slightly bent pole made of painted lengths, leaves from about a third of the way up. K = list it goes into */
+  function bamboo(K, x, z, h, r, o = {}) { const { rnd, V3 } = K, R = RC_W.stalk, n = o.n || 5, LEN = 135, segs = Math.max(2, Math.round(h / (o.len || LEN))), la = o.la ?? rnd(0, 6.28), lean = o.lean ?? rnd(.02, .10), T = [], k = o.k || [1, 1, 1], ph = rnd(0, 6);
+    const at = t => new V3(x + Math.cos(la) * lean * h * t * t, h * t - 3, z + Math.sin(la) * lean * h * t * t), ring = (t, i) => { const a = i / n * 6.2832, q = at(t), rr = r * (1 - .45 * t); return new V3(q.x + Math.cos(a) * rr, q.y, q.z + Math.sin(a) * rr) };
+    for (let s = 0; s < segs; s++) for (let i = 0; i < n; i++) { const t0 = s / segs, t1 = (s + 1) / segs, v = [ring(t0, i + 1), ring(t0, i), ring(t1, i), ring(t1, i + 1)], nn = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).normalize(), c = K.shade(nn).map((e, j) => e * k[j]), U0 = i => .5 + .40 * Math.sin(i / n * 6.2832 + ph); K.quad(v, [[U0(i + 1), 0], [U0(i), 0], [U0(i), 1], [U0(i + 1), 1]].map(([a, b]) => K.at(R, a, b)), c); T.push([v[0], v[1], v[2]], [v[0], v[2], v[3]]) }
+    if (o.ol !== 0) K.line(T, null, o.ol || .8);
+    const inn = x > -480 && x < 1080 && Math.abs(z) < 275 && !o.fx, l0 = inn ? 268 / h : o.l0 ?? .34; /* leaves stay above every camera's line beside the strip */
+    const m = o.leaf ?? 5; for (let i = 0; i < m; i++) { const t = l0 + (i + rnd(0, .7)) / m * (.96 - l0), q = at(t), w = rnd(96, 150) * (o.ls || 1), sd = i % 2 ? 1 : -1, big = t > .8; const fx = o.fx ?? CX, fz = o.fz ?? 0, a = Math.atan2(fx - q.x, fz - q.z), off = big ? 0 : w * .46 * sd; K.card(big ? 'crown' : i % 3 ? 'spA' : 'spB', q.x + Math.cos(a) * off, q.z - Math.sin(a) * off, big ? w * 1.6 : w, (big ? w * 1.6 * .72 : w * .69), { fx, fz, flip: sd < 0, y: q.y - w * .45, sway: 5, k: k.map(e => e * rnd(.9, 1.08)) }) } }
+
+  /* ---------- 晨・柳生竹林: a road through tall bamboo, morning light coming down through the mist ---------- */
+  function jubei() {
+    const G = new THREE.Group(), mat = wildMat(), K = builder(RC_W), N = builder(RC_W), { rnd } = K;
+    const S = sky('lay/bokuden_far.jpg', { hor: .30, span: 52, rep: 4, off: .1, tint: 0xf2f4e6, top: 0xdfe8dc, sun: 0xfffbe8, water: 0xcfd9cb, disc: .0001, land: 1 });
+    const mid = x => x > 900 ? (x - 900) * (x - 900) * .00042 : x < -260 ? -(x + 260) * (x + 260) * .00036 : 0; /* the road bends out of sight at both ends */
+    const L = earth({ key: 'jubei', near: 'lay/kojiro_near.jpg', path: 'float m=p.x>900.?(p.x-900.)*(p.x-900.)*.00042:p.x<-260.?-(p.x+260.)*(p.x+260.)*.00036:0.; return abs(p.y-m)-104.;', tint: [.86, .84, .76], wildA: [.085, .11, .065], wildB: [.20, .215, .115], mixk: .35,
+      extra: 'float lf=smoothstep(.38,.80,n2.b)*smoothstep(-70.,30.,pd); gc=mix(gc,vec3(.34,.31,.17),lf*.45); float sp=smoothstep(.50,.66,n1.r*.8+n2.r*.2); gc*=mix(vec3(.74,.79,.80),vec3(1.13,1.10,.98),sp);' });
+    /* the grove: thick stalks near the road, thinner and paler behind, painted thickets at the back */
+    const grow = (Q, n, x0, x1, z0, z1, o) => { for (let i = 0; i < n; i++) { const x = x0 + (x1 - x0) * (i + rnd(.1, .9)) / n, z = rnd(z0, z1), g = rnd(.82, 1.1); bamboo(Q, x, z + mid(x), rnd(o.h[0], o.h[1]), rnd(o.r[0], o.r[1]), { ...o, k: [g * (o.c?.[0] ?? 1), g * (o.c?.[1] ?? 1), g * (o.c?.[2] ?? 1)] }) } };
+    const A = { h: [430, 560], r: [7.5, 10.5], leaf: 5, c: [.97, .93, .93] }, B2 = { h: [480, 640], r: [5.5, 8], leaf: 4, n: 4, ol: 0, c: [.93, .92, .93] }, C3 = { h: [500, 680], r: [5, 7], leaf: 3, n: 4, ol: 0, l0: .4, ls: 1.3, len: 200, c: [.88, .90, .93] };
+    grow(K, 13, -380, 1060, -250, -178, A); grow(K, 15, -520, 1250, -380, -270, B2); grow(K, 12, -700, 1400, -560, -400, C3);
+    grow(K, 9, 1060, 1900, -330, -140, A); grow(K, 9, 1020, 1900, 150, 330, A); grow(K, 7, 1000, 2000, 330, 560, C3); grow(K, 9, -1250, -400, -330, -150, A); grow(K, 9, -1250, -400, 140, 330, A); grow(K, 5, -1300, -420, 330, 560, C3);
+    grow(N, 10, -330, 980, 190, 262, A); grow(N, 9, -420, 1040, 285, 400, B2);
+    for (const [x, z, w, f] of [[1750, -420, 620, 0], [2050, -40, 700, 1], [2000, 420, 700, 0], [1650, 820, 760, 1], [1300, 760, 620, 0], [-1400, -520, 640, 1], [-1620, -40, 700, 0], [-1500, 420, 680, 1], [-1000, 780, 700, 0]]) K.card(f ? 'grove0' : 'grove1', x, z, w, w * .82, { fx: CX, fz: 0, flip: f, k: [1.0, 1.02, .98], y: -10 });
+    for (let i = 0; i < 6; i++) K.card(i % 2 ? 'grove0' : 'grove1', -640 + i * 390, -680 - (i % 2) * 60, 560, 460, { fx: -640 + i * 390, fz: 900, k: [.96, 1, .97], y: -10, flip: i % 3 === 0 });
+    for (let i = 0; i < 4; i++) N.card(i % 2 ? 'grove0' : 'grove1', -300 + i * 400, 620, 560, 460, { fx: -300 + i * 400, fz: -900, k: [.96, 1, .97], y: -10 });
+    /* what grows at the edge of the road */
+    const edge = (Q, x, z, big) => { if (z > 90 && z < 145 && x > -260 && x < 940) { const w = rnd(17, 24); Q.card(x % 3 > 1 ? 'grass0' : 'brush0', x, z, w, w * .5, { fx: x, fz: 900, k: [.84, .86, .78], sway: 1, y: -1 }); return } const t = Math.floor(rnd(0, 4)), w = big ? rnd(80, 130) : rnd(34, 58); const a = rnd(-.5, .5), q = rnd(.78, .95); for (const b of [a, a + 1.5]) Q.card(['fern', 'brush0', 'grass0', 'brush0'][t], x, z + mid(x), w, w * [.58, .44, .66, .44][t], { fx: x + Math.sin(b) * 99, fz: z + mid(x) + Math.cos(b) * 99, k: [.84 * q, .84 * q, .78 * q], sway: 2, flip: rnd() > .5, y: -3 }) };
+    for (let i = 0; i < 34; i++) edge(K, -420 + i * 46 + rnd(-14, 14), -rnd(136, 250), 1); for (let i = 0; i < 20; i++) edge(K, -340 + i * 68 + rnd(-20, 20), -rnd(112, 136), 0);
+    for (let i = 0; i < 24; i++) edge(N, -380 + i * 60 + rnd(-14, 14), rnd(150, 260), 1); for (const s of [1, -1]) for (let i = 0; i < 12; i++) { edge(K, 1010 + i * 62, s * rnd(122, 200), 1); edge(K, -400 - i * 62, s * rnd(122, 200), 1) }
+    for (let i = 0; i < 15; i++) edge(K, -300 + i * 80 + rnd(-20, 20), rnd(112, 140), 0);
+    /* mossy stones, a wayside post, a strip of red cloth */
+    const moss = { plain: 1, ol: .8 }; for (const [x, z, s] of [[905, -150, 26], [946, -168, 17], [1010, 172, 30], [-250, -150, 24], [-360, 166, 28], [-395, 190, 16], [420, -172, 20], [452, -184, 12], [60, -168, 16]]) K.rock(x, z, s, { ...moss, sy: .8, k: .92 });
+    for (let i = 0; i < 40; i++) { const x = rnd(-330, 980), z = (i % 2 ? 1 : -1) * rnd(84, 126); K.rock(x, z, rnd(1.6, 5), { d: 0, n: 5, sy: .5, ol: .3, plain: 1, k: rnd(.85, 1.15) }) }
+    { const x = 985, z = -128; K.pole([x, -2, z], [x + 2, 96, z], 5, 4.6, [.72, .66, .56], 4, .9); K.pole([x + 2, 96, z], [x + 2, 103, z], 6.4, 1, [.62, .56, .48], 4, .8) }
+    K.card('ribbon', 742, -126, 52, 17, { fx: 742, fz: 500, y: 0 }); K.card('ribbon', 968, 120, 52, 17, { fx: CX, fz: 0, y: 0 });
+    const near = N.done(mat), SH = shafts([[560, -210, 46, 470, 190, -40, .30], [250, -250, 50, 480, 180, -40, .26], [1180, -60, 60, 520, 210, -60, .34], [-620, -80, 54, 520, 190, -60, .30]], '#fff3cf');
+    const lf = Array.from({ length: 26 }, (_, i) => { const a = rnd(0, 6), x = rnd(-360, 1100), z = (i % 4 ? -1 : 1) * rnd(90, 240), v = rnd(16, 30), s = rnd(7, 11), f = rnd(2, 4); return { n: 'bleaf', k: [1, 1, .9], flip: i % 2, at: t => { const u = ((t * v / 330 + a) % 1), y = 330 * (1 - u); return [x + Math.sin(t * .8 + a * 3) * 26 - u * 60, y, z + Math.cos(t * .6 + a) * 16, s, s * .42 * (.4 + .6 * Math.abs(Math.sin(t * f + a))), Math.sin(t * 1.7 + a * 2) * 1.1] } } });
+    const du = Array.from({ length: 16 }, (_, i) => { const a = rnd(0, 6), x = rnd(-200, 1200), z = rnd(-230, -100), y = rnd(40, 200), s = rnd(1, 2); return { n: 'dust', at: t => [x + Math.sin(t * .11 + a) * 40, y + Math.sin(t * .17 + a * 2) * 22, z + Math.cos(t * .09 + a) * 16, s, s, 0] } }), MV = movers(mat, RC_W, [...lf, ...du]);
+    G.add(S, L, ...K.done(mat), ...near, SH, MV); G.traverse(o => { o.matrixAutoUpdate = o === S; o.updateMatrix() });
+    return { G, mat, sky: S, sunAz: Math.PI / 2 + .1, sunEl: .5, hazeA: 0xd3dfd0, hazeB: 0xf6f3dc, fog: 0xd3dfd0, amb: [.90, .93, .86], movers: [MV], onTick: cam => { const v = cam.position.z < 262 && cam.position.y < 250; near[0].visible = near[1].visible = v }, light: { sun: .95, hemi: 1, rim: .9, tone: 0xfff6dc }, info: { floor: { x0: -300, x1: 960, z: 80 }, edge: () => 1e3, ground: L, sea: null } };
+  }
   /* ---------- what d3.js calls ---------- */
-  const DEF = { musashi, dojo, gate: () => gate(0), dawn: () => gate(1) }, MADE = {}; let cur = null, curK = '';
+  const DEF = { musashi, jubei, dojo, gate: () => gate(0), dawn: () => gate(1) }, MADE = {}; let cur = null, curK = '';
   return {
     has: k => !!DEF[k], get key() { return curK },
     show(k, scene) { if (curK === k) return; this.hide(scene); const P = MADE[k] || (MADE[k] = DEF[k]()); cur = P; curK = k; scene.add(P.G); U.sun.value.set(Math.sin(P.sunAz), -Math.cos(P.sunAz), P.sunAz, P.sunEl); U.hazeA.value = C(P.hazeA); U.hazeB.value = C(P.hazeB); scene.fog.color.set(P.fog); scene.background.set(P.fog); scene.fog.near = 900; scene.fog.far = 2600; U.amb.value.set(...(P.amb || [1, 1, 1])); U.lampA.value.set(...((P.lamps || [])[0] || [0, 0, 0, 0])); U.lampB.value.set(...((P.lamps || [])[1] || [0, 0, 0, 0])); if (P.lampC) U.lampC.value.set(...P.lampC); lights(scene, P.light); U.tide.value = 0; U.ring.value.set(-1e5, 1e5) },
@@ -333,14 +400,14 @@ export function makePlaces(THREE, host) {
     tick(time, cam) { if (!cur) return; U.t.value = time % 3600; U.eye.value.copy(cam.position); cur.sky.position.copy(cam.position); cur.sky.updateMatrix(); if (cur.onTick) cur.onTick(cam); for (const m of cur.movers) m.userData.tick(U.t.value, cam.position) },
     info: () => cur ? { key: curK, ...cur.info } : null,
     /* story pages: D3.story(key, element) from the page; while one is showing, d3.js draws it here instead of the fight */
-    story(k, e) { const q = k && STORY[k]; if (!q || !e) { if (this.st) { this.st.cv.remove(); if (this.st.sc) rocksInFront(this.st.sc, 0) } this.st = null; return false } const old = this.st && this.st.e === e ? this.st : null; const c = old ? old.cv : document.createElement('canvas'); if (!old) { c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s'; e.appendChild(c) } this.st = { k, q, e, cv: c, t0: 0, n: old ? old.n : 0, sc: old && old.sc }; if (old && old.n > 8) e.style.filter = e.style.backgroundImage = 'none'; return true },
+    story(k, e) { const q = k && STORY[k]; if (!q || !e) { if (this.st) { this.st.cv.remove(); if (this.st.sc) inFront(this.st.sc, 0) } this.st = null; return false } const old = this.st && this.st.e === e ? this.st : null; const c = old ? old.cv : document.createElement('canvas'); if (!old) { c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s'; e.appendChild(c) } this.st = { k, q, e, cv: c, t0: 0, n: old ? old.n : 0, sc: old && old.sc }; if (old && old.n > 8) e.style.filter = e.style.backgroundImage = 'none'; return true },
     drawStory(D3, time, X, scene) { const s = this.st, q = s.q, e = s.e; if (!e.isConnected) { this.story(null); return } const w = e.clientWidth || 400, h = e.clientHeight || 700, wide = w > h; if (!s.t0) s.t0 = time; const u = EASE(time - s.t0);
       let me = 'hero_boy_short'; try { me = JSON.parse(localStorage.getItem('penblade-fp1') || '{}').look || me } catch (er) { } if (me === 'std') me = 'hero_boy_short'; const who = { A: q.a === 'me' ? me : q.a, B: q.b };
-      const fa = idle('A', X0(q.ax)), fb = idle('B', X0(q.bx)); if (q.sit) { fa.kn = 1; fa.nod = .34; if (q.stand) { const e = Math.max(0, Math.min(1, (time - s.t0 - 1.2) / 1.3)); fa.nod = .34 - .5 * e * e * (3 - 2 * e) } } /* 正坐 in the snow, head low; at dawn he looks up when the master opens (Jan 2) */ if (q.stand || q.hideB) fb.bo = { h: [14, 58, 6], d: [.1, -.2, .97] };
+      const fa = idle('A', X0(q.ax)), fb = idle('B', X0(q.bx)); if (q.sit) { fa.kn = 1; fa.nod = .34; if (q.stand) { const e = Math.max(0, Math.min(1, (time - s.t0 - 1.2) / 1.3)); fa.nod = .34 - .5 * e * e * (3 - 2 * e) } } /* 正坐 in the snow, head low; at dawn he looks up when the master opens (Jan 2) */ if (q.bare) fa.bo = { h: [14, 54, 5], d: [.1, -.5, .86] }; if (q.stand || q.hideB) fb.bo = { h: [14, 58, 6], d: [.1, -.2, .97] };
       const F = { f: [fa, fb], t: 1 + time - s.t0, over: false }, keep = [window.placeKey, window.lookKey, D3.orbit, D3.noResolve, window.faceFor], cam2 = q.cam(u, wide); let GA, GB;
       window.placeKey = () => q.place; window.lookKey = f => who[f.id]; D3.noResolve = !!q.sit;
-      D3.orbit = (cam, A, B) => { GA = A; GB = B; cam.position.set(...cam2.p); cam.fov = cam2.f; cam.lookAt(...cam2.l); if (q.sit) A.userData.blade.visible = false; if (q.stand) B.userData.blade.visible = false; if (q.hideB) B.visible = false };
+      D3.orbit = (cam, A, B) => { GA = A; GB = B; cam.position.set(...cam2.p); cam.fov = cam2.f; cam.lookAt(...cam2.l); if (q.sit) A.userData.blade.visible = false; if (q.bare) A.userData.blade.visible = false; if (q.stand) B.userData.blade.visible = false; if (q.hideB) B.visible = false };
       try { D3.render(F, time, 'T', {}, w, h, { ...X, WOOD: () => !q.real, heroNow: f => q.real && f ? { k: who[f.id] } : null, G: { mode: 'watch', lv: 4, wA: 2 }, shake: 0 }) } finally { [window.placeKey, window.lookKey, D3.orbit, D3.noResolve, window.faceFor] = keep; if (GA) { GA.userData.blade.visible = GB.userData.blade.visible = true; GB.visible = true } }
-      s.sc = scene; if (q.front) rocksInFront(scene, 1); else rocksInFront(scene, 0); const c = s.cv, g = D3.canvas; if (c.width !== g.width || c.height !== g.height) { c.width = g.width; c.height = g.height } c.getContext('2d').drawImage(g, 0, 0); if (++s.n === 8) c.style.opacity = 1; else if (s.n === 40) e.style.filter = e.style.backgroundImage = 'none' },
+      s.sc = scene; inFront(scene, q.front || 0); const c = s.cv, g = D3.canvas; if (c.width !== g.width || c.height !== g.height) { c.width = g.width; c.height = g.height } c.getContext('2d').drawImage(g, 0, 0); if (++s.n === 8) c.style.opacity = 1; else if (s.n === 40) e.style.filter = e.style.backgroundImage = 'none' },
     setTide(v) { U.tide.value = v || 0 }, setRing(a, b) { U.ring.value.set(a ?? -1e5, b ?? 1e5) } };
 }
