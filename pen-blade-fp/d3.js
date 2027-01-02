@@ -41,11 +41,21 @@ function bladeGeo(L, wd, sori, thick) { const sh = new THREE.Shape(), N = 14, sp
   sh.moveTo(0, 0); for (let i = 1; i <= N; i++) { const y = L * .92 * i / N; sh.lineTo(sp(y), y) } sh.lineTo(sp(L) - wd * .1, L);
   for (let i = N; i >= 0; i--) { const y = L * .92 * i / N; sh.lineTo(sp(y) + wv(y), y) }
   const g = new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: false }); g.translate(-wd * .5, 0, -thick / 2); g.computeVertexNormals(); return g }
+/* Jan 2 (Stanley: 武器跟人不是跟場地…道館裡就都木劍 特殊場地一般人共用一個基本的刀 英雄用自己的 英雄也可以自己的木劍 一般人…不同的刀/木劍 只是要樸素):
+   in the dojo everyone carries wood — each commoner one of a few plain shinai or bokken, each master his own bokken; on a master's ground commoners share the plain katana and masters carry their own */
+const WOODV = { sh0: 0xd8c48a, sh1: 0xc2a468, sh2: 0x8e6e44, bk0: 0xc9a06a, bk1: 0x7a4a2a };
+function woodKey(f) { try { const H = heroNow(f); if (H) return 'bk_' + H.k; if (!G) return 'sh0'; const n = G.mode === 'watch' ? (f.id === 'A' ? G.wA : G.lv) : (f.id === 'B' ? G.lv : 0); if (!n) return 'sh0'; return ['sh0', 'sh1', 'sh2', 'bk0', 'bk1'][(n * 7 + 3) % 5] } catch (e) { return 'sh0' } }
 function swordModel(key, wood) {
-  const id = wood ? 'bokken' : key; if (SWC[id]) return SWC[id];
+  const id = wood ? (key === 'std' ? 'sh0' : key) : key; if (SWC[id]) return SWC[id];
   const g = new THREE.Group(), C = SWD[key] || SWD.std;
+  if (wood && (id.startsWith('bk'))) { /* a bokken: one piece of wood, oval, a slight curve, a thin black guard */
+    const hk = id.startsWith('bk_') ? id.slice(3) : null, wc = hk ? new THREE.Color(0x6b4a2e).lerp(new THREE.Color((SWD[hk] || SWD.std).w || '#6b4a2e'), .35).getHex() : WOODV[id], wm = toon(wc), dk = toon(0x1c1816);
+    for (let i = 0; i < 6; i++) { const y0 = -17 + i * 13, seg = M(new THREE.CylinderGeometry(1.05 - i * .07, 1.15 - i * .07, 13.4, 8), wm, 1.08); seg.scale.z = 1.5; seg.position.set(0, y0 + 6.5, -((((y0 + 6.5) + 17) / 77) ** 2) * 2.2); g.add(seg) }
+    const kissaki = M(new THREE.ConeGeometry(.75, 3, 8), wm, 1.08); kissaki.scale.z = 1.5; kissaki.position.set(0, 61.5, -2.2); g.add(kissaki);
+    const tsuba = M(new THREE.CylinderGeometry(3.1, 3.1, .7, 14), dk, 1.1); tsuba.position.y = .6; g.add(tsuba);
+    SWC[id] = g; return g }
   if (wood) { /* the dojo's shinai: four bamboo slats, leather tip and grip, a string along the back, a small round guard */
-    const bam = toon(0xd8c48a), leather = toon(0xf0ead8), dk = toon(0x2a2420);
+    const bam = toon(WOODV[id] || 0xd8c48a), leather = toon(0xf0ead8), dk = toon(0x2a2420);
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, sl = M(new THREE.CylinderGeometry(.62, .85, 56, 5), bam, 1.08); sl.position.set(Math.cos(a) * .72, 30, Math.sin(a) * .72); g.add(sl) }
     for (const y of [14, 28, 42]) { const n = new THREE.Mesh(new THREE.TorusGeometry(1.5, .22, 4, 10), toon(0x8a7040)); n.rotation.x = Math.PI / 2; n.position.y = y; g.add(n) } /* bamboo nodes */
     const tip = M(new THREE.CylinderGeometry(1.45, 1.5, 4, 10), leather, 1.08); tip.position.y = 58.5; g.add(tip);
@@ -282,7 +292,7 @@ function place(root, f, F, time, other) {
   const U = root.userData, dir = Math.sign(other.x - f.x) || (f.id === 'A' ? 1 : -1);
   const P = poseOf(f, F);
   const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
-  const K = D3.spread == null ? 1.5 : D3.spread, mid = (f.x + other.x) / 2 + 20, gap = Math.abs(other.x - f.x); { const tl = dir * (K - 1) * gap * Math.max(P.str || 0, .6 * (P.wk || 0)), tn = time, ld = Math.min(.1, Math.max(0, tn - (U.lxt ?? tn))); U.lxt = tn; if (U.lx == null || Math.abs(tl) >= Math.abs(U.lx) || Math.sign(tl) !== Math.sign(U.lx) && tl !== 0) U.lx = tl; else { const bk = tl - U.lx, mx = 85 * ld; U.lx += Math.max(-mx, Math.min(mx, bk)) } } /* Jan 1 22:40 (Stanley: 面揮出去…身體會往前撲 然後回到原本位置就像瞬移): the cut's step in is taken back as a visible back step, at most 85 (about 1.4 m/s) — the feet step with it — never a quick slide */
+  const K = D3.spread == null ? 1.5 : D3.spread, mid = 320 /* Jan 2 (Stanley: 抖動是純一般移動就有的跡象 方向錯誤): the spread is about the ring's fixed centre, not the moving midpoint — so a fighter standing still no longer slides back when the other walks in */, gap = Math.abs(other.x - f.x); { const tl = dir * (K - 1) * gap * Math.max(P.str || 0, .6 * (P.wk || 0)), tn = time, ld = Math.min(.1, Math.max(0, tn - (U.lxt ?? tn))); U.lxt = tn; if (U.lx == null || Math.abs(tl) >= Math.abs(U.lx) || Math.sign(tl) !== Math.sign(U.lx) && tl !== 0) U.lx = tl; else { const bk = tl - U.lx, mx = 85 * ld; U.lx += Math.max(-mx, Math.min(mx, bk)) } } /* Jan 1 22:40 (Stanley: 面揮出去…身體會往前撲 然後回到原本位置就像瞬移): the cut's step in is taken back as a visible back step, at most 85 (about 1.4 m/s) — the feet step with it — never a quick slide */
   { const tx = mid + (f.x + 20 - mid) * K + U.lx, tn = time, vd = Math.min(.1, Math.max(0, tn - (U.vxt ?? tn))); U.vxt = tn; const newRd = U.vft != null && F.t < U.vft - .3; U.vft = F.t;
     if (U.vx == null || newRd || Math.abs(tx - U.vx) > 160) U.vx = tx; else { const mx = 300 * vd; U.vx += Math.max(-mx, Math.min(mx, tx - U.vx)) } /* Jan 1 22:23 (Stanley: 移動還是很多瞬移): the drawn body never moves faster than 300 (about 5 m/s), so shoves, knockbacks and separations are seen travelling; a new round still cuts straight to the start */
     root.position.set(U.vx, 0, 0) } root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
@@ -317,7 +327,7 @@ function place(root, f, F, time, other) {
   if (!U.sh_h || dt === 0 || U.snap || f.bo) { U.sh_h = th; U.sh_d = td; U.snap = 0 } else { U.sh_h = L3(U.sh_h, th, e); U.sh_d = L3(U.sh_d, td, e) }
   U.hand = V(U.sh_h); U.bd = V(U.sh_d).normalize(); U.shY = 52 - P.crouch * .3 + 28;
   const wl = (f.wp && f.wp.len) || 1, wood = (typeof WOOD === 'function') ? WOOD() : true; U.BL = 60 * wl;
-  { const key = wood ? 'bokken' : swordKey(f); if (U.swKey !== key) { U.swKey = key; U.blade.clear(); U.blade.add(swordModel(wood ? 'std' : key, wood).clone()) } U.blade.scale.set(1, wl, 1); U.blade.position.set(0, 0, 0) }
+  { const key = wood ? woodKey(f) : swordKey(f); if (U.swKey !== key) { U.swKey = key; U.blade.clear(); U.blade.add(swordModel(key, wood).clone()) } U.blade.scale.set(1, wl, 1); U.blade.position.set(0, 0, 0) }
   U.sword.position.copy(U.hand); U.sword.quaternion.setFromUnitVectors(UP, U.bd);
   U.striking = f.bo ? !!f.bo.trail : P.lunge > 1 && (swing(f).k > 1); U.f = f;
   U.hit = f.flash || 0;
@@ -387,7 +397,7 @@ function trails(figs) {
 const CS = { x: null, y: 0, z: 0, lx: 0, ly: 0, lz: 0 };
 function aim(k, F, time, W) {
   const [a, b] = F.f; /* the game hands the viewer over first */
-  const K = D3.spread == null ? 1.5 : D3.spread, m0 = (a.x + b.x) / 2 + 20, UA = (a.id === 'A' ? A_ : B_).userData, UB = (a.id === 'A' ? B_ : A_).userData, ax = UA.vx != null ? UA.vx : m0 + (a.x + 20 - m0) * K + (UA.lx || 0), bx = UB.vx != null ? UB.vx : m0 + (b.x + 20 - m0) * K + (UB.lx || 0), /* the cameras follow the bodies as drawn */ dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
+  const K = D3.spread == null ? 1.5 : D3.spread, m0 = 320, UA = (a.id === 'A' ? A_ : B_).userData, UB = (a.id === 'A' ? B_ : A_).userData, ax = UA.vx != null ? UA.vx : m0 + (a.x + 20 - m0) * K + (UA.lx || 0), bx = UB.vx != null ? UB.vx : m0 + (b.x + 20 - m0) * K + (UB.lx || 0), /* the cameras follow the bodies as drawn */ dir = Math.sign(bx - ax) || 1, mid = (ax + bx) / 2, gap = Math.abs(bx - ax);
   let p, l, fov = 40;
   A_.visible = B_.visible = true; hideFirst(null);
   if (k === 'A' || k === 'B' || k === 'C') { hideFirst(a.id); const me = a.id === 'A' ? A_ : B_, lu = me.userData.body.position.x, st = a.mv ? Math.sin(time * 10) : 0;
