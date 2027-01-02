@@ -333,6 +333,9 @@ function genWorld(seed,lv){
   const pool=['extro','intro','proud','chill','drama','single','extro','intro','chill','homebody'];
   const CAP={drama:2,proud:2,homebody:n>=11?2:1,single:2,chill:3,gossip:9,extro:3,intro:3};const cnt=t=>P.filter(q=>q.traits.includes(t)).length;
   for(const p of shuffle(r,P.filter(p=>p.traits.length===1)).slice(0,nTwo)){let g=0;while(p.traits.length<2&&g++<80){const t=pick(r,pool);if(ok(p,t)&&cnt(t)<CAP[t])p.traits.push(t)}}
+  // 有些人幾乎不發限動，他們的事只能從聊天或別人口中知道
+  const qs=P.slice().sort((x,y)=>(y.traits.some(t=>t==='intro'||t==='homebody')?1:0)-(x.traits.some(t=>t==='intro'||t==='homebody')?1:0)+(r()-.5)*.8);
+  qs.slice(0,Math.round(n*.3)).forEach(p=>p.quiet=true);
   const bz=shuffle(r,P.filter(p=>!p.traits.includes('gossip')).map(p=>p.id)).slice(0,L.busy);
   bz.forEach(id=>P[id].busy=Math.min(L.days-2,1+Math.floor(r()*(L.days-2))));
   if(lv===0){const t=P.filter(p=>!p.traits.includes('gossip')&&p.close===3)[0]||P.find(p=>!p.traits.includes('gossip'));P.forEach(p=>{p.busy=null});t.busy=1}
@@ -419,8 +422,8 @@ function feed(w,knownKeys,r,seen){const fresh=f=>!knownKeys.has(f.key+'|'+(f.t??
   const rs=f=>f.imp+(recent.has(f.key)?8:0)+r()*3;
   let c=w.facts.filter(f=>f.pub&&!f.pre&&fresh(f)).map(f=>[rs(f),f]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   const out=[],posters=new Set();
-  for(const f of c){const by=f.k==='rel'?(r()<.5?f.a:f.b):f.a;if(posters.has(by))continue;posters.add(by);out.push({fact:f,by});if(out.length>=3)break}
-  if(out.length<3)for(const f of w.facts.filter(f=>f.pub&&!f.pre)){if(out.length>=3)break;if(!out.some(o=>o.fact===f))out.push({fact:f,by:f.a,old:true})}
+  const loud=i=>!w.P[i].quiet;
+  for(const f of c){const cand=(f.k==='rel'?(r()<.5?[f.a,f.b]:[f.b,f.a]):[f.a]).filter(loud);const by=cand[0];if(by==null||posters.has(by))continue;posters.add(by);out.push({fact:f,by});if(out.length>=3)break}
   return out}
 
 // 邀請當下的回覆
@@ -659,6 +662,9 @@ function photo(kind,seed=1,opt={}){let a=seed*7919+13;const r=()=>(a=(a*16807)%2
     g+=glass(150,270,20,'#7a1f2a')+glass(44,270,14,'#e9d9a5')+glass(256,270,14,'#7a1f2a')+`<rect x="128" y="96" width="44" height="30" rx="4" fill="#f2ede4"/><circle cx="150" cy="440" r="26" fill="#f6f1e8"/><circle cx="150" cy="440" r="8" fill="#ffcf6a"/>`}
   else if(kind==='suitcase'){g+=`<rect width="${W}" height="${H}" fill="#3d4654"/><rect x="40" y="60" width="220" height="180" rx="6" fill="#9bb7d4"/><path d="M40 150 H260 M150 60 V240" stroke="#3d4654" stroke-width="6"/><rect y="330" width="${W}" height="190" fill="#5a4a40"/><rect x="70" y="250" width="160" height="200" rx="18" fill="#c0563f"/><rect x="70" y="250" width="160" height="200" rx="18" fill="none" stroke="#8a3524" stroke-width="4"/><path d="M110 250 V230 q40 -16 80 0 V250" stroke="#2a2a2a" stroke-width="8" fill="none"/><path d="M100 290 V420 M200 290 V420" stroke="#8a3524" stroke-width="5"/><rect x="190" y="300" width="70" height="46" rx="4" fill="#f2ede4" transform="rotate(8 225 323)"/><text x="225" y="330" font-size="16" text-anchor="middle" fill="#3d4654" transform="rotate(8 225 323)">BOS</text>`}
   else if(kind==='couch'){g+=`<rect width="${W}" height="${H}" fill="#2a2a34"/><rect x="40" y="60" width="220" height="150" rx="4" fill="#151a28"/><rect x="48" y="68" width="204" height="134" fill="#2f4a6a"/><circle cx="110" cy="120" r="30" fill="#f4d58a" opacity=".5"/><rect y="300" width="${W}" height="220" fill="#6a4a5a"/><path d="M0 330 q80 -40 160 -10 q80 30 140 -10 V520 H0Z" fill="#8a6478"/><path d="M20 380 q60 -20 120 0 q60 20 140 -10" stroke="#a9849a" stroke-width="3" fill="none"/><rect x="200" y="390" width="46" height="54" rx="8" fill="#f1ece3"/><path d="M246 404 q18 4 0 24" stroke="#f1ece3" stroke-width="6" fill="none"/><path d="M212 380 q4 -14 0 -26 M226 380 q4 -14 0 -26" stroke="#fff" stroke-width="2" opacity=".4"/>`}
+  else if(kind==='ticket'){g+=`<rect width="${W}" height="${H}" fill="#191622"/>`;for(let i=0;i<5;i++)g+=`<rect x="${-20+i*70}" y="330" width="60" height="200" rx="14" fill="#5a1f2a"/><rect x="${-14+i*70}" y="300" width="48" height="60" rx="10" fill="#6d2633"/>`;
+    g+=`<g transform="rotate(-8 150 220)"><rect x="50" y="150" width="200" height="120" rx="8" fill="#efe6d2"/><path d="M190 150 V270" stroke="#c9bb9c" stroke-width="2" stroke-dasharray="5 5"/><circle cx="190" cy="150" r="9" fill="#191622"/><circle cx="190" cy="270" r="9" fill="#191622"/><text x="66" y="185" font-size="15" font-weight="700" fill="#7a2230" font-family="sans-serif">CINEMA 4</text><text x="66" y="210" font-size="12" fill="#5a5040" font-family="sans-serif">ROW F  SEAT 7</text><text x="66" y="236" font-size="12" fill="#5a5040" font-family="sans-serif">21:40</text><text x="204" y="216" font-size="13" fill="#7a2230" font-family="sans-serif" transform="rotate(-90 218 212)">ADMIT ONE</text></g>`;
+    g+=`<path d="M190 330 L270 330 L258 470 L202 470Z" fill="#f2ede4"/>`;for(let i=0;i<4;i++)g+=`<path d="M${196+i*20} 330 L${206+i*20} 470" stroke="#d2443a" stroke-width="9"/>`;for(let i=0;i<9;i++)g+=`<circle cx="${198+r()*66}" cy="${322-r()*16}" r="${9+r()*4}" fill="#fbe9b8"/>`}
   else if(kind==='gallery'){g+=`<rect width="${W}" height="${H}" fill="#e9e5dd"/><rect y="400" width="${W}" height="120" fill="#a8997f"/><rect x="50" y="90" width="200" height="250" fill="#1e1e24"/><rect x="62" y="102" width="176" height="226" fill="#d8643a"/><circle cx="150" cy="200" r="60" fill="#2f4a7a"/><rect x="100" y="250" width="100" height="40" fill="#f4d58a"/><rect x="128" y="360" width="44" height="14" fill="#fff"/>`}
   else if(kind==='office'){g+=`<rect width="${W}" height="${H}" fill="#c9d8e6"/>`;for(let i=0;i<9;i++){const x=i*36+r()*8,h=140+r()*220;g+=`<rect x="${x}" y="${420-h}" width="30" height="${h}" fill="${['#8aa0b8','#7a90aa','#a0b4c8'][i%3]}"/>`;for(let k=0;k<h/18;k++)g+=`<rect x="${x+5}" y="${420-h+8+k*18}" width="6" height="8" fill="#e8eef4" opacity=".6"/><rect x="${x+17}" y="${420-h+8+k*18}" width="6" height="8" fill="#e8eef4" opacity=".6"/>`}
     g+=`<rect y="420" width="${W}" height="100" fill="#3a3430"/><rect x="40" y="380" width="120" height="60" rx="4" fill="#20232b"/><rect x="200" y="392" width="40" height="40" rx="6" fill="#f2ede4"/>`}
@@ -678,7 +684,7 @@ const nm=i=>G.w.P[i].name, av=(i,m)=>A.avatar(G.w.P[i],m), esc=t=>String(t).repl
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const FAST=Q.has('fast');const D=ms=>FAST?0:ms;
 const RELN={friend:'朋友',bff:'死黨',couple:'情侶',ex:'前任',feud:'不合',crush:'暗戀',none:'不熟'};
-const RELC={friend:'#8fb596',bff:'#4f8a5f',couple:'#d86a8a',ex:'#7a2d3a',feud:'#e0735a',crush:'#e59ab5'};
+const RELC={friend:'#78c49b',bff:'#2fae63',couple:'#ff5fa2',ex:'#5b8def',feud:'#ff9a2e',crush:'#b98bff'};
 const RELI={friend:'🤝',bff:'💚',couple:'💑',ex:'💔',feud:'⚡',crush:'💘'};
 const SPOTS=['威廉斯堡的早午餐店','中央公園','切爾西市場','法拉盛的火鍋店','下東城的居酒屋','DUMBO 河邊','蘇活區的咖啡廳','格林威治村的書店','布魯克林的屋頂酒吧','高架公園'];
 const PLACE_AM=['☕ 蘇活區的咖啡廳','🥯 上西城的貝果店','🌳 中央公園散步','🍜 東村的拉麵店'];
@@ -756,9 +762,10 @@ function learn(item,src,by){const f=item.fact;let key,t;
   const dup=G.entries.some(x=>x.key===key&&x.t===t&&!!x.breakup===e.breakup&&(x.sure||!sure));
   const id='p'+(G.pid++);G.pend[id]=e;if(src==='known'){commit(e);return {e,dup:true,id}}
   return {e,dup,id}}
-function commit(e){const same=G.entries.filter(x=>x.key===e.key&&x.t===e.t&&!!x.breakup===!!e.breakup);if(same.some(x=>x.sure||!e.sure)){same.forEach(x=>{if(x.when<G.day)x.when=G.day});return}
+function commit(e){if(e.k==='obs'){G.entries.push({...e});return}const same=G.entries.filter(x=>x.key===e.key&&x.t===e.t&&!!x.breakup===!!e.breakup);if(same.some(x=>x.sure||!e.sure)){same.forEach(x=>{if(x.when<G.day)x.when=G.day});return}
   G.entries=G.entries.filter(x=>!(x.key===e.key&&x.t===e.t&&!x.sure&&e.sure));G.entries.push({...e,when:G.day})}
 function label(e){const k=e.k;
+  if(k==='obs')return `${nm(e.a)}${e.black?'發了黑底長篇':'的限動'}：「${e.txt.replace(/\n+/g,' ').slice(0,18)}${e.txt.length>18?'…':''}」`;
   if(k==='rel')return `${nm(e.a)}・${nm(e.b)}　${e.breakup?'分手了':RELN[e.t]}`;
   if(k==='crush')return `${nm(e.a)} 暗戀 ${nm(e.b)}`;
   if(k==='trait')return `${nm(e.a)}：${S.TRAITS[e.t].n}`;
@@ -766,7 +773,7 @@ function label(e){const k=e.k;
   if(k==='cue')return e.t==='makeup'?`${nm(e.a)}・${nm(e.b)}又一起出現了`:`${nm(e.a)} 發了黑底長篇限動`;
   if(k==='hint')return `${nm(e.a)}說：${HINTS[e.t][1]}`;
   return `${nm(e.a)}：${S.CLOSE[e.t]}`}
-const chip=r=>{const e=r.e,lb=esc(label(e));if(r.dup)return `<span class="intel dup">筆記裡有了　${lb}</span>`;const cue=e.k==='cue'||e.k==='hint';
+const chip=r=>{const e=r.e,lb=esc(label(e));if(e.k==='obs')return `<button class="intel rec cue" data-p="${r.id}"><b>＋記下這則</b></button>`;if(r.dup)return `<span class="intel dup">筆記裡有了　${lb}</span>`;const cue=e.k==='cue'||e.k==='hint';
   return `<button class="intel rec ${cue?'cue':e.sure?'':'rum'}" data-p="${r.id}"><b>＋記下</b>　${lb}${e.sure||cue?'':'（聽說）'}</button>`};
 const HINTS={breakup:['欸我跟你說，我們那群有人分手了…但我不能說是誰，你自己觀察。','有人分手了'],fight:['最近有兩個人在冷戰，我夾在中間好累…是誰你應該看得出來。','有兩個人在冷戰'],makeup:['有兩個本來不講話的人，最近好像和好了。','有人和好了'],crush:['我覺得有人在偷偷喜歡某個人，你下次聚會感覺一下。','有人在暗戀誰']};
 function addNote(k,a,b,t){return learn({fact:{key:`${k}:${a}:${b}:${t}`,a,b,t}},'feed',a)}
@@ -836,7 +843,7 @@ function ranking(){const w=G.w;
 }
 
 // ===== 關係圖：越在乎的人離我越近、圈越大；筆記一改，圖就跟著變 =====
-const LEGEND=`<div class="legend"><span><i style="border-color:${RELC.bff}"></i>死黨/朋友</span><span><i style="border-color:${RELC.couple}"></i>情侶/暗戀</span><span><i style="border-color:${RELC.feud}"></i>不合</span><span><i style="border-color:${RELC.ex}"></i>前任/分手</span><span><i style="border-color:#999;border-top-style:dashed"></i>聽說的</span></div>`;
+const LEGEND=`<div class="legend"><span><i style="border-color:${RELC.bff}"></i>死黨/朋友</span><span><i style="border-color:${RELC.couple}"></i>情侶</span><span><i style="border-color:${RELC.crush}"></i>暗戀</span><span><i style="border-color:${RELC.feud}"></i>不合</span><span><i style="border-color:${RELC.ex}"></i>前任</span><span><i style="border-color:#999;border-top-style:dashed"></i>聽說的</span></div>`;
 const tierName=p=>p.best?'摯友':TIER[p.close][0];
 const uu=()=>parseFloat(getComputedStyle(app).fontSize)/3.6;
 function pairsNow(){const out=new Map();
@@ -847,7 +854,7 @@ function pairsNow(){const out=new Map();
     const t=main.breakup?'ex':main.t;const [a,b]=pk.split(':').slice(1).map(Number);
     out.set(pk,{a,b,t,sure:main.sure,conflict,col:conflict?'#d29a2e':RELC[t]||'#999',dash:main.sure&&!conflict?'':'5 5',wd:t==='bff'||t==='couple'?3.2:t==='friend'?1.7:2.5,sig:`${t}|${main.sure?1:0}|${conflict?1:0}`})}
   return out}
-function nodeSig(i){return G.entries.filter(e=>(e.k==='trait'||e.k==='busy'||e.k==='cue'||e.k==='hint')&&e.a===i).map(e=>e.key+e.t).sort().join()}
+function nodeSig(i){return G.entries.filter(e=>(e.k==='trait'||e.k==='busy'||e.k==='obs'||e.k==='hint')&&e.a===i).map(e=>e.key+e.t).sort().join()}
 function graphNew(){if(!G||!G.gsig)return 0;let n=0;const now=pairsNow();for(const [k,v] of now)if(G.gsig[k]!==v.sig)n++;for(const k in G.gsig)if(!now.has(k))n++;G.w.P.forEach((p,i)=>{if(nodeSig(i)!==(G.nsig[i]||''))n++});return n}
 function layoutGraph(W,H){const P=G.w.P,n=P.length,U=uu();
   const sz=P.map(p=>(8.4+(p.w-1)*3.6)*U),meS=14*U,lab=4*U,cx=W/2,cy=H/2-lab*.25,mx=Math.max(...sz);
@@ -944,7 +951,7 @@ function notifs(){const w=G.w,d=G.day,sl=G.slot,out=[],v=S.view(w,d),acc=accepte
     G.dms.add('fl'+p.id+d+sl);out.push(mk(p.id,voice(p.id,FLAV[t])))}
   return out.slice(0,3)}
 async function lock(){const d=G.day,sl=G.slot,wx=G.wx[d];const sky=sl===0?(d%2?'day':'dawn'):(d%2?'night':'dusk');
-  const hh=sl?18+((d*3+G.w.seed)%4):7+((d*5+G.w.seed)%3),mm=String((d*17+sl*23+G.w.seed)%60).padStart(2,'0');
+  const hh=sl?18+((d*3+G.w.seed)%4):7+((d*5+G.w.seed)%3);let m0=(d*17+sl*23+G.w.seed)%60;if(hh===9&&m0===11)m0=14;const mm=String(m0).padStart(2,'0');
   const el=screen(`<div class="lockbg">${A.skyline(sky,60+d*2+sl,{h:300})}${wxLayer(wx.k)}</div><div class="lockfade"></div>
    <div class="lktop">${sndBtn()}</div>
    <div class="lkclock"><div class="tm">${hh}:${mm}</div><div class="dt">${dayName(d)}・${WX[wx.k][0]} ${WX[wx.k][1]} ${wx.t}°C・距離生日 ${days()-d} 天</div></div>
@@ -995,17 +1002,24 @@ function postOf(f,by){const o=f.k==='rel'?(f.a===by?f.b:f.a):-1,sp=S.pick(G.r,SP
     ex:{black:'有些人走了，就別再回來了。',seen:`${nm(o)} 看過了`}}[f.t];
   if(f.k==='busy')return {ph:'suitcase',tx:'波士頓，還是留在紐約？🤔'};
   return {extro:{ph:'cocktail',tx:'round 3 🍸'},homebody:{ph:'couch',tx:'週末計畫：哪裡都不去'},single:{ph:'gallery',tx:'有人要一起去看展嗎'},drama:{black:'我真的受夠了。'},proud:{ph:'office',tx:'新辦公室，角落的窗景是我的 😎'}}[f.t]}
-function cueStory(e){const by=(e.a+e.day)%2?e.a:e.b;
-  if(e.type==='makeup')return {by,c:{ph:'sel',scene:'cafe',who:[e.a,e.b],tx:'🫶'},note:()=>addNote('cue',e.a,e.b,'makeup')};
-  return {by,c:{black:e.type==='fight'?'認識這麼久，原來在你心裡我是這樣的人。\n\n算了。祝你過得好。':'有些人只能陪你走一段路。\n\n謝謝，也對不起。'},note:()=>addNote('cue',by,-1,e.type)}}
-function fillerStory(){const by=Math.floor(G.r()*G.w.n);return {by,c:{ph:S.pick(G.r,['latte','brunch','ramen','pizza','dumpling']),tx:S.pick(G.r,['今天的午餐','週末就是要吃這個','第一次來，不錯','排隊 40 分鐘…值得','下雨天就想吃這個'])}}}
+function cueStory(e){const P=G.w.P,ok=i=>!P[i].quiet;const by=[(e.a+e.day)%2?e.a:e.b,(e.a+e.day)%2?e.b:e.a].find(ok);if(by==null)return null;
+  if(e.type==='makeup')return {by,c:{ph:'sel',scene:'cafe',who:[e.a,e.b],tx:'🫶'}};
+  return {by,c:{black:e.type==='fight'?'認識這麼久，原來在你心裡我是這樣的人。\n\n算了。祝你過得好。':'有些人只能陪你走一段路。\n\n謝謝，也對不起。'}}}
+// 沒有特別意思的日常限動
+function fillerStory(used){const L=G.w.P.filter(p=>!p.quiet&&!used.has(p.id));if(!L.length)return null;const by=S.pick(G.r,L).id;
+  const o=S.pick(G.r,[{ph:'latte',tx:'☕'},{ph:'brunch',tx:'週末就是要吃這個'},{ph:'ramen',tx:'排隊 40 分鐘…值得'},{ph:'pizza',tx:'第一次來，不錯'},{ph:'dumpling',tx:'下雨天就想吃這個'},{ph:'scene',scene:'park',tx:'走一走'},{ph:'scene',scene:'rooftop',night:1,tx:''},{ph:'scene',scene:'cafe',tx:'工作日'},{ph:'cake',tx:'同事生日'},{ph:'cocktail',tx:'週五'}]);
+  return {by,c:o}}
+// 記下限動：只記「看到什麼」，代表什麼要自己想
+function observe(by,c,key){if(key)G.heard.add(key);const e={key:'obs:'+(G.pid),k:'obs',a:by,txt:c.black||c.tx||'（一張照片）',black:!!c.black,src:'feed',by,sure:true,when:G.day};
+  const id='p'+(G.pid++);G.pend[id]=e;return {e,dup:false,id}}
 function storyPic(c,seed){if(c.black)return `<div class="svph black"><p>${esc(c.black).replace(/\n/g,'<br>')}</p></div>`;
   const kind=c.ph==='sel'?'scene':c.ph;const ppl=c.who?`<div class="ppl ${c.ph==='dinner'?'din':'sel'}">${c.who.map(i=>`<div class="a">${av(i,'happy')}</div>`).join('')}</div>`:'';
   return `<div class="svph">${A.photo(kind,seed,{scene:c.scene,night:c.night})}${ppl}</div>`}
-async function feed(){const posts=S.feed(V(),knownKeys(),G.r,G.seen).map(p=>({...p,c:postOf(p.fact,p.by)}));
-  const ev=G.w.events.find(e=>e.day<=G.day&&!G.cued.has(e));if(ev){G.cued.add(ev);const cs=cueStory(ev);posts.unshift({by:cs.by,c:cs.c,cue:cs});posts.length=Math.min(3,posts.length)}
-  if(!G.tut)posts.splice(1+Math.floor(G.r()*posts.length),0,fillerStory());
-  const offers=posts.map(p=>p.cue?p.cue.note():p.fact?(G.seen.add(p.fact.key+'|'+(p.fact.t??p.fact.v)),learn(p,'feed',p.by)):null);
+async function feed(){let posts=S.feed(V(),knownKeys(),G.r,G.seen).slice(0,G.tut?3:2).map(p=>({...p,c:postOf(p.fact,p.by)}));
+  const ev=G.w.events.find(e=>e.day<=G.day&&!G.cued.has(e));if(ev){G.cued.add(ev);const cs=cueStory(ev);if(cs)posts.unshift({by:cs.by,c:cs.c,cue:true})}
+  if(!G.tut){const used=new Set(posts.map(p=>p.by));const nf=posts.length<2?2:1+(G.r()<.4?1:0);for(let i=0;i<nf;i++){const f=fillerStory(used);if(!f)break;used.add(f.by);posts.splice(Math.floor(G.r()*(posts.length+1)),0,f)}}
+  if(!posts.length){const f=fillerStory(new Set());if(f)posts.push(f)}
+  const offers=posts.map(p=>{let key=null;if(p.fact){key=p.fact.key+'|'+(p.fact.t??p.fact.v);G.seen.add(key)}return observe(p.by,p.c,key)});
   const hrs=posts.map(()=>1+Math.floor(G.r()*11)).sort((a,b)=>a-b);
   const el=screen(`<div class="sv"><div class="bars">${posts.map(()=>'<i><b></b></i>').join('')}</div>
    <div class="svhd"></div><div class="svtop">${noteBtn()}<button class="iconbtn svx">${A.I.x}</button></div>
@@ -1017,10 +1031,10 @@ async function feed(){const posts=S.feed(V(),knownKeys(),G.r,G.seen).map(p=>({..
     body.innerHTML=storyPic(p.c,G.w.seed*13+G.day*7+k*3+G.slot);
     el.querySelector('.svcap').innerHTML=p.c.tx?esc(p.c.tx):p.c.seen?`<small>${esc(p.c.seen)}</small>`:'';
     el.querySelector('.svrec').innerHTML=offers[k]?chip(offers[k]):'';
-    if(G.tut&&k===0)coach('照片拍到的騙不了人。覺得重要的，點<b>「＋記下」</b>寫進筆記，沒記的我可能會忘。','top');
+    if(G.tut&&k===0)coach('覺得有意思的，點<b>「＋記下」</b>留著，沒記的我可能會忘。這張照片代表什麼，得我自己想。','top');
     else if(p.cue&&p.c.black&&!G.cueTip){G.cueTip=1;coach('黑底的長篇…八成是心情不好。找<b>跟兩邊都熟的朋友</b>聊聊，也許問得到發生了什麼。','top','🖤')}
     else closeCoach()}
-  G.onRec=id=>{if(G.tut&&offers[0]&&id===offers[0].id&&k===0)coach('好，記下了。右上角的筆記隨時可以看，<b>點右邊</b>看下一則。','top')};
+  G.onRec=id=>{if(G.tut&&offers[0]&&id===offers[0].id&&k===0)coach('記下了。想到什麼，可以打開右上角的筆記，自己補上關係。<b>點右邊</b>看下一則。','top')};
   el.querySelector('.tapR').onclick=()=>{if(G.tut&&k===0&&offers[0]&&!offers[0].dup&&!G.entries.some(e=>e.key===offers[0].e.key)){coach('這則先<b>記下來</b>吧。','top');return}k++;show()};
   el.querySelector('.tapL').onclick=()=>{if(k>0){k--;show()}};
   el.querySelector('.svx').onclick=()=>{if(G.tut&&k<posts.length-1)return;advance()};
@@ -1050,10 +1064,10 @@ async function bubble(box,who,text,res,name){const d=document.createElement('div
   const s=skipT;skipT=false;await wait(D(s?250:420+Math.min(1400,[...text].length*26)));return d}
 function thinkOf(it){const f=it.fact,a=f.a!=null?nm(f.a):'',b=f.b!=null?nm(f.b):'';
   if(it.lie||!it.self&&G.r()<.25)return S.pick(G.r,['真的嗎…我有點不確定，之後再問問看。','這種事，還是當事人說的比較準。']);
-  if(f.k==='busy')return `${a}這麼忙啊。看來得早點開口。`;
-  if(f.k==='crush')return S.pick(G.r,['原來是這樣…要不要幫忙一把？','這個我先放在心裡。']);
-  if(f.k==='trait')return {extro:`熱鬧的人，派對少不了${a}。`,intro:`我懂那種感覺。得讓${a}身邊有熟人。`,proud:`${a}就是這樣，其實人不壞。`,chill:`有${a}在，什麼都好說。`,drama:'…希望週六什麼事都不要發生。',homebody:`${a}願意出門，就很給面子了。`,single:`來幫${a}留意一下好了。`,gossip:`${a}的話，聽聽就好。`}[f.t]||'';
-  return {couple:`${a}和${b}…真好。`,bff:`${a}跟${b}，感情一直都這麼好。`,ex:'難怪上次聚會，氣氛怪怪的。',feud:`${a}和${b}，週六得分開坐。`,friend:''}[f.t]||''}
+  if(f.k==='busy')return `${a}這麼忙啊。`;
+  if(f.k==='crush')return '這個我先放在心裡。';
+  if(f.k==='trait')return {extro:`熱鬧的人，派對少不了${a}。`,intro:'我懂那種感覺。',proud:`${a}就是這樣，其實人不壞。`,chill:`有${a}在，什麼都好說。`,drama:'…希望週六什麼事都不要發生。',homebody:`像${a}會說的話。`,single:'嗯…',gossip:`${a}的話，聽聽就好。`}[f.t]||'';
+  return {couple:`${a}和${b}…真好。`,bff:`${a}跟${b}，感情一直都這麼好。`,ex:'難怪上次聚會，氣氛怪怪的。',feud:`${a}和${b}…之前不是還好好的嗎？`,friend:''}[f.t]||''}
 async function chat(x){const before=G.lastTalk[x];G.talked.add(x);const place=S.pick(G.r,G.slot?PLACE_PM:PLACE_AM);
   const opt={};if(G.tut&&G.step===1)opt.force=`busy:${x}`;
   const items=S.talk(V(),x,knownKeys(),G.r,3,opt);
@@ -1148,13 +1162,14 @@ const noteBtn=()=>`<button class="iconbtn notebtn ${graphNew()?'new':''}" aria-l
 function markNotes(){const n=graphNew();document.querySelectorAll('.notebtn').forEach(b=>b.classList.toggle('new',n>0))}
 addEventListener('click',e=>{const b=e.target.closest('.notebtn');if(!b||!G)return;e.stopPropagation();notes()},true);
 addEventListener('click',ev=>{const b=ev.target.closest('.rec');if(!b||!G)return;ev.stopPropagation();const id=b.dataset.p,e=G.pend[id];if(!e)return;commit(e);
-  b.outerHTML=`<span class="intel done">✓ 記下了　${esc(label(e))}</span>`;SND.intel();markNotes();if(G.onRec)G.onRec(id)},true);
+  b.outerHTML=`<span class="intel done">✓ 記下了${e.k==='obs'?'':'　'+esc(label(e))}</span>`;SND.intel();markNotes();if(G.onRec)G.onRec(id)},true);
 function personCard(i,edit){const p=G.w.P[i];const es=G.entries.filter(e=>e.a===i||e.b===i);
   const tr=es.filter(e=>e.k==='trait'),bz=es.find(e=>e.k==='busy'),s=G.st[i];
   const trH=tr.map(e=>`<span class="chip ${e.sure?'ok':'rum'}">${e.sure?'':'聽說・'}${S.TRAITS[e.t].n}｜${S.TRAITS[e.t].d}</span>`).join('');
+  const obs=G.entries.filter(e=>e.k==='obs'&&e.a===i).map(e=>`<div class="rl"><span class="k">${e.black?'🖤':'📷'}</span><span class="n">${dayName(e.when)}・${e.black?'黑底長篇':'限動'}：「${esc(e.txt.replace(/\n+/g,' ').slice(0,20))}${e.txt.length>20?'…':''}」</span></div>`);
   const cues=G.entries.filter(e=>(e.k==='cue'||e.k==='hint')&&e.a===i).map(e=>`<div class="rl"><span class="k">${e.k==='cue'?(e.t==='makeup'?'🫶':'🖤'):'🤫'}</span><span class="n">${dayName(e.when)}・${esc(e.k==='cue'?(e.t==='makeup'?label(e):'發了黑底長篇限動，好像心情不好'):HINTS[e.t][1]+'（沒說是誰）')}</span></div>`);
   const seen=new Set();
-  const rows=cues.concat(es.filter(e=>e.k==='rel'||e.k==='crush').sort((a,b)=>b.when-a.when).filter(e=>{const o=e.a===i?e.b:e.a;if(edit&&seen.has(o))return false;seen.add(o);return true}).map(e=>{const o=e.a===i?e.b:e.a;const who=e.k==='crush'?(e.a===i?`暗戀 ${nm(e.b)}`:`被 ${nm(e.a)} 暗戀`):`${e.breakup?'分手了':RELN[e.t]}・${nm(o)}`;
+  const rows=obs.concat(cues).concat(es.filter(e=>e.k==='rel'||e.k==='crush').sort((a,b)=>b.when-a.when).filter(e=>{const o=e.a===i?e.b:e.a;if(edit&&seen.has(o))return false;seen.add(o);return true}).map(e=>{const o=e.a===i?e.b:e.a;const who=e.k==='crush'?(e.a===i?`暗戀 ${nm(e.b)}`:`被 ${nm(e.a)} 暗戀`):`${e.breakup?'分手了':RELN[e.t]}・${nm(o)}`;
     const src=e.src==='known'?'<span class="chip ok">本來就知道</span>':e.src==='me'?`<span class="chip ${e.sure?'ok':'rum'}">${dayName(e.when)}我記的</span>`:e.src==='feed'?`<span class="chip ok">${dayName(e.when)}動態</span>`:e.src==='self'?`<span class="chip ok">${dayName(e.when)}${nm(e.by)}本人</span>`:`<span class="chip rum">${dayName(e.when)}${nm(e.by)}說</span>`;
     return `<${edit?`button class="rl eb" data-o="${o}"`:'div class="rl"'}><span class="k">${e.breakup?'💔':RELI[e.t]}</span><span class="n">${who}</span><span class="s">${src}</span></${edit?'button':'div'}>`}));
   return `<div class="ph"><div class="a">${A.avatar(p,'smile')}</div><div><b>${p.name}</b><small>${esc(p.job)}・${G.w.circles[p.circle]}</small>
@@ -1267,14 +1282,14 @@ function kstat(it){let worst='known',hint='';if(!it.facts.length)return {s:'none
     const old=es.find(e=>!e.lie&&truthAt(key,e.when)===e.t);
     if(old)return {s:'old',hint:`你在${dayName(old.when)}知道的是「${label(old)}」，之後變了`};
     const wrong=es.find(e=>e.t!==truth);if(wrong)return {s:'misled',hint:`你聽到的是「${label(wrong)}」（${nm(wrong.by)}說）`};
-    if(G.heard.has(key+'|'+truth)){if(worst!=='unknown'){worst='forgot';hint='聽過，但沒記進筆記'}continue}
+    if(G.heard.has(key+'|'+truth)){if(worst!=='unknown'){worst='forgot';hint='看過或聽過，但筆記裡沒有'}continue}
     worst='unknown';hint=hintFor(f)}
   return {s:worst,hint}}
 function hintFor(f){const a=nm(f.a),b=f.b!=null?nm(f.b):'';
-  if(f.k==='busy')return `找${a}聊，或看${a}的動態`;
+  const loud=i=>i!=null&&!G.w.P[i].quiet;if(f.k==='busy')return loud(f.a)?`找${a}聊，或留意${a}的動態`:`找${a}或${a}的死黨聊`;
   if(f.k==='crush')return `只有${a}自己會說，或大嘴巴會講`;
   const ev=G.w.events.find(e=>S.rk(e.a,e.b)===f.key);if(ev)return `${dayName(ev.day)}才發生的事，之後再打聽就會知道`;
-  if(f.pub)return '動態上看得到';
+  if(f.pub&&(loud(f.a)||loud(f.b)))return '動態上有線索，要自己看出來';
   if(f.k==='trait')return f.t==='gossip'?`${a}同圈子的朋友會提醒你`:`找${a}本人或${a}的好朋友聊`;
   return `找${a}或${b}本人聊才問得到`}
 function result(){const w=G.w,a=G.assignFinal,res=G.res,opt=G.opt,rt=S.rate(w,res.total,opt.total,G.base);
@@ -1304,7 +1319,7 @@ function result(){const w=G.w,a=G.assignFinal,res=G.res,opt=G.opt,rt=S.rate(w,re
   if(first)setTimeout(()=>coach('點每個人（也包括你自己），看開心或難過的<b>原因</b>。「分析」分頁有整場檢討。','bottom','🔍'),600);
 }
 function itemRows(items,host){return items.map(it=>{const k=host?{s:'none'}:kstat(it);
-  const tag=k.s==='known'?'<small class="kn">✓ 你有這條情報</small>':k.s==='unknown'?`<small class="un">？ 你沒查到：${esc(k.hint)}</small>`:k.s==='misled'?`<small class="ml">✗ 被假消息誤導：${esc(k.hint)}</small>`:k.s==='old'?`<small class="un">⌛ 情報過期：${esc(k.hint)}</small>`:k.s==='forgot'?'<small class="un">✎ 聽過，但沒記下來</small>':'';
+  const tag=k.s==='known'?'<small class="kn">✓ 你有這條情報</small>':k.s==='unknown'?`<small class="un">？ 你沒查到：${esc(k.hint)}</small>`:k.s==='misled'?`<small class="ml">✗ 被假消息誤導：${esc(k.hint)}</small>`:k.s==='old'?`<small class="un">⌛ 情報過期：${esc(k.hint)}</small>`:k.s==='forgot'?'<small class="un">✎ 看過或聽過，但筆記裡沒有</small>':'';
   return `<div class="it"><span class="v ${it.v>0?'p':it.v<0?'m':'z'}">${it.v>0?'+':''}${it.v}</span><span class="t">${esc(it.txt)}${tag}</span></div>`})}
 function hostCard(){const r=G.res.host;return `<div class="h"><div class="a">${A.avatar(ME,A.moodOf(Math.round(r.s/3)))}</div><div><b>你（壽星）</b><small>排越前面的朋友來了，你越開心</small></div><span class="tot" style="color:${r.s>0?'var(--sage)':'var(--coral)'}">${r.s>0?'+':''}${r.s}</span></div>
   <div class="list">${itemRows(r.items,true).join('')||'<div class="hint">沒有人來…</div>'}</div><div class="pager"></div>`}
@@ -1319,10 +1334,10 @@ function analyze(){const w=G.w,a=G.assignFinal,res=G.res,out=[];const all=[];res
   const fRel=k=>{const f=w.facts.find(f=>f.key===k);return f?RELN[f.t]:''};
   if(best){const [x,y]=pairN(best.k);out.push(['👍',`最漂亮的一步：<b>${x}</b>和<b>${y}</b>（${fRel(best.k)}）待在一起，合計 +${best.v}。`])}
   if(worst){const [x,y]=pairN(worst.k),k=kstat(worst.xs[0]);
-    out.push(['💥',`最大失分：<b>${x}</b>和<b>${y}</b>是${fRel(worst.k)}，${worst.xs.some(z=>z.txt.includes('同一區')||z.txt.includes('待在一起'))?'卻待在同一區':worst.xs.some(z=>z.txt.includes('沒來'))?'卻只來了一個':worst.xs.some(z=>z.txt.includes('不同區'))?'卻被分到不同區':'卻都在派對上'}，合計 ${worst.v}。${k.s==='known'?'這條你其實知道。':k.s==='misled'?'你被假消息誤導了。':k.s==='old'?`你的情報過期了：${esc(k.hint)}。`:k.s==='forgot'?'你其實聽過，只是沒記進筆記。':`你沒查到這件事：${esc(k.hint)}。`}`])}
+    out.push(['💥',`最大失分：<b>${x}</b>和<b>${y}</b>是${fRel(worst.k)}，${worst.xs.some(z=>z.txt.includes('同一區')||z.txt.includes('待在一起'))?'卻待在同一區':worst.xs.some(z=>z.txt.includes('沒來'))?'卻只來了一個':worst.xs.some(z=>z.txt.includes('不同區'))?'卻被分到不同區':'卻都在派對上'}，合計 ${worst.v}。${k.s==='known'?'這條你其實知道。':k.s==='misled'?'你被假消息誤導了。':k.s==='old'?`你的情報過期了：${esc(k.hint)}。`:k.s==='forgot'?'你其實看過或聽過，只是筆記裡沒有。':`你沒查到這件事：${esc(k.hint)}。`}`])}
   // 邀請時機
   const late=w.P.filter(p=>G.st[p.id].dec==='busy');
-  if(late.length){const p=late[0],k=kstat({facts:[`busy:${p.id}`]});out.push(['⏰',`<b>${p.name}</b>${dayName(p.busy)}前沒約就會排別的事，你${dayName(G.st[p.id].inv)}才邀。${k.s==='known'?'你其實知道，下次先寄這封。':k.s==='forgot'?'你其實聽過，只是沒記下來。':`你沒查到：${esc(hintFor(w.facts.find(f=>f.key==='busy:'+p.id)))}。`}`])}
+  if(late.length){const p=late[0],k=kstat({facts:[`busy:${p.id}`]});out.push(['⏰',`<b>${p.name}</b>${dayName(p.busy)}前沒約就會排別的事，你${dayName(G.st[p.id].inv)}才邀。${k.s==='known'?'你其實知道，下次先寄這封。':k.s==='forgot'?'你其實看過或聽過，只是筆記裡沒有。':`你沒查到：${esc(hintFor(w.facts.find(f=>f.key==='busy:'+p.id)))}。`}`])}
   const exd=w.P.find(p=>G.st[p.id].dec==='ex');if(exd){const j=G.st[exd.id].j;out.push(['🚫',`你先邀了<b>${nm(j)}</b>，<b>${exd.name}</b>知道後就不來了。想兩個都要，得先邀跟你比較要好的那個，而且後邀的人要夠隨和或跟你夠好。`])}
   const proudLate=all.find(x=>x.txt.startsWith('最後一天才被邀'));if(proudLate)out.push(['🎭',`<b>${nm(proudLate.i)}</b>愛面子，最後一天才邀，覺得自己是備胎。`]);
   for(const e of G.entries.filter(e=>e.lie)){const tr=w.R[e.a][e.b];const trn=RELN[tr]||'不熟';const together=a[e.a]>=0&&a[e.a]===a[e.b];
