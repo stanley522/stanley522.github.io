@@ -2556,14 +2556,16 @@ function tutSkipBtn(){let b=$('skipT');if(!b){b=document.createElement('button')
 var IA_ON=/[?&]ia=1/.test(location.search);
 function IAk(){if(!IA_ON||typeof G==='undefined'||!F)return 0;if(G.mode==='tut')return Math.max(.6,store.iaK??.6);if(G.mode!=='play')return 0;if(G.free&&!store.assist)return 0;return Math.max(.2,Math.min(1,store.iaK??.6))}
 function iaLearn(w){if(!IA_ON||IAk()<=0||G.mode!=='play')return;const k=store.iaK??.6;store.iaK=w==='B'?Math.min(1,k+.15):w==='A'?Math.max(.3,k-.1):k;save()}
-const PH_ON=/[?&]ph=1/.test(location.search); /* trial: a correct parry made early in his wind-up holds until his blade arrives (off unless ?ph=1) */
-function tutHold(){const ia=IAk()||(PH_ON&&G.mode==='play'?.6:0);if(!((G.tut===3&&G.mode==='tut')||ia>0)||!F||F.over)return;const a=red(),b=blue(),A=ACT[b.act];if(a.act!=='parry'||!A||!A.wind||A.fake||b.phase!=='wind')return;const lk=ACT.parry.lock;if(!(G.tut===3&&G.mode==='tut')){const left=A.wind*(b.wm||1)-b.el;if(left>.3+.5*ia)return} /* assist: a guard raised a little early is held until his blade arrives */if(a.t!=null&&a.t<lk*.6)a.t=lk*.6;if(a.el!=null&&a.el>lk*.4)a.el=lk*.4;const p=G.pl&&G.pl[G.pl.length-1];if(p&&!p.used)p.t=Math.max(p.t,F.t-lk*.4)}
+let PLK=(m=>m?+m[1]:.6)(location.search.match(/[?&]pl=([\d.]+)/)); /* how long your own parry stays up in a real bout (the rules' parry is .35 s; only yours is lengthened, the computer's stays as it is) */
+function parryExt(){if(!F||F.over||G.mode!=='play'||G.mode==='watch')return;const a=red();if(!a||a.act!=='parry'){if(a)a._px=0;return}if(a._px)return;a._px=1;const add=PLK-ACT.parry.lock;if(add>0&&a.t!=null)a.t+=add}
+function tutHold(){parryExt();const ia=IAk();if(!((G.tut===3&&G.mode==='tut')||ia>0)||!F||F.over)return;const a=red(),b=blue(),A=ACT[b.act];if(a.act!=='parry'||!A||!A.wind||A.fake||b.phase!=='wind')return;const lk=ACT.parry.lock;if(!IAk()&&!(G.tut===3&&G.mode==='tut')){if(a.el==null||b.el==null||a.el>b.el)return;const ok=PDOK[b.act];if(ok&&!(ok[a.pdir]>=1))return} /* in the normal game only a parry made after his cut began, on the right line, is held; an early guess still runs out */
+  if(!(G.tut===3&&G.mode==='tut')){const left=A.wind*(b.wm||1)-b.el;if(left>.3+.5*ia)return} /* assist: a guard raised a little early is held until his blade arrives */if(a.t!=null&&a.t<lk*.6)a.t=lk*.6;if(a.el!=null&&a.el>lk*.4)a.el=lk*.4;const p=G.pl&&G.pl[G.pl.length-1];if(p&&!p.used)p.t=Math.max(p.t,F.t-lk*.4)}
 window.__GX=()=>({stepOnce:()=>{for(const f of F.f)f.px=f.x;step(F,rulesNow(),Math.random);if(rulesNow.used)PQ.shift();tutHold();parryTrack()},newRound,setRun:v=>{running=v},qT:l=>{const w=running;running=true;try{queue(l)}finally{running=w}},deflectDir,G,F,ACT,red,blue,queue,IAk,fpFlick,recogAll,BAND,wr,tutSp,storyPeek,storyChip,store,beatK,LV,chMain,chAfter,chNow,charSelect,faceMenu,roundOver});function tutSp(){if(G.tut!==3||!F||F.over||G.mode!=='tut')return 1;const a=red(),b=blue(),A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 1;if(a.act==='parry'||(PQ&&PQ.length))return 1;const st=G.t3||0;if(st===0){const left=A.wind*(b.wm||1)-b.el;if(left<ACT.parry.lock*.55){if(!G.t3said){G.t3said=1;say2('就是現在！照金色箭頭往旁邊撥','#ffc94d')}return .02}return 1}return st===1?.45:.8}
 function play(lv){if(!G.chB&&!isOpen(lv)){ /* a chapter's bout is always open */say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');return}G.soft=!!(LV[lv]&&LV[lv].mate&&/鷹野/.test(LV[lv].foe)&&!(wonL(LV[lv])));G.tut=0;G.lv=lv;G.mode='play';startMatch()}
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
 function suggest(){const P=store.elo||1000;let k=1;for(let i=1;i<=NLV;i++)if(isOpen(i)&&Math.abs(LV[i].r-P)<Math.abs(LV[k].r-P))k=i;return k}
 const heroImg=L=>S.ink&&FP&&HKEY[L.foe]?`<img class="hp" src="../pen-blade-fp/art/hero_${HKEY[L.foe]}.webp" alt="" onerror="this.remove()">`:''; /* 水墨: the master's portrait on his card */
-function home(){G.back=null;G.free=0;{const b=$('skipT');if(b)b.hidden=true}calApply();if(typeof FSC!=='undefined')FSC.up();if(G.cine)cineEnd();if(typeof music==='function')music('home');dojoNames();kidApply();raidUndo();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
+function home(){G.back=null;G.free=0;G.place=null;{const b=$('skipT');if(b)b.hidden=true}calApply();if(typeof FSC!=='undefined')FSC.up();if(G.cine)cineEnd();if(typeof music==='function')music('home');dojoNames();kidApply();raidUndo();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
   if(G.pick==null)G.pick=store.tut?suggest():1;const L=LV[G.pick],P=store.elo||1000,E=Math.round(100/(1+10**((L.r-P)/400)));
   if(store.lad!==LADDER){store.beat={};store.best=0;store.lad=LADDER;save()} /* a new ladder: opponents unlock again from the first tier */ /* players from before keep what they had beaten */
   const op=isOpen(G.pick),t=tierOf(L.r);
@@ -2613,7 +2615,7 @@ let _named=0;function dojoNames(){if(_named)return;_named=1;const ids=[];for(let
   const n=Math.min(ids.length,MATES.length),nm=MATES.slice(MATES.length-n);ids.slice(ids.length-n).forEach((i,k)=>{const L=LV[i];L.orig=L.foe;L.foe=L.n=nm[k];L.mate=1;if(store.beat&&store.beat[L.orig])store.beat[L.foe]=1});}
 const mate=k=>{for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].foe&&LV[i].foe.endsWith(k))return i;return 0};
 /* Jan 2 (Stanley: 有畫面嗎; 序章每一頁都要有畫面): a painted backdrop behind the story pages */
-const SCN={town:['okita','brightness(.75) sepia(.35)'],road:['jubei','brightness(.85) sepia(.25)'],duel:['jubei','brightness(.8) sepia(.3)'],isle:['musashi','brightness(.95)'],gate:['dojo','brightness(.35) saturate(.5) hue-rotate(190deg)'],dawn:['dojo','brightness(1.05) sepia(.45) saturate(1.2)'],dojo:['dojo','brightness(.9)']};
+const SCN={town:['okita','brightness(.75) sepia(.35)'],road:['jubei','brightness(.85) sepia(.25)'],duel:['jubei','brightness(.8) sepia(.3)'],isle:['musashi','brightness(.95)'],gate:['dojo','brightness(.35) saturate(.5) hue-rotate(190deg)'],dawn:['dojo','brightness(1.05) sepia(.45) saturate(1.2)'],dojo:['dojo','brightness(.9)'],kiri:['dojo','brightness(.8) saturate(.5) hue-rotate(170deg)'],kirim:['dojo','brightness(.75) saturate(.5) hue-rotate(170deg)']};
 function scnSet(k){let e=$('scn');if(!k||!SCN[k]){if(window.D3&&D3.story)D3.story(null);if(e)e.remove();return}const ov=document.querySelector('.stage .ov');if(!ov)return;if(!e){e=document.createElement('div');e.id='scn';ov.insertBefore(e,ov.firstChild)}const [a,f]=SCN[k];e.style.backgroundImage=`url(../pen-blade-fp/art/bg_${a}.jpg)`;e.style.filter=f;if(window.D3&&D3.story)D3.story(k,e)} /* the place thread (4682111): story scenes drawn in 3D by places.js */
 function talk(lines,done){const ov=document.querySelector('.stage .ov');if(!ov){done&&done();return}let d=$('dlg');if(!d){d=document.createElement('div');d.id='dlg';ov.appendChild(d)}$('card').hidden=true;document.body.classList.add('menu');let i=0; /* Jan 2 (Stanley: 沒有在戰鬥中都不用把底下這個顯示): no controls while people talk */
   const show=()=>{if(i<lines.length&&lines[i][2]!==undefined)scnSet(lines[i][2]);if(i>=lines.length){scnSet(null);d.remove();document.body.classList.toggle('menu',!$('card').hidden&&!running&&G.mode!=='watch');done&&done();return}const [w,t]=lines[i];d.innerHTML=`<b>${w}</b><p>${t}</p><span>點一下 ▸</span>`};d.onclick=e=>{e.stopPropagation();audioOn();i++;show()};show()}
@@ -2724,6 +2726,7 @@ function chNow(){const s=ST();if(!s.ch){s.ch=!store.tut?1:!beatK('阿守')?1:!be
 function raiderLv(){const big=mate('鷹野');let r=0;const top=LV[big]?LV[big].r:1200;for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||L.mate||catOf(L)==='英雄'||!/^演化・/.test(L.foe))continue;if(L.r<top-60&&(!r||L.r>LV[r].r))r=i}return r}
 function chFight(c,k,pre){const i=mate(k);if(!i){home();return}G.back=null;const go=()=>{G.chB=c;play(i)};pre&&pre.length?talk(pre,go):go()}
 function chAfter(c,won,L){running=false;const s=ST();const seen=s.seen=s.seen||{};if(L)seen[L.foe]=1;
+  if(c==='dj'){raidUndo();djAfter(won);return}
   if(c===1){s.ch=2;s.c2=0;save();talk([won?['師弟・阿守','……輸了。你才來半年耶。']:['師弟・阿守','嘿嘿，我贏了！你還早呢。'],['','那天晚上，我們一起擦道場的地。','dojo'],['師弟・阿守','我來兩年了。'],['師弟・阿守','一次都沒贏過大師兄。'],['','……那我們一起變強。'],['師弟・阿守','嗯！總有一天贏他。']],home);return}
   if(c===2){s.c2=1;save();talk(won?[['師妹・小梅','可惡！掃就掃嘛……'],['','接下來一個禮拜，小梅邊掃邊瞪我。']]:[['師妹・小梅','嘻嘻，掃把在那邊喔。'],['','接下來一個禮拜，我天天掃道場。']],home);return}
   if(c===3){raidUndo();s.ch=4;s.raid=1;save();talk(won?[['霧島道場・風間','……原來不是只有鷹野。'],['霧島道場・風間','記住，我還會再來。']]:[['','我也輸了。'],['','這時，門口有人走進來。'],['大師兄・鷹野','……風間。'],['','大師兄一刀就結束了。'],['霧島道場・風間','哼，算你們運氣好。']],()=>talk([['','那天阿守不見了。'],['','我在倉庫後面找到他。'],['師弟・阿守','……我好沒用。'],['','走，陪你練。'],['師弟・阿守','……嗯。']],home));return}
@@ -2733,12 +2736,42 @@ function chAfter(c,won,L){running=false;const s=ST();const seen=s.seen=s.seen||{
       s.ch=5;s.late=1;save();if(typeof kidGrow==='function')try{kidGrow()}catch(e){}talk([['','我又一次從地上爬起來。'],['大師兄・鷹野','……還要？'],['','我點頭。'],['大師兄・鷹野','打倒你三次，你站起來三次。'],['大師兄・鷹野','外面要的就是這個。'],['大師兄・鷹野','明天，跟我去霧島。']],()=>talk(tail,home));return}
     s.ch=5;s.late=1;save();if(typeof kidGrow==='function')try{kidGrow()}catch(e){}talk([['大師兄・鷹野','……好。'],['大師兄・鷹野','明天，跟我去霧島。']].concat(tail),home);return}
   home()}
+/* ===== Jan 2 the five-dojo arc (Stanley: 接著做吧 道館第一個固定 其他順序不同): 霧島 first, the other four in an order drawn once per playthrough and kept in the save.
+   Difficulty follows the position (0 = first … 4 = last), never the dojo. djOrd() is the one place the order comes from, so a player's own pick can replace the draw later. */
+const DJ_ON=false;const DJK=['kirishima','tesshin','hayate','shushin','akagi'];
+function djOrd(){const s=ST();if(!Array.isArray(s.dord)||s.dord[0]!=='kirishima'||s.dord.length!==5){const r=DJK.slice(1);for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}s.dord=['kirishima'].concat(r);save()}return s.dord}
+/* an opponent for a dojo bout: one of the unnamed evolved fighters, near the target strength, leaning to the dojo's way of fighting */
+function djLv(re,tg,avoid){let best=0,bs=1e9;for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||L.mate||i===avoid||catOf(L)==='英雄'||!/^演化・/.test(L.foe))continue;let n=0;try{n=(JSON.stringify(L.brain||'').match(re)||[]).length}catch(e){}const sc=Math.abs(L.r-tg)-30*Math.min(n,4);if(sc<bs){bs=sc;best=i}}return best}
+function djTop(){const b=mate('鷹野');return LV[b]?LV[b].r:1300}
+/* who you meet at each position: a disciple a little under 大師兄, the master a little over him by the end */
+const DJR={dis:p=>djTop()-170+45*p,mas:p=>djTop()-20+50*p};
+window.placeKey=()=>G.place||null; /* the hall of the dojo you are visiting */
+function djFight(D,role,nm,pre){const s=ST(),d=s.dj,p=d.p;d.lv=d.lv||{};const i=d.lv[role]&&LV[d.lv[role]]?d.lv[role]:djLv(D.re,DJR[role](p),role==='mas'?d.lv.dis:d.lv.mas);if(!i){djAfter(true);return}G.back=null;const go=()=>{const q=ST().dj;if(q){q.lv=q.lv||{};q.lv[role]=i}save(); /* the same person every time you come back to him */_raid={i,foe:LV[i].foe};LV[i].foe=LV[i].n=nm;G.place=D.place;G.chB='dj';play(i)};pre&&pre.length?talk(pre,go):go()}
+function djAfter(won){const s=ST(),D=DJ[s.dj.k];G.place=null;if(D)D.after(s,won);else home()}
+function djDone(s){s.dj=null;s.ch=(s.ch||5)+1;s.late=1;save();if(typeof kidGrow==='function')try{kidGrow()}catch(e){}}
+const DJ={
+ kirishima:{n:'霧島道場',place:'kirishima',re:/feint/g,
+  /* st 0: up the mountain, 阿守 falls for 風間's feint, you fight 風間; 1: that night you work out the false blade together; 2: 阿守 reads one, then 師範霧島 */
+  step(s){const d=s.dj,K='霧島道場・風間',M='師範・霧島',A='師弟・阿守',T='大師兄・鷹野';
+   if(d.st===0)return {t:'霧島道場',s:'山裡的霧',go:()=>djFight(this,'dis',K,[['','天還沒亮，大師兄就在門口等。','road'],[A,'師兄！我也要去！'],[T,'……跟緊。'],['','山路上，霧越來越濃。'],[A,'霧島……就是風間那間？'],[T,'嗯。'],[T,'那裡的人，刀舉起來，不一定會砍下來。'],['','霧裡出現一座道場。','kiri'],[K,'又是你們。'],[T,'我帶他們來學。'],[K,'學？先過我這關。'],[A,'我來！上次的帳——'],['','風間的刀一晃，阿守馬上往上擋。'],['','擋了個空。竹刀輕輕落在他頭上。'],[K,'還是一樣。下一個。'],['','我拿起竹刀。']])};
+   if(d.st===1)return {t:'師弟・阿守',s:'假的刀',go:()=>talk([['','那天晚上，我們借住在道場後面的小屋。'],[A,'他的刀明明要砍下來了……'],[A,'我一動，就被打。'],['','我想起白天看到的。'],['','真的那一刀，他的腳會先踏出來。'],['','假的那一刀，刀舉到一半，身體沒跟上。'],[A,'……所以要等？'],['','等他真的砍，再撥。'],[A,'來！你砍我，真的假的都來。'],['','我們在院子裡練到月亮出來。'],['','（假動作：刀只舉一半，身體不往前。等真的那一刀再撥）']],()=>{const q=ST().dj;if(q)q.st=2;save();home()})}; /* read the save again: the menu's peek may have swapped the object */
+   return {t:M,s:'看得見嗎',go:()=>djFight(this,'mas',M,d.l?[[M,'再來。']]:[['','第二天早上，阿守又站上去。','kiri'],['','對手的刀一晃。阿守沒動。'],['','真的那一刀下來，他撥開，回手打在對方手腕上。'],[A,'……我、我贏了？'],[T,'嗯。'],['','裡面的門拉開了。','kirim'],[M,'鷹野。這次你帶了兩個。'],[T,'這個，跟你打。'],[M,'……好。'],[M,'讓我看看，你看不看得見。']])}},
+  after(s,won){const d=s.dj,K='霧島道場・風間',M='師範・霧島',A='師弟・阿守',T='大師兄・鷹野';
+   if(d.st===0){d.st=1;save();talk(won?[[K,'……你沒被騙。'],[K,'哼。師範會想見你。']]:[[K,'你也一樣，看到刀就動。'],[T,'今晚想想，明天再看。']],home);return}
+   const tail=[['','下山的時候，霧散了。','road'],[A,'師兄，下次換我打師範。'],[T,'先把飯吃完。']];
+   if(!won){d.l=(d.l||0)+1;save();if(d.l<3){talk([[M,'你看得到刀，看不到人。'],[M,'明天再來。']],home);return}
+    djDone(s);talk([['','第三次，我又被打倒。'],[M,'……每一刀都看錯。'],[M,'可是每一次都站起來。'],[M,'鷹野，你們那裡的人都這樣？'],[T,'嗯。'],[M,'回去吧。霧島記住你們了。']].concat(tail),home);return}
+   djDone(s);talk([[M,'……看得見的人，不多。'],[M,'回去告訴你們師父，霧島記住你了。']].concat(tail),home)}}
+};
+function djMain(c){const s=ST(),p=c-5;if(p>=5)return {t:'伊藤一刀齋',s:'準備中',go:()=>say2('這一章還在準備中','#ffc94d')};const k=djOrd()[p],D=DJ[k];
+ if(!s.dj||s.dj.k!==k){s.dj={k,p,st:0,l:0};save()}
+ if(!D)return {t:DOJ5[DJK.indexOf(k)],s:'準備中',go:()=>say2(DOJ5[DJK.indexOf(k)]+'這一章還在準備中','#ffc94d')};return D.step(s)}
 function chMain(){const s=ST(),c=chNow();
   if(c===1)return {t:'師弟・阿守',s:'第一場',go:()=>chFight(1,'阿守',[['師弟・阿守','師兄！陪我打一場！'],['師弟・阿守','先拿兩本的人贏喔。']])};
   if(c===2){if(!s.c2)return {t:'師妹・小梅',s:'賭約',go:()=>chFight(2,'小梅',[['師妹・小梅','師兄，來賭一把？'],['師妹・小梅','輸的人掃一個禮拜道場。'],['','……好。']])};
     if(s.c2===1)return {t:'師兄・源太',s:'閃身',go:()=>{s.c2=2;save();talk([['師兄・源太','看不下去了。'],['師兄・源太','你每次都站著挨打。'],['師兄・源太','來，我教你閃身。'],['','（左邊左右撥一下＝閃身）']],()=>{startDrill(false,false,true);if(G.dr)G.dr.lim=5})}};
     if(s.c2===2)return {t:'師姐・小春',s:'心事',go:()=>talk([['師姐・小春','你有沒有發現……'],['師姐・小春','大師兄最近每晚都出去。'],['師姐・小春','回來的時候，手上有傷。'],['','……他去哪裡？'],['師姐・小春','我也不知道。']],()=>{s.ch=3;s.late=1;save();home()})}}
-  if(c>=5){if((s.kid||0)>(s.kidWon||0))return null;return {t:'霧島道場',s:'準備中',go:()=>say2('霧島道場這一章還在準備中','#ffc94d')}} /* Jan 2: the five-dojo arc comes next; until then the scroll says so */
+  if(c>=5){if((s.kid||0)>(s.kidWon||0))return null;return DJ_ON?djMain(c):{t:'霧島道場',s:'準備中',go:()=>say2('霧島道場這一章還在準備中','#ffc94d')}} /* the five-dojo arc */
   if(c===3)return {t:'踢館',s:'門口有人',go:()=>{const r=raiderLv();if(!r){s.ch=4;s.raid=1;save();home();return}G.back=null;const nm='霧島道場・風間';talk([['','門口突然有人大喊。','dojo'],[nm,'霧島道場，風間！'],[nm,'聽說這裡收了新人？'],['師姐・小春','大師兄不在……'],['師弟・阿守','我、我來！'],['','阿守衝上去，三招就倒了。']],()=>talk([[nm,'就這樣？下一個。'],['','我拿起竹刀。']],()=>{_raid={i:r,foe:LV[r].foe};LV[r].foe=LV[r].n=nm;G.chB=3;play(r)}))}};
   if(c===4)return {t:'大師兄・鷹野',s:'先贏我',go:()=>{const seenB=s.c4;s.c4=1;save();const pre=seenB?[['大師兄・鷹野','來。']]:[['','那天深夜，大師兄回來了。'],['','手臂上一大片瘀青。'],['師姐・小春','你還不知道吧。'],['師姐・小春','他每晚去外面的道館打。'],['師姐・小春','一個人替我們擋著。']];talk(pre,()=>chFight(4,'鷹野',seenB?[]:[['','我也想去。'],['大師兄・鷹野','……你？'],['大師兄・鷹野','先贏我。']]))}};
   return null}
