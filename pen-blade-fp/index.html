@@ -178,7 +178,8 @@ body.ink .card button{letter-spacing:3px!important}
 body.menu.ink .card .row{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important}
 body.menu.ink .card .row button{padding:12px 4px!important;font-size:15px!important}
 body.ink #say{letter-spacing:4px}
-</style></head><body>
+</style><!--fs--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><script src="/fs.js"></script>
+</head><body>
 <div id="app">
 <header><h1><i>筆</i><b>劍</b>：道館</h1><span class="hb"><button id="homeBtn">選單</button> <button id="skinBtn" title="畫面">立體</button> <button id="sndBtn" aria-pressed="true">音效</button> <button id="vibBtn" aria-pressed="true">震動</button></span></header>
 <section class="box">
@@ -1996,7 +1997,7 @@ function showGate(){if(TEST||window.AIM||document.getElementById('gate'))return;
     requestAnimationFrame(fr)}
   requestAnimationFrame(fr);
   d.addEventListener('pointerdown',()=>{if(op)return;op=performance.now();try{sfx&&sfx({v:'擋',g:1})}catch(e){}setTimeout(()=>d.classList.add('go'),650);setTimeout(()=>{run=false;d.remove()},1150)})}
-S.snd=store.snd!==false;S.vib=store.vib!==false;S.r3=store.r3!==false;S.ink=S.r3;const skin=()=>{document.body.classList.toggle('ink',S.ink);if(S.ink&&document.fonts)try{document.fonts.load('700 16px InkKai');document.fonts.load('400 16px InkBrush');document.fonts.load('600 14px InkSerif')}catch(e){}const b=$('skinBtn');if(b)b.textContent=S.r3?'立體':'經典'};skin(); /* 畫風: 水墨 (new) or 經典 (the old look); remembered */
+S.snd=store.snd!==false;S.vib=store.vib!==false;S.r3=store.r3!==false;S.ink=S.r3;const skin=()=>{document.body.classList.toggle('ink',S.ink);if(S.ink&&document.fonts)try{document.fonts.load('700 16px InkKai');document.fonts.load('400 16px InkBrush');document.fonts.load('600 14px InkSerif')}catch(e){}const b=$('skinBtn');if(b)b.textContent=S.r3?(gmOld()?'立體・舊':'立體'):'經典'},gmOld=()=>{try{return localStorage.getItem('penblade-gm')==='0'}catch(e){return false}};skin(); /* 畫風: 水墨 (new) or 經典 (the old look); remembered */
 showGate();
 const tog=()=>{$('sndBtn').setAttribute('aria-pressed',S.snd);$('vibBtn').setAttribute('aria-pressed',S.vib)};tog();
 const NEED=()=>G.tut?1:2,red=()=>F.f[0],blue=()=>F.f[1];
@@ -2709,7 +2710,7 @@ function pause(){running=false;G.paused=1;card('暫停',G.mode==='play'?'放棄�
 if(FP){const st=document.createElement('style');st.textContent='h1{font-size:17px;white-space:nowrap}.hb{white-space:nowrap}.hb button{padding:5px 7px;font-size:13px}#astBtn[aria-pressed=false]{opacity:.75;text-decoration:none}#astBtn[aria-pressed=true]{color:#ffc94d;border-color:#ffc94d}';document.head.appendChild(st);const ab=document.createElement('button');ab.id='astBtn';ab.textContent='輔助';ab.setAttribute('aria-pressed',!!store.assist);ab.title='實戰中顯示該撥的方向';$('sndBtn').before(ab,' ');
   ab.onclick=()=>{store.assist=!store.assist;save();ab.setAttribute('aria-pressed',store.assist);say2(store.assist?'輔助開：實戰會出現金色箭頭，分數另外記':'輔助關','#ffc94d')}}
 $('sndBtn').onclick=()=>{S.snd=!S.snd;store.snd=S.snd;save();tog();if(S.snd)audioOn()};
-if($('skinBtn'))$('skinBtn').onclick=()=>{S.r3=!S.r3;S.ink=S.r3;store.r3=S.r3;save();skin();if(G.mode==='home')home()};
+if($('skinBtn'))$('skinBtn').onclick=()=>{const gmSet=v=>{try{localStorage.setItem('penblade-gm',v?'1':'0')}catch(e){}if(window.D3)D3.gm=v};if(S.r3&&!gmOld()){gmSet(false);skin();return}gmSet(true);S.r3=!S.r3;S.ink=S.r3;store.r3=S.r3;save();skin();if(G.mode==='home')home()};
 $('vibBtn').onclick=()=>{S.vib=!S.vib;store.vib=S.vib;save();tog();if(S.vib)try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}};
 
 function loop(now){
