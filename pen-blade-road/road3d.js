@@ -123,7 +123,7 @@ function setPlace() {
   let k = H ? H.k : ''; try { const a = G && G.mode === 'watch' && heroNow({ id: 'A' }); if (k === 'kojiro' && a && a.k === 'musashi') k = 'musashi' } catch (e) { } /* 武藏 and 小次郎 meet on 巖流島 */
   try { const q = window.placeKey && window.placeKey(); if (q) { k = q === 'dojo' ? '' : q; if (k && (!H || H.k !== k)) H = { k } } } catch (e) { }
   if (k === backKey) return; backKey = k;
-  if (PL) { if (PL.has(k)) { if (MIDS) { scene.remove(MIDS); MIDS = null } if (PROPS) { scene.remove(PROPS); PROPS = null } ROOM.visible = BACKDROP.visible = HAZE.visible = false; if (setPlace.ground) setPlace.ground.visible = false; PL.show(k, scene); return } PL.hide(scene) }
+  if (PL) { const pk = k || 'dojo'; if (PL.has(pk)) { if (MIDS) { scene.remove(MIDS); MIDS = null } if (PROPS) { scene.remove(PROPS); PROPS = null } ROOM.visible = BACKDROP.visible = HAZE.visible = false; if (setPlace.ground) setPlace.ground.visible = false; PL.show(pk, scene); return } PL.hide(scene) }
   if (!k) { if (MIDS) { scene.remove(MIDS); MIDS = null } /* back in the dojo: drop the painted ring from a master's place */ ROOM.visible = true; BACKDROP.visible = false; HAZE.visible = false; if (PROPS) PROPS.visible = false; if (setPlace.ground) setPlace.ground.visible = false; scene.fog.color.set(0x1a1410); scene.background.set(0x120d0a); return }
   ROOM.visible = false; BACKDROP.visible = true; HAZE.visible = true; scene.background.set(0x1a1a1e); scene.fog.color.set(0x2a2a2e);
   if (MIDS) { scene.remove(MIDS); MIDS = null }
@@ -287,12 +287,16 @@ function applyLook(root, f) {
 
 /* ---------- 三視圖人物 (Jan 2, Stanley's Gemini turnaround sheets): a skinned model per master, loaded when he first appears.
    Off switch: D3.gm = false, or localStorage penblade-gm = '0' — then the shapes above are drawn as before ---------- */
-const GMK = { musashi: 1, kojiro: 1, bokuden: 1, ittosai: 1, nobutsuna: 1, jubei: 1, okita: 1, akagi: 1, shiratori: 1, hayate: 1, iwakura: 1, shifu: 1, koume: 1, koharu: 1, genta: 1, hero_boy_short: 1, hero_boy_bun: 1, hero_girl_tail: 1, hero_girl_bob: 1, m_home: 1, m_kirishima: 1, m_tesshin: 1, m_hayate: 1, m_shushin: 1, m_akagi: 1 }, GMM = {}; let GMJ = null; D3.gm = true; try { D3.gm = localStorage.getItem('penblade-gm') !== '0' } catch (e) { }
+const GMK = { musashi: 1, kojiro: 1, bokuden: 1, ittosai: 1, nobutsuna: 1, jubei: 1, okita: 1, akagi: 1, shiratori: 1, hayate: 1, iwakura: 1, shifu: 1, koume: 1, koharu: 1, genta: 1, hero_boy_short: 1, hero_boy_bun: 1, hero_girl_tail: 1, hero_girl_bob: 1, m_home: 1, m_kirishima: 1, m_tesshin: 1, m_hayate: 1, m_shushin: 1, m_akagi: 1 }, GMM = {}; let GMJ = null; D3.gm = true; try { localStorage.removeItem('penblade-gm') } catch (e) { } /* Jan 2: the old figures are retired, the models always draw */
 function gmLoad(k) { if (GMM[k]) return GMM[k].m; const o = GMM[k] = { m: null }, dir = window.GM_DIR || 'gm/'; GMJ = GMJ || import(window.GM_JS || './gm/gm.js');
   Promise.all([GMJ, fetch(dir + k + '.json' + ((window.GM_V || {})[k] ? '?v=' + window.GM_V[k] : '')).then(r => r.json()), new Promise((ok, no) => TL.load(dir + k + '.webp' + ((window.GM_V || {})[k] ? '?v=' + window.GM_V[k] : ''), ok, undefined, no))]).then(([j, d, t]) => { o.m = j.makeGM(THREE, d, t) }).catch(e => { o.bad = 1; console.warn('gm', k, e) }); return null }
+const GMR = {};
+D3.ready = () => { if (!D3.ok) return false; if (!D3.gm) return true; for (const id of ['A', 'B']) { let k = ''; try { k = gmKey({ id }) } catch (e) { } if (k && GMK[k] && !gmLoad(k)) return false } return true }; /* the page waits for this before the count starts */
+D3.loadFail = () => Object.keys(GMM).some(k => GMM[k].bad && (GMR[k] || 0) > 3);
+D3.retryLoad = () => { for (const k of Object.keys(GMM)) if (GMM[k].bad) { delete GMM[k]; GMR[k] = 0 } };
 function gmDraw(g, time) { const U = g.userData, k = D3.gm && GMK[U.gk] ? U.gk : '', M0 = k ? gmLoad(k) : null; U.gms = U.gms || {};
   if (U.gmk && (U.gmk !== k || !M0)) { U.gms[U.gmk].show(false); U.gmk = ''; U.gmOn = false }
-  if (k && !M0) { U.gmw = U.gmw || performance.now(); if (!GMM[k].bad && performance.now() - U.gmw < (D3.roadOn ? 20000 : 2500)) g.visible = false; return } U.gmw = 0; /* a breath of waiting rather than the old shapes flashing by */
+  if (k && !M0) { g.visible = false; const o = GMM[k]; if (o.bad && !o.rt && (GMR[k] = (GMR[k] || 0) + 1) <= 3) o.rt = setTimeout(() => { delete GMM[k] }, 1200 * GMR[k]); return } /* Jan 2: nobody is drawn until his model is here; a failed load tries again, three times */
   if (!M0) return; const i = U.gms[k] || (U.gms[k] = M0.attach(g)); if (D3.roadOn && g !== A_ && /^m_/.test(k)) roadDress(i, g); if (U.hat) U.hat.visible = !!(D3.roadOn && /^m_/.test(k)); U.gmk = k; U.gmOn = true; i.show(true, U.hak.visible); i.pose(time); if (U.hat) U.hat.traverse(o => o.layers.set(0)) }
 
 /* who wears what: masters by heroNow, named people by window.lookKey, everyone else a uniform (the home dojo's for the player and his mates, one of the five rival dojos' for outsiders) */
@@ -331,6 +335,10 @@ function poseOf(f, F) {
     if (real && k > 1) { const t = gm_ && typ === 't' ? ei((k - 1) * 2.94) : eo((k - 1) * (typ === 't' ? 4 : 3)); h = L3(w.h, s.h, t); d = L3(w.d, s.d, t); lean = t * (typ === 't' ? 10 : 6); lunge = t * (typ === 't' ? (gm_ ? Math.max(4, Math.min(16, (f._gap || 110) - 88)) : 16) : 8); str = t;
       if (s.to) { if (k > 1.36) { const q = eo((k - 1.36) / (typ === 't' ? .24 : .42)), u = ei((k - 1.88) / .44); h = L3(L3(s.h, s.to.h, q), G_.h, u); d = L3(L3(s.d, s.to.d, q), G_.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u; if (typ === 'v') crouch = 4 * q * (1 - u) } } /* the new models follow through inside the same recovery time */
       else if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, G_.h, u); d = L3(s.d, G_.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u } }
+    if (real && A.wind && typ !== 't' && typ !== 'v' && !D3.noReachStep) { /* Jan 2 (Stanley: 畫面沒砍到 判斷算砍到): the cut that counts steps in far enough that the blade meets him at the moment it counts; a cut that will miss stays short of him */
+      let rc = 90; try { rc = ((typeof REACH !== 'undefined' && REACH[f.act]) ?? (ACT[f.act] && ACT[f.act].reach) ?? 90) + (f.rb || 0) + (f.wb || 0) } catch (e) { }
+      const gp = f._gap || 100, hit = f.phase === 'rec' ? !f.whiff : gp <= rc, C = { d: [.58, 55, 2], h: [.8, 52, 2], l: [.57, 40, 1] }[typ] || [0, 0, 0], ext = hit ? Math.max(0, Math.min(34, C[0] * (gp - C[1]) + C[2])) : -Math.max(0, Math.min(20, (rc + 22 - gp) * 1.2)), rr = k0s < 1 ? Math.max(0, Math.min(1, (k0s - .6) / .4)) : (k > 1.5 ? 1 - ei(Math.min(1, (k - 1.5) * 2)) : 1);
+      lunge += ext * rr * rr * (3 - 2 * rr); if (ext > 0) str = Math.max(str, rr * .5) }
     if (!real && k > 1) { const u = Math.min(1, (k - 1) * 2.6); h = L3(h, G_.h, eo(u)); d = L3(d, G_.d, eo(u)) }
     if (typ === 'l') crouch = (k <= 1 ? Math.min(1, k) : Math.max(0, 1 - (k - 1) * 2)) * 9;
     if (f._sd < 0 && /^(kesa|do|sweep|feintK|feintD|feintW)$/.test(f.act)) { h = [h[0], h[1], -h[2], ...(h.length > 3 ? [h[3], -h[4]] : [])]; d = [d[0], d[1], -d[2]] } /* from the other side */
@@ -490,8 +498,24 @@ function init() {
   TRG = new THREE.BufferGeometry(); TRM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }); scene.add(new THREE.Mesh(TRG, TRM));
   D3.ok = true;
 }
+
+/* test hook (Jan 2, Stanley: 畫面沒砍到 判斷算砍到): how close the drawn blade of `a` comes to the drawn body of `b`, per part. Only runs when D3.probeOn is set. */
+function probeHit(a, b) { a.updateMatrixWorld(true); b.updateMatrixWorld(true); const P = bladeW(a), h = P.h.clone(), t = P.h.clone().add(P.v), U = b.userData, V = new THREE.Vector3(), seg = h.clone().sub(t), L2 = seg.lengthSq();
+  const dseg = q => { const u = Math.max(0, Math.min(1, q.clone().sub(t).dot(seg) / L2)); return q.distanceTo(t.clone().addScaledVector(seg, u)) };
+  const skip = new Set(), vis = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true };
+  [U.sword, U.hand, ...(U.arms || []).flatMap(x => [x.up, x.lo, x.gl, x.h, x.hand])].forEach(o => o && o.traverse && o.traverse(c => skip.add(c)));
+  const pts = [], out = { head: 1e9, torso: 1e9, legs: 1e9 };
+  b.traverse(m => { if (!m.isMesh || skip.has(m) || !vis(m) || !m.geometry || !m.geometry.attributes.position) return; if (m.material && m.material.transparent && m.material.opacity < .5) return; const pa = m.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 500));
+    for (let i = 0; i < pa.count; i += st) { V.fromBufferAttribute(pa, i); if (m.isSkinnedMesh && m.applyBoneTransform) m.applyBoneTransform(i, V); V.applyMatrix4(m.matrixWorld); if (V.y - b.position.y < 200) pts.push(V.y, dseg(V)) } });
+  let top = -1e9; for (let i = 0; i < pts.length; i += 2) if (pts[i] > top) top = pts[i]; const H = top - b.position.y, hy = b.position.y + .84 * H, cy = b.position.y + .5 * H;
+  for (let i = 0; i < pts.length; i += 2) { const y = pts[i], part = y >= hy ? 'head' : y >= cy ? 'torso' : 'legs'; if (pts[i + 1] < out[part]) out[part] = pts[i + 1] }
+  const rc = new THREE.Raycaster(t.clone(), seg.clone().normalize(), 0, Math.sqrt(L2)), hit = rc.intersectObject(b, true).filter(x => !skip.has(x.object) && vis(x.object));
+  return { tip: [t.x, t.y, t.z].map(v => +v.toFixed(1)), hilt: [h.x, h.y, h.z].map(v => +v.toFixed(1)), H: +H.toFixed(0), head: +out.head.toFixed(1), torso: +out.torso.toFixed(1), legs: +out.legs.toFixed(1), cross: hit.length ? [...new Set(hit.map(x => x.point.y < cy ? 'legs' : x.point.y >= hy ? 'head' : 'torso'))] : [], bx: +b.position.x.toFixed(1), ax: +a.position.x.toFixed(1), model: !!U.gmOn }
+}
+D3.probe = () => ({ A: probeHit(A_, B_), B: probeHit(B_, A_) });
 D3.render = (F, time, k, W, w, h, X) => {
   if (!D3.ok) return false;
+  if (PL && PL.st && !D3.inStory) { D3.inStory = 1; try { PL.drawStory(D3, time, X, scene) } catch (e) { console.warn('story', e); PL.story(null) } D3.inStory = 0; if (D3.canvas) return true } /* the page is telling the story: its scene is drawn instead of the fight */
   ({ swing, TYPE, ACT, WOOD, heroNow, G, STAGES, shake } = X); mySword = window.mySword;
   const dpr = Math.min(2, devicePixelRatio || 1);
   if (w !== W0 || h !== H0) { W0 = w; H0 = h; R.setPixelRatio(dpr); R.setSize(w, h, false); cam.aspect = w / h }
@@ -501,14 +525,17 @@ D3.render = (F, time, k, W, w, h, X) => {
   place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); finish(A_, time); finish(B_, time);
   { const B = bladeW(A_), O = bladeW(B_), c = segSeg(B.h, B.v, O.h, O.v), sd = sideOf(B, O); D3.cross = D3.cross || { n: 0, f: 0, last: 0 }; D3.cross.f++; if (D3.cross.last && sd && sd !== D3.cross.last && c.d < 4 && c.s > .05 && c.t > .05) D3.cross.n++; if (sd) D3.cross.last = sd } /* test counter: blades that crossed through each other */
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
-  aim(k, F, time, W); if (D3.roadOn) roadFrame(F, time, k); if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); if (D3.roadOn) roadGm(time, F); if (PL) PL.tick(time, cam); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
+  aim(k, F, time, W); if (D3.roadOn) roadFrame(F, time, k); if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); if (D3.roadOn) roadGm(time, F); if (PL) PL.tick(time, cam); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey && !(PL && PL.key) ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
   trails([A_, B_]);
+  try { edgeDraw(F, k) } catch (e) { D3.edgeErr = e.message }
+  if (D3.probeOn) { try { (D3.probes || (D3.probes = [])).push({ ft: +F.t.toFixed(3), A: { act: F.f[0].act, ph: F.f[0].phase || '', el: +(F.f[0].el || 0).toFixed(3), x: +F.f[0].x.toFixed(1) }, B: { act: F.f[1].act, x: +F.f[1].x.toFixed(1) }, p: probeHit(A_, B_) }) } catch (e) { D3.probeErr = e.message } }
   if (D3.trace) { const wx = o => o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y); D3.trace.push({ t: time, a: +wx(A_).toFixed(2), b: +wx(B_).toFixed(2), az: +A_.position.z.toFixed(2), ea: +(F.f[0].id === 'A' ? F.f[0] : F.f[1]).x.toFixed(2), eb: +(F.f[0].id === 'A' ? F.f[1] : F.f[0]).x.toFixed(2), actA: (F.f[0].id === 'A' ? F.f[0] : F.f[1]).act, actB: (F.f[0].id === 'A' ? F.f[1] : F.f[0]).act, ft: +F.t.toFixed(3), cx: +cam.position.x.toFixed(1), ...(() => { const P = bladeW(A_), O = bladeW(B_); return { ta: +(P.h.x + P.v.x).toFixed(1), tb: +(O.h.x + O.v.x).toFixed(1), tya: +(P.h.y + P.v.y).toFixed(1), hya: +P.h.y.toFixed(1), bxa: +(A_.position.x).toFixed(1), bxb: +(B_.position.x).toFixed(2), byb: +(B_.userData.body.position.y).toFixed(2), pxb: fb.px, al: window.__alpha } })() }); if (D3.trace.length > 20000) D3.trace.shift() } /* test hook: where each body was drawn, frame by frame */
   { for (const o of (D3._occ || [])) o.visible = true; D3._occ = []; const tgt = k === 'B' || /蒼|2$/.test(String(G && G.camSide || '')) ? A_ : B_; const hp = tgt.position.clone(); hp.y = 80; const dv = hp.clone().sub(cam.position), dist = dv.length();
     if (dist > 1) { const rc = new THREE.Raycaster(cam.position, dv.normalize(), 1, dist - 20), obs = []; if (ROOM) obs.push(ROOM); if (PROPS) obs.push(PROPS); for (const h of rc.intersectObjects(obs, true)) { const o = h.object; if (o.geometry && o.geometry.type !== 'PlaneGeometry' && o.visible && h.point.y > 4) { o.visible = false; D3._occ.push(o) } } } } /* Jan 2: a pillar or post between the camera and the fighter is not drawn for that frame */
   R.render(scene, cam); D3.canvas = cvs; return true;
 };
 D3.foePos = (viewer) => { const o = (viewer === 'B' ? A_ : B_), x = o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y), z = o.position.z, a = D3.project(x, 0, z), b = D3.project(x, 95, z); if (a[2] > 1 || b[2] > 1) return null; return { cx: a[0], fy: a[1], s: Math.max(.2, (a[1] - b[1]) / 86) } };
+D3.story = (k, e) => PL ? PL.story(k, e) : false; /* places.js: k gate|dawn|dojo|isle, e the element to draw in; null ends it */
 D3.project = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W0, (1 - v.y) / 2 * H0, v.z] };
 init();
 
