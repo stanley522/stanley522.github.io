@@ -207,17 +207,17 @@ export function makePlaces(THREE, host) {
       void main(){ vec3 q=texture2D(map,vUv).rgb; float paper=smoothstep(.62,.80,q.b+.08)*step(.235,vA.y); vec2 b=vA.xy; b.x+=sin(t*.55+vA.w+b.y*1.7)*.022*b.y+sin(t*1.3+b.y*5.)*.006; vec2 r0=vec2(${r[0]},${r[1]}), r1=vec2(${r[2]},${r[3]}); vec2 u=mix(r0,r1,clamp(vec2(b.x*.94+.03,b.y*.94+.03),0.,1.));
         float s=(texture2D(map,u).a+texture2D(map,u+vec2(.004,.003)).a+texture2D(map,u+vec2(-.004,.004)).a+texture2D(map,u+vec2(.001,-.005)).a)*.25*vA.z;
         vec3 wood=q*vC*vec3(.66,.60,.55), pap=mix(vec3(.80,.72,.58),vec3(1.,.955,.84),smoothstep(.15,.85,1.-abs(vA.y-.62)*1.25))*(.72+.28*q); pap*=vC; pap*=1.-s*.30; vec3 c=mix(wood,pap,paper); vec2 d=vW.xz-eye.xz; c=mix(c,haze(d),smoothstep(400.,1900.,length(d))*.5); gl_FragColor=vec4(c,1.); }` }) }
-  function dojo() {
+  function dojo(OPT = {}) {
     const G = new THREE.Group(), mat = dojoMat(), K = builder(RC_D), N = builder(RC_D), P = builder(RC_D), C2 = builder(RC_D), { rnd } = K, R = ROOMD, { x0, x1, z0, z1, bay } = R;
     /* paper doors go in their own list: local place on the door in aw.xy, how much shadow in aw.z */
     const paper = (a, b, y0, y1, k, sh, ph) => { const r = RC_D.shoji, v = [[a, y0, 0, 0], [b, y0, 1, 0], [b, y1, 1, 1], [a, y1, 0, 1]].map(([q, y, u, w]) => [new P.V3(q[0], y, q[1]), [r[0] + (r[2] - r[0]) * u, r[1] + (r[3] - r[1]) * w], [u, w, sh, ph]]); P.quad(v.map(e => e[0]), v.map(e => e[1]), k, v.map(e => e[2])) };
-    const DK = [.80, .76, .74], top = 226;
+    const DK = [.80, .76, .74].map((v, i) => v * (OPT.dk ? OPT.dk[i] : 1)), top = 226;
     /* one bay of wall: kind S paper doors, B boards with racks above */
     const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    const bayWall = (Q, a, b, kind, o = {}) => { const k = o.k || 1, kk = [k, k, k], nx = (b[1] - a[1]), nz = -(b[0] - a[0]), L = Math.hypot(nx, nz), off = (q, d) => [q[0] - nx / L * d, q[1] - nz / L * d];
+    const bayWall = (Q, a, b, kind, o = {}) => { const k = (o.k || 1) * (OPT.wk || 1), kk = [k, k, k], nx = (b[1] - a[1]), nz = -(b[0] - a[0]), L = Math.hypot(nx, nz), off = (q, d) => [q[0] - nx / L * d, q[1] - nz / L * d];
       if (kind === 'S') paper(a, b, 8, 150, kk, o.sh || 0, o.ph || 0); else { Q.wall('boards', a, b, 8, 66, [.92 * k, .88 * k, .84 * k]); Q.wall('plaster', a, b, 66, 150, [.86 * k, .83 * k, .78 * k], [0, 0, 1, .75]) }
       Q.wall('plaster', a, b, 160, 214, [.82 * k, .79 * k, .74 * k], [o.ph ? .1 : 0, .1, o.ph ? 1 : .9, 1]); return off };
-    const xs = Array.from({ length: 11 }, (_, i) => x0 + i * bay), kinds = 'SSBSSSSBSS';
+    const xs = Array.from({ length: 11 }, (_, i) => x0 + i * bay), kinds = OPT.kinds || 'SSBSSSSBSS';
     for (let i = 0; i < 10; i++) { const a = [xs[i], z0], b = [xs[i + 1], z0]; bayWall(K, a, b, kinds[i], { sh: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1][i], ph: i * 1.7 });
       bayWall(N, [xs[i + 1], z1], [xs[i], z1], i % 4 === 2 ? 'B' : 'B', { k: .78, ph: i }) }
     for (const x of xs) { K.box(x, top / 2, z0 + 1, 11, top, 11, 'post', DK, { ol: .7 }); N.wall('post', [x + 6, z1 - 3], [x - 6, z1 - 3], 0, top, [.62, .58, .56]) }
@@ -246,7 +246,7 @@ export function makePlaces(THREE, host) {
     for (const x of xs) C2.box(x, 243, (z0 + z1) / 2, 13, 17, z1 - z0, 'beam', [.60, .55, .52], { ol: .7 }); for (const z of [-110, 40, 190]) C2.box((x0 + x1) / 2, 256, z, x1 - x0, 9, 9, 'beam', [.5, .46, .43], { ol: 0 });
     const roof = C2.done(mat), nearW = N.done(mat)[0]; nearW.material = mat.clone(); nearW.material.uniforms = mat.uniforms; nearW.material.side = THREE.FrontSide; const pap = P.done(paperMat())[0];
     /* floor */
-    const ft = TL.load(dir + 'pl/floor.webp' + IMGV); ft.colorSpace = THREE.SRGBColorSpace; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.anisotropy = 8; const fm = new THREE.MeshToonMaterial({ color: 0xffffff, map: ft, gradientMap: grad, fog: false });
+    const ft = TL.load(dir + 'pl/floor.webp' + IMGV); ft.colorSpace = THREE.SRGBColorSpace; ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.anisotropy = 8; const fm = new THREE.MeshToonMaterial({ color: OPT.floor || 0xffffff, map: ft, gradientMap: grad, fog: false });
     fm.onBeforeCompile = s => { Object.assign(s.uniforms, U, { nz: nz() }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp; uniform sampler2D nz; uniform vec3 eye; ${HAZE}
           float bayS(float x){ float a=abs(x-(-25.)), b=abs(x-665.); return .10+.90*smoothstep(58.,84.,a)*smoothstep(58.,84.,b); }
@@ -258,7 +258,7 @@ export function makePlaces(THREE, host) {
           float fd=(gp.y+260.)/150.; float fsx=gp.x-fd*46.; float pat=bayS(fsx)*smoothstep(1.,.72,fd)*smoothstep(.02,.16,fd); vec2 grid=vec2(fract((fsx+370.)/17.25),fract(fd*5.)); pat*=(.55+.45*smoothstep(.04,.14,grid.x)*smoothstep(.96,.86,grid.x)*smoothstep(.03,.12,grid.y))*smoothstep(.03,.07,fract((fsx+370.)/138.))*smoothstep(.97,.93,fract((fsx+370.)/138.)); gl_FragColor.rgb+=glow*pat*.17;
           gl_FragColor.rgb=mix(gl_FragColor.rgb,haze(gp-eye.xz),smoothstep(500.,1700.,distance(gp,eye.xz))*.4);`) };
     const fg = new THREE.PlaneGeometry(1400, 1700); fg.rotateX(-Math.PI / 2); fg.translate((x0 + x1) / 2, -.5, z0 + 850); const fl = new THREE.Mesh(fg, fm); fl.receiveShadow = true;
-    const motes = Array.from({ length: 22 }, (_, i) => { const a = rnd(0, 6), x = rnd(-250, 900), z = rnd(-235, -120), y = rnd(30, 170), s = rnd(.9, 1.9); return { n: 'mote', k: [1, .96, .84], at: t => [x + Math.sin(t * .11 + a) * 40, y + Math.sin(t * .17 + a * 2) * 22, z + Math.cos(t * .09 + a) * 16, s, s, 0] } }), MV = movers(mat, RC_D, motes);
+    const motes = Array.from({ length: OPT.mist || 22 }, (_, i) => { const a = rnd(0, 6), x = rnd(-250, 900), z = rnd(-235, -120), y = rnd(30, 170), s = rnd(.9, 1.9) * (OPT.ms || 1); return { n: 'mote', k: OPT.mk || [1, .96, .84], at: t => [x + Math.sin(t * .11 + a) * 40, y + Math.sin(t * .17 + a * 2) * 22, z + Math.cos(t * .09 + a) * 16, s, s, 0] } }), MV = movers(mat, RC_D, motes);
     G.add(fl, ...K.done(mat), pap, nearW, ...roof, MV); G.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix() });
     return { G, sky: { position: { copy() { } }, updateMatrix() { } }, sunAz: 0, sunEl: 0, hazeA: 0xa8967a, hazeB: 0xb8a482, fog: 0x3a2e22, amb: [.94, .90, .86], movers: [MV], onTick: cam => { const v = cam.position.y < 234; roof[0].visible = roof[1].visible = v }, light: { sun: .95, hemi: 1, rim: .8, tone: 0xfff0d8 }, info: { floor: { x0: -330, x1: 970, z: 80 }, edge: (x, z) => Math.min(z - z0, z1 - z, x - x0, x1 - x), ground: fl, sea: null } };
   }
@@ -579,7 +579,7 @@ export function makePlaces(THREE, host) {
   }
   /* ---------- what d3.js calls ---------- */
   /* ---------- 霧島道場 (Jan 2, the five-dojo arc): the same kind of hall, high in the mountains. Cold grey light, mist in the room, no warmth from the garden ---------- */
-  function kiriHall() { const P = dojo(); return { ...P, hazeA: 0x9aa6b0, hazeB: 0xc4ccd2, fog: 0x56616b, amb: [.70, .77, .86], light: { sun: .62, hemi: 1.08, rim: 1.0, tone: 0xdce6f0 } } }
+  function kiriHall() { const P = dojo({ kinds: 'BSBBSSBBSB', dk: [.62, .64, .70], wk: .78, floor: 0x9ea6ae, mk: [.80, .86, .94] }); return { ...P, hazeA: 0x9aa6b0, hazeB: 0xc4ccd2, fog: 0x56616b, amb: [.70, .77, .86], light: { sun: .62, hemi: 1.08, rim: 1.0, tone: 0xdce6f0 } } }
   const DEF = { kirishima: kiriHall, musashi, kojiro, bokuden, ittosai, nobutsuna, jubei, okita, dojo, gate: () => gate(0), dawn: () => gate(1) }, MADE = {}; let cur = null, curK = '';
   return {
     has: k => !!DEF[k], get key() { return curK },
