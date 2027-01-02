@@ -124,6 +124,7 @@ svg.av{display:block;width:100%;height:100%;border-radius:50%}
 .badge.dim{background:rgba(235,228,214,.18)}
 .legend{display:flex;flex-wrap:wrap;gap:.3em .8em;padding:0 calc(var(--u)*4);font-size:.7em;color:var(--ink2);flex:none}
 .legend i{display:inline-block;width:1.6em;height:0;border-top:3px solid;vertical-align:middle;margin-right:.25em}
+.legend b{font-size:.95em;color:#22b573;letter-spacing:.1em}.legend b.bad{color:#ff6b5e;margin-left:.3em}.legend .rum{margin-left:auto}
 .card{flex:1;min-height:0;margin:calc(var(--u)*2.5) calc(var(--u)*4) 0;background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:calc(var(--u)*3.2) calc(var(--u)*3.8);display:flex;flex-direction:column;overflow:hidden}
 .card .ph{display:flex;gap:.7em;align-items:center}.card .ph .a{width:calc(var(--u)*13);height:calc(var(--u)*13);flex:none}
 .card .ph b{font-size:1.1em}.card .ph small{display:block;color:var(--ink2);font-size:.78em}
@@ -684,7 +685,9 @@ const nm=i=>G.w.P[i].name, av=(i,m)=>A.avatar(G.w.P[i],m), esc=t=>String(t).repl
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const FAST=Q.has('fast');const D=ms=>FAST?0:ms;
 const RELN={friend:'朋友',bff:'死黨',couple:'情侶',ex:'前任',feud:'不合',crush:'暗戀',none:'不熟'};
-const RELC={friend:'#78c49b',bff:'#2fae63',couple:'#ff5fa2',ex:'#5b8def',feud:'#ff9a2e',crush:'#b98bff'};
+// 好的關係冷色（綠、青、藍），壞的暖色（橘、紅），一眼分得出來
+const RELC={friend:'#9ad9b0',bff:'#22b573',couple:'#27c4d9',crush:'#6f9cff',feud:'#ff9a3c',ex:'#ff4d5e'};
+const RELG={couple:'♥',crush:'♡',feud:'!',ex:'✕'};
 const RELI={friend:'🤝',bff:'💚',couple:'💑',ex:'💔',feud:'⚡',crush:'💘'};
 const SPOTS=['威廉斯堡的早午餐店','中央公園','切爾西市場','法拉盛的火鍋店','下東城的居酒屋','DUMBO 河邊','蘇活區的咖啡廳','格林威治村的書店','布魯克林的屋頂酒吧','高架公園'];
 const PLACE_AM=['☕ 蘇活區的咖啡廳','🥯 上西城的貝果店','🌳 中央公園散步','🍜 東村的拉麵店'];
@@ -843,7 +846,7 @@ function ranking(){const w=G.w;
 }
 
 // ===== 關係圖：越在乎的人離我越近、圈越大；筆記一改，圖就跟著變 =====
-const LEGEND=`<div class="legend"><span><i style="border-color:${RELC.bff}"></i>死黨/朋友</span><span><i style="border-color:${RELC.couple}"></i>情侶</span><span><i style="border-color:${RELC.crush}"></i>暗戀</span><span><i style="border-color:${RELC.feud}"></i>不合</span><span><i style="border-color:${RELC.ex}"></i>前任</span><span><i style="border-color:#999;border-top-style:dashed"></i>聽說的</span></div>`;
+const LEGEND=`<div class="legend"><b>好</b><span><i style="border-color:${RELC.friend}"></i>朋友</span><span><i style="border-color:${RELC.bff};border-top-width:4px"></i>死黨</span><span><i style="border-color:${RELC.couple}"></i>♥情侶</span><span><i style="border-color:${RELC.crush}"></i>♡暗戀</span><b class="bad">壞</b><span><i style="border-color:${RELC.feud}"></i>不合</span><span><i style="border-color:${RELC.ex}"></i>✕前任</span><span class="rum"><i style="border-color:#aaa;border-top-style:dashed"></i>聽說的</span></div>`;
 const tierName=p=>p.best?'摯友':TIER[p.close][0];
 const uu=()=>parseFloat(getComputedStyle(app).fontSize)/3.6;
 function pairsNow(){const out=new Map();
@@ -852,7 +855,7 @@ function pairsNow(){const out=new Map();
     const types=[...new Set(cs.filter(c=>c.when===main.when&&c.sure===main.sure).map(c=>c.t))];
     const conflict=types.length>1&&!(types.length===2&&types.includes('crush'));
     const t=main.breakup?'ex':main.t;const [a,b]=pk.split(':').slice(1).map(Number);
-    out.set(pk,{a,b,t,sure:main.sure,conflict,col:conflict?'#d29a2e':RELC[t]||'#999',dash:main.sure&&!conflict?'':'5 5',wd:t==='bff'||t==='couple'?3.2:t==='friend'?1.7:2.5,sig:`${t}|${main.sure?1:0}|${conflict?1:0}`})}
+    out.set(pk,{a,b,t,sure:main.sure,conflict,col:conflict?'#cfc8b8':RELC[t]||'#999',dash:main.sure&&!conflict?'':'5 5',wd:t==='bff'||t==='couple'?3.2:t==='friend'?1.7:2.5,sig:`${t}|${main.sure?1:0}|${conflict?1:0}`})}
   return out}
 function nodeSig(i){return G.entries.filter(e=>(e.k==='trait'||e.k==='busy'||e.k==='obs'||e.k==='hint')&&e.a===i).map(e=>e.key+e.t).sort().join()}
 function graphNew(){if(!G||!G.gsig)return 0;let n=0;const now=pairsNow();for(const [k,v] of now)if(G.gsig[k]!==v.sig)n++;for(const k in G.gsig)if(!now.has(k))n++;G.w.P.forEach((p,i)=>{if(nodeSig(i)!==(G.nsig[i]||''))n++});return n}
@@ -868,6 +871,7 @@ function layoutGraph(W,H){const P=G.w.P,n=P.length,U=uu();
     for(let i=0;i<n;i++){const dx=pos[i][0]-cx,dy=pos[i][1]-cy,d=Math.hypot(dx,dy)||.1,m=(sz[i]+meS)/2+lab*1.3;if(d<m){pos[i][0]=cx+dx/d*m;pos[i][1]=cy+dy/d*m}
       pos[i][0]=Math.max(sz[i]/2+2,Math.min(W-sz[i]/2-2,pos[i][0]));pos[i][1]=Math.max(sz[i]/2+2,Math.min(H-sz[i]/2-lab,pos[i][1]))}}
   return {pos,sz,me:[cx,cy],meS,U}}
+function ctrl(x1,y1,x2,y2,c){const mx=(x1+x2)/2,my=(y1+y2)/2,dx=mx-c[0],dy=my-c[1],d=Math.hypot(dx,dy)||1,len=Math.hypot(x2-x1,y2-y1);const k=Math.min(26,len*.14);return [mx+dx/d*k,my+dy/d*k]}
 function curve(x1,y1,x2,y2,c){const mx=(x1+x2)/2,my=(y1+y2)/2,dx=mx-c[0],dy=my-c[1],d=Math.hypot(dx,dy)||1,len=Math.hypot(x2-x1,y2-y1);const k=Math.min(26,len*.14);return `M${x1} ${y1} Q${mx+dx/d*k} ${my+dy/d*k} ${x2} ${y2}`}
 // 筆記的增減
 function setPair(a,b,t,sure){const pk=S.rk(a,b);G.entries=G.entries.filter(e=>!((e.k==='rel'&&e.key===pk)||(e.k==='crush'&&((e.a===a&&e.b===b)||(e.a===b&&e.b===a)))));
@@ -900,7 +904,9 @@ function relGraph(el,idle,opt={}){const w=G.w,web=el.querySelector('.web'),svg=w
   function draw(){let h='';
     for(const [k,v] of now){const on=sel<0||v.a===sel||v.b===sel;const [x1,y1]=L.pos[v.a],[x2,y2]=L.pos[v.b];
       h+=`<path d="${curve(x1,y1,x2,y2,L.me)}" stroke="${v.col}" stroke-width="${v.wd}" stroke-dasharray="${v.dash}" fill="none" opacity="${on?(v.sure?.92:.62):.07}" stroke-linecap="round"/>`;
-      if(v.conflict&&on){const mx=(x1+x2)/2,my=(y1+y2)/2;h+=`<circle cx="${mx}" cy="${my}" r="${2.6*L.U}" fill="#d29a2e"/><text x="${mx}" y="${my+1.3*L.U}" font-size="${3.6*L.U}" text-anchor="middle" fill="#fff" font-weight="700">?</text>`}}
+      const [qx,qy]=ctrl(x1,y1,x2,y2,L.me),mx=(x1+2*qx+x2)/4,my=(y1+2*qy+y2)/4;
+      if(v.conflict&&on)h+=`<circle cx="${mx}" cy="${my}" r="${2.6*L.U}" fill="#cfc8b8"/><text x="${mx}" y="${my+1.3*L.U}" font-size="${3.6*L.U}" text-anchor="middle" fill="#14161d" font-weight="700">?</text>`;
+      else if(RELG[v.t])h+=`<g opacity="${on?1:.12}"><circle cx="${mx}" cy="${my}" r="${2.3*L.U}" fill="#14161d" stroke="${v.col}" stroke-width="1.5"/><text x="${mx}" y="${my+1.1*L.U}" font-size="${3*L.U}" text-anchor="middle" fill="${v.col}" font-weight="700">${RELG[v.t]}</text></g>`}
     svg.querySelector('.ln').innerHTML=h;
     web.querySelectorAll('.node').forEach((d,i)=>{d.classList.toggle('sel',i===sel||i===b2&&mode==='type');d.classList.toggle('dim',sel>=0&&mode!=='pick'&&i!==sel&&!latest(sel,i).length);d.classList.toggle('pk',mode==='pick'&&i!==sel)});
     const cnt=el.querySelector('.top .chip');if(cnt&&opt.edit)cnt.textContent=`${G.entries.filter(e=>e.k!=='close').length} 條`;
