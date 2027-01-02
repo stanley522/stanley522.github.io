@@ -79,14 +79,22 @@ body.inHome .hud{visibility:hidden}
 .hAsc .seal{position:absolute;bottom:16px;width:28px;height:28px;border:2px solid #a3271b;color:#a3271b;font-size:12px;display:grid;place-items:center;transform:rotate(-6deg)}
 .hAarr{position:absolute;right:20px;top:calc(72px + min(52%,380px) + 14px);width:106px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c9b78f;letter-spacing:2px}.hAarr button{font-size:16px!important;color:#c9b78f!important;width:32px;height:32px}
 .hAhint{position:absolute;left:22px;right:140px;bottom:calc(22% + 150px);font-size:12px;color:#c9b78f;letter-spacing:1px;line-height:1.5}
-.hAgo{position:absolute;left:22px;bottom:22%;width:136px;height:136px;border-radius:50%!important;background:radial-gradient(circle at 45% 40%,#c23a28,#8e1f14 70%)!important;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.6);font-size:36px!important;color:#fff4e0!important;letter-spacing:6px;padding-left:6px!important;text-align:center}
-.hAgo small{display:block;font-size:11px;letter-spacing:2px;opacity:.82;margin-top:2px}
+.hAhint{bottom:334px!important}
+.hAgo{position:absolute;left:26px;bottom:178px;width:146px;height:146px;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important;color:#fff5e2!important;text-shadow:0 2px 12px #000}
+.hAgo svg{position:absolute;inset:0;width:100%;height:100%}.hAgo span{position:relative;font-size:34px;letter-spacing:8px;padding-left:8px}
+.hAgo small{position:absolute;bottom:32px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:3px;opacity:.82;padding-left:3px}
 .hAgo:active{transform:scale(.96)}
-.hAsub{position:absolute;left:0;right:0;bottom:18px;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;white-space:nowrap;font-size:15px;letter-spacing:2px}
-.hAsub button{padding:8px 3px!important;color:#e9dcc2!important;white-space:nowrap;flex:0 0 auto;writing-mode:horizontal-tb;font-size:15px!important;letter-spacing:2px}.hAsub i{opacity:.35;font-style:normal;color:#e9dcc2}
+.hArail{position:absolute;left:10px;right:10px;bottom:158px;height:7px;background:linear-gradient(#6b4a2c,#2e1c10);border-radius:2px;box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.hAsub{position:absolute;left:14px;right:14px;bottom:20px;display:flex;justify-content:space-between}
+.hAsub .tag{width:44px;height:128px;position:relative;color:#2a1a0e!important;writing-mode:vertical-rl;font-size:16px!important;letter-spacing:6px;display:flex;align-items:center;justify-content:center;padding-top:8px!important;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}
+.hAsub .tag .w{position:absolute;inset:0;clip-path:polygon(0 9px,50% 0,100% 9px,100% 100%,0 100%);overflow:hidden}.hAsub .tag .w svg{width:100%;height:100%;display:block}
+.hAsub .tag span{position:relative;text-shadow:0 1px 0 #f0d9b0}
+.hAsub .tag:before{content:'';position:absolute;top:-30px;left:50%;width:1px;height:32px;background:rgba(201,183,143,.5)}
+.hAsub .tag:after{content:'';position:absolute;top:10px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#2a1a0e}
+.hAsub .tag:active{transform:translateY(2px) rotate(2deg)}
 /* the gate, same family: the live dojo behind, dimmed, the title down the middle */
 #gate.gA{background:rgba(9,9,13,.72);backdrop-filter:blur(3px) grayscale(.6);-webkit-backdrop-filter:blur(3px) grayscale(.6)}
-#gate.gA .v{position:absolute;left:50%;top:17%;transform:translateX(-50%);writing-mode:vertical-rl;font:400 92px InkBrush,InkKai,serif;letter-spacing:20px;color:#f3ead6;text-shadow:0 6px 30px #000}
+#gate.gA .ens{position:absolute;left:50%;top:26%;transform:translateX(-50%);width:270px;height:270px}#gate.gA .h{position:absolute;left:0;right:0;top:calc(26% + 88px);text-align:center;font:400 78px InkBrush,InkKai,serif;letter-spacing:14px;padding-left:14px;color:#f3ead6;text-shadow:0 6px 30px #000}#gate.gA .s{position:absolute;left:0;right:0;top:calc(26% + 196px);text-align:center;font:14px InkKai,serif;letter-spacing:14px;padding-left:14px;color:#c9b78f}#gate.gA .v{position:absolute;left:50%;top:17%;transform:translateX(-50%);writing-mode:vertical-rl;font:400 92px InkBrush,InkKai,serif;letter-spacing:20px;color:#f3ead6;text-shadow:0 6px 30px #000}
 #gate.gA .seal{position:absolute;left:calc(50% + 40px);top:calc(17% + 250px);width:30px;height:52px;writing-mode:vertical-rl;letter-spacing:4px;background:#a3271b;color:#fff;font:14px InkKai,serif;display:grid;place-items:center;border-radius:3px}
 #gate.gA .tap{position:absolute;left:0;right:0;bottom:11%;text-align:center;font:15px InkBrush,InkKai,serif;letter-spacing:10px;padding-left:10px;color:#e9dcc2;animation:gAp 2.4s ease-in-out infinite}
 @keyframes gAp{50%{opacity:.35}}
@@ -1921,7 +1929,7 @@ const setUnl=v=>{store.unlockAll=v;save();try{localStorage.setItem('penblade.unl
 /* the gate: a first screen with the dojo's front doors; tap to push them open (each 畫風 has its own look) */
 const GIM={dojo:Object.assign(new Image(),{src:'art/char_dojo.webp'})};
 function showGate(){if(TEST||window.AIM||document.getElementById('gate'))return;const d=document.createElement('div');d.id='gate';const c=document.createElement('canvas');d.appendChild(c);document.body.appendChild(d);
-  if(S.ink&&FP){c.remove();d.className='gA';d.innerHTML='<div class="ink"></div><div class="v">筆劍</div><div class="seal">道館</div><div class="tap">點一下推門</div>';let gone=0; /* Jan 1 23:08: the gate in the scroll's style — the live dojo behind, the title brushed down the middle */
+  if(S.ink&&FP){c.remove();d.className='gA';d.innerHTML='<div class="ink"></div><svg class="ens" viewBox="0 0 128 128"><path d="M64 8 C 102 6, 124 36, 120 66 C 116 102, 86 122, 56 119 C 24 116, 6 92, 8 60 C 10 34, 32 12, 58 9" fill="none" stroke="#a3271b" stroke-width="6" stroke-linecap="round" opacity=".88"/></svg><div class="h">筆劍</div><div class="s">道　館</div><div class="tap">點一下推門</div>';let gone=0; /* Jan 1 23:08: the gate in the scroll's style — the live dojo behind, the title brushed down the middle */
     d.addEventListener('pointerdown',()=>{if(gone)return;gone=1;FSC.on();try{sfx&&sfx({v:'擋',g:1})}catch(e){}d.classList.add('go');setTimeout(()=>d.remove(),500)});return}
   const x=c.getContext('2d'),BG=new Image();if(S.ink&&FP)BG.src='art/bg_dojo.jpg';let op=0,t0=performance.now(),run=true;const pet=Array.from({length:30},()=>({x:Math.random(),y:Math.random(),v:.3+Math.random()*.7,r:Math.random()*6,s:.5+Math.random()}));
   function fr(now){if(!run)return;const dpr=Math.min(2,devicePixelRatio||1),W=d.clientWidth,H=d.clientHeight;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}x.setTransform(dpr,0,0,dpr,0,0);
@@ -2413,7 +2421,8 @@ function pickGrid(title,cur,onPick,back,lockable){const L0=LV[cur];if(!G._pc||G.
   C.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>{G._pcFor=null;onPick(+x.dataset.pick)});{const g=$('pgrid'),on=g&&g.querySelector(`[data-pick="${cur}"]`);if(on)g.scrollTop=Math.max(0,on.offsetTop-g.offsetTop-40)}}
 /* Jan 1 23:08 (Stanley picked 掛軸: 喜歡掛軸的色調和俐落感): the home screen as a hanging scroll — the opponent written down it, one vermilion button, the rest as a quiet line */
 const ZHD='〇一二三四五六七八九',zhN=n=>String(Math.round(n)).split('').map(d=>ZHD[+d]||d).join('');
-function homeA(L,op,E,P){const c=$('card');c.parentElement.classList.remove('tall');c.hidden=false;c.className='card home hA';document.body.classList.add('inHome');$('hint').innerHTML='';
+function homeA(L,op,E,P){if(!document.getElementById('hAdefs')){const d=document.createElement('div');d.id='hAdefs';d.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><filter id="hAwood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.025" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .52  0 0 0 0 .34  0 0 0 0 .18  0 0 0 1.1 -.35"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="hAwg" x1="0" x2="1"><stop offset="0" stop-color="#a87a48"/><stop offset=".4" stop-color="#d4a870"/><stop offset=".75" stop-color="#c3935c"/><stop offset="1" stop-color="#9c6e3e"/></linearGradient></defs></svg>';document.body.appendChild(d)}
+  const c=$('card');c.parentElement.classList.remove('tall');c.hidden=false;c.className='card home hA';document.body.classList.add('inHome');$('hint').innerHTML='';
   const cat=catOf(L),sty=(L.sty||'').replace(/（能力全 −7）/,'').replace(/・(弱組|中組|強組)$/,''),tutd=!!store.tut;
   const meta=op?(store.ranked?`${zhN(L.r)}分<br>勝率${E>=100?'十成':zhN(Math.floor(E/10))+'成'+(E%10?zhN(E%10):'')}`:`${zhN(L.r)}分<br>新手期`):`${zhN(L.r)}分<br>未解鎖`;
   const goT=!tutd?'教學':op?'對戰':'🔒',goS=!tutd?'先學基本':op?'三本勝負':lockTxt(G.pick);
@@ -2424,8 +2433,8 @@ function homeA(L,op,E,P){const c=$('card');c.parentElement.classList.remove('tal
    <div class="hAsc" role="button" aria-label="選對手"><div class="lb">這 一 場</div><div class="nm">${op?'':'🔒'}${L.foe}</div><div class="mt">${meta}</div><div class="seal">${cat==='英雄'?'英':cat}</div></div>
    <div class="hAarr"><button data-d="-1" aria-label="上一位">◀</button><span>換人</span><button data-d="1" aria-label="下一位">▶</button></div>
    <div class="hAhint">${sty}${L.foot?'・'+FOOTN[L.foot]:''}</div>
-   <button class="hAgo">${goT}<small>${goS}</small></button>
-   <div class="hAsub">${subs.map((x,i)=>(i?'<i>・</i>':'')+`<button data-s="${i}">${x[0]}</button>`).join('')}</div>`;
+   <button class="hAgo"><svg viewBox="0 0 128 128" aria-hidden="true"><path d="M64 10 C 100 8, 122 36, 118 66 C 114 100, 86 120, 58 117 C 28 114, 8 92, 10 62 C 12 36, 34 14, 60 11" fill="none" stroke="#c23a28" stroke-width="9" stroke-linecap="round" opacity=".95"/><path d="M60 11 C 70 12, 76 16, 80 22" fill="none" stroke="#c23a28" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg><span>${goT}</span><small>${goS}</small></button>
+   <div class="hArail"></div><div class="hAsub">${subs.map((x,i)=>`<button data-s="${i}" class="tag"><i class="w"><svg viewBox="0 0 44 140" preserveAspectRatio="none"><rect width="44" height="140" fill="url(#hAwg)"/><rect width="44" height="140" fill="#000" filter="url(#hAwood)" transform="translate(${i*7} 0)"/></svg></i><span>${x[0]}</span></button>`).join('')}</div>`;
   c.querySelector('.hAgo').onclick=()=>{audioOn();if(!tutd)tut(1);else if(op)play(G.pick);else say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')};
   c.querySelector('.hAsc').onclick=()=>{audioOn();pickGrid('選對手',G.pick,i=>{G.pick=i;home()},home,1)};
   c.querySelectorAll('[data-d]').forEach(x=>x.onclick=e=>{e.stopPropagation();G.pick=Math.min(NLV,Math.max(1,G.pick+ +x.dataset.d));home()});
