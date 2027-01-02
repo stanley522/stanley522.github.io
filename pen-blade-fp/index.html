@@ -2147,7 +2147,7 @@ function queue(list){
   if(G.tut){const ok=LES[G.tut].ok;if(list.some(r=>!ok.includes(r.act))){say2(`這一步只練${ok.map(a=>SHORT[a]).join('和')}`,'#9aa3c4');trailCol('#6b7399');return}}
   const now=performance.now();PQ=list.map((r,k)=>({act:r.act,q:r.q,g:r.g,big:r.big,side:r.side,pdir:r.pdir,gt:r.gt,at:now+k*1e5}));
   const atk=list.some(r=>ATK(r.act)),q0=list[0].q,tag=list.length>1?'連招 ':'';
-  let far='';if(atk&&F&&F.f){const me=F.f[0],d=Math.abs(F.f[0].x-F.f[1].x),a0=list.find(r=>ATK(r.act)).act,B=BAND[a0];if(B){const hi=B[1]+wr(me,a0);if(d<46)far='・太近，會變柄擊';else if(d>hi+6)far=`・現在太遠，差 ${Math.round(d-hi)}`}} /* a range problem, not a drawing problem */
+  let far='';if(atk&&F&&F.f){const me=F.f[0],d=Math.abs(F.f[0].x-F.f[1].x),a0=list.find(r=>ATK(r.act)).act,B=BAND[a0];if(B){const hi=B[1]+wr(me,a0);if(d<46)far='・太近，會變柄擊';else if(d>hi+6){const g=d-hi,ok=Object.keys(BAND).filter(k=>SHORT[k]&&k!==a0&&d<=BAND[k][1]+wr(me,k)&&d>=BAND[k][0]).map(k=>SHORT[k].replace(/斬$/,''));far=`・${SHORT[a0].replace(/斬$/,'')}搆不到，${g<=35?'差半步':g<=70?'差一步':'還要走近'}`+(ok.length?`（現在${ok.slice(0,2).join('、')}砍得到）`:'')}}} /* Jan 2 (Stanley: 這麼近還差23才到？): no raw number; say which cut falls short by how many steps, and which cuts reach from here */ /* a range problem, not a drawing problem */
   say2(tag+list.map(r=>SHORT[r.act]?`${r.g} ${SHORT[r.act]}`:r.g).join(' → ')+(atk&&list.length===1?(q0>.7?'・快':q0<.35?'・慢':''):'')+far,atk?(q0>.7?'#ffc94d':q0<.35?'#c9a0ff':'#fff'):'#9fd3ff');
   trailCol(atk?'#ffc94d':'#9fd3ff');
 }
