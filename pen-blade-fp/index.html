@@ -2221,7 +2221,7 @@ function playerAct(a,Q,joy,now,delay=0){let A=[],used=0;
     a.wm=combo?base*(nat?.5:.75)*(1+.3*(1-h.q)):base; /* faster strokes, faster follow-ups; natural flows fastest */
     const step=(a.wt||0)>.35; /* weight forward: the cut carries farther (踏, in the engine) */
     let act=h.act;if(act==='thrust'&&step&&!window.AIM&&!(a.cd.lunge>0)){act='lunge';F.fx.push({x:a.x,y:0,v:'突刺',w:1,life:.8})} /* move + stab = lunge */
-    a.rb=h.big?8:0;a.dside=h.side||1;a.arcNext=h.arcFrom||null;if(h.act==='parry'){a.pdir=h.pdir||'mid';if(a.id==='A'&&G.pl)G.pl.push({t:F.t,dir:a.pdir,gt:h.gt||0,qd:Math.max(0,(now-h.at)/1000)})}a.pside=h.side;h.act=act;
+    a.rb=h.big?8:0;a.dside=h.side||1;a.arcNext=h.arcFrom||null;if(h.act==='parry'){a.pdir=h.pdir||'mid';if(G.tut===3&&a.id==='A'){const bk=blue()&&blue().act;if(PD[bk])a.pdir=PD[bk]}if(a.id==='A'&&G.pl)G.pl.push({t:F.t,dir:a.pdir,gt:h.gt||0,qd:Math.max(0,(now-h.at)/1000)})}a.pside=h.side;h.act=act;
     if(combo)F.fx.push({x:a.x,y:0,v:'連',w:1,life:.8});
     A=[{cs:[],act:h.act}];used=1;h.done=1}
   else if(!h&&freeNow(a)&&joy&&G.mode!=='drill')A=[{cs:[],act:Math.abs(joy)>=.95?(joy>0?'slidein':'slideout'):joy>.3?'fwd':joy>0?'creep':'back'}]; /* Jan 2 (Stanley: 很難大步前後): drag far and you take big sliding steps one after another; a medium drag walks, a short one is 碎步 */ /* a short drag forward is 碎步: slow, keeps the stance */
@@ -2459,8 +2459,9 @@ function finish(){
   if(G.tut){const T=LES[G.tut];
     if(w==='A'&&T.need==='parry'&&!(G.pev||[]).some(e=>!e.fake&&e.res==='ok')){card('再一次','砍到了，但這課要先擋下他真的那刀再反擊。第一下假動作別擋，等他身體往前壓的那刀。',[['再試',()=>tut(G.tut),1]]);return}
     if(w==='A'&&T.need==='step'&&!(F.f[0].wb>0)){card('再一次','砍到了，但那一刀不是踏：你停下來才砍。邊往前走邊劃，畫面會跳出「踏」。',[['再試',()=>tut(G.tut),1]]);return}
+    if(w==='A'&&G.tut===3&&(G.t3||0)<2){G.t3=(G.t3||0)+1;card('擋下了！',G.t3===1?'這次他會快一點。時機一樣：刀快到的時候往旁邊撥，再點一下反擊。':'最後一次，接近真的速度。',[['再來',()=>tut(3),1]]);return}
     if(w==='A'){const SL=S.ink&&FP&&typeof SENSEI_L!=='undefined'?SENSEI_L[G.tut]:null,go=()=>{const last=store.tut||!(S.ink&&FP)?5:3;if(G.tut<last)card('一本！',T.win,[['下一步',()=>tut(G.tut+1),1]]);else if(!store.tut&&S.ink&&FP){store.tut=1;save();const k=mate('阿守');talk([['師父','好。今天先到這裡。剩下的，慢慢練。'],['師弟・阿守','師兄！你也拿竹刀了？陪我打一場！'],['師弟・阿守','先拿兩本的人贏。我不會讓你喔！'],['','（「一本」就是乾淨地砍中一次。）']],()=>k?play(k):home())}else{store.tut=1;save();card('教學完成',T.win+' 來場真的吧。',[['挑戰新手',()=>play(1),1],['選單',()=>{G.pick=1;home()}]])}};if(SL)setTimeout(()=>talk(SL,go),900);else go()}
-    else card('再一次',T.lose||'時間到了，再試一次。',[['再試',()=>tut(G.tut),1]]);return}
+    else{if(G.tut===3&&G.t3>0)G.t3--;card('再一次',T.lose||'時間到了，再試一次。',[['再試',()=>tut(G.tut),1]])}return}
   const L=LV[G.lv],AS=G.asst;
   if(G.fin){const f=G.fin;card(f.t,f.p,f.b());return}
   if(TEST&&!G.testRate){((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>測試模式不計分`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],['選單',home]]);return} /* back from the review: show the same result; the rating was counted once already */
@@ -2475,7 +2476,11 @@ function finish(){
   ((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>${wasNew?(store.ranked?`開始計分：你的分數 <b style="display:inline;font-size:inherit;color:#7fe0a0">${store.elo}</b>`:`新手期，還不計分（打贏第 ${RANKAT} 位後開始）`):`${AS?'輔助模式分數':'你的分數'} ${P} → <b style="display:inline;font-size:inherit;color:${dl>=0?'#7fe0a0':'#ff8a7f'}">${AS?store.eloA:store.elo}（${dl>=0?'+':''}${dl}）</b>${dl===0&&w==='A'?'<br>分差太大，這場不加分':''}`}`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],...(G.lv<NLV&&isOpen(G.lv+1)?[['下一位',()=>play(G.lv+1)]]:[]),['選單',home]]);
 }
 function card(t,p,btns,extra=''){const c=$('card');c.parentElement.classList.remove('tall');c.classList.remove('hA');document.body.classList.remove('inHome');c.innerHTML=`<b>${t}</b>${p?`<p>${p}</p>`:''}${extra}${btns.length?'<div class="row">':''}${btns.map((b,i)=>`<button data-i="${i}"${b[3]?' class="off" disabled aria-disabled="true"':b[2]?' class="go"':''}>${b[0]}</button>`).join('')}${btns.length?'</div>':''}`;c.hidden=false;c.classList.toggle('home',G.mode==='home');c.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{audioOn();btns[+x.dataset.i][1]()});$('hint').innerHTML=''}
-function tut(n){G.tut=n;G.mode='tut';startMatch()}
+function tut(n){if(n!==3)G.t3=0;G.t3said=0;G.tut=n;G.mode='tut';startMatch()}
+/* Jan 2 (Stanley: 第三課的格擋…很難擋到): lesson 3 is three tries. 1st: when his blade is about to land, time nearly stops until you parry. 2nd: his cut at half speed. 3rd: near full speed. Any side counts in this lesson */
+/* lesson 3: a guard raised early is held until his blade arrives, so a beginner who swipes when the arrow shows still blocks */
+function tutHold(){if(G.tut!==3||G.mode!=='tut'||!F||F.over)return;const a=red(),b=blue(),A=ACT[b.act];if(a.act!=='parry'||!A||!A.wind||A.fake||b.phase!=='wind')return;const lk=ACT.parry.lock;if(a.t!=null&&a.t<lk*.6)a.t=lk*.6;if(a.el!=null&&a.el>lk*.4)a.el=lk*.4;const p=G.pl&&G.pl[G.pl.length-1];if(p&&!p.used)p.t=Math.max(p.t,F.t-lk*.4)}
+window.__GX=()=>({G,F,ACT,red,blue,queue,tutSp});function tutSp(){if(G.tut!==3||!F||F.over||G.mode!=='tut')return 1;const a=red(),b=blue(),A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 1;if(a.act==='parry'||(PQ&&PQ.length))return 1;const st=G.t3||0;if(st===0){const left=A.wind*(b.wm||1)-b.el;if(left<ACT.parry.lock*.55){if(!G.t3said){G.t3said=1;say2('就是現在！照金色箭頭往旁邊撥','#ffc94d')}return .02}return 1}return st===1?.45:.8}
 function play(lv){if(!isOpen(lv)){say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');return}G.soft=!!(LV[lv]&&LV[lv].mate&&/鷹野/.test(LV[lv].foe)&&!(wonL(LV[lv])));G.tut=0;G.lv=lv;G.mode='play';startMatch()}
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
 function suggest(){const P=store.elo||1000;let k=1;for(let i=1;i<=NLV;i++)if(isOpen(i)&&Math.abs(LV[i].r-P)<Math.abs(LV[k].r-P))k=i;return k}
@@ -2826,8 +2831,8 @@ function loop(now){
     else if(!P.full&&P.k>=P.fr.length+12){F=P.real;G.rp=null;review(P.i)}
     draw(F,now/1000);drawPad(now);requestAnimationFrame(loop);return}
   const sp=G.mode==='watch'?G.spd||1:1;
-  if(running&&!F.over){if(window.AIM&&!(G.aiB>0))acc=0;else acc+=dt*sp;while(acc>=DT&&!F.over&&(!window.AIM||G.aiB>0)){if(window.AIM)G.aiB-=DT;
-      for(const f of F.f)f.px=f.x;step(F,rulesNow(),Math.random);if(rulesNow.used)PQ.shift();acc-=DT;if(G.mode!=='watch'&&G.mode!=='net')parryTrack();snap()}
+  if(running&&!F.over){if(window.AIM&&!(G.aiB>0))acc=0;else acc+=dt*sp*tutSp();while(acc>=DT&&!F.over&&(!window.AIM||G.aiB>0)){if(window.AIM)G.aiB-=DT;
+      for(const f of F.f)f.px=f.x;step(F,rulesNow(),Math.random);if(rulesNow.used)PQ.shift();tutHold();acc-=DT;if(G.mode!=='watch'&&G.mode!=='net')parryTrack();snap()}
     window.__alpha=Math.max(0,Math.min(1,acc/DT)); /* Jan 2 (Stanley: 人物移動的時候還在抖動): the fight steps 30 times a second but the screen draws 60–120; the drawing now slides between the last two steps instead of jumping every other frame */
     if(F.over)roundOver()}
   else if(running&&G.wait>0&&F.kill&&!F.kill.hs0){F.kill.hs0=1;G.hs=.06} /* hit stop: the instant the blade lands, everything holds for a moment */
