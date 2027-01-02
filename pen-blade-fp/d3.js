@@ -122,7 +122,7 @@ function setPlace() {
   let k = H ? H.k : ''; try { const a = G && G.mode === 'watch' && heroNow({ id: 'A' }); if (k === 'kojiro' && a && a.k === 'musashi') k = 'musashi' } catch (e) { } /* 武藏 and 小次郎 meet on 巖流島 */
   try { const q = window.placeKey && window.placeKey(); if (q) { k = q === 'dojo' ? '' : q; if (k && (!H || H.k !== k)) H = { k } } } catch (e) { }
   if (k === backKey) return; backKey = k;
-  if (PL) { if (PL.has(k)) { if (MIDS) { scene.remove(MIDS); MIDS = null } if (PROPS) { scene.remove(PROPS); PROPS = null } ROOM.visible = BACKDROP.visible = HAZE.visible = false; if (setPlace.ground) setPlace.ground.visible = false; PL.show(k, scene); return } PL.hide(scene) }
+  if (PL) { const pk = k || 'dojo'; if (PL.has(pk)) { if (MIDS) { scene.remove(MIDS); MIDS = null } if (PROPS) { scene.remove(PROPS); PROPS = null } ROOM.visible = BACKDROP.visible = HAZE.visible = false; if (setPlace.ground) setPlace.ground.visible = false; PL.show(pk, scene); return } PL.hide(scene) }
   if (!k) { if (MIDS) { scene.remove(MIDS); MIDS = null } /* back in the dojo: drop the painted ring from a master's place */ ROOM.visible = true; BACKDROP.visible = false; HAZE.visible = false; if (PROPS) PROPS.visible = false; if (setPlace.ground) setPlace.ground.visible = false; scene.fog.color.set(0x1a1410); scene.background.set(0x120d0a); return }
   ROOM.visible = false; BACKDROP.visible = true; HAZE.visible = true; scene.background.set(0x1a1a1e); scene.fog.color.set(0x2a2a2e);
   if (MIDS) { scene.remove(MIDS); MIDS = null }
@@ -514,6 +514,7 @@ function probeHit(a, b) { a.updateMatrixWorld(true); b.updateMatrixWorld(true); 
 D3.probe = () => ({ A: probeHit(A_, B_), B: probeHit(B_, A_) });
 D3.render = (F, time, k, W, w, h, X) => {
   if (!D3.ok) return false;
+  if (PL && PL.st && !D3.inStory) { D3.inStory = 1; try { PL.drawStory(D3, time, X, scene) } catch (e) { console.warn('story', e); PL.story(null) } D3.inStory = 0; if (D3.canvas) return true } /* the page is telling the story: its scene is drawn instead of the fight */
   ({ swing, TYPE, ACT, WOOD, heroNow, G, STAGES, shake } = X); mySword = window.mySword;
   const dpr = Math.min(2, devicePixelRatio || 1);
   if (w !== W0 || h !== H0) { W0 = w; H0 = h; R.setPixelRatio(dpr); R.setSize(w, h, false); cam.aspect = w / h }
@@ -523,7 +524,7 @@ D3.render = (F, time, k, W, w, h, X) => {
   place(A_, fa, F, time, fb); place(B_, fb, F, time, fa); resolve(A_, B_); finish(A_, time); finish(B_, time);
   { const B = bladeW(A_), O = bladeW(B_), c = segSeg(B.h, B.v, O.h, O.v), sd = sideOf(B, O); D3.cross = D3.cross || { n: 0, f: 0, last: 0 }; D3.cross.f++; if (D3.cross.last && sd && sd !== D3.cross.last && c.d < 4 && c.s > .05 && c.t > .05) D3.cross.n++; if (sd) D3.cross.last = sd } /* test counter: blades that crossed through each other */
   const mid = (F.f[0].x + F.f[1].x) / 2 + 20; SUN.position.set(mid + 150, 420, 260); SUN.target.position.set(mid, 0, 0);
-  aim(k, F, time, W); if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); if (PL) PL.tick(time, cam); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
+  aim(k, F, time, W); if (D3.orbit) D3.orbit(cam, A_, B_); gmDraw(A_, time); gmDraw(B_, time); if (PL) PL.tick(time, cam); cam.updateProjectionMatrix(); R.toneMappingExposure = 'ABC'.includes(k) && !backKey && !(PL && PL.key) ? .82 : 1.05; /* first person in the dojo: dimmer, like the drawn version */
   trails([A_, B_]);
   try { edgeDraw(F, k) } catch (e) { D3.edgeErr = e.message }
   if (D3.probeOn) { try { (D3.probes || (D3.probes = [])).push({ ft: +F.t.toFixed(3), A: { act: F.f[0].act, ph: F.f[0].phase || '', el: +(F.f[0].el || 0).toFixed(3), x: +F.f[0].x.toFixed(1) }, B: { act: F.f[1].act, x: +F.f[1].x.toFixed(1) }, p: probeHit(A_, B_) }) } catch (e) { D3.probeErr = e.message } }
@@ -533,5 +534,6 @@ D3.render = (F, time, k, W, w, h, X) => {
   R.render(scene, cam); D3.canvas = cvs; return true;
 };
 D3.foePos = (viewer) => { const o = (viewer === 'B' ? A_ : B_), x = o.position.x + o.userData.body.position.x * Math.cos(o.rotation.y), z = o.position.z, a = D3.project(x, 0, z), b = D3.project(x, 95, z); if (a[2] > 1 || b[2] > 1) return null; return { cx: a[0], fy: a[1], s: Math.max(.2, (a[1] - b[1]) / 86) } };
+D3.story = (k, e) => PL ? PL.story(k, e) : false; /* places.js: k gate|dawn|dojo|isle, e the element to draw in; null ends it */
 D3.project = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W0, (1 - v.y) / 2 * H0, v.z] };
 init();
