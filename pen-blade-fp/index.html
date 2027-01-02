@@ -1005,12 +1005,23 @@ function fxDraw(F,rdt){
   ctx.globalAlpha=1;F.fx=F.fx.filter(x=>x.life>0);
 }
 function killOver(F,rdt){const K=F.kill;if(!K)return;K.t=(K.t||0)+rdt;const t=K.t;
-  if(INK()){if(t<.2){ctx.fillStyle=`rgba(255,250,235,${.75*(1-t/.2)})`;ctx.fillRect(0,0,VW,VH)}
-    const st=art('stroke_2.webp');if(K.by==='A'&&st){const p=Math.min(1,t/.35),al=Math.max(0,Math.min(1,(1.6-t)/.6)),w=VW*1.05,h=w*st.height/st.width;ctx.save();ctx.globalAlpha=al;ctx.beginPath();ctx.rect(-10,0,(VW+20)*p,VH);ctx.clip();ctx.drawImage(st,(VW-w)/2,VH*.42-h/2,w,h);ctx.restore()}else if(K.by==='A')inkSlash(Math.min(1,t/1.1),VW*.04,VH*.62,VW*.98,VH*.2,VH*.07);else{const e=Math.min(1,t*1.2);const g=ctx.createRadialGradient(VW/2,VH/2,VH*.2,VW/2,VH/2,VH*.9);g.addColorStop(0,'rgba(120,20,16,0)');g.addColorStop(1,`rgba(120,20,16,${.7*e})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);inkSlash(Math.min(1,t/1.1),VW*.96,VH*.15,VW*.04,VH*.75,VH*.05)}}
-  else if(K.by==='A'){if(t<.25){ctx.fillStyle=`rgba(255,255,255,${.7*(1-t/.25)})`;ctx.fillRect(0,0,VW,VH)}
-    ctx.strokeStyle=`rgba(255,240,200,${Math.max(0,1-t/.5)})`;ctx.lineWidth=VH*.02;ctx.beginPath();ctx.moveTo(VW*.15,VH*.15);ctx.lineTo(VW*.85,VH*.8);ctx.stroke()}
-  else{ctx.fillStyle=`rgba(180,0,0,${Math.min(.45,t*.9)})`;ctx.fillRect(0,0,VW,VH)}
-  if(t>.15&&t<2.3){const a=Math.min(1,(t-.15)/.1)*Math.max(0,Math.min(1,(2.3-t)/.4)),sc=t<.35?2-fO((t-.15)/.2):1;ctx.save();ctx.translate(VW/2,VH*.4);ctx.scale(sc,sc);ctx.globalAlpha=a;ctx.font=`900 ${Math.round(VH*.2)}px ${FF()}`;const DRW=typeof F!=='undefined'&&F&&F.over==='D',IPT=DRW?'相打':'一本'; /* Jan 2 (Stanley: 平手不要一本 就平手 或合): both blades landing together is 相打, not a point */ctx.textAlign='center';ctx.textBaseline='middle';if(INK()){ctx.font=`900 ${Math.round(VH*.22)}px InkKai,serif`;ctx.lineWidth=7;ctx.strokeStyle='rgba(246,234,208,.85)';ctx.strokeText(IPT,0,0);ctx.fillStyle=DRW?'#3a3430':K.by==='A'?'#a8321f':'#1f4f8e';ctx.fillText(IPT,0,0)}else{ctx.lineWidth=10;ctx.strokeStyle='#1a0f08';ctx.strokeText(IPT,0,0);ctx.fillStyle=DRW?'#ddd':COL[K.by];ctx.fillText(IPT,0,0);}{let w='';try{w=DRW?'兩人同時擊中・不算分':G.mode==='watch'?(K.by==='A'?'赤・':'蒼・')+((K.by==='A'?LV[G.wA]:LV[G.lv])||{}).foe:K.by==='A'?'你得分':'對手得分'}catch(e){}if(w){ctx.font=`700 ${Math.round(VH*.055)}px ${FF()}`;ctx.lineWidth=5;ctx.strokeStyle='rgba(12,10,14,.85)';ctx.strokeText(w,0,VH*.15);ctx.fillStyle=K.by==='A'?'#ff9a86':'#9cc8ff';ctx.fillText(w,0,VH*.15)}}/* Jan 1: an AI tester read the opponent's 一本 as his own, so the ink is the scorer's colour and the scorer is named */ctx.restore();ctx.globalAlpha=1}}
+  /* Jan 2 (Stanley: 蒼和赤勝利的一本畫面感差太多 / 一般打是不是不用那麼浮誇的墨 / 那蒼也要有): one design for both sides, only colour and name change.
+     Big (masters and heroes, lessons, story films): the black brush cut across the screen and a large 一本; the cut runs the scorer's way.
+     Small (everyday bouts): a thin pale stroke and a small 一本 high up, under a second, nobody covered. The side that loses you the point is a touch quieter. */
+  let hero=null;try{hero=heroNow()}catch(e){}
+  const BIG=!!hero||(typeof G!=='undefined'&&(G.mode==='tut'||G.cine)),me=typeof G!=='undefined'&&G.mode!=='watch'&&!G.cine?K.by==='A':true,Q=me?1:.8,DRW=typeof F!=='undefined'&&F&&F.over==='D',R=K.by!=='A';
+  const T1=BIG?2.3:1.05;if(t>T1+.1)return;
+  if(INK()){
+    if(BIG){if(t<.2){ctx.fillStyle=`rgba(255,250,235,${.6*Q*(1-t/.2)})`;ctx.fillRect(0,0,VW,VH)}
+      const st=art('stroke_2.webp');if(st&&!DRW){const p=Math.min(1,t/.35),al=Q*Math.max(0,Math.min(1,(1.6-t)/.6)),w=VW*1.05,h=w*st.height/st.width;ctx.save();ctx.globalAlpha=al;ctx.beginPath();if(R)ctx.rect(VW+10-(VW+20)*p,0,(VW+20)*p,VH);else ctx.rect(-10,0,(VW+20)*p,VH);ctx.clip();if(R){ctx.translate(VW,0);ctx.scale(-1,1)}ctx.drawImage(st,(VW-w)/2,VH*.42-h/2,w,h);ctx.restore()}
+      else if(!DRW){if(R)inkSlash(Math.min(1,t/1.1),VW*.96,VH*.62,VW*.02,VH*.2,VH*.07);else inkSlash(Math.min(1,t/1.1),VW*.04,VH*.62,VW*.98,VH*.2,VH*.07)}}
+    else if(!DRW){ctx.save();ctx.globalAlpha=.55*Q;if(R)inkSlash(Math.min(1,t/.6),VW*.78,VH*.27,VW*.22,VH*.13,VH*.012);else inkSlash(Math.min(1,t/.6),VW*.22,VH*.27,VW*.78,VH*.13,VH*.012);ctx.restore()}}
+  else if(BIG){if(t<.25){ctx.fillStyle=`rgba(255,255,255,${.6*Q*(1-t/.25)})`;ctx.fillRect(0,0,VW,VH)}ctx.strokeStyle=`rgba(255,240,200,${Q*Math.max(0,1-t/.5)})`;ctx.lineWidth=VH*.02;ctx.beginPath();if(R){ctx.moveTo(VW*.85,VH*.15);ctx.lineTo(VW*.15,VH*.8)}else{ctx.moveTo(VW*.15,VH*.15);ctx.lineTo(VW*.85,VH*.8)}ctx.stroke()}
+  const t0=BIG?.15:.05;if(t>t0&&t<T1){const a=Q*Math.min(1,(t-t0)/.1)*Math.max(0,Math.min(1,(T1-t)/(BIG?.4:.25))),sc=BIG&&t<.35?2-fO((t-.15)/.2):1,IPT=DRW?'相打':'一本'; /* both blades together is 相打, not a point */
+    ctx.save();ctx.translate(VW/2,BIG?VH*.4:VH*.2);ctx.scale(sc,sc);ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.round(VH*(BIG?.22:.085));
+    if(INK()){ctx.font=`900 ${fs}px InkKai,serif`;ctx.lineWidth=BIG?7:4;ctx.strokeStyle='rgba(246,234,208,.85)';ctx.strokeText(IPT,0,0);ctx.fillStyle=DRW?'#3a3430':R?'#1f4f8e':'#a8321f';ctx.fillText(IPT,0,0)}else{ctx.font=`900 ${fs}px ${FF()}`;ctx.lineWidth=BIG?10:5;ctx.strokeStyle='#1a0f08';ctx.strokeText(IPT,0,0);ctx.fillStyle=DRW?'#ddd':COL[K.by];ctx.fillText(IPT,0,0)}
+    {let w='';try{w=DRW?'兩人同時擊中・不算分':G.mode==='watch'?(R?'蒼・':'赤・')+((R?LV[G.lv]:LV[G.wA])||{}).foe:R?'對手得分':'你得分'}catch(e){}if(w){ctx.font=`700 ${Math.round(VH*(BIG?.055:.035))}px ${FF()}`;ctx.lineWidth=BIG?5:3;ctx.strokeStyle='rgba(12,10,14,.85)';const y=BIG?VH*.15:VH*.07;ctx.strokeText(w,0,y);ctx.fillStyle=R?'#9cc8ff':'#ff9a86';ctx.fillText(w,0,y)}} /* the ink is the scorer's colour and the scorer is named */
+    ctx.restore();ctx.globalAlpha=1}}
 /* over the shoulder: the fighter nearest the camera, seen from behind. The sword is two-handed: hands move, the blade turns
    by angles (yaw: 0 straight at him, + to his right; pitch: + up), so the tip travels an arc. The waist turns with the cut. */
 const BKP={ /* hands [ahead, height, sideways], yaw, pitch, waist turn (deg) */
@@ -2520,7 +2531,7 @@ function homeA(L,op,E,P){if(!document.getElementById('hAdefs')){const d=document
   const cat=catOf(L),sty=(L.sty||'').replace(/（能力全 −7）/,'').replace(/・(弱組|中組|強組)$/,''),tutd=!!store.tut;
   const meta=op?(store.ranked?`${zhN(L.r)}分<br>勝率${E>=100?'十成':zhN(Math.floor(E/10))+'成'+(E%10?zhN(E%10):'')}`:`${zhN(L.r)}分<br>新手期`):`${zhN(L.r)}分<br>未解鎖`;
   const goT=!tutd?'教學':op?'對戰':'🔒',goS=!tutd?'先學基本':op?'三本勝負':lockTxt(G.pick);
-  const outOK=beatK('鷹野')||TEST||store.unlockAll||UNL(),subs=[['教學',teachMenu],['同門',dojoMenu],outOK?['踢館',raidMenu]:['',()=>say2('先打贏大師兄鷹野，才能去外面踢館','#ffc94d'),'back'],['自由對戰',freeMenu],['觀戰',watchMenu],['連線',netMenu],['其他',otherMenu]],NX=storyNext(); /* Jan 2 (Stanley: 方成一排 測驗拿掉 外表改成裝備 和重來一起放進其他 重播放進觀戰) */
+  const outOK=beatK('鷹野')||TEST||store.unlockAll||UNL(),subs=[['教學',teachMenu],['同門',dojoMenu],outOK?['踢館',raidMenu]:['',()=>say2('先打贏大師兄鷹野，才能去外面踢館','#ffc94d'),'back'],['自由對戰',freeMenu],['連線',netMenu],['其他',otherMenu]],NX=storyNext(); /* Jan 2 (Stanley: 方成一排 測驗拿掉 外表改成裝備 和重來一起放進其他 重播放進觀戰) */
   const own=(SWORDS().length||UNL());
   c.innerHTML=`<div class="hAtop"></div><div class="hApts">${store.ranked?`你的分數<b>${P}</b>`:`新手期<b style="font-size:15px">還不計分</b>`}</div>
    ${own?`<button class="hAsw">刀・${SWN[mySword()]}</button>`:''}
@@ -2563,8 +2574,8 @@ const FILMREC={};for(const k in FILMS)if(FILMS[k].file)fetch(FILMS[k].file).then
 function filmIdx(n){for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].foe===n)return i;const k=n.split('・').pop();return mate(k)||0}
 function cineFilm(key,done,pre){const f=FILMS[key],a=filmIdx(f.a),b=filmIdx(f.b);if(!a||!b){done&&done(null);return}showRot(()=>{pre&&pre(a,b);const r=playFilm(a,b,f.s,()=>done&&done(r),FILMREC[key])})}
 function storyIntro(re){G.reIntro=!!re;wideOn();if(!re){const s=ST(),keep={seen:s.seen||{},day:s.day};store.story={v:2,s2:1,intro:1,seen:{},day:keep.day};save()} /* Jan 2 (Stanley: 什麼時候選角色): the island first, then you choose who you are, then that one kneels at the gate */
-  talk([['','那年我十四歲，在港邊的茶屋端茶。','town'],['','那天我送茶上山，走在落葉很厚的山路上。','road'],['','轉過彎，路中間站著兩個人。後來我才知道，一個是伊藤一刀齋，一個是柳生十兵衛。','duel'],['','他們誰都沒有動。我躲在樹後面，不敢呼吸。']],()=>cineFilm('pro',()=>{
-  talk([['','……我什麼都沒看清楚，勝負就分了。','road'],['','可是那一刀，我到現在都記得。']],()=>{const gate=()=>talk([['','回到城裡的那天晚上，我找到城裡唯一一間道館，在門口跪了一整夜。','gate'],['','天亮的時候，一個臉很嚴肅的男人打開門，看了我一眼，只說：「進來。」','dawn'],['','那就是師父。'],['','半年過去了。我每天擦地、補竹刀、燒洗澡水。師父只叫我做一件事：「看。」'],['師弟・阿守','喂！快過來，小春師姐和源太師兄要對練了！','dojo'],['','阿守是唯一會主動找我說話的人。他比我小，卻總是擺出師兄的樣子。'],['','道場一下子安靜下來。兩個人面對面站好，竹刀的尖端輕輕碰在一起。']],()=>cineFilm('intro',()=>storyAfterWatch()));if(!store.look&&!G.reIntro)charSelect(gate);else gate()})}))}
+  talk([['','那年我十四歲，在港邊的茶屋端茶。','town'],['','那天我送茶上山，竹林裡霧還沒散。','road'],['','轉過彎，路中間站著兩個人。後來我才知道，一個是伊藤一刀齋，一個是柳生十兵衛。','duel'],['','他們誰都沒有動。我躲在竹子後面，不敢呼吸。']],()=>cineFilm('pro',()=>{
+  talk([['','……我什麼都沒看清楚，勝負就分了。','road'],['','可是那一刀，我到現在都記得。']],()=>{const gate=()=>talk([['','回到城裡的那天晚上，我找到城裡唯一一間道館，在門口跪了一整夜。','gate'],['','天亮的時候，一個臉很嚴肅的男人打開門，看了我一眼，只說：「進來。」','dawn'],['','那就是師父。'],['','半年過去了。我每天擦地、補竹刀、燒洗澡水。師父只叫我做一件事：「看。」'],['師弟・阿守','喂！新來的，發什麼呆？小春師姐和源太師兄在對練，快來看！','dojo'],['','阿守是唯一會主動找我說話的人。他比我小，卻總是擺出師兄的樣子。'],['','兩個人的竹刀一碰就分開，快得我看不清。']],()=>storyAfterWatch());if(!store.look&&!G.reIntro)charSelect(gate);else gate()})}))}
 function storyAfterWatch(){G.story=0;if(G.reIntro){G.reIntro=0;wideOff(home);return}talk([['','……好快。他們出手之前，好像都在等什麼。'],['','我也想跟他們一樣。'],['','身後有人。是師父。他平常幾乎不笑。'],['師父','想拿刀？'],['','……想。'],['師父','他們剛來的時候，跟你一樣什麼都不會。好好練，你也可以。'],['師父',store.tut?'基本的你已經會了。去找阿守吧，他一直在等人陪他練。':'拿起竹刀。從怎麼站開始。']],()=>wideOff(()=>store.tut?home():tut(1)))}
 /* beat lines: one scene per dojo mate the first time you beat them */
 function storyBeat(done){done=done||home;if(!(S.ink&&FP))return false;const s=ST();if(!s.s2){s.s2=1;s.seen={};save()} /* the first story's 'already said' marks hid the new scenes (Stanley: 打贏師弟我沒有解鎖新的劇情) */const seen=s.seen=s.seen||{};
@@ -2648,7 +2659,7 @@ function raidMenu(){card('踢館','外面的五間道館：霧島道場、鐵心
 const LOOKS=[['hero_boy_short','少年・短髮'],['hero_boy_bun','少年・小髻'],['hero_girl_tail','少女・長髮束'],['hero_girl_bob','少女・齊肩'],['std','護具']];
 function storySeenNow(){const o={};for(let i=1;i<=NLV;i++){const L=LV[i];if(L&&L.mate&&wonL(L))o[L.foe]=1}return o} /* scenes for mates already beaten don't all play at once */
 function storyRestart(){card('從頭看劇情？','從茶屋那天重新開始，也會重選樣子、重上師父的課。<br>解鎖、戰績和距離校正都會留著。',[['從頭開始',()=>{const s=store.story||{};store.story=null;store.tut=0;delete store.look;save();G.pick=0;storyIntro()},1],['不要',otherMenu]])} /* Jan 2 (Stanley: 可能用自己的手機給女友從頭玩) */
-window.__fxTxt=()=>!!store.fxTxt;function otherMenu(){card('其他','',[['裝備',lookMenu,1],[store.fxTxt?'動作文字：開':'動作文字：關',()=>{store.fxTxt=!store.fxTxt;save();otherMenu()}],['重看開頭',()=>storyIntro(1)],['從頭看劇情',storyRestart],['距離校正（第一人稱）',calMenu],['重來',resetAsk],['返回',home]])}
+window.__fxTxt=()=>!!store.fxTxt;function otherMenu(){card('其他','',[['裝備',lookMenu,1],[store.fxTxt?'動作文字：開':'動作文字：關',()=>{store.fxTxt=!store.fxTxt;save();otherMenu()}],['重看開頭',()=>storyIntro(1)],['從頭看劇情',storyRestart],['觀戰',watchMenu],['距離校正（第一人稱）',calMenu],['重來',resetAsk],['返回',home]])}
 function lookMenu(){charSelect(otherMenu,1)}
 /* Jan 2 (Stanley: 要觀看的對戰選好一點的seed 打起來好尬): story fights are chosen ahead of time — a seed that gave a good-looking fight is stored, and the same fight is re-run from it when the scene plays */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
