@@ -2045,6 +2045,7 @@ function seg(pts,a,z,U,W){
   let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
   const dx=z.x-a.x,dy=z.y-a.y,net=Math.hypot(dx,dy),T=Math.max(16,z.t-a.t),n=net/U;
   if(net<U*.07)return{fail:L>=U*.2?'畫歪了：頭尾太近':'筆畫太短',n};const st=net/Math.max(1,L);if(st<.68)return{fail:'畫歪了',n};
+  window.__pSide=dx>=0?1:-1; /* Jan 2 (Stanley: 袈裟 胴 繞腿怎麼都只有一個方向): the stroke's direction picks which side the cut comes from */
   const an=Math.atan2(dy,dx)*180/Math.PI,sp=net/T*1000/U,q=cl((st-.68)/.24)*.45+cl((sp-1.2)/3)*.55;
   const H=pad.clientHeight,midY=(a.y+z.y)/2;
   let act;
@@ -2062,12 +2063,12 @@ const GL={slash:'↓',lunge:'↑',sweep:'＿',do:'→',kesa:'↘',thrust:'↑'};
    It fires mid-stroke as soon as the direction is clear, so a long flick isn't slower than a short one. */
 const FLICKTOL=65; /* degrees either side of a right direction */
 function fpFlick(s,minL){if(s.zone!=='atk')return false;const dv=deflectDir();if(!dv)return false;const a=s.p[0],z=s.p[s.p.length-1],vx=z.x-a.x,vy=z.y-a.y,n=Math.hypot(vx,vy),U=Math.min(pad.clientWidth*(1-MOVEW),pad.clientHeight);
-  if(n<=U*minL)return false;const t=DTYPE[appAct(blue())];let c=-1,pd='mid';if(t==='h'||t==='l'){const an=Math.atan2(vy,vx)*180/Math.PI;if(an<-30||an>60)return false;queue([{g:'撥'+PDN[t==='l'?'low':'mid'],act:'parry',q:1,pdir:t==='l'?'low':'mid',gt:z.t-a.t,side:1}]);return true} /* Jan 1 (Stanley): a flat cut from the right is blocked by a flick to the right, from 30° above level to 60° below */
-  if(dv==='side'){c=Math.abs(vx)/n;pd='mid'}else for(const [v,l] of DEFL[t]||[[dv,'mid']]){const cc=(vx*v[0]+vy*v[1])/(n*Math.hypot(v[0],v[1]));if(cc>c){c=cc;pd=l}}
+  if(n<=U*minL)return false;const t=DTYPE[appAct(blue())];let c=-1,pd='mid';if(t==='h'||t==='l'){const an=Math.atan2(vy,vx*((blue()&&blue()._sd)||1))*180/Math.PI;if(an<-30||an>60)return false;queue([{g:'撥'+PDN[t==='l'?'low':'mid'],act:'parry',q:1,pdir:t==='l'?'low':'mid',gt:z.t-a.t,side:1}]);return true} /* Jan 1 (Stanley): a flat cut from the right is blocked by a flick to the right, from 30° above level to 60° below */
+  if(dv==='side'){c=Math.abs(vx)/n;pd='mid'}else for(const [v0,l] of DEFL[t]||[[dv,'mid']]){const v=DEFL[t]?[v0[0]*((blue()&&blue()._sd)||1),v0[1]]:v0,cc=(vx*v[0]+vy*v[1])/(n*Math.hypot(v[0],v[1]));if(cc>c){c=cc;pd=l}}
   if(c<Math.cos(FLICKTOL*Math.PI/180))return false;queue([{g:'撥'+PDN[pd],act:'parry',q:1,pdir:pd,gt:z.t-a.t,side:dv==='side'?Math.sign(vx):dv[1]<-.8?0:Math.sign(dv[0])}]);return true}
 const DTYPE={slash:'v',feintS:'v',kesa:'d',feintK:'d',do:'h',feintD:'h',sweep:'l',feintW:'l',thrust:'t',feint:'t',lunge:'t',feintL:'t'};
 function deflectDir(){const b=blue(),a=red();if(!b||b.phase!=='wind')return null;const ba=appAct(b),A=ACT[ba],t=DTYPE[ba];if(!A||!t)return null;
-  if(Math.abs(a.x-b.x)>(REACH[A.like||ba]||100)+wr(b,A.like||ba)+30)return null;return{v:[0,-1],d:[-1,-.5],h:[1,0],l:[1,.4],t:'side'}[t]}
+  if(Math.abs(a.x-b.x)>(REACH[A.like||ba]||100)+wr(b,A.like||ba)+30)return null;const sd=b._sd||1,r={v:[0,-1],d:[-sd,-.5],h:[sd,0],l:[sd,.4],t:'side'}[t];return r} /* a cut from the other side is knocked away the other way */
 /* the directions a flick may take against each line: [vector, the parry line it makes] — the first is the best */
 const DEFL={v:[[[0,-1],'up']],d:[[[-1,-.5],'up'],[[1,0],'mid'],[[-1,0],'mid']],h:[[[1,0],'mid'],[[1,.45],'low']],l:[[[1,.4],'low'],[[1,0],'mid'],[[0,1],'low']]};
 const SHORT={thrust:'點刺',lunge:'突刺',slash:'面',kesa:'袈裟斬',do:'胴斬',sweep:'掃腿',parry:'招架',feint:'假點刺',feintS:'假面',feintK:'假袈裟',feintD:'假胴',feintW:'假掃腿',feintL:'假突刺',dash:'衝刺',dashb:'後跳',slidein:'滑步進',slideout:'滑步退',dodge:'閃身',halfin:'半步進',halfout:'半步退',stutter:'頓步'};
@@ -2166,7 +2167,7 @@ function playerAct(a,Q,joy,now,delay=0){let A=[],used=0;
     A=[{cs:[],act:h.act}];used=1;h.done=1}
   else if(!h&&freeNow(a)&&joy&&G.mode!=='drill')A=[{cs:[],act:joy>=1?'fwd':joy>0?'creep':'back'}]; /* a short drag forward is 碎步: slow, keeps the stance */
   return{A,used}}
-function rulesNow(){
+function rulesNow(){sideTick();
   const a=red(),b=blue(),T=G.tut&&LES[G.tut],now=window.AIM?F.t*1000:performance.now(); /* AI mode: a queued move waits in game time, since the clock only runs when the AI asks */
   const P=playerAct(a,PQ,JOY,now,G.mode==='net'?NET.delay||0:0);let A=P.A;rulesNow.used=P.used;
   let B;
@@ -2183,6 +2184,8 @@ const MVDIR={fwd:1,creep:1,halfin:1,slidein:1,dash:1,stutter:1,back:-1,halfout:-
 function steadyMv(f,cmds,st,o){if(!st||!F)return cmds;if(f&&MVDIR[f.act]){st.mvD=MVDIR[f.act];st.mvT=F.t} /* the last moment it was still moving that way */
   if(!Array.isArray(cmds))return cmds;const c=cmds.find(x=>x&&MVDIR[x.act]);if(!c)return cmds;const dr=MVDIR[c.act];
   const thr=o&&(o.phase==='wind'||ATK(o.act))?0:.9;if(st.mvD&&dr!==st.mvD&&F.t-(st.mvT??-9)<thr)return cmds.filter(x=>x!==c); /* Jan 2 (抖動還在): 0.9 s before turning around — a step in and straight back out read as shivering — unless the other is already cutting */st.mvD=dr;st.mvT=F.t;return cmds}
+const SIDED={kesa:1,do:1,sweep:1,feintK:1,feintD:1,feintW:1};
+function sideTick(){if(!F)return;for(const f of F.f){if(!SIDED[f.act]){f._sdA=null;continue}if(f._sdA!==f.act||(f.el||0)<(f._sdE||0)){f._sd=f.id==='A'&&G.mode!=='watch'&&G.mode!=='net'?(window.__pSide||1):(Math.random()<.5?1:-1)}f._sdA=f.act;f._sdE=f.el||0}} /* each diagonal, waist or leg cut comes from the left or the right */
 function pips(){for(const k of['A','B'])$('p'+k).innerHTML=Array.from({length:NEED()},(_,i)=>`<i class="${i<G.sc[k]?'on':''}"></i>`).join('')}
 function roundOver(){
   const w=F.over;if(!G.tut)G.rounds.push({w,...explain(F),frames:G.rec,ev:G.evT,full:G.recAll||[]});if(w==='A'||w==='B')G.sc[w]++;G.rd++;pips();

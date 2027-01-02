@@ -275,12 +275,13 @@ function poseOf(f, F) {
   if (A && !A.fake && A.wind) { const T = A.wind * (f.wm || 1), kc = Math.max(.5, 1 - .12 / T); k = k0s <= kc ? k0s / kc : k0s <= 1 ? 1 + (k0s - kc) / (1 - kc) * .34 : k0s + .34 } /* plan A (Jan 1): the raise takes the long part, the blade comes down in the last 0.12 s and lands on contact */
   let h = GUARD.h, d = GUARD.d, lean = 0, crouch = 0, lunge = 0, str = 0, wk = 0;
   if (typ && A) {
-    const real = !A.fake, lim = real ? 1 : 1 - (1 - A.wind / ((ACT[A.like] || A).wind || 1)) * .35 /* Jan 1: a feint winds up nearly as far as the real cut */, w = WP[typ], s = SP[typ];
-    if (real) wk = Math.min(1, k0s); const r = eo(Math.min(k, 1) * lim); h = L3(GUARD.h, w.h, r); d = L3(GUARD.d, w.d, r);
+    const real = !A.fake, lim = real ? 1 : .55 /* Jan 2 (Stanley: 假動作明顯一點): a feint raises the blade only halfway, with the weight held back */, w = WP[typ], s = SP[typ];
+    if (real) wk = Math.min(1, k0s); const r = eo(Math.min(k, 1) * lim); h = L3(GUARD.h, w.h, r); d = L3(GUARD.d, w.d, r); lean = real ? 5 * Math.min(1, k) : -4 * Math.min(1, k); /* a real cut presses forward as it rises; a feint sits back */
     if (real && k > 1) { const t = eo((k - 1) * (typ === 't' ? 4 : 3)); h = L3(w.h, s.h, t); d = L3(w.d, s.d, t); lean = t * (typ === 't' ? 10 : 6); lunge = t * (typ === 't' ? 16 : 8); str = t;
       if (k > 1.5) { const u = ei((k - 1.5) * 2); h = L3(s.h, GUARD.h, u); d = L3(s.d, GUARD.d, u); lean *= 1 - u; lunge *= 1 - u; str *= 1 - u } }
     if (!real && k > 1) { const u = Math.min(1, (k - 1) * 2.6); h = L3(h, GUARD.h, eo(u)); d = L3(d, GUARD.d, eo(u)) }
     if (typ === 'l') crouch = (k <= 1 ? Math.min(1, k) : Math.max(0, 1 - (k - 1) * 2)) * 9;
+    if (f._sd < 0 && /^(kesa|do|sweep|feintK|feintD|feintW)$/.test(f.act)) { h = [h[0], h[1], -h[2]]; d = [d[0], d[1], -d[2]] } /* from the other side */
   } else if (f.act === 'parry') { const pd = f.pdir || 'mid'; h = pd === 'up' ? [20, 92, 0] : pd === 'low' ? [22, 40, 0] : [22, 64, 0]; d = pd === 'up' ? [.35, .35, -.87] : pd === 'low' ? [.4, -.6, .7] : [.3, .9, .3] }
   else if (f.act === 'guard') { h = [18, 70, 0]; d = [.2, 1, .2] }
   else if (f.act === 'stun') { h = [14, 46, 6]; d = [.6, -.5, .6]; lean = -6 }
@@ -294,9 +295,8 @@ function place(root, f, F, time, other) {
   const dead = F.over && f.hp <= 0 && !(f.dying > 0), down = f.act === 'down' || f.act === 'air' || dead;
   const K = D3.spread == null ? 1.5 : D3.spread, mid = 320 /* Jan 2 (Stanley: 抖動是純一般移動就有的跡象 方向錯誤): the spread is about the ring's fixed centre, not the moving midpoint — so a fighter standing still no longer slides back when the other walks in */, gap = Math.abs(other.x - f.x); { const tl = dir * (K - 1) * gap * Math.max(P.str || 0, .6 * (P.wk || 0)), tn = time, ld = Math.min(.1, Math.max(0, tn - (U.lxt ?? tn))); U.lxt = tn; if (U.lx == null || Math.abs(tl) >= Math.abs(U.lx) || Math.sign(tl) !== Math.sign(U.lx) && tl !== 0) U.lx = tl; else { const dxe = U.pfx == null ? 0 : (f.x - U.pfx) * dir * K, bk = tl - U.lx; let mv = 0;
       if (dxe > 0) mv = Math.min(Math.abs(bk), dxe); /* walking in: the body is already ahead, so it waits for the feet to catch up */
-      else if (dxe < 0) mv = Math.min(Math.abs(bk), -dxe + 60 * ld); /* backing off: it comes back with the step */
-      else if (tn - (U.lxT || 0) > 1.1) mv = Math.min(Math.abs(bk), 30 * ld); /* standing a long while: a slow settle */
-      U.lx += Math.sign(bk) * mv } } U.pfx = f.x; if (Math.abs(U.lx || 0) > .5 && (P.str || P.wk)) U.lxT = time; /* Jan 2 (Stanley: 抖動還在): after a cut the body stayed out, then drifted back on its own and stepped in again — a back-and-forth on every exchange. Now it only comes back with the fighter's own movement */ /* Jan 1 22:40 (Stanley: 面揮出去…身體會往前撲 然後回到原本位置就像瞬移): the cut's step in is taken back as a visible back step, at most 85 (about 1.4 m/s) — the feet step with it — never a quick slide */
+      else if (dxe < 0) mv = Math.min(Math.abs(bk), -dxe); /* backing off: it comes back with the step, no faster (Jan 2: 出完招會自動一直後退很不自然 留在原地除非控制往後) */
+      U.lx += Math.sign(bk) * mv } } if (F.t < .05) U.lx = 0; U.pfx = f.x; if (Math.abs(U.lx || 0) > .5 && (P.str || P.wk)) U.lxT = time; /* Jan 2 (Stanley: 抖動還在): after a cut the body stayed out, then drifted back on its own and stepped in again — a back-and-forth on every exchange. Now it only comes back with the fighter's own movement */ /* Jan 1 22:40 (Stanley: 面揮出去…身體會往前撲 然後回到原本位置就像瞬移): the cut's step in is taken back as a visible back step, at most 85 (about 1.4 m/s) — the feet step with it — never a quick slide */
   { const tx = mid + (f.x + 20 - mid) * K + U.lx, tn = time, vd = Math.min(.1, Math.max(0, tn - (U.vxt ?? tn))); U.vxt = tn; const newRd = U.vft != null && F.t < U.vft - .3; U.vft = F.t;
     if (U.vx == null || newRd || Math.abs(tx - U.vx) > 160) U.vx = tx; else { const mx = 300 * vd; U.vx += Math.max(-mx, Math.min(mx, tx - U.vx)) } /* Jan 1 22:23 (Stanley: 移動還是很多瞬移): the drawn body never moves faster than 300 (about 5 m/s), so shoves, knockbacks and separations are seen travelling; a new round still cuts straight to the start */
     root.position.set(U.vx, 0, 0) } root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
@@ -318,7 +318,7 @@ function place(root, f, F, time, other) {
     if (lead === 0) { slide(0); if (Math.abs(err[0]) < 5 || gapF > 30) slide(1); else U.fl[1] = Math.max(0, U.fl[1] - fdt * 20) } /* front foot first, the back foot follows */
     else { slide(1); if (Math.abs(err[1]) < 5 || gapF < 14) slide(0); else U.fl[0] = Math.max(0, U.fl[0] - fdt * 20) } /* going back: the back foot leads */
     for (let i = 0; i < 2; i++) { const ft = U.feet[i]; ft.position.x = (U.fw[i] - bxw) * sx; ft.position.y = (i === 0 && stamp ? Math.max(0, 2.5 - P.lunge * .25) : U.fl[i] * .8); ft.rotation.z = i === 1 ? .18 + U.fl[1] * .1 : (stamp ? -.08 : 0) } /* the back heel stays up, as in kendo */
-    const moving = U.fl[0] + U.fl[1]; U.body.position.y += -moving * .9; U.body.position.x += (err[0] + err[1]) * .08; U.body.rotation.z -= Math.max(-.05, Math.min(.05, vel * .0004)); } /* weight dips on each slide and the body leans into the step */
+    const moving = U.fl[0] + U.fl[1]; U.body.position.y += -moving * .9; /* Jan 2: the feet no longer nudge the body back and forth (a small shiver on every step) */ U.body.rotation.z -= Math.max(-.05, Math.min(.05, vel * .0004)); } /* weight dips on each slide and the body leans into the step */
   U.hak.scale.set(1, 1 - P.crouch * .012, 1 + (f.mv ? Math.abs(Math.sin(walk)) * .06 : 0)); U.folds.rotation.y = Math.sin(time * 2.3) * .04;
   /* falling down */
   if (down) { const t = Math.min(1, (F.kill ? F.kill.t : 1) / .6); root.rotation.z = 1.45 * eo(t); root.position.y = 11 * eo(t); U.body.rotation.z = .12 * eo(t) } else { root.rotation.z = 0; root.position.y = 0 } /* Jan 1: lies on the floor instead of folding through it */
