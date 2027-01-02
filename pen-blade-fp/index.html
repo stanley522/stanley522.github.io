@@ -68,6 +68,7 @@ body.land #app{max-width:none;flex-direction:row;padding:env(safe-area-inset-top
 body.land header{display:none}
 body.land .box{flex:1 1 auto;min-width:0;padding:0}body.land #say{position:fixed;left:12px;right:240px;top:auto;bottom:10px;z-index:5;pointer-events:none}
 body.land #pad{flex:0 0 210px;min-height:0;border-radius:6px;background:rgba(12,10,14,.6)}
+#calp{position:absolute;inset:0;z-index:8;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:7px;background:rgba(14,11,10,.94);color:#ece1c8;font:13px InkKai,InkSerif,serif}#calp .cr{display:flex;gap:6px}#calp .cr button{flex:1;padding:7px 0;border:1px solid rgba(236,225,200,.25);background:rgba(255,255,255,.04);color:inherit;border-radius:2px;font:inherit}#calp .cr button.on{background:#b8412b;border-color:#b8412b}#calp label{display:flex;align-items:center;gap:8px}#calp label input{flex:1;accent-color:#b8412b}#calp label b{width:30px;text-align:right;font-weight:500}#calp .cd{font-size:12px;opacity:.85;word-break:break-all}
 body.cine #wbar,body.cine #camBtn,body.cine #rot{display:none!important}body.cine.land #pad{display:none!important}body.cine.land #app{padding:0;gap:0}body.cine.land .box{border-radius:0}#rotx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(14,11,10,.92);color:#ece1c8;transition:opacity .35s}#rotx[hidden]{display:none}#rotx.out{opacity:0}#rotx .rx{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:InkKai,InkSerif,serif}#rotx b{font-size:22px;letter-spacing:.15em;font-weight:500}#rotx span{font-size:13px;opacity:.7}#rotx .rxp{transform-origin:60px 55px;animation:rxr 1.6s ease-in-out infinite}@keyframes rxr{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 body.land #wbar{top:auto;bottom:6px;flex-wrap:wrap;gap:4px}body.land #wbar button{padding:6px 8px;font-size:12px}
 body.land #landBtn{display:none}
@@ -2440,13 +2441,13 @@ function play(lv){if(!isOpen(lv)){say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');r
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
 function suggest(){const P=store.elo||1000;let k=1;for(let i=1;i<=NLV;i++)if(isOpen(i)&&Math.abs(LV[i].r-P)<Math.abs(LV[k].r-P))k=i;return k}
 const heroImg=L=>S.ink&&FP&&HKEY[L.foe]?`<img class="hp" src="art/hero_${HKEY[L.foe]}.webp" alt="" onerror="this.remove()">`:''; /* 水墨: the master's portrait on his card */
-function home(){G.back=null;if(typeof FSC!=='undefined')FSC.up();if(G.cine)cineEnd();if(typeof music==='function')music('home');dojoNames();kidApply();raidUndo();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
+function home(){G.back=null;calApply();if(typeof FSC!=='undefined')FSC.up();if(G.cine)cineEnd();if(typeof music==='function')music('home');dojoNames();kidApply();raidUndo();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
   if(G.pick==null)G.pick=store.tut?suggest():1;const L=LV[G.pick],P=store.elo||1000,E=Math.round(100/(1+10**((L.r-P)/400)));
   if(store.lad!==LADDER){store.beat={};store.best=0;store.lad=LADDER;save()} /* a new ladder: opponents unlock again from the first tier */ /* players from before keep what they had beaten */
   const op=isOpen(G.pick),t=tierOf(L.r);
   $('wbar').hidden=true;$('pad').classList.remove('watching');$('meN').textContent='你';
   const need=G.pick>1?LV[G.pick-1].foe:'';
-  if(S.ink&&FP){homeA(L,op,E,P);if(!(store.story&&store.story.v===2)&&!TEST&&!window.AIM)setTimeout(storyIntro,30);else if(!TEST&&!window.AIM&&store.tut)setTimeout(()=>{storyBeat()||storyEvent()||dailyInvite()||storyPoke()},30);return}
+  if(S.ink&&FP&&QS.get('cal')&&!G.calOnce){G.calOnce=1;setTimeout(calMenu,60);return}if(S.ink&&FP){homeA(L,op,E,P);if(!(store.story&&store.story.v===2)&&!TEST&&!window.AIM)setTimeout(storyIntro,30);else if(!TEST&&!window.AIM&&store.tut)setTimeout(()=>{storyBeat()||storyEvent()||dailyInvite()||storyPoke()},30);return}
   card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu],['重播',replayMenu]].concat((SWORDS().length||UNL())?[[(mySword()==='std'?'':`<i style="display:inline-block;width:54px;height:15px;vertical-align:-2px;margin-right:6px;background:url(art/swords/${mySword()}.webp) left center/auto 15px no-repeat"></i>`)+'刀・'+SWN[mySword()],()=>{const own=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=own.indexOf(mySword());store.sword=own[(i+1)%own.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}]]:[]),
    `<div class="opp"><button data-d="-1" aria-label="上一位">◀</button>${heroImg(L)}<div><b>${op?'':'🔒 '}${L.foe}${!LV[G.pick].ab&&G.pick>=10?'・古代劍豪':''}</b><span>${G.pick}/${NLV}・${L.r}分・${op?(store.ranked?`預估勝率${E}%`:'新手期'):lockTxt(G.pick)}</span><span>${L.sty}${L.foot?'・'+FOOTN[L.foot]:''}</span></div><button data-d="1" aria-label="下一位">▶</button></div>
 `);
@@ -2594,7 +2595,7 @@ function teachMenu(){if(!store.tut){tut(1);return}card('教學','',[['師父的�
 function freeMenu(){pickGrid('自由對戰',G.pick,i=>{G.pick=i;G.back=null;play(i)},home,1)}
 function raidMenu(){card('踢館','外面的五間道館：霧島道場、鐵心館、疾風道場、守心館、赤城道場。<br>道館的挑戰還在準備中，現在可以先從自由對戰挑戰外面的劍士。',[['自由對戰',freeMenu,1],['返回',home]])}
 const LOOKS=[['std','深藍道著'],['kid','師弟的護手'],['ronin','浪人'],['armor','輕甲'],['white','白袍']];
-function lookMenu(){const cur=store.look||'std';card('外表','選你自己的樣子。其他造型的模型做好後，會在這裡開放。',LOOKS.map(([k,n],i)=>i===0?[(cur===k?'✓ ':'')+n,()=>{store.look=k;save();lookMenu()},cur===k?1:0]:[`🔒 ${n}（製作中）`,()=>say2('這個造型還在做','#ffc94d'),0,1]).concat([['返回',home]]))}
+function lookMenu(){const cur=store.look||'std';card('外表','選你自己的樣子。其他造型的模型做好後，會在這裡開放。',[['距離校正（第一人稱）',calMenu]].concat(LOOKS.map(([k,n],i)=>i===0?[(cur===k?'✓ ':'')+n,()=>{store.look=k;save();lookMenu()},cur===k?1:0]:[`🔒 ${n}（製作中）`,()=>say2('這個造型還在做','#ffc94d'),0,1])).concat([['返回',home]]))}
 /* Jan 2 (Stanley: 要觀看的對戰選好一點的seed 打起來好尬): story fights are chosen ahead of time — a seed that gave a good-looking fight is stored, and the same fight is re-run from it when the scene plays */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function filmScore(fr,Fe){const dur=Fe.t;let sc=dur>=6&&dur<=16?3:dur>=4&&dur<=22?1:-3;if(dur<3)sc-=8;if(Fe.tout)sc-=8;if(Fe.over==='D')sc-=3;else if(Fe.kill)sc+=2;const cnt={par:0,fk:0,atk:0,rev:0};let st=0,mx=0;
@@ -2610,6 +2611,29 @@ function filmOne(la,lb,seed){const R0=Math.random,saveF=F,saveM=G.mode,saveLv=G.
   finally{Math.random=R0;F=saveF;G.mode=saveM;G.lv=saveLv;G.wA=saveWA}
   return {score:+(tot/info.length+(info.length===3?3:0)).toFixed(2),w:sc.A>sc.B?'A':'B',sc,info,rounds}}
 function playFilm(la,lb,seed,done){const r=filmOne(la,lb,seed);G.cine=1;G.cn={t:0};document.body.classList.add('cine');G.mode='watch';replayFull(r.rounds,()=>{cineEnd();G.mode='home';$('pad').classList.remove('watching');document.body.classList.remove('watching');done&&done()},{lv:lb,wA:la});return r}
+/* Jan 2 (Stanley: 第一人稱看起來很近但側看有距離 很誤導; 用一個校正的方式; 我自己校正過後就以那個為正值去調整): a page to tune the first-person eye against the side view */
+const CALD={fov:40,back:0,h:97,lh:88};
+function calApply(){const c=store.cal||{};if(window.D3){D3.fpFov=c.fov??CALD.fov;D3.fpBack=c.back??CALD.back;D3.fpH=c.h??CALD.h;D3.fpLH=c.lh??CALD.lh}}
+function calMenu(){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hidden=true;document.body.classList.remove('inHome');document.body.classList.add('watching');$('pad').classList.add('watching');$('wbar').hidden=true;
+  const c=Object.assign({},CALD,store.cal||{});let gap=95;G.camK='A';G.camSide='A';F=newFight(true,300);const a=F.f[0],b=F.f[1];
+  const put=()=>{a.x=a.px=320-gap/2;b.x=b.px=320+gap/2;a.act=b.act='idle';a.mv=b.mv=0};put();
+  const reach=()=>{const me=a,ks=[['thrust','刺'],['do','胴'],['kesa','袈裟'],['slash','面'],['sweep','掃']];return ks.filter(([k])=>{const B=BAND[k];if(!B)return false;const lo=Math.max(46,B[0]+(typeof wmin==='function'?wmin(me):0)),hi=B[1]+(typeof wr==='function'?wr(me,k):0);return gap>=lo&&gap<=hi}).map(x=>x[1]).join('、')||'都打不到'};
+  let d=$('calp');if(!d){d=document.createElement('div');d.id='calp';$('pad').appendChild(d);['pointerdown','pointermove','pointerup','touchstart','touchmove'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()))}
+  const sl=(k,n,lo,hi,st)=>`<label>${n}<input type="range" data-k="${k}" min="${lo}" max="${hi}" step="${st}" value="${c[k]}"><b data-v="${k}">${c[k]}</b></label>`;
+  d.innerHTML=`<div class="cr">${[['A','第一人稱'],['E','側面'],['G','全景']].map(([k,n])=>`<button data-cam="${k}">${n}</button>`).join('')}</div>
+   <div class="cr">${[60,75,90,105,120,150].map(g=>`<button data-g="${g}">${g}</button>`).join('')}</div><div class="cd">距離 <b id="calG">${gap}</b>・打得到：<span id="calR"></span></div>
+   ${sl('fov','視角寬度',20,75,1)}${sl('back','眼睛往後',-40,80,1)}${sl('h','眼睛高度',60,140,1)}${sl('lh','看的高度',40,120,1)}
+   <div class="cr"><button id="calS">儲存</button><button id="calC">複製數值</button><button id="calD">預設</button><button id="calX">返回</button></div><div class="cd" id="calT"></div>`;
+  const paint=()=>{$('calG').textContent=gap;$('calR').textContent=reach();d.querySelectorAll('[data-cam]').forEach(x=>x.classList.toggle('on',x.dataset.cam===G.camK));d.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',+x.dataset.g===gap))};
+  const live=()=>{if(window.D3){D3.fpFov=c.fov;D3.fpBack=c.back;D3.fpH=c.h;D3.fpLH=c.lh}};live();paint();
+  d.querySelectorAll('[data-cam]').forEach(x=>x.onclick=()=>{G.camK=x.dataset.cam;paint()});
+  d.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{gap=+x.dataset.g;put();paint()});
+  d.querySelectorAll('input[type=range]').forEach(x=>x.oninput=()=>{c[x.dataset.k]=+x.value;d.querySelector(`[data-v="${x.dataset.k}"]`).textContent=x.value;live()});
+  const txt=()=>JSON.stringify({fov:c.fov,back:c.back,h:c.h,lh:c.lh});
+  $('calS').onclick=()=>{store.cal={fov:c.fov,back:c.back,h:c.h,lh:c.lh};save();$('calT').textContent='已儲存，你的畫面現在就用這組：'+txt()};
+  $('calC').onclick=()=>{const t='筆劍校正 '+txt();try{navigator.clipboard.writeText(t);$('calT').textContent='已複製，貼給我就好：'+t}catch(e){$('calT').textContent=t}};
+  $('calD').onclick=()=>{Object.assign(c,CALD);calMenu()};
+  $('calX').onclick=()=>{d.remove();calApply();G.camK=store.camK||'T';home()}}
 function cineEnd(){G.cine=0;document.body.classList.remove('cine');G.camK=store.camK||'T';G.camSide=store.camSide==='B'?'B':'A';if(typeof FSC!=='undefined')FSC.up()} /* back to holding the phone upright; the turn-back hint shows by itself */
 function cineWatch(a,b,kind){G.wA=a;G.wB=b;G.story=kind;showRot(()=>{G.cine=1;G.cn={t:0};document.body.classList.add('cine');watch()})}
 function cineTick(){if(!G.cine||!F||!F.f)return;const a=F.f[0],b=F.f[1],d=Math.abs(a.x-b.x),t=performance.now()/1000,C=G.cn||(G.cn={t:0}),wf=[a,b].find(f=>f.phase==='wind');let want=null;
