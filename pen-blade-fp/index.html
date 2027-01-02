@@ -2149,7 +2149,7 @@ function newRound(){
   G.ai={plan:[],pd:100,pdT:0,threat:null,mem:G.mem};b.breath=0;if(G.mode!=='watch')a.react=0;PQ=[];JOY=0;acc=0;running=true;$('card').hidden=true;
   $('hint').innerHTML=G.mode==='drill'?drillHint():T?`${T.hint}<small>${T.sub}</small>`:G.mode==='watch'?'觀戰中<small>看他們換氣、假動作、柄擊、擋空</small>':'';
 }
-function startMatch(){document.body.classList.remove('inHome');$('card').classList.remove('hA');return startMatch0.apply(this,arguments)}
+function startMatch(){G.mst=null;document.body.classList.remove('inHome');$('card').classList.remove('hA');return startMatch0.apply(this,arguments)}
 function startMatch0(){G.fin=null;$('say').style.opacity=0;G.asst=!!(FP&&store.assist&&G.mode==='play');G.mem={ad:[]};G.rounds=[];G.sc={A:0,B:0};G.rd=0;G.wait=0;G.end=false;setFoe();pips();newRound()}
 /* each frame: what red (you) and blue (computer) should do now */
 /* a player's drawn moves become actions; delay holds them back a little (the host waits as long as the guest's line) */
@@ -2187,7 +2187,7 @@ function steadyMv(f,cmds,st,o){if(!st||!F)return cmds;if(f&&MVDIR[f.act]){st.mvD
 const SIDED={kesa:1,do:1,sweep:1,feintK:1,feintD:1,feintW:1};
 function sideTick(){if(!F)return;for(const f of F.f){if(!SIDED[f.act]){f._sdA=null;continue}if(f._sdA!==f.act||(f.el||0)<(f._sdE||0)){f._sd=f.id==='A'&&G.mode!=='watch'&&G.mode!=='net'?(window.__pSide||1):(Math.random()<.5?1:-1)}f._sdA=f.act;f._sdE=f.el||0}} /* each diagonal, waist or leg cut comes from the left or the right */
 function pips(){for(const k of['A','B'])$('p'+k).innerHTML=Array.from({length:NEED()},(_,i)=>`<i class="${i<G.sc[k]?'on':''}"></i>`).join('')}
-function roundOver(){
+function roundOver(){try{const m=G.mst=G.mst||{wh:0,pw:0,fk:0,seen:0,hit:{},rd:0};m.rd++;for(const e of F.log||[]){const t=e.txt||e.t||'';if(typeof t!=='string')continue;if(e.who==='A'&&/揮空/.test(t))m.wh++;if(e.who==='A'&&/擋空/.test(t))m.pw++;if(e.who==='B'&&/騙到/.test(t))m.fk++;if(e.who==='A'&&/看穿/.test(t))m.seen++}if(F.over==='B'&&F.kill&&F.kill.act)m.hit[F.kill.act]=(m.hit[F.kill.act]||0)+1}catch(e){} /* what the master will talk about afterwards */
   const w=F.over;if(!G.tut)G.rounds.push({w,...explain(F),frames:G.rec,ev:G.evT,full:G.recAll||[]});if(w==='A'||w==='B')G.sc[w]++;G.rd++;pips();
   const done=G.sc.A>=NEED()||G.sc.B>=NEED()||G.rd>=(G.tut?1:5);if(G.mode==='net')netSend({t:'r',w,done,sc:G.sc});
   G.wait=F.kill?2.1:1.2;G.end=done;if(done)$('say').style.opacity=0;
@@ -2404,6 +2404,7 @@ function finish(){
   if(AS){}else if(!store.ranked){if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1;if(G.lv>=RANKAT){store.ranked=1;store.elo=Math.round(L.r)}}} /* new players: no points yet; the first rating is the one you just beat */
   else{store.elo=Math.max(100,P+dl);if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1}}save();
   if(w==='A'&&!AS&&HKEY[L.foe]&&addSword(HKEY[L.foe]))setTimeout(()=>say2(`得到${L.foe}的刀，選單可以換`,'#ffc94d'),400);
+  if(S.ink&&FP&&w==='B'&&!AS)setTimeout(()=>{const c=$('card');if(!c.hidden)talk(senseiAfter(L),()=>{c.hidden=false})},250); /* Jan 2: after a loss the master says what he saw */
   ((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>${wasNew?(store.ranked?`開始計分：你的分數 <b style="display:inline;font-size:inherit;color:#7fe0a0">${store.elo}</b>`:`新手期，還不計分（打贏第 ${RANKAT} 位後開始）`):`${AS?'輔助模式分數':'你的分數'} ${P} → <b style="display:inline;font-size:inherit;color:${dl>=0?'#7fe0a0':'#ff8a7f'}">${AS?store.eloA:store.elo}（${dl>=0?'+':''}${dl}）</b>${dl===0&&w==='A'?'<br>分差太大，這場不加分':''}`}`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],...(G.lv<NLV&&isOpen(G.lv+1)?[['下一位',()=>play(G.lv+1)]]:[]),['選單',home]]);
 }
 function card(t,p,btns,extra=''){const c=$('card');c.parentElement.classList.remove('tall');c.classList.remove('hA');document.body.classList.remove('inHome');c.innerHTML=`<b>${t}</b>${p?`<p>${p}</p>`:''}${extra}${btns.length?'<div class="row">':''}${btns.map((b,i)=>`<button data-i="${i}"${b[3]?' class="off" disabled aria-disabled="true"':b[2]?' class="go"':''}>${b[0]}</button>`).join('')}${btns.length?'</div>':''}`;c.hidden=false;c.classList.toggle('home',G.mode==='home');c.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{audioOn();btns[+x.dataset.i][1]()});$('hint').innerHTML=''}
@@ -2486,6 +2487,13 @@ const watchOpen=i=>{const L=LV[i];if(!L)return false;if(store.beat&&store.beat[L
 function dailyInvite(){if(!(S.ink&&FP)||!store.tut)return false;store.story=store.story||{};const day=new Date().toDateString();if(store.story.day===day)return false;store.story.day=day;save();
   const ms=[];for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].mate)ms.push(i);if(ms.length<2)return false;const a=ms[Math.floor(Math.random()*ms.length)];let b=a;while(b===a)b=ms[Math.floor(Math.random()*ms.length)];
   talk([['師父',`今天${LV[a].foe.split('・')[1]}和${LV[b].foe.split('・')[1]}會在道場練一場。`]],()=>card('師父邀你觀戰',`${LV[a].foe} 對 ${LV[b].foe}`,[['去看',()=>{G.wA=a;G.wB=b;G.story='daily';watch()},1],['改天',home]]));return true}
+const HITN={thrust:'突刺',lunge:'突刺',slash:'面',kesa:'袈裟',do:'胴',sweep:'掃腿'};
+function senseiAfter(L){const m=G.mst||{wh:0,pw:0,fk:0,hit:{}},who=L.foe.split('・').pop(),top=Object.entries(m.hit||{}).sort((a,b)=>b[1]-a[1])[0],out=[];
+  if(m.wh>=2)out.push(['師父',`你砍空了${m.wh}次。劍尖還沒交叉就出手，太遠了。等${who}踏進來，或你先踏一步再砍。`]);
+  else if(m.fk>=1)out.push(['師父',`${who}的假動作騙到你${m.fk}次。看到他舉刀，先看他的身體：重心沒往前壓，那刀是假的。`]);
+  else if(m.pw>=1)out.push(['師父',`你擋空了${m.pw}次。擋早了，刀還沒下來你就撥了。`]);
+  if(top)out.push(['師父',`你被他的${HITN[top[0]]||'刀'}打中最多。${top[0]==='thrust'||top[0]==='lunge'?'刺來得最快，別站在他刺得到的距離發呆。':top[0]==='sweep'?'掃腿要看他重心往下沉。':'從哪邊來，就往哪邊撥。'}`]);
+  if(!out.length)out.push(['師父',MTIPS[Math.floor(Math.random()*MTIPS.length)]]);return out}
 function storyIntro(){store.story=store.story||{};store.story.intro=1;save();const a=mate('小春'),b=mate('鷹野');
   talk([['師父','你就是新來的？先別急著拿刀。'],['師父','今天小春和鷹野要練一場。坐到旁邊，看他們怎麼走、怎麼等、怎麼出手。'],['師父','看完我再親自試試你。']],()=>{if(a&&b){G.wA=a;G.wB=b;G.story='intro';watch()}else tut(1)})}
 function storyAfterWatch(){G.story=0;talk([['師父','看到了嗎？真正砍到人的那一刀，前面都等了很久。'],['大師兄・鷹野','……師父，他看得懂嗎？'],['師父','看不看得懂，打一場就知道。拿起竹刀，我來試你。']],()=>tut(1))}
