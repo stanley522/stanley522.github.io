@@ -102,12 +102,26 @@ svg.av{display:block;width:100%;height:100%;border-radius:50%}
 .msg.me{justify-content:flex-end}.msg.me .bb{background:#3a4158;color:var(--ink);border-radius:16px 16px 4px 16px}
 .msg .intel{margin-top:.35em}
 /* notebook */
-.web{flex:1.25;min-height:0;position:relative;margin:0 calc(var(--u)*3)}
+.web{flex:1.4;min-height:0;position:relative;margin:0 calc(var(--u)*3)}
 .web svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.web .node{position:absolute;width:calc(var(--u)*11.5);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
-.web .node .a{width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px var(--paper);transition:box-shadow .15s}
-.web .node span{font-size:.66em;margin-top:.1em;background:rgba(20,22,29,.8);padding:0 .3em;border-radius:6px;white-space:nowrap}
-.web .node.sel .a{box-shadow:0 0 0 3px var(--coral)}.web .node.dim{opacity:.35}
+.web .node,.web .me{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:opacity .2s}
+.web .node .a,.web .me .a{width:100%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ring,transparent);transition:box-shadow .15s}
+.web .me .a{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px #b8995c,0 0 18px rgba(184,153,92,.35)}
+.web .node span,.web .me span{font-size:.62em;margin-top:.15em;background:rgba(20,22,29,.82);padding:0 .3em;border-radius:6px;white-space:nowrap}
+.web .node.t3 span{font-size:.72em;color:var(--ink)}.web .node.t1 span{color:var(--ink2)}
+.web .node .rk{position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:.52em;background:var(--ring);color:#14161d;border-radius:99px;padding:0 .45em;line-height:1.5;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.web .node.best .a{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ring),0 0 16px rgba(240,200,122,.45)}
+.web .node.pk .a{animation:pkp 1.2s ease-in-out infinite}@keyframes pkp{50%{box-shadow:0 0 0 2px var(--paper),0 0 0 4px #ffd9a0}}
+.web .node.sel .a{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--coral)}.web .node.dim{opacity:.3}
+.web .node.fresh .a{animation:npulse 1.1s ease-out 3}
+@keyframes npulse{0%{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ring),0 0 0 0 rgba(255,217,160,.8)}100%{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ring),0 0 0 14px rgba(255,217,160,0)}}
+.web .glow{stroke-width:10;opacity:0;animation:lglow 1.4s ease-out 3 both}
+@keyframes lglow{0%{opacity:0;stroke-width:12}25%{opacity:.75}100%{opacity:0;stroke-width:3}}
+.web .ghost{animation:lghost 2.6s ease-out forwards;stroke-dasharray:3 4}
+@keyframes lghost{0%{opacity:.8}100%{opacity:0}}
+.newln{font-size:.82em;color:#ffd9a0;margin-bottom:.35em}
+.mono2{font-family:var(--serif);text-align:left;line-height:1.7}
+.badge.dim{background:rgba(235,228,214,.18)}
 .legend{display:flex;flex-wrap:wrap;gap:.3em .8em;padding:0 calc(var(--u)*4);font-size:.7em;color:var(--ink2);flex:none}
 .legend i{display:inline-block;width:1.6em;height:0;border-top:3px solid;vertical-align:middle;margin-right:.25em}
 .card{flex:1;min-height:0;margin:calc(var(--u)*2.5) calc(var(--u)*4) 0;background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:calc(var(--u)*3.2) calc(var(--u)*3.8);display:flex;flex-direction:column;overflow:hidden}
@@ -175,6 +189,8 @@ svg.av{display:block;width:100%;height:100%;border-radius:50%}
 .story .cakebox{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:34%}
 .cake{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
 .story h3{margin-bottom:.3em}.story p{margin:.25em 0}
+.story .mono{text-align:left;border-left:2px solid rgba(184,153,92,.45);padding-left:.9em;margin-top:.2em}.story .mono p{font-family:var(--serif);font-size:.93em;line-height:1.75;color:var(--ink2)}
+#coach>div:nth-child(2){font-family:var(--serif)}
 .cakemini{width:calc(var(--u)*10);height:calc(var(--u)*9)}
 .rank{flex:none;display:flex;flex-direction:column;gap:calc(var(--u)*2);padding:0 calc(var(--u)*4)}
 .tier{display:flex;align-items:flex-start;gap:.6em;background:var(--card);border-radius:14px;padding:.5em .6em;box-shadow:inset 0 0 0 1px var(--line)}
@@ -223,6 +239,42 @@ svg.av{display:block;width:100%;height:100%;border-radius:50%}
 .post.story .tx{position:absolute;left:0;right:0;bottom:calc(var(--u)*9);text-align:center;color:#fff;font-size:.86em;z-index:2;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .post.story .got{position:absolute;left:0;right:0;bottom:0;z-index:2}
 .post.story .seen{position:absolute;right:.7em;top:2.2em;z-index:2;font-size:.66em;color:rgba(255,255,255,.75)}
+
+/* v4：筆記、限動全版、慢慢打字 */
+#notes .web,#rankscr .web{flex:2.5}#notes .card,#rankscr .card{flex:1;min-height:calc(var(--u)*42)}
+.ovl{position:absolute;inset:0;z-index:25;background:var(--paper);display:flex;flex-direction:column;animation:fin .25s ease both}
+.notebtn{position:relative;color:var(--ink)}.notebtn svg{width:58%;height:58%}.notebtn .nd{position:absolute;top:12%;right:12%;width:26%;height:26%;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px var(--paper);display:none}.notebtn.new .nd{display:block;animation:pulse 1.6s ease-in-out infinite}
+.hud .notebtn{margin-left:.6em;width:calc(var(--u)*9);height:calc(var(--u)*9)}.top .notebtn{margin-left:auto}
+.intel.rec{border:1px dashed currentColor;cursor:pointer}.intel.rec b{font-weight:800}.intel.done{background:rgba(124,154,130,.12);color:#8fb596;font-weight:500}
+.ed{display:flex;gap:.5em;margin-top:.45em;flex:none}.ed button{flex:1;padding:.5em 0;border-radius:12px;background:rgba(235,228,214,.08);color:var(--ink);font-size:.82em;font-weight:600}
+.edh{display:flex;align-items:center;gap:.5em;font-size:.9em;margin-bottom:.45em;flex:none}.edh .a{width:calc(var(--u)*9);height:calc(var(--u)*9)}.edh span{color:var(--ink2)}
+.opts{display:flex;flex-wrap:wrap;gap:.4em;flex:none}.opts.sm{margin-top:.5em}
+.opt{padding:.38em .8em;border-radius:99px;background:rgba(235,228,214,.07);box-shadow:inset 0 0 0 1px var(--line);font-size:.82em;color:var(--ink2)}
+.opt.on{background:var(--c,#d8b46a);color:#14161d;box-shadow:none;font-weight:700}
+.rl.eb{width:100%;text-align:left;color:inherit}
+.newln{font-size:.82em;color:#ffd9a0;margin-bottom:.35em}
+.msg.think{justify-content:center}.msg.think .bb{background:none;box-shadow:none;color:#c9b99a;font-family:var(--serif);font-style:italic;font-size:.86em;max-width:88%;text-align:center;padding:.2em .4em}
+.msg.think .bb::before{content:'（';opacity:.6}.msg.think .bb::after{content:'）';opacity:.6}
+.dots{display:inline-flex;gap:3px;padding:.2em 0}.dots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:dt 1.1s infinite}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+@keyframes dt{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-2px)}}
+.msg .bb .tx{white-space:pre-wrap}
+#feed{background:#000}
+.sv{position:absolute;inset:0;background:#000;overflow:hidden}
+.sv .bars{position:absolute;top:calc(var(--u)*2.5);left:calc(var(--u)*3);right:calc(var(--u)*3);display:flex;gap:4px;z-index:5}
+.sv .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.sv .bars i b{display:block;height:100%;width:0;background:#fff}.sv .bars i.done b{width:100%}.sv .bars i.now b{width:100%;transition:width .6s ease}
+.sv .svhd{position:absolute;top:calc(var(--u)*6);left:calc(var(--u)*3.5);display:flex;align-items:center;gap:.5em;z-index:5;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}.sv .svhd .a{width:calc(var(--u)*9);height:calc(var(--u)*9)}.sv .svhd b{font-size:.9em}.sv .svhd small{font-size:.74em;opacity:.75}
+.sv .svtop{position:absolute;top:calc(var(--u)*5.5);right:calc(var(--u)*3);display:flex;gap:.4em;z-index:6}.sv .svtop .iconbtn{background:rgba(0,0,0,.25);color:#fff;margin:0}.sv .svtop .iconbtn svg{width:55%;height:55%}
+.sv .svbody{position:absolute;inset:0}
+.svph{position:absolute;inset:0;animation:fin .3s ease both}.svph>svg{position:absolute;inset:0;width:100%;height:100%;filter:saturate(.88) contrast(1.04)}
+.svph.black{background:#0b0b0d;display:flex;align-items:center;justify-content:center;padding:0 14%}.svph.black p{color:#e8e4dc;font-size:1.02em;line-height:1.9;text-align:center;font-family:var(--serif);letter-spacing:.05em}
+.ppl{position:absolute;left:0;right:0;display:flex;justify-content:center}.ppl .a{border-radius:50%}
+.ppl.sel{bottom:16%;gap:0}.ppl.sel .a{width:44%;aspect-ratio:1;margin:0 -5%;box-shadow:0 10px 30px rgba(0,0,0,.45)}.ppl.sel .a:nth-child(2){transform:translateY(-6%) rotate(4deg)}.ppl.sel .a:first-child{transform:rotate(-4deg)}
+.ppl.din{top:12%;gap:18%}.ppl.din .a{width:20%;aspect-ratio:1;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.sv .tapL,.sv .tapR{position:absolute;top:14%;bottom:22%;z-index:4}.sv .tapL{left:0;width:32%}.sv .tapR{right:0;width:68%}
+.sv .svfoot{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 calc(var(--u)*4) calc(var(--u)*6 + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:.6em;background:linear-gradient(transparent,rgba(0,0,0,.55));padding-top:calc(var(--u)*14);pointer-events:none}
+.sv .svcap{color:#fff;font-size:.95em;text-shadow:0 1px 4px rgba(0,0,0,.7);text-align:center;min-height:1.4em}.sv .svcap small{font-size:.8em;opacity:.8}
+.sv .svrec{pointer-events:auto;min-height:2em}.sv .svrec .intel{font-size:.86em;padding:.4em .9em;background:rgba(20,22,29,.72);backdrop-filter:blur(4px)}
+.sv .svtip{font-size:.7em;color:rgba(255,255,255,.55)}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -253,7 +305,7 @@ const TRAITS={
 };
 const BAD_PAIR={extro:['intro','homebody'],intro:['extro'],homebody:['extro'],chill:['drama','proud'],drama:['chill'],proud:['chill']};
 const REL={friend:{n:'朋友',v:1},bff:{n:'死黨',v:3},couple:{n:'情侶',v:3},ex:{n:'前任',v:-3},feud:{n:'不合',v:-2},crush:{n:'暗戀',v:2},none:{n:'不熟',v:0}};
-const CLOSE=['','普通朋友','好朋友','最想見'];
+const CLOSE=['','普通朋友','還不錯','很要好'];
 const rk=(a,b)=>a<b?`rel:${a}:${b}`:`rel:${b}:${a}`;
 
 function genWorld(seed,lv){
@@ -263,18 +315,23 @@ function genWorld(seed,lv){
     look:{skin:Math.floor(r()*5),hair:Math.floor(r()*8),hc:Math.floor(r()*6),shirt:Math.floor(r()*8),acc:Math.floor(r()*6),bg:Math.floor(r()*6)}}));
   const order=shuffle(r,P.map(p=>p.id)),circ=shuffle(r,CIRCLES).slice(0,L.circles);
   order.forEach((id,k)=>P[id].circle=k%L.circles);
-  const nTop=Math.max(2,Math.round(n*.3)),nLow=Math.max(2,Math.round(n*.3));
-  const cl=shuffle(r,[...Array(nTop).fill(3),...Array(nLow).fill(1),...Array(n-nTop-nLow).fill(2)]);
+  // 很要好的少、還不錯的幾個、普通朋友最多
+  const nTop=n>=14?3:2,nMid=n>=14?4:3;
+  const cl=shuffle(r,[...Array(nTop).fill(3),...Array(nMid).fill(2),...Array(n-nTop-nMid).fill(1)]);
   P.forEach((p,i)=>p.close=cl[i]);
   shuffle(r,P.map(p=>p.id)).sort((a,b)=>P[b].close-P[a].close).forEach((id,k)=>P[id].rank=k+1);
+  // 每個人在我心裡的份量：普通 1、還不錯 1.5、很要好 2~2.8（各自不同）、摯友 3
+  P.forEach(p=>{p.w=p.close===1?1:p.close===2?1.5:Math.round((2+r()*.8)*10)/10;p.best=p.rank===1;if(p.best)p.w=3});
   const deck=shuffle(r,['intro','proud','homebody','extro','drama','single','chill']);
   const gossiper=order[Math.floor(r()*n)];P[gossiper].traits.push('gossip');
   if(lv>=2){const g2=order.find(id=>id!==gossiper&&P[id].circle!==P[gossiper].circle);if(r()<.6)P[g2].traits.push('gossip')}
   const ok=(p,t)=>!p.traits.includes(t)&&!p.traits.some(x=>(BAD_PAIR[x]||[]).includes(t)||(BAD_PAIR[t]||[]).includes(x));
-  let di=0;for(const id of shuffle(r,P.map(p=>p.id))){const p=P[id];if(p.traits.length)continue;if(di<deck.length)p.traits.push(deck[di++])}
-  const pool=['extro','intro','proud','chill','drama','homebody','single','extro','intro','chill','extro','intro'];
-  const CAP={drama:2,proud:2,homebody:3,single:3,chill:3,gossip:9,extro:4,intro:4};const cnt=t=>P.filter(q=>q.traits.includes(t)).length;
-  for(const p of P){let g=0;while(p.traits.length<2&&g++<80){const t=pick(r,pool);if(ok(p,t)&&cnt(t)<CAP[t])p.traits.push(t)}}
+  // 不是每個人都有明顯的個性標籤：大約一半有一個，少數有兩個
+  const nOne=Math.round(n*.55),nTwo=Math.max(1,Math.round(n*.18));
+  let di=0;for(const id of shuffle(r,P.map(p=>p.id))){const p=P[id];if(p.traits.length)continue;if(di<Math.min(deck.length,nOne))p.traits.push(deck[di++])}
+  const pool=['extro','intro','proud','chill','drama','single','extro','intro','chill','homebody'];
+  const CAP={drama:2,proud:2,homebody:n>=11?2:1,single:2,chill:3,gossip:9,extro:3,intro:3};const cnt=t=>P.filter(q=>q.traits.includes(t)).length;
+  for(const p of shuffle(r,P.filter(p=>p.traits.length===1)).slice(0,nTwo)){let g=0;while(p.traits.length<2&&g++<80){const t=pick(r,pool);if(ok(p,t)&&cnt(t)<CAP[t])p.traits.push(t)}}
   const bz=shuffle(r,P.filter(p=>!p.traits.includes('gossip')).map(p=>p.id)).slice(0,L.busy);
   bz.forEach(id=>P[id].busy=Math.min(L.days-2,1+Math.floor(r()*(L.days-2))));
   if(lv===0){const t=P.filter(p=>!p.traits.includes('gossip')&&p.close===3)[0]||P.find(p=>!p.traits.includes('gossip'));P.forEach(p=>{p.busy=null});t.busy=1}
@@ -384,11 +441,12 @@ function score(w,assign,fast,st){const {P,R,C,n}=w,tot=new Array(n+1).fill(0),it
       else if(s&&s.dec==='ex')add(i,-1,()=>`聽說${nm(s.j)}會去，就不想來了`,[rk(i,s.j)]);
       else{const hb=has(i,'homebody')&&p.close<3;
         if(hb)add(i,p.close===1?1:0,()=>p.close===1?'宅，本來就懶得出門，沒被邀反而鬆口氣':'宅，沒被邀也沒差',[`trait:${i}:homebody`]);
-        else add(i,[0,-1,-2,-4][p.close],()=>['','沒被邀，有點失落','跟你算好朋友，沒被邀有點受傷','跟你很要好，卻沒被邀，非常難過'][p.close],[`close:${i}`]);
+        else if(p.best)add(i,-5,()=>'是你的摯友，卻沒被邀，心都碎了',[`close:${i}`]);
+        else add(i,[0,-1,-2,-4][p.close],()=>['','沒被邀，有點失落','跟你還算不錯，沒被邀有點受傷','跟你很要好，卻沒被邀，非常難過'][p.close],[`close:${i}`]);
         if(has(i,'proud'))add(i,-2,()=>'愛面子，覺得被看不起',[`trait:${i}:proud`])}
-      if(p.close===3)add(H,-2,()=>`最想見的${nm(i)}沒來`,[`close:${i}`]);
+      if(p.best)add(H,-3,()=>`摯友${nm(i)}沒來`,[`close:${i}`]);else if(p.close===3)add(H,-2,()=>`很要好的${nm(i)}沒來`,[`close:${i}`]);
       continue}
-    if(p.close===3)add(H,2,()=>`最想見的${nm(i)}來了`,[`close:${i}`]);else if(p.close===2)add(H,1,()=>`好朋友${nm(i)}來了`,[`close:${i}`]);
+    if(p.best)add(H,3,()=>`摯友${nm(i)}來了`,[`close:${i}`]);else if(p.close===3)add(H,2,()=>`很要好的${nm(i)}來了`,[`close:${i}`]);else if(p.close===2)add(H,1,()=>`還不錯的朋友${nm(i)}來了`,[`close:${i}`]);
     const tm=byT[t].filter(j=>j!==i);
     if(has(i,'homebody'))add(i,0,()=>'宅，人是來了，心已經在家',[`trait:${i}:homebody`]);else add(i,1,()=>'能來幫你慶生，開心',[]);
     if(s&&s.inv>=0){
@@ -414,9 +472,10 @@ function score(w,assign,fast,st){const {P,R,C,n}=w,tot=new Array(n+1).fill(0),it
     if(p.partner>=0){const q=p.partner;if(assign[q]<0)add(i,-3,()=>`另一半${nm(q)}沒來`,[rk(i,q)]);else if(assign[q]!==t)add(i,-2,()=>`和另一半${nm(q)}被分在不同區`,[rk(i,q)])}
     for(let j=0;j<n;j++)if(j!==i&&R[i][j]==='ex'&&assign[j]>=0&&assign[j]!==t)add(i,-1,()=>`前任${nm(j)}也在派對上，渾身不自在`,[rk(i,j)]);
   }
-  const total=tot.reduce((a,b)=>a+b,0);
+  // 越親近的朋友，他的快樂在我心裡越重
+  let total=tot[H];for(let i=0;i<n;i++)total+=tot[i]*P[i].w;total=Math.round(total*10)/10;
   return fast?total:{total,host:{id:-1,s:tot[H],items:items[H].sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))},
-    per:P.map((p,i)=>({id:i,s:tot[i],items:items[i].filter(x=>x.v||x.txt.startsWith('宅')).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))}))}}
+    per:P.map((p,i)=>({id:i,s:tot[i],w:p.w,items:items[i].filter(x=>x.v||x.txt.startsWith('宅')).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))}))}}
 
 function randomAssign(w,r){const {n,L}=w,a=new Array(n).fill(-1),ids=shuffle(r,[...Array(n).keys()]);let k=0;
   for(let t=0;t<L.tables;t++)for(let s=0;s<L.seats;s++)if(k<n)a[ids[k++]]=t;return a}
@@ -564,9 +623,47 @@ const I={
  sound:`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
  mute:`<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
  x:`<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+ note:`<svg viewBox="0 0 24 24"><path d="M5.5 3.5h9l4 4v13h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
  spark:`<svg viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"/></svg>`,
 };
-return {avatar,moodOf,skyline,scene,I,SHIRT};
+
+// ===== 限動照片（直式，像手機拍的） =====
+function photo(kind,seed=1,opt={}){let a=seed*7919+13;const r=()=>(a=(a*16807)%2147483647)/2147483647;const W=300,H=520,id='ph'+(uid++);let g='';
+  const vig=`<radialGradient id="${id}v" cx="50%" cy="45%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".55"/></radialGradient>`;
+  const grain=`<filter id="${id}g"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="${seed%50}"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .07 0"/></filter>`;
+  const wood=(c1,c2)=>{let t=`<rect width="${W}" height="${H}" fill="${c1}"/>`;for(let i=0;i<14;i++){const y=i*40+r()*20;t+=`<path d="M0 ${y} C ${W*.3} ${y+8*r()-4} ${W*.6} ${y-10*r()+5} ${W} ${y+6*r()}" stroke="${c2}" stroke-width="${1+r()*2}" fill="none" opacity=".35"/>`}return t};
+  const plate=(x,y,R,c='#efe9df')=>`<circle cx="${x}" cy="${y+4}" r="${R}" fill="#000" opacity=".25"/><circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${R*.78}" fill="none" stroke="#d8d0c2" stroke-width="1.5"/>`;
+  const glass=(x,y,R,c='#b8402f')=>`<circle cx="${x}" cy="${y}" r="${R}" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${R*.7}" fill="${c}" opacity=".85"/><circle cx="${x-R*.3}" cy="${y-R*.3}" r="${R*.18}" fill="#fff" opacity=".5"/>`;
+  const bokeh=(n,cols)=>{let t='';for(let i=0;i<n;i++)t+=`<circle cx="${r()*W}" cy="${r()*H*.6}" r="${6+r()*22}" fill="${cols[i%cols.length]}" opacity="${.12+r()*.2}"/>`;return t};
+  if(kind==='ramen'){g+=wood('#3a2a20','#24180f')+`<circle cx="152" cy="268" r="118" fill="#000" opacity=".35"/><circle cx="150" cy="262" r="116" fill="#1c1c22"/><circle cx="150" cy="262" r="100" fill="#d9a35f"/><circle cx="150" cy="262" r="100" fill="url(#${id}b)"/>`;
+    for(let i=0;i<9;i++){const y=210+i*11;g+=`<path d="M70 ${y} q20 -8 40 0 t40 0 t40 0 t40 0" stroke="#f3dca0" stroke-width="3.5" fill="none" opacity=".85"/>`}
+    g+=`<ellipse cx="190" cy="230" rx="26" ry="20" fill="#fff8ec"/><ellipse cx="192" cy="232" rx="13" ry="10" fill="#f0a42a"/><ellipse cx="160" cy="300" rx="34" ry="22" fill="#b5674a"/><ellipse cx="160" cy="300" rx="24" ry="14" fill="#e9b89a"/><rect x="92" y="200" width="30" height="60" rx="3" fill="#1f2a1f" transform="rotate(-18 107 230)"/>`;
+    for(let i=0;i<14;i++)g+=`<circle cx="${120+r()*70}" cy="${250+r()*50}" r="3" fill="#7fb35a"/>`;
+    g+=`<rect x="238" y="60" width="9" height="300" rx="4" fill="#c99a5b" transform="rotate(14 240 200)"/><rect x="254" y="60" width="9" height="300" rx="4" fill="#b88a4b" transform="rotate(16 256 200)"/><radialGradient id="${id}b"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#5a3310" stop-opacity=".5"/></radialGradient>`}
+  else if(kind==='latte'){g+=`<rect width="${W}" height="${H}" fill="#cdb89c"/>`+wood('#c6ad8c','#a88a66')+plate(150,270,96,'#f2ede4')+`<circle cx="150" cy="266" r="66" fill="#f6f1e8"/><circle cx="150" cy="266" r="56" fill="#b0774a"/><path d="M150 300 C 110 270 118 236 140 240 C 146 241 150 250 150 256 C 150 250 154 241 160 240 C 182 236 190 270 150 300Z" fill="#f4e6d0"/><path d="M150 256 V 300" stroke="#c48a5a" stroke-width="2"/><rect x="214" y="250" width="70" height="10" rx="5" fill="#f2ede4" transform="rotate(20 220 255)"/><rect x="40" y="420" width="90" height="60" rx="4" fill="#f3efe6" transform="rotate(-8 80 450)"/><path d="M52 440 h60 M52 452 h48 M52 464 h54" stroke="#9a8e7e" stroke-width="2" transform="rotate(-8 80 450)"/>`}
+  else if(kind==='pizza'){g+=wood('#5a3c26','#3b2616')+`<circle cx="150" cy="268" r="128" fill="#8a5a34"/><circle cx="150" cy="262" r="112" fill="#e3b169"/><circle cx="150" cy="262" r="98" fill="#c8432e"/>`;
+    for(let i=0;i<5;i++){g+=`<path d="M150 262 L ${150+112*Math.cos(i*1.2566)} ${262+112*Math.sin(i*1.2566)}" stroke="#a34d2c" stroke-width="2"/>`}
+    for(let i=0;i<16;i++)g+=`<ellipse cx="${150+(r()-.5)*160}" cy="${262+(r()-.5)*160}" rx="${12+r()*6}" ry="${9+r()*5}" fill="#f4e7c8" opacity=".92"/>`;
+    for(let i=0;i<7;i++)g+=`<path d="M${110+r()*80} ${220+r()*80} q8 -10 16 0 q-8 8 -16 0z" fill="#3f7a35"/>`}
+  else if(kind==='brunch'){g+=`<rect width="${W}" height="${H}" fill="#e7dfd2"/>`+plate(150,260,118,'#f8f5ef')+`<path d="M86 230 q30 -40 70 -10 q40 -10 40 30 q-10 40 -60 34 q-54 4 -50 -54z" fill="#fffaf1"/><circle cx="128" cy="236" r="18" fill="#f2a12a"/><circle cx="168" cy="250" r="16" fill="#f2a12a"/><rect x="150" y="286" width="84" height="56" rx="10" fill="#d69a52" transform="rotate(-12 190 314)"/><rect x="156" y="292" width="72" height="44" rx="8" fill="#eec17f" transform="rotate(-12 190 314)"/>`;
+    for(let i=0;i<5;i++)g+=`<ellipse cx="${84+i*14}" cy="${300+i*6}" rx="14" ry="8" fill="#8db25a" transform="rotate(${30+i*8} ${84+i*14} ${300+i*6})"/><ellipse cx="${84+i*14}" cy="${300+i*6}" rx="9" ry="4" fill="#c9dc8f" transform="rotate(${30+i*8} ${84+i*14} ${300+i*6})"/>`;
+    g+=`<rect x="40" y="70" width="60" height="80" rx="8" fill="#f2ede4"/><rect x="46" y="78" width="48" height="50" fill="#e98b3a" opacity=".85"/>`}
+  else if(kind==='dumpling'){g+=wood('#2d2320','#1c1512')+`<circle cx="150" cy="266" r="124" fill="#a47a45"/><circle cx="150" cy="262" r="112" fill="#c99a5b"/><circle cx="150" cy="262" r="104" fill="#e9d9b5"/>`;
+    const pos=[[110,220],[170,210],[200,270],[150,300],[100,280],[150,252]];for(const [x,y] of pos)g+=`<path d="M${x-30} ${y+8} q30 -46 60 0 q-30 14 -60 0z" fill="#fbf6ea" stroke="#e0d2b4"/><path d="M${x-14} ${y-10} q4 6 8 0 q4 6 8 0 q4 6 8 0" stroke="#e0d2b4" fill="none"/>`;
+    g+=`<circle cx="236" cy="420" r="30" fill="#2a1812"/><circle cx="236" cy="420" r="22" fill="#3b1f14"/>`}
+  else if(kind==='cocktail'){g+=`<rect width="${W}" height="${H}" fill="#1a1622"/>`+bokeh(18,['#ffb86b','#ff7a59','#f6d58a','#8fb7ff'])+`<rect y="360" width="${W}" height="160" fill="#2b1f1a"/><path d="M90 160 L210 160 L160 250 L160 340 L190 360 L110 360 L140 340 L140 250 Z" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.5)" stroke-width="2"/><path d="M104 176 L196 176 L158 244 L142 244Z" fill="#e0734a" opacity=".9"/><circle cx="196" cy="168" r="16" fill="#f2a12a"/><circle cx="196" cy="168" r="11" fill="#f7c65a"/><path d="M150 160 L178 96" stroke="#e7e1d6" stroke-width="3"/>`}
+  else if(kind==='cake'){g+=`<rect width="${W}" height="${H}" fill="#2a2430"/>`+bokeh(10,['#ffd98a','#f3b49f'])+plate(150,300,104,'#f1ece3')+`<path d="M90 300 L210 260 L210 310 L90 350 Z" fill="#f7e3d0"/><path d="M90 300 L210 260 L210 276 L90 316 Z" fill="#e58c8c"/><path d="M90 300 L150 250 L210 260 L150 280Z" fill="#f4cbcb"/><rect x="146" y="226" width="6" height="30" fill="#a9c2df"/><path d="M149 212 q6 8 0 13 q-6 -5 0 -13z" fill="#ffcf6a"/>`}
+  else if(kind==='dinner'){g+=wood('#3b2b22','#25190f');const pl=[[90,190],[210,190],[90,360],[210,360]];
+    for(const [x,y] of pl)g+=plate(x,y,52)+`<circle cx="${x}" cy="${y}" r="30" fill="${['#c8743b','#8fa35a','#d9a35f','#b8402f'][Math.floor(r()*4)]}" opacity=".9"/>`;
+    g+=glass(150,270,20,'#7a1f2a')+glass(44,270,14,'#e9d9a5')+glass(256,270,14,'#7a1f2a')+`<rect x="128" y="96" width="44" height="30" rx="4" fill="#f2ede4"/><circle cx="150" cy="440" r="26" fill="#f6f1e8"/><circle cx="150" cy="440" r="8" fill="#ffcf6a"/>`}
+  else if(kind==='suitcase'){g+=`<rect width="${W}" height="${H}" fill="#3d4654"/><rect x="40" y="60" width="220" height="180" rx="6" fill="#9bb7d4"/><path d="M40 150 H260 M150 60 V240" stroke="#3d4654" stroke-width="6"/><rect y="330" width="${W}" height="190" fill="#5a4a40"/><rect x="70" y="250" width="160" height="200" rx="18" fill="#c0563f"/><rect x="70" y="250" width="160" height="200" rx="18" fill="none" stroke="#8a3524" stroke-width="4"/><path d="M110 250 V230 q40 -16 80 0 V250" stroke="#2a2a2a" stroke-width="8" fill="none"/><path d="M100 290 V420 M200 290 V420" stroke="#8a3524" stroke-width="5"/><rect x="190" y="300" width="70" height="46" rx="4" fill="#f2ede4" transform="rotate(8 225 323)"/><text x="225" y="330" font-size="16" text-anchor="middle" fill="#3d4654" transform="rotate(8 225 323)">BOS</text>`}
+  else if(kind==='couch'){g+=`<rect width="${W}" height="${H}" fill="#2a2a34"/><rect x="40" y="60" width="220" height="150" rx="4" fill="#151a28"/><rect x="48" y="68" width="204" height="134" fill="#2f4a6a"/><circle cx="110" cy="120" r="30" fill="#f4d58a" opacity=".5"/><rect y="300" width="${W}" height="220" fill="#6a4a5a"/><path d="M0 330 q80 -40 160 -10 q80 30 140 -10 V520 H0Z" fill="#8a6478"/><path d="M20 380 q60 -20 120 0 q60 20 140 -10" stroke="#a9849a" stroke-width="3" fill="none"/><rect x="200" y="390" width="46" height="54" rx="8" fill="#f1ece3"/><path d="M246 404 q18 4 0 24" stroke="#f1ece3" stroke-width="6" fill="none"/><path d="M212 380 q4 -14 0 -26 M226 380 q4 -14 0 -26" stroke="#fff" stroke-width="2" opacity=".4"/>`}
+  else if(kind==='gallery'){g+=`<rect width="${W}" height="${H}" fill="#e9e5dd"/><rect y="400" width="${W}" height="120" fill="#a8997f"/><rect x="50" y="90" width="200" height="250" fill="#1e1e24"/><rect x="62" y="102" width="176" height="226" fill="#d8643a"/><circle cx="150" cy="200" r="60" fill="#2f4a7a"/><rect x="100" y="250" width="100" height="40" fill="#f4d58a"/><rect x="128" y="360" width="44" height="14" fill="#fff"/>`}
+  else if(kind==='office'){g+=`<rect width="${W}" height="${H}" fill="#c9d8e6"/>`;for(let i=0;i<9;i++){const x=i*36+r()*8,h=140+r()*220;g+=`<rect x="${x}" y="${420-h}" width="30" height="${h}" fill="${['#8aa0b8','#7a90aa','#a0b4c8'][i%3]}"/>`;for(let k=0;k<h/18;k++)g+=`<rect x="${x+5}" y="${420-h+8+k*18}" width="6" height="8" fill="#e8eef4" opacity=".6"/><rect x="${x+17}" y="${420-h+8+k*18}" width="6" height="8" fill="#e8eef4" opacity=".6"/>`}
+    g+=`<rect y="420" width="${W}" height="100" fill="#3a3430"/><rect x="40" y="380" width="120" height="60" rx="4" fill="#20232b"/><rect x="200" y="392" width="40" height="40" rx="6" fill="#f2ede4"/>`}
+  else{const sc=scene(opt.scene||'cafe',!!opt.night,seed);g+=`<g transform="translate(-260 0) scale(2.6)">${sc.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g>`}
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>${vig}${grain}</defs>${g}<rect width="${W}" height="${H}" fill="url(#${id}v)"/><rect width="${W}" height="${H}" filter="url(#${id}g)"/></svg>`}
+return {avatar,moodOf,skyline,scene,photo,I,SHIRT};
 })();
 
 /* 紐約生日趴：畫面與流程 */
@@ -588,8 +685,8 @@ const PLACE_PM=['🍸 布魯克林的屋頂酒吧','🍢 下東城的居酒屋',
 const EVT_AM=['早午餐','貝果野餐','晨跑後咖啡'],EVT_PM=['生日派對','居酒屋小聚','屋頂派對'];
 const GRAD=[['#f3b49f','#e0735a'],['#a9c2df','#5d7fb3'],['#b9d3b8','#6f9a7a'],['#ecd39a','#c9a45c'],['#d8b8e0','#8e6aa6'],['#f4c6cf','#d86a8a']];
 const WEEK=['週一','週二','週三','週四','週五'];
-const TIER={3:['最想見','var(--coral)'],2:['好朋友','var(--gold)'],1:['普通朋友','#a9adb8']};
-const ME={name:'你',look:{skin:1,hair:1,hc:0,shirt:6,acc:5,bg:3}};
+const TIER={3:['很要好','var(--coral)'],2:['還不錯','var(--gold)'],1:['普通朋友','#a9adb8']};
+const ME={name:'我',look:{skin:1,hair:1,hc:0,shirt:6,acc:5,bg:3}};
 const PLACES={'☕ 蘇活區的咖啡廳':'cafe','🥯 上西城的貝果店':'cafe','🌳 中央公園散步':'park','🍜 東村的拉麵店':'noodle','🍸 布魯克林的屋頂酒吧':'rooftop','🍢 下東城的居酒屋':'noodle','🎷 哈林區的爵士酒吧':'jazz','🍲 法拉盛的火鍋店':'noodle'};
 const WX={晴:['☀️','天氣晴','冷冷的陽光灑在街上。'],多雲:['⛅','多雲','灰灰的天，風有點大。'],雪:['❄️','下雪','整座城市慢慢變白了。'],小雨:['🌧️','小雨','雨打在窗戶上，路上都是傘。']};
 // ===== 聲音：全部即時合成，不用外部檔案 =====
@@ -624,7 +721,7 @@ function voice(x,t){const p=G.w.P[x],has=k=>p.traits.includes(k),r=((x*31+t.leng
   if(has('extro'))s=s.replace(/。/g,'！')+(sad?'':r<.25?' 🎉':r<.45?' 哈哈':'');
   else if(has('intro'))s=(r<.4?'嗯…':'')+s.replace(/！/g,'。');
   else if(has('chill'))s=s.replace(/[。！]$/,'')+'～';
-  else if(has('drama'))s=s+(r<.3?' 😤':r<.5?' 真的是…':'');
+  else if(has('drama'))s=s+(sad&&r<.5?' 😤':r<.12?' 真的是…':'');
   else if(has('proud'))s=s+(sad?'':r<.25?' 懂吧？':'');
   else if(has('homebody'))s=s+(r<.25?'（窩在毯子裡）':'');
   if(has('single')&&r>.8&&!sad)s+=' 💘';
@@ -634,7 +731,7 @@ function voice(x,t){const p=G.w.P[x],has=k=>p.traits.includes(k),r=((x*31+t.leng
 function newGame(lv,seed){let w;
   for(let k=0;k<40;k++){w=S.genWorld(seed+k,lv);if(lv>0||tutOK(w))break}
   G={lv,w,day:0,slot:0,entries:[],seen:new Set(),talked:new Set(),seat:w.P.map(()=>null),r:S.rng(w.seed^0x9e37),
-    st:w.P.map(()=>({inv:-1,dec:null,j:null})),tut:lv===0&&!Q.has('notut'),step:0,lastTalk:{},dms:new Set(),diary:[],hinted:new Set(),cued:new Set()};
+    st:w.P.map(()=>({inv:-1,dec:null,j:null})),tut:lv===0&&!Q.has('notut'),step:0,lastTalk:{},dms:new Set(),diary:[],hinted:new Set(),cued:new Set(),heard:new Set(),pend:{},pid:0,onRec:null};
   {const r=S.rng(w.seed^0x51);G.wx=[...Array(w.L.days+1)].map((_,d)=>{const k=['晴','多雲','雪','晴','小雨','多雲','雪'][Math.floor(r()*7)];return {k,t:Math.round(-4+r()*10)}});G.wx[w.L.days]={k:'雪',t:-1}}
   // 一開始就知道的：朋友排序、一些情侶/前任/不合
   for(const p of w.P)learn({fact:{key:`close:${p.id}`,k:'close',a:p.id,v:p.close}},'known');
@@ -648,15 +745,18 @@ const dayName=d=>d>=days()?'週六':WEEK[5-days()+d];
 const cap=()=>G.w.L.tables*G.w.L.seats;
 const accepted=()=>G.st.map((s,i)=>s.inv>=0&&!s.dec?i:-1).filter(i=>i>=0);
 const V=()=>S.view(G.w,G.day);
-function knownKeys(){const s=new Set();for(const e of G.entries){if(e.lie)s.add(`lie:${e.a}:${e.b}`);s.add(e.key+'|'+e.t)}return s}
+function knownKeys(){const s=new Set(G.heard);for(const e of G.entries){if(e.lie)s.add(`lie:${e.a}:${e.b}`);s.add(e.key+'|'+e.t)}return s}
+// 聽到的事不會自動記，要自己點「＋記下」才進筆記
 function learn(item,src,by){const f=item.fact;let key,t;
   if(item.lie){key=f.k==='crush'?`crush:${f.a}:${f.b}`:S.rk(f.a,f.b);t=f.t}else{key=f.key;t=f.t??f.v}
   const sure=src!=='said';
-  const same=G.entries.filter(e=>e.key===key&&e.t===t);
-  const dup=same.some(e=>e.sure||!sure);
   const e={key,k:key.split(':')[0],a:f.a,b:f.b,t,src,by,sure,lie:!!item.lie,breakup:!!f.breakup,when:G.day};
-  if(!dup){G.entries.push(e);if(src!=='known')setTimeout(()=>SND.intel(),20)}else same.forEach(x=>{if(x.when<G.day)x.when=G.day});
-  return {e,dup}}
+  G.heard.add(key+'|'+t);if(item.lie)G.heard.add(`lie:${f.a}:${f.b}`);
+  const dup=G.entries.some(x=>x.key===key&&x.t===t&&!!x.breakup===e.breakup&&(x.sure||!sure));
+  const id='p'+(G.pid++);G.pend[id]=e;if(src==='known'){commit(e);return {e,dup:true,id}}
+  return {e,dup,id}}
+function commit(e){const same=G.entries.filter(x=>x.key===e.key&&x.t===e.t&&!!x.breakup===!!e.breakup);if(same.some(x=>x.sure||!e.sure)){same.forEach(x=>{if(x.when<G.day)x.when=G.day});return}
+  G.entries=G.entries.filter(x=>!(x.key===e.key&&x.t===e.t&&!x.sure&&e.sure));G.entries.push({...e,when:G.day})}
 function label(e){const k=e.k;
   if(k==='rel')return `${nm(e.a)}・${nm(e.b)}　${e.breakup?'分手了':RELN[e.t]}`;
   if(k==='crush')return `${nm(e.a)} 暗戀 ${nm(e.b)}`;
@@ -665,9 +765,10 @@ function label(e){const k=e.k;
   if(k==='cue')return e.t==='makeup'?`${nm(e.a)}・${nm(e.b)}又一起出現了`:`${nm(e.a)} 發了黑底長篇限動`;
   if(k==='hint')return `${nm(e.a)}說：${HINTS[e.t][1]}`;
   return `${nm(e.a)}：${S.CLOSE[e.t]}`}
-const chip=r=>(r.e.k==='cue'||r.e.k==='hint')?`<span class="intel cue">線索　${esc(label(r.e))}</span>`:`<span class="intel ${r.dup?'dup':r.e.sure?'':'rum'}">${r.dup?'已知':r.e.sure?'✓':'傳聞'}　${esc(label(r.e))}</span>`;
+const chip=r=>{const e=r.e,lb=esc(label(e));if(r.dup)return `<span class="intel dup">筆記裡有了　${lb}</span>`;const cue=e.k==='cue'||e.k==='hint';
+  return `<button class="intel rec ${cue?'cue':e.sure?'':'rum'}" data-p="${r.id}"><b>＋記下</b>　${lb}${e.sure||cue?'':'（聽說）'}</button>`};
 const HINTS={breakup:['欸我跟你說，我們那群有人分手了…但我不能說是誰，你自己觀察。','有人分手了'],fight:['最近有兩個人在冷戰，我夾在中間好累…是誰你應該看得出來。','有兩個人在冷戰'],makeup:['有兩個本來不講話的人，最近好像和好了。','有人和好了'],crush:['我覺得有人在偷偷喜歡某個人，你下次聚會感覺一下。','有人在暗戀誰']};
-function addNote(k,a,b,t){const key=`${k}:${a}:${b}:${t}`;const had=G.entries.some(e=>e.key===key);const e={key,k,a,b,t,src:'feed',by:a,sure:true,when:G.day};if(!had){G.entries.push(e);setTimeout(()=>SND.intel(),20)}return {e,dup:had}}
+function addNote(k,a,b,t){return learn({fact:{key:`${k}:${a}:${b}:${t}`,a,b,t}},'feed',a)}
 function vague(x){const w=G.w,v=S.view(w,G.day),p=w.P[x],g=p.traits.includes('gossip');const fr=t=>t==='friend'||t==='bff'||t==='couple';
   for(const e of w.events){if(e.day>G.day+1||e.a===x||e.b===x||G.hinted.has('ev'+e.a+e.b))continue;if(g||p.circle===w.P[e.a].circle||p.circle===w.P[e.b].circle||(fr(v.R[x][e.a])&&fr(v.R[x][e.b]))){G.hinted.add('ev'+e.a+e.b);return {t:e.type,txt:HINTS[e.type][0]}}}
   const c=w.C.find(c=>!G.hinted.has('cr'+c.a)&&c.a!==x&&(g||w.P[c.a].circle===p.circle));if(c){G.hinted.add('cr'+c.a);return {t:'crush',txt:HINTS.crush[0]}}return null}
@@ -691,9 +792,9 @@ function say0(x,it){const f=it.fact,a=f.a!=null?nm(f.a):'',b=f.b!=null?nm(f.b):'
 // ===== 共用 =====
 function screen(html,id=''){closeCoach();app.innerHTML=`<section class="scr" id="${id}">${html}</section>`;return app.firstElementChild}
 function toast(t,ms=1800){const d=document.createElement('div');d.className='toast';d.innerHTML=t;app.appendChild(d);setTimeout(()=>d.remove(),ms)}
-function coach(html,pos='bottom',emo='💡'){closeCoach();const d=document.createElement('div');d.id='coach';
+function coach(html,pos='bottom',emo='💭'){closeCoach();const d=document.createElement('div');d.id='coach';
   d.style[pos==='top'?'top':'bottom']='calc(var(--u)*24)';
-  d.innerHTML=`<div class="e">${emo}</div><div>${html}</div><button>知道了</button>`;d.querySelector('button').onclick=closeCoach;app.appendChild(d)}
+  d.innerHTML=`<div class="e">${emo}</div><div>${html}</div><button>嗯</button>`;d.querySelector('button').onclick=closeCoach;app.appendChild(d)}
 function closeCoach(){const c=document.getElementById('coach');if(c)c.remove()}
 const meAv=(m='happy')=>A.avatar(ME,m);
 function petals(el,n=14,cls='petal'){for(let i=0;i<n;i++){const p=document.createElement('i');p.className=cls;p.style.left=Math.random()*100+'%';p.style.animationDuration=7+Math.random()*7+'s';p.style.animationDelay=-Math.random()*14+'s';p.style.background=['#f3c9c6','#f4d58a','#a9c2df','#b9d3b8'][i%4];el.appendChild(p)}}
@@ -713,25 +814,109 @@ function title(){const next=Math.min(save.lv||0,2);
 }
 
 // ===== 開場故事 =====
+const MONO=[
+ ()=>`<h3>下週六，我生日。</h3><div class="mono"><p>搬來紐約快一年了，朋友是交到了一些。真的要辦生日，才發現布魯克林這間公寓的頂樓，只擠得下 <b>${cap()} 個人</b>。</p><p>要邀誰？什麼時候開口？誰跟誰最好別待在同一區？還有 ${days()} 天，我先慢慢看大家在忙什麼好了。</p></div>`,
+ ()=>`<h3>這次想辦得好一點。</h3><div class="mono"><p>上次的小聚會，有人很開心，也有人默默提早走了。這次認識的人多了，頂樓還是只有 <b>${cap()} 個位子</b>。</p><p>這 ${days()} 天，大家的關係說不定會變。我得一邊看，一邊想什麼時候寄邀請。</p></div>`,
+ ()=>`<h3>我想辦一場真正的派對。</h3><div class="mono"><p>頂樓加上陽台和廚房吧台，總算坐得下 <b>${cap()} 個人</b>。可是 ${G.w.n} 個朋友，總有人會失望。</p><p>還有 ${days()} 天。有人會吵架，有人會和好。誰該先邀、誰可以等，我得自己看清楚。</p></div>`];
 function story(){const w=G.w,L=w.L;
   const el=screen(`<div class="top"><h2>${L.label}</h2><span class="chip">${dayName(0)}早上</span></div>
   <div class="invite story"><div class="scene">${A.skyline('dusk',31,{h:200})}${lights}<div class="cakebox">${cake}</div></div>
-   <h3>下週六是你的生日</h3>
-   <p>搬來紐約快一年，交了一群朋友。想在布魯克林的公寓頂樓辦個小派對，可是頂樓只擠得下 <b>${cap()} 個人</b>。</p>
-   <p>要邀誰？什麼時候邀？讓誰跟誰待在同一區？接下來 ${days()} 天，慢慢觀察大家吧。</p>
+   ${MONO[Math.min(w.lv,2)]()}
   </div><div class="foot"><button class="btn" id="go">想想要邀誰</button></div>`,'story');
   el.querySelector('#go').onclick=ranking;
 }
-function ranking(){const w=G.w;const tiers=[3,2,1].map(c=>w.P.filter(p=>p.close===c).sort((a,b)=>a.rank-b.rank));
-  const kn=G.entries.filter(e=>e.src==='known'&&(e.k==='rel'||e.k==='trait'));
-  const el=screen(`<div class="top"><h2>心中的朋友排序</h2><span class="chip">${w.n} 人・${cap()} 個位子</span></div>
-   <div class="rank">${tiers.map((ps,k)=>`<div class="tier"><div class="tl" style="color:${TIER[3-k][1]}">${TIER[3-k][0]}</div><div class="tp">${ps.map(p=>`<div class="rp"><div class="a">${A.avatar(p,'smile')}</div><b>${p.rank}</b><span>${p.name}</span></div>`).join('')}</div></div>`).join('')}</div>
-   <div class="card knownc"><b class="serif">你本來就知道的事</b><div class="list">${kn.map(e=>`<div class="rl"><span class="k">${e.k==='trait'?'💭':RELI[e.t]}</span><span class="n">${esc(label(e))}${e.k==='trait'?`<small style="color:var(--mute)">｜${S.TRAITS[e.t].d}</small>`:''}</span></div>`).join('')}</div>
-    <div class="pager"></div><div class="hint" style="margin:.3em 0 0;text-align:left">排越前面，來了你越開心；沒邀到很要好的朋友，對方也會很難過。但這些事這週也可能會變。</div></div>
+function ranking(){const w=G.w;
+  const el=screen(`<div class="top"><h2>心裡的朋友圈</h2><span class="chip">${w.n} 人・${cap()} 個位子</span></div>
+   <div class="web"><svg class="lines"></svg></div>${LEGEND}
+   <div class="card knownc"></div>
    <div class="foot"><button class="btn" id="go">開始這一週</button></div>`,'rankscr');
   el.querySelector('#go').onclick=lock;
-  let pg=0;const card=el.querySelector('.knownc');const go=p=>{pg=p;paginate(card,pg,go)};requestAnimationFrame(()=>go(0));
+  relGraph(el,`<div class="hint mono2">越靠近我、圈越大的，是我越在乎的人。摯友只有一個。<br>線是我本來就知道的關係。要好的沒被邀，一定會難過。<br>不過這些事，這週也可能會變。</div>`);
 }
+
+// ===== 關係圖：越在乎的人離我越近、圈越大；筆記一改，圖就跟著變 =====
+const LEGEND=`<div class="legend"><span><i style="border-color:${RELC.bff}"></i>死黨/朋友</span><span><i style="border-color:${RELC.couple}"></i>情侶/暗戀</span><span><i style="border-color:${RELC.feud}"></i>不合</span><span><i style="border-color:${RELC.ex}"></i>前任/分手</span><span><i style="border-color:#999;border-top-style:dashed"></i>聽說的</span></div>`;
+const tierName=p=>p.best?'摯友':TIER[p.close][0];
+const uu=()=>parseFloat(getComputedStyle(app).fontSize)/3.6;
+function pairsNow(){const out=new Map();
+  for(const e of G.entries){if(e.k!=='rel'&&e.k!=='crush')continue;const pk=S.rk(e.a,e.b);if(out.has(pk))continue;
+    const cs=latest(e.a,e.b),top=cs.slice().sort((x,y)=>y.when-x.when||y.sure-x.sure);const main=top[0];
+    const types=[...new Set(cs.filter(c=>c.when===main.when&&c.sure===main.sure).map(c=>c.t))];
+    const conflict=types.length>1&&!(types.length===2&&types.includes('crush'));
+    const t=main.breakup?'ex':main.t;const [a,b]=pk.split(':').slice(1).map(Number);
+    out.set(pk,{a,b,t,sure:main.sure,conflict,col:conflict?'#d29a2e':RELC[t]||'#999',dash:main.sure&&!conflict?'':'5 5',wd:t==='bff'||t==='couple'?3.2:t==='friend'?1.7:2.5,sig:`${t}|${main.sure?1:0}|${conflict?1:0}`})}
+  return out}
+function nodeSig(i){return G.entries.filter(e=>(e.k==='trait'||e.k==='busy'||e.k==='cue'||e.k==='hint')&&e.a===i).map(e=>e.key+e.t).sort().join()}
+function graphNew(){if(!G||!G.gsig)return 0;let n=0;const now=pairsNow();for(const [k,v] of now)if(G.gsig[k]!==v.sig)n++;for(const k in G.gsig)if(!now.has(k))n++;G.w.P.forEach((p,i)=>{if(nodeSig(i)!==(G.nsig[i]||''))n++});return n}
+function layoutGraph(W,H){const P=G.w.P,n=P.length,U=uu();
+  const sz=P.map(p=>(8.4+(p.w-1)*3.6)*U),meS=14*U,lab=4*U,cx=W/2,cy=H/2-lab*.25,mx=Math.max(...sz);
+  const rx=W/2-mx/2-2,ry=H/2-mx/2-lab*.6,fr=p=>.3+(3-p.w)/2*.66,tg=[],pos=[];
+  const order=P.map(p=>p.id).sort((a,b)=>P[a].circle-P[b].circle||P[b].w-P[a].w);
+  order.forEach((id,k)=>{const t=-Math.PI/2+(k+.5)/n*Math.PI*2,mn=(sz[id]+meS)/2+lab*1.4,f=fr(P[id]);const ex=Math.max(rx*f,mn),ey=Math.max(ry*f,mn);tg[id]=[cx+Math.cos(t)*ex,cy+Math.sin(t)*ey];pos[id]=tg[id].slice()});
+  for(let it=0;it<200;it++){const last=it>150;
+    if(!last)for(let i=0;i<n;i++){pos[i][0]+=(tg[i][0]-pos[i][0])*.05;pos[i][1]+=(tg[i][1]-pos[i][1])*.05}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=pos[j][0]-pos[i][0],dy=pos[j][1]-pos[i][1],d=Math.hypot(dx,dy)||.1,m=(sz[i]+sz[j])/2+lab*.9;
+      if(d<m){const k=(m-d)/2/d;pos[i][0]-=dx*k;pos[i][1]-=dy*k;pos[j][0]+=dx*k;pos[j][1]+=dy*k}}
+    for(let i=0;i<n;i++){const dx=pos[i][0]-cx,dy=pos[i][1]-cy,d=Math.hypot(dx,dy)||.1,m=(sz[i]+meS)/2+lab*1.3;if(d<m){pos[i][0]=cx+dx/d*m;pos[i][1]=cy+dy/d*m}
+      pos[i][0]=Math.max(sz[i]/2+2,Math.min(W-sz[i]/2-2,pos[i][0]));pos[i][1]=Math.max(sz[i]/2+2,Math.min(H-sz[i]/2-lab,pos[i][1]))}}
+  return {pos,sz,me:[cx,cy],meS,U}}
+function curve(x1,y1,x2,y2,c){const mx=(x1+x2)/2,my=(y1+y2)/2,dx=mx-c[0],dy=my-c[1],d=Math.hypot(dx,dy)||1,len=Math.hypot(x2-x1,y2-y1);const k=Math.min(26,len*.14);return `M${x1} ${y1} Q${mx+dx/d*k} ${my+dy/d*k} ${x2} ${y2}`}
+// 筆記的增減
+function setPair(a,b,t,sure){const pk=S.rk(a,b);G.entries=G.entries.filter(e=>!((e.k==='rel'&&e.key===pk)||(e.k==='crush'&&((e.a===a&&e.b===b)||(e.a===b&&e.b===a)))));
+  if(t==null)return;if(t==='crush')G.entries.push({key:`crush:${a}:${b}`,k:'crush',a,b,t:'crush',src:'me',by:-1,sure,when:G.day});
+  else G.entries.push({key:pk,k:'rel',a:Math.min(a,b),b:Math.max(a,b),t:t==='breakup'?'ex':t,breakup:t==='breakup',src:'me',by:-1,sure,when:G.day})}
+function toggleTrait(i,t){const key=`trait:${i}:${t}`;if(G.entries.some(e=>e.key===key))G.entries=G.entries.filter(e=>e.key!==key);else G.entries.push({key,k:'trait',a:i,t,src:'me',by:-1,sure:true,when:G.day})}
+function setBusy(i,d){const key=`busy:${i}`;G.entries=G.entries.filter(e=>e.key!==key);if(d!=null)G.entries.push({key,k:'busy',a:i,t:d,src:'me',by:-1,sure:true,when:G.day})}
+const PT=[['friend','朋友'],['bff','死黨'],['couple','情侶'],['crush','暗戀'],['ex','前任'],['breakup','分手了'],['feud','不合']];
+function relGraph(el,idle,opt={}){const w=G.w,web=el.querySelector('.web'),svg=web.querySelector('svg'),card=el.querySelector('.card');
+  let sel=-1,page=0,L=null,mode=null,b2=-1,sure=true,now,fresh=[],ghost=[],freshN=[],first=false,nNew=0;
+  function diff(){first=!G.gsig;if(first){G.gsig={};G.nsig={}}now=pairsNow();fresh=[];ghost=[];
+    for(const [k,v] of now)if(G.gsig[k]!==v.sig){fresh.push(k);if(G.gsig[k])ghost.push({k,col:RELC[G.gsig[k].split('|')[0]]||'#999'})}
+    for(const k in G.gsig)if(!now.has(k))ghost.push({k,col:RELC[G.gsig[k].split('|')[0]]||'#999'});
+    freshN=w.P.map((p,i)=>nodeSig(i)!==(G.nsig[i]||''));nNew=fresh.length+freshN.filter(Boolean).length;
+    G.gsig={};for(const [k,v] of now)G.gsig[k]=v.sig;w.P.forEach((p,i)=>G.nsig[i]=nodeSig(i))}
+  function build(){const W=web.clientWidth,H=web.clientHeight;L=layoutGraph(W,H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    web.querySelectorAll('.node,.me').forEach(d=>d.remove());
+    const spokes=w.P.map((p,i)=>`<line x1="${L.me[0]}" y1="${L.me[1]}" x2="${L.pos[i][0]}" y2="${L.pos[i][1]}" stroke="#d8b46a" stroke-width="${(p.w*.7).toFixed(1)}" opacity="${(.05+p.w*.07).toFixed(2)}"/>`).join('');
+    svg.innerHTML=`<defs><radialGradient id="gme"><stop offset="0" stop-color="#d8b46a" stop-opacity=".28"/><stop offset="1" stop-color="#d8b46a" stop-opacity="0"/></radialGradient></defs><circle cx="${L.me[0]}" cy="${L.me[1]}" r="${Math.min(W,H)*.34}" fill="url(#gme)"/><g class="sp">${spokes}</g><g class="ln"></g><g class="fx"></g>`;
+    const me=document.createElement('div');me.className='me';me.style.cssText=`left:${L.me[0]}px;top:${L.me[1]}px;width:${L.meS}px`;me.innerHTML=`<div class="a">${meAv('smile')}</div><span>我</span>`;web.appendChild(me);
+    w.P.forEach((p,i)=>{const d=document.createElement('button');d.className='node t'+p.close+(p.best?' best':'');d.style.cssText=`left:${L.pos[i][0]}px;top:${L.pos[i][1]}px;width:${L.sz[i]}px;--ring:${p.best?'#f0c87a':TIER[p.close][1]}`;
+      d.innerHTML=`<div class="a">${A.avatar(p,G.st&&G.st[i].inv>=0?(G.st[i].dec?'sad':'happy'):'smile')}</div>${p.best?'<b class="rk">摯友</b>':''}<span>${p.name}</span>`;
+      d.onclick=()=>{if(mode==='pick'&&i!==sel){b2=i;const v=now.get(S.rk(sel,i));sure=v?v.sure:true;mode='type'}else{sel=sel===i?-1:i;mode=null}page=0;draw()};web.appendChild(d)});
+    fx();draw()}
+  function fx(){const g=svg.querySelector('.fx');let h='';
+    for(const gh of ghost){const [a,b]=gh.k.split(':').slice(1).map(Number),[x1,y1]=L.pos[a],[x2,y2]=L.pos[b];h+=`<path class="ghost" d="${curve(x1,y1,x2,y2,L.me)}" stroke="${gh.col}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+    fresh.forEach((k,j)=>{const v=now.get(k),[x1,y1]=L.pos[v.a],[x2,y2]=L.pos[v.b];h+=`<path class="glow" style="animation-delay:${first?j*.08:j*.2}s" d="${curve(x1,y1,x2,y2,L.me)}" stroke="${v.col}" fill="none" stroke-linecap="round"/>`});
+    g.innerHTML=h;web.querySelectorAll('.node').forEach((d,i)=>{d.classList.remove('fresh');if(freshN[i]&&!first){void d.offsetWidth;d.classList.add('fresh')}})}
+  function refresh(){diff();fx();draw()}
+  function draw(){let h='';
+    for(const [k,v] of now){const on=sel<0||v.a===sel||v.b===sel;const [x1,y1]=L.pos[v.a],[x2,y2]=L.pos[v.b];
+      h+=`<path d="${curve(x1,y1,x2,y2,L.me)}" stroke="${v.col}" stroke-width="${v.wd}" stroke-dasharray="${v.dash}" fill="none" opacity="${on?(v.sure?.92:.62):.07}" stroke-linecap="round"/>`;
+      if(v.conflict&&on){const mx=(x1+x2)/2,my=(y1+y2)/2;h+=`<circle cx="${mx}" cy="${my}" r="${2.6*L.U}" fill="#d29a2e"/><text x="${mx}" y="${my+1.3*L.U}" font-size="${3.6*L.U}" text-anchor="middle" fill="#fff" font-weight="700">?</text>`}}
+    svg.querySelector('.ln').innerHTML=h;
+    web.querySelectorAll('.node').forEach((d,i)=>{d.classList.toggle('sel',i===sel||i===b2&&mode==='type');d.classList.toggle('dim',sel>=0&&mode!=='pick'&&i!==sel&&!latest(sel,i).length);d.classList.toggle('pk',mode==='pick'&&i!==sel)});
+    const cnt=el.querySelector('.top .chip');if(cnt&&opt.edit)cnt.textContent=`${G.entries.filter(e=>e.k!=='close').length} 條`;
+    if(sel<0){card.innerHTML=(nNew&&!first?`<div class="newln">✨ 剛剛多了 ${nNew} 處，發亮的就是。</div>`:'')+idle;return}
+    if(!opt.edit||!mode){card.innerHTML=personCard(sel,opt.edit);paginate(card,page,p=>{page=p;draw()});
+      card.querySelectorAll('.eb').forEach(b=>b.onclick=()=>{b2=+b.dataset.o;const v=now.get(S.rk(sel,b2));sure=v?v.sure:true;mode='type';draw()});
+      card.querySelectorAll('.ed button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;b2=-1;draw()});return}
+    const head=`<div class="edh"><div class="a">${av(sel,'smile')}</div><b>${nm(sel)}</b>`;
+    if(mode==='pick'){card.innerHTML=`${head}<span>跟誰？點圖上另一個人。</span></div><div class="ed"><button data-x>取消</button></div>`}
+    else if(mode==='type'){const v=now.get(S.rk(sel,b2));const cur=v?(v.t==='ex'&&latest(sel,b2).some(e=>e.breakup)?'breakup':latest(sel,b2).find(e=>e.k==='crush')&&v.t==='crush'?'crush':v.t):null;
+      card.innerHTML=`${head}<span>和 <b>${nm(b2)}</b>…</span></div><div class="opts">${PT.map(([t,n])=>`<button class="opt ${cur===t?'on':''}" data-t="${t}" style="--c:${RELC[t==='breakup'?'ex':t]}">${n}</button>`).join('')}</div>
+       <div class="opts sm"><button class="opt ${sure?'on':''}" data-s="1">我確定</button><button class="opt ${sure?'':'on'}" data-s="0">聽說的</button></div>
+       <div class="ed">${v?'<button data-del>刪掉這條</button>':''}<button data-x>完成</button></div>`;
+      card.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{setPair(sel,b2,b.dataset.t,sure);refresh()});
+      card.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sure=b.dataset.s==='1';const v=now.get(S.rk(sel,b2));if(v){const c=card.querySelector('[data-t].on');setPair(sel,b2,c?c.dataset.t:v.t,sure);refresh()}else draw()});
+      const del=card.querySelector('[data-del]');if(del)del.onclick=()=>{setPair(sel,b2,null);mode=null;refresh()}}
+    else if(mode==='trait'){const has=t=>G.entries.some(e=>e.key===`trait:${sel}:${t}`);
+      card.innerHTML=`${head}<span>是怎樣的人？</span></div><div class="opts">${Object.entries(S.TRAITS).map(([t,x])=>`<button class="opt ${has(t)?'on':''}" data-tr="${t}">${x.n}</button>`).join('')}</div><div class="hint" style="margin:.3em 0;text-align:left">${Object.entries(S.TRAITS).filter(([t])=>has(t)).map(([t,x])=>`${x.n}：${x.d}`).join('<br>')||'不是每個人都有明顯的個性，不確定就先空著。'}</div><div class="ed"><button data-x>完成</button></div>`;
+      card.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{toggleTrait(sel,b.dataset.tr);refresh()})}
+    else if(mode==='busy'){const cur=G.entries.find(e=>e.key===`busy:${sel}`);
+      card.innerHTML=`${head}<span>得在哪天前約？</span></div><div class="opts">${[...Array(days()).keys()].map(d=>`<button class="opt ${cur&&cur.t===d?'on':''}" data-d="${d}">${dayName(d)}前</button>`).join('')}</div><div class="ed">${cur?'<button data-del>不急了</button>':''}<button data-x>完成</button></div>`;
+      card.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{setBusy(sel,+b.dataset.d);refresh()});const del=card.querySelector('[data-del]');if(del)del.onclick=()=>{setBusy(sel,null);refresh()}}
+    const x=card.querySelector('[data-x]');if(x)x.onclick=()=>{mode=null;b2=-1;draw()}}
+  diff();requestAnimationFrame(build)}
 
 // ===== 每個時段開始：先看手機 =====
 function wxLayer(k){return k==='雪'?'<div class="wx snow"></div>':k==='小雨'?'<div class="wx rain"></div>':''}
@@ -770,7 +955,7 @@ async function lock(){const d=G.day,sl=G.slot,wx=G.wx[d];const sky=sl===0?(d%2?'
     const ic=n.who===-2?'<div class="a di">📔</div>':n.who===-3?'<div class="a di">💬</div>':`<div class="a">${av(n.who,'smile')}</div>`;
     const res=n.fact?learn({fact:n.fact},'self',n.who):null;
     d0.innerHTML=`${ic}<div class="ntx"><b>${esc(n.title||nm(n.who))}</b><small>${n.who>=0?'現在':''}</small><p>${esc(n.t)}</p>${res?chip(res):''}</div>`;
-    box.appendChild(d0);SND.ding();await wait(D(420))}
+    box.appendChild(d0);SND.ding();await wait(D(700))}
 }
 
 // ===== 城市 =====
@@ -781,83 +966,112 @@ function city(){const w=G.w,d=G.day,sl=G.slot,left=days()-d;
   const sky=sl===0?(d%2?'day':'dawn'):(d%2?'night':'dusk');
   const segs=[];for(let i=0;i<days()*slots();i++)segs.push(`<i class="${i<d*2+sl?'done':i===d*2+sl?'now':''}"></i>`);
   const nw=sl===0?news(d):null;const wx=G.wx[d];
-  const flav=nw?`📰 ${nw}`:(d+sl)%2===0?`${WX[wx.k][0]} ${wx.t}°C，${WX[wx.k][2]}`:sl===0?S.pick(G.r,['咖啡香飄過街角，大家的限動已經更新了。','地鐵上每個人都在滑手機。','陽光照進公寓，今天約誰好呢？']):S.pick(G.r,['下班時間，酒吧開始熱鬧起來。','屋頂上看得到整排亮燈的大樓。','晚餐時間，群組又在吵要吃什麼。']);
+  const flav=nw?`📰 ${nw}`:(d+sl)%2===0?`${WX[wx.k][0]} ${wx.t}°C，${WX[wx.k][2]}`:sl===0?S.pick(G.r,['咖啡香飄過街角，大家的限動已經更新了。','地鐵上每個人都在滑手機。我也是。','今天約誰好呢？名單在腦子裡一直換來換去。','其實最怕的，是有人覺得自己被忘記了。']):S.pick(G.r,['下班時間，酒吧開始熱鬧起來。','屋頂上看得到整排亮燈的大樓。','晚餐時間，群組又在吵要吃什麼。','在紐約交朋友，比我想的還難。所以更想好好辦這一場。','不知道大家週六，會不會開心。']);
   const tutInv=G.tut&&G.step===2&&G.st[G.tutMeet].inv<0;
   const lock=G.tut?(tutInv?'none':({0:'feed',1:'meet',2:'party'})[G.step]):null;
   const acc=accepted().length;
   const A3=(k,ic,col,t,s)=>`<button class="act ${lock&&lock!==k?'off':lock===k?'hi':''}" data-a="${k}"><div class="ic" style="background:${col}">${ic}</div><div><b>${t}</b><span>${s}</span></div></button>`;
   const el=screen(`<div class="hud"><div><div class="day">${dayName(d)}</div><div class="slot">${sl?'晚上':'上午'}</div></div>
-   <div class="cd">距離生日趴<br><b>${left}</b> 天</div>${sndBtn()}</div><div class="week">${segs.join('')}</div>
+   <div class="cd">距離生日趴<br><b>${left}</b> 天</div>${noteBtn()}${sndBtn()}</div><div class="week">${segs.join('')}</div>
    <div class="hero">${A.skyline(sky,20+d*3+sl,{h:240})}${wxLayer(wx.k)}<div class="cap"><b>${sl?'晚上的紐約':'早安，紐約'}</b>${esc(flav)}</div></div>
    <div class="acts3">${A3('feed',A.I.feed,'var(--coral)','滑動態','看大家最近在幹嘛・動態上的都是真的')}${A3('meet',A.I.coffee,'#3a4158','約人碰面','一對一深聊・問得到秘密和行程')}${A3('party',A.I.cheers,'var(--sage)','參加聚會','一次見三個人・多聽幾種說法')}</div>
-   <div class="nav"><button class="btn ghost" id="book">${A.I.book}情報本 <span class="badge">${G.entries.length}</span></button><button class="btn ${tutInv?'gold hi2':''}" id="inv" ${G.tut&&!tutInv?'style="opacity:.3;pointer-events:none"':''}>${A.I.ring}邀請 <span class="badge" style="background:var(--gold)">${acc}/${cap()}</span></button></div>`,'city');
+   <div class="nav"><button class="btn ${tutInv?'gold hi2':''}" id="inv" ${G.tut&&!tutInv?'style="opacity:.3;pointer-events:none"':''}>${A.I.ring}邀請 <span class="badge" style="background:var(--gold)">${acc}/${cap()}</span></button></div>`,'city');
   SND.ambience(wx.k==='小雨'?'rain':'city');
   el.querySelectorAll('.act').forEach(b=>b.onclick=()=>({feed,meet:pickPerson,party:pickCircle})[b.dataset.a]());
-  el.querySelector('#book').onclick=()=>book(city);
   el.querySelector('#inv').onclick=()=>invite(city);
-  if(tutEnd)coach('教學結束，接下來自由打聽。<b>邀請隨時可以寄，不花時間</b>，但太晚邀有人會來不了。','top','🎉');
-  else if(G.tut){const m=tutInv?`邀請不花時間。${nm(G.tutMeet)}${dayName(1)}前要約，<b>先把${nm(G.tutMeet)}邀起來</b>吧！`:{0:'先<b>滑動態</b>，看看大家最近在幹嘛。',1:'動態看不到秘密和行程。<b>約人碰面</b>才問得到。',2:'<b>聚會</b>一次見三個人。不過別人轉述的事叫「傳聞」，可能是假的。'}[G.step];if(m)coach(m,'top')}
+  if(tutEnd)coach('好，大概知道怎麼打聽了，接下來就自己慢慢問吧。<b>邀請隨時都能寄，不花時間</b>，可是太晚約，有人就排別的事了。','top');
+  else if(G.tut){const m=tutInv?`寄邀請又不花時間。${nm(G.tutMeet)}說${dayName(1)}前沒約就要排別的事，<b>先邀${nm(G.tutMeet)}</b>好了。`:{0:'先<b>滑一下動態</b>，看看大家最近在幹嘛。',1:'秘密和行程不會貼在動態上，得<b>約出來見面</b>才問得到。',2:'去個<b>聚會</b>吧，一次見得到三個人。不過別人轉述的事只是<b>傳聞</b>，不一定是真的。'}[G.step];if(m)coach(m,'top')}
 }
 function advance(){closeCoach();if(G.tut)G.step++;G.slot++;if(G.slot>=slots()){G.slot=0;G.day++;G.newsShown=0}
   if(G.day>=days())seat(true);else lock()}
 
 // ===== 動態 =====
-function postOf(f,by){const o=f.k==='rel'?(f.a===by?f.b:f.a):-1,spot=S.pick(G.r,SPOTS);const P=a=>S.pick(G.r,a);
-  if(f.k==='rel')return {friend:{tx:P(['☕',`@${nm(o)}`,'週末',`📍 ${spot}`]),ph:[by,o]},
-    bff:{tx:P(['老樣子','十年了 🤍',`@${nm(o)}`,'🫶']),ph:[by,o]},
-    couple:{tx:P(['🤍','🌙',`週末 @${nm(o)}`,'🍝']),ph:[by,o]},
+function postOf(f,by){const o=f.k==='rel'?(f.a===by?f.b:f.a):-1,sp=S.pick(G.r,SPOTS);const P=a=>S.pick(G.r,a);
+  if(f.k==='rel')return {friend:P([{ph:'dinner',who:[by,o],tx:`週末 @${nm(o)}`},{ph:P(['ramen','dumpling','pizza']),tx:`📍 ${sp}　@${nm(o)}`},{ph:'sel',scene:P(['cafe','park']),who:[by,o],tx:'☕'}]),
+    bff:{ph:'sel',scene:P(['rooftop','park','cafe']),night:G.slot,who:[by,o],tx:P(['老樣子','十年了 🤍',`@${nm(o)}`])},
+    couple:P([{ph:'cocktail',tx:`🤍 @${nm(o)}`},{ph:'cake',tx:`🌙 @${nm(o)}`},{ph:'sel',scene:'jazz',night:1,who:[by,o],tx:'🤍'}]),
     feud:{black:P(['有些話說出口就收不回來了。','算了，不想講。','我以為我們不是這樣的。']),seen:`${nm(o)} 半小時前也發了一篇黑底的`},
     ex:{black:'有些人走了，就別再回來了。',seen:`${nm(o)} 看過了`}}[f.t];
-  if(f.k==='busy')return {tx:'波士頓，還是留在紐約？🤔',big:'🧳'};
-  return {extro:{tx:'round 3',big:'🍸'},homebody:{tx:'週末計畫',big:'🛋️'},single:{tx:'有人要一起去看展嗎',big:'🖼️'},drama:{black:'我真的受夠了。'},proud:{tx:'📍 中城・新辦公室',big:'🏙️'}}[f.t]}
-function cueStory(e){const by=(e.a+e.day)%2?e.a:e.b,o=by===e.a?e.b:e.a;
-  if(e.type==='makeup')return {by,c:{tx:'🫶',ph:[e.a,e.b]},note:()=>addNote('cue',e.a,e.b,'makeup')};
+  if(f.k==='busy')return {ph:'suitcase',tx:'波士頓，還是留在紐約？🤔'};
+  return {extro:{ph:'cocktail',tx:'round 3 🍸'},homebody:{ph:'couch',tx:'週末計畫：哪裡都不去'},single:{ph:'gallery',tx:'有人要一起去看展嗎'},drama:{black:'我真的受夠了。'},proud:{ph:'office',tx:'新辦公室，角落的窗景是我的 😎'}}[f.t]}
+function cueStory(e){const by=(e.a+e.day)%2?e.a:e.b;
+  if(e.type==='makeup')return {by,c:{ph:'sel',scene:'cafe',who:[e.a,e.b],tx:'🫶'},note:()=>addNote('cue',e.a,e.b,'makeup')};
   return {by,c:{black:e.type==='fight'?'認識這麼久，原來在你心裡我是這樣的人。\n\n算了。祝你過得好。':'有些人只能陪你走一段路。\n\n謝謝，也對不起。'},note:()=>addNote('cue',by,-1,e.type)}}
+function fillerStory(){const by=Math.floor(G.r()*G.w.n);return {by,c:{ph:S.pick(G.r,['latte','brunch','ramen','pizza','dumpling']),tx:S.pick(G.r,['今天的午餐','週末就是要吃這個','第一次來，不錯','排隊 40 分鐘…值得','下雨天就想吃這個'])}}}
+function storyPic(c,seed){if(c.black)return `<div class="svph black"><p>${esc(c.black).replace(/\n/g,'<br>')}</p></div>`;
+  const kind=c.ph==='sel'?'scene':c.ph;const ppl=c.who?`<div class="ppl ${c.ph==='dinner'?'din':'sel'}">${c.who.map(i=>`<div class="a">${av(i,'happy')}</div>`).join('')}</div>`:'';
+  return `<div class="svph">${A.photo(kind,seed,{scene:c.scene,night:c.night})}${ppl}</div>`}
 async function feed(){const posts=S.feed(V(),knownKeys(),G.r,G.seen).map(p=>({...p,c:postOf(p.fact,p.by)}));
   const ev=G.w.events.find(e=>e.day<=G.day&&!G.cued.has(e));if(ev){G.cued.add(ev);const cs=cueStory(ev);posts.unshift({by:cs.by,c:cs.c,cue:cs});posts.length=Math.min(3,posts.length)}
-  const el=screen(`<div class="top"><h2>限時動態</h2><span class="chip">${dayName(G.day)}${G.slot?'晚上':'上午'}</span></div><div class="phone"></div><div class="foot"><button class="btn" id="go" style="opacity:0">回到城市</button></div>`,'feed');
-  const ph=el.querySelector('.phone');
-  for(const [k,p] of posts.entries()){const c=p.c,g=GRAD[(p.by+k)%GRAD.length];let res;
-    if(p.cue)res=p.cue.note();else{G.seen.add(p.fact.key+'|'+(p.fact.t??p.fact.v));res=learn(p,'feed',p.by)}
-    const pics=c.ph?c.ph.map(x=>`<div class="a">${av(x,'happy')}</div>`).join(''):c.big?`<span class="big">${c.big}</span>`:'';
-    const d=document.createElement('div');d.className='post story';d.style.animationDelay=k*.12+'s';
-    d.innerHTML=`<div class="bar"><i></i></div>${c.black?`<div class="ph black"><p>${esc(c.black).replace(/\n/g,'<br>')}</p></div>`:`<div class="ph" style="background:linear-gradient(160deg,${g[0]},${g[1]})">${pics}</div>`}
-     <div class="hd"><div class="a">${av(p.by,'smile')}</div><div><b>${nm(p.by)}</b><small>${1+Math.floor(G.r()*11)} 小時前</small></div></div>${c.tx?`<div class="tx">${esc(c.tx)}</div>`:''}${c.seen?`<div class="seen">${esc(c.seen)}</div>`:''}<div class="got"></div>`;
-    ph.appendChild(d);await wait(D(380));d.querySelector('.got').innerHTML=chip(res)}
-  const b=el.querySelector('#go');b.style.opacity=1;b.onclick=advance;
-  if(G.tut)coach('限動上看得到的都是真的（綠色 ✓），會自動記進<b>情報本</b>。','bottom');
-  else if(ev&&ev.type!=='makeup'&&!G.cueTip){G.cueTip=1;coach('黑底長篇限動，多半是心情不好。找<b>跟雙方都熟的朋友</b>聊，可能問得到發生什麼事。','bottom','🖤')}
-}
+  if(!G.tut)posts.splice(1+Math.floor(G.r()*posts.length),0,fillerStory());
+  const offers=posts.map(p=>p.cue?p.cue.note():p.fact?(G.seen.add(p.fact.key+'|'+(p.fact.t??p.fact.v)),learn(p,'feed',p.by)):null);
+  const hrs=posts.map(()=>1+Math.floor(G.r()*11)).sort((a,b)=>a-b);
+  const el=screen(`<div class="sv"><div class="bars">${posts.map(()=>'<i><b></b></i>').join('')}</div>
+   <div class="svhd"></div><div class="svtop">${noteBtn()}<button class="iconbtn svx">${A.I.x}</button></div>
+   <div class="svbody"></div><div class="tapL"></div><div class="tapR"></div><div class="svfoot"><div class="svcap"></div><div class="svrec"></div><div class="svtip">點右邊看下一則</div></div></div>`,'feed');
+  let k=0,tipShown=false;const body=el.querySelector('.svbody');
+  function show(){if(k>=posts.length){advance();return}const p=posts[k];
+    el.querySelectorAll('.bars i').forEach((b,j)=>b.className=j<k?'done':j===k?'now':'');
+    el.querySelector('.svhd').innerHTML=`<div class="a">${av(p.by,'smile')}</div><b>${nm(p.by)}</b><small>${hrs[posts.length-1-k]} 小時前</small>`;
+    body.innerHTML=storyPic(p.c,G.w.seed*13+G.day*7+k*3+G.slot);
+    el.querySelector('.svcap').innerHTML=p.c.tx?esc(p.c.tx):p.c.seen?`<small>${esc(p.c.seen)}</small>`:'';
+    el.querySelector('.svrec').innerHTML=offers[k]?chip(offers[k]):'';
+    if(G.tut&&k===0)coach('照片拍到的騙不了人。覺得重要的，點<b>「＋記下」</b>寫進筆記，沒記的我可能會忘。','top');
+    else if(p.cue&&p.c.black&&!G.cueTip){G.cueTip=1;coach('黑底的長篇…八成是心情不好。找<b>跟兩邊都熟的朋友</b>聊聊，也許問得到發生了什麼。','top','🖤')}
+    else closeCoach()}
+  G.onRec=id=>{if(G.tut&&offers[0]&&id===offers[0].id&&k===0)coach('好，記下了。右上角的筆記隨時可以看，<b>點右邊</b>看下一則。','top')};
+  el.querySelector('.tapR').onclick=()=>{if(G.tut&&k===0&&offers[0]&&!offers[0].dup&&!G.entries.some(e=>e.key===offers[0].e.key)){coach('這則先<b>記下來</b>吧。','top');return}k++;show()};
+  el.querySelector('.tapL').onclick=()=>{if(k>0){k--;show()}};
+  el.querySelector('.svx').onclick=()=>{if(G.tut&&k<posts.length-1)return;advance()};
+  show()}
 
 // ===== 約人 =====
 function pickPerson(){const w=G.w,cols=w.n>12?5:w.n>9?4:3;
   const el=screen(`<div class="top"><button class="iconbtn" id="bk">${A.I.back}</button><h2>約誰碰面？</h2></div>
    <div class="grid" style="grid-template-columns:repeat(${cols},1fr)">${w.P.map(p=>`<button class="pp ${G.talked.has(p.id)?'done':''} ${G.tut&&G.step===1?(p.id===G.tutMeet?'hi':'off'):''}" data-i="${p.id}"><div class="a">${A.avatar(p,'smile')}</div><b>${p.name}</b><small>${esc(p.job)}</small></button>`).join('')}</div>
-   <div class="foot"><span class="hint">聊過的人也能再約，這週大家的關係可能會變。</span></div>`,'pick');
+   <div class="foot"><span class="hint">聊過的人也能再約，這週大家的關係說不定會變。</span></div>`,'pick');
   el.querySelector('#bk').onclick=city;if(G.tut)el.querySelector('#bk').style.visibility='hidden';
   el.querySelectorAll('.pp').forEach(b=>b.onclick=()=>chat(+b.dataset.i));
-  if(G.tut&&G.step===1)coach(`找 <b>${nm(G.tutMeet)}</b> 聊聊看。`,'bottom');
+  if(G.tut&&G.step===1)coach(`找 <b>${nm(G.tutMeet)}</b> 出來聊聊好了。`,'bottom');
 }
 function placeHdr(name,who,type){const t=type||PLACES[name]||(G.slot?'rooftop':'cafe');const wx=G.wx[G.day].k;const out=t==='park'||t==='rooftop';
   return `<div class="place">${A.scene(t,!!G.slot,7+G.day*3+G.slot)}${out?wxLayer(wx):''}<b>${name}</b><div class="who">${who.map(i=>`<div class="a">${av(i,'smile')}</div>`).join('')}</div></div>`}
+// ===== 對話：慢慢打字，讓人有時間讀 =====
+let skipT=false;
+async function typeText(node,text,ms){if(FAST){node.textContent=text;return}node.textContent='';const ch=[...text];
+  for(let i=0;i<ch.length;i++){if(skipT){node.textContent=text;break}node.textContent+=ch[i];await wait(/[，。！？…～]/.test(ch[i])?ms*6:ms)}}
+async function bubble(box,who,text,res,name){const d=document.createElement('div');
+  if(who==='me'){d.className='msg me';d.innerHTML=`<div class="bb"><span class="tx"></span></div>`;box.appendChild(d);await typeText(d.querySelector('.tx'),text,32)}
+  else if(who==='think'){d.className='msg think';d.innerHTML=`<div class="bb"><span class="tx"></span></div>`;box.appendChild(d);await wait(D(500));await typeText(d.querySelector('.tx'),text,70)}
+  else{d.className='msg';d.innerHTML=`<div class="a">${av(who,'smile')}</div><div class="bb">${name?`<small>${nm(who)}</small>`:''}<span class="dots"><i></i><i></i><i></i></span><span class="tx"></span></div>`;box.appendChild(d);
+    if(!skipT)await wait(D(650+Math.min(900,text.length*12)));d.querySelector('.dots').remove();await typeText(d.querySelector('.tx'),text,58);
+    if(res)d.querySelector('.bb').insertAdjacentHTML('beforeend',`<br>${chip(res)}`)}
+  const s=skipT;skipT=false;await wait(D(s?250:420+Math.min(1400,[...text].length*26)));return d}
+function thinkOf(it){const f=it.fact,a=f.a!=null?nm(f.a):'',b=f.b!=null?nm(f.b):'';
+  if(it.lie||!it.self&&G.r()<.25)return S.pick(G.r,['真的嗎…我有點不確定，之後再問問看。','這種事，還是當事人說的比較準。']);
+  if(f.k==='busy')return `${a}這麼忙啊。看來得早點開口。`;
+  if(f.k==='crush')return S.pick(G.r,['原來是這樣…要不要幫忙一把？','這個我先放在心裡。']);
+  if(f.k==='trait')return {extro:`熱鬧的人，派對少不了${a}。`,intro:`我懂那種感覺。得讓${a}身邊有熟人。`,proud:`${a}就是這樣，其實人不壞。`,chill:`有${a}在，什麼都好說。`,drama:'…希望週六什麼事都不要發生。',homebody:`${a}願意出門，就很給面子了。`,single:`來幫${a}留意一下好了。`,gossip:`${a}的話，聽聽就好。`}[f.t]||'';
+  return {couple:`${a}和${b}…真好。`,bff:`${a}跟${b}，感情一直都這麼好。`,ex:'難怪上次聚會，氣氛怪怪的。',feud:`${a}和${b}，週六得分開坐。`,friend:''}[f.t]||''}
 async function chat(x){const before=G.lastTalk[x];G.talked.add(x);const place=S.pick(G.r,G.slot?PLACE_PM:PLACE_AM);
   const opt={};if(G.tut&&G.step===1)opt.force=`busy:${x}`;
   const items=S.talk(V(),x,knownKeys(),G.r,3,opt);
-  const el=screen(`<div class="top"><h2>和${nm(x)}碰面</h2></div>${placeHdr(place,[x])}<div class="msgs"></div><div class="foot"><button class="btn" id="go" style="opacity:0">謝謝，回去整理</button></div>`,'chat');
-  const box=el.querySelector('.msgs');
-  const me=t=>{const d=document.createElement('div');d.className='msg me';d.innerHTML=`<div class="bb">${esc(t)}</div>`;box.appendChild(d)};
-  const them=(who,t,res)=>{const d=document.createElement('div');d.className='msg';d.innerHTML=`<div class="a">${av(who,'smile')}</div><div class="bb">${esc(t)}${res?`<br>${chip(res)}`:''}</div>`;box.appendChild(d)};
-  me(S.pick(G.r,['最近好嗎？週末有空嗎？','欸，我在想生日要怎麼辦…','好久不見！最近怎麼樣？']));await wait(D(550));
-  const op=opener(x);if(op){them(x,op);await wait(D(600))}
-  if(!before&&JOBLINE[G.w.P[x].job]){them(x,voice(x,JOBLINE[G.w.P[x].job]));await wait(D(550))}
-  if(!items.length)them(x,voice(x,'我知道的都跟你說過啦！'));
-  for(const [k,it] of items.entries()){const res=learn(it,it.self?'self':'said',x);if(k===0)G.lastTalk[x]={txt:label(res.e),day:G.day};them(x,say(x,it),res);await wait(D(650));
-    if(k===0&&items.length>1){me(S.pick(G.r,['那其他人呢？','還有什麼八卦嗎？','你覺得誰跟誰不要待在一起？']));await wait(D(500))}}
-  const vg=G.tut?null:vague(x);if(vg){const res=addNote('hint',x,-1,vg.t);them(x,voice(x,vg.txt),res);await wait(D(600))}
-  them(x,voice(x,S.pick(G.r,['好啦我先走了，週末見！','下次換你請喔。','有事再傳訊息給我。'])));
-  const b=el.querySelector('#go');b.style.opacity=1;b.onclick=advance;
-  if(G.tut&&G.step===1)coach(`${nm(x)}說<b>${dayName(G.w.P[x].busy)}前</b>沒約就會排別的事。有些人要早點邀，有些人可以等最後。`,'top','⏰');
-}
+  const el=screen(`<div class="top"><h2>和${nm(x)}碰面</h2>${noteBtn()}</div>${placeHdr(place,[x])}<div class="msgs"></div><div class="foot"><button class="btn" id="go" style="opacity:0;pointer-events:none">謝謝，回去整理</button></div>`,'chat');
+  const box=el.querySelector('.msgs');box.onclick=()=>{skipT=true};
+  await bubble(box,'me',S.pick(G.r,['最近好嗎？週末有空嗎？','欸，我在想生日要怎麼辦…','好久不見！最近怎麼樣？']));
+  const op=opener(x);if(op)await bubble(box,x,op);
+  if(!before&&JOBLINE[G.w.P[x].job])await bubble(box,x,voice(x,JOBLINE[G.w.P[x].job]));
+  if(!items.length)await bubble(box,x,voice(x,'我知道的都跟你說過啦！'));
+  let thought=null,tutRes=null;
+  for(const [k,it] of items.entries()){const res=learn(it,it.self?'self':'said',x);if(k===0)G.lastTalk[x]={txt:label(res.e),day:G.day};if(G.tut&&it.fact.k==='busy')tutRes=res;
+    await bubble(box,x,say(x,it),res);if(!thought){const t=thinkOf(it);if(t){thought=t;await bubble(box,'think',t)}}
+    if(k===0&&items.length>1)await bubble(box,'me',S.pick(G.r,['那其他人呢？','還有什麼八卦嗎？','你覺得誰跟誰不要待在一起？']))}
+  const vg=G.tut?null:vague(x);if(vg){const res=addNote('hint',x,-1,vg.t);await bubble(box,x,voice(x,vg.txt),res);await bubble(box,'think','是誰呢…之後多留意。')}
+  await bubble(box,x,voice(x,S.pick(G.r,['好啦我先走了，週末見！','下次換你請喔。','有事再傳訊息給我。'])));
+  const b=el.querySelector('#go');const done=()=>{b.style.cssText='';b.onclick=advance};
+  if(G.tut&&G.step===1&&tutRes&&!tutRes.dup&&!G.entries.some(e=>e.key===tutRes.e.key)){coach(`${nm(x)}說<b>${dayName(G.w.P[x].busy)}前</b>沒約，就要排別的事了。這很重要，先<b>記下來</b>。`,'top','⏰');
+    G.onRec=id=>{if(id===tutRes.id){coach('有些人得早點約，有些人可以等到最後再說。','top','⏰');done()}}}
+  else done()}
 
 function opener(x){const p=G.w.P[x],s=G.st[x],lt=G.lastTalk[x],wx=G.wx[G.day].k;
   const acc=accepted(),bffIn=G.w.P.find(q=>S.view(G.w,G.day).R[x][q.id]==='bff'&&acc.includes(q.id));
@@ -875,24 +1089,25 @@ function pickCircle(){const w=G.w;const evs=G.slot?EVT_PM:EVT_AM;
   const rows=w.circles.map((c,ci)=>({ci,c,m:w.P.filter(p=>p.circle===ci)})).filter(o=>o.m.length>=2);
   const el=screen(`<div class="top"><button class="iconbtn" id="bk">${A.I.back}</button><h2>去哪個聚會？</h2></div>
    <div class="grid" style="grid-template-columns:1fr">${rows.map(o=>`<button class="circ ${G.tut&&G.step===2?(o.ci===G.tutCircle?'hi':'off'):''}" data-c="${o.ci}"><div class="fs">${o.m.slice(0,5).map(p=>`<div class="a">${A.avatar(p,'smile')}</div>`).join('')}</div><div><b>${o.c}的${evs[o.ci%evs.length]}</b><span>${o.m.map(p=>p.name).join('、')}</span></div></button>`).join('')}</div>
-   <div class="foot"><span class="hint">每人聊一件事，人多嘴雜，傳聞也多。</span></div>`,'pick');
+   <div class="foot"><span class="hint">每個人聊一件事。人多嘴雜，傳聞也多。</span></div>`,'pick');
   el.querySelector('#bk').onclick=city;if(G.tut)el.querySelector('#bk').style.visibility='hidden';
   el.querySelectorAll('.circ').forEach(b=>b.onclick=()=>party(+b.dataset.c,b.querySelector('b').textContent));
 }
 async function party(ci,title){const w=G.w;let m=S.shuffle(G.r,w.P.filter(p=>p.circle===ci).map(p=>p.id)).slice(0,3);
   if(G.tut&&G.step===2&&!m.includes(G.tutGossip))m[2]=G.tutGossip;
-  const el=screen(`<div class="top"><h2>${esc(title)}</h2></div>${placeHdr('🥂 '+title,m,G.slot?(ci%2?'home':'rooftop'):(ci%2?'park':'cafe'))}<div class="msgs"></div><div class="foot"><button class="btn" id="go" style="opacity:0">回到城市</button></div>`,'chat');
-  const box=el.querySelector('.msgs');
-  const d0=document.createElement('div');d0.className='msg me';d0.innerHTML=`<div class="bb">${esc(S.pick(G.r,['大家最近有什麼八卦？','我下週生日，想辦個派對…','來來來，說點新鮮的！']))}</div>`;box.appendChild(d0);await wait(D(500));
+  const el=screen(`<div class="top"><h2>${esc(title)}</h2>${noteBtn()}</div>${placeHdr('🥂 '+title,m,G.slot?(ci%2?'home':'rooftop'):(ci%2?'park':'cafe'))}<div class="msgs"></div><div class="foot"><button class="btn" id="go" style="opacity:0;pointer-events:none">回到城市</button></div>`,'chat');
+  const box=el.querySelector('.msgs');box.onclick=()=>{skipT=true};
+  await bubble(box,'me',S.pick(G.r,['大家最近有什麼八卦？','我下週生日，想辦個派對…','來來來，說點新鮮的！']));
+  let rumor=false;
   for(const x of m){const opt={};if(G.tut&&G.step===2&&x===G.tutGossip)opt.forceLie=true;
     const vg=!G.tut&&(x*7+G.day)%3===0?vague(x):null;
-    const it=vg?null:S.talk(V(),x,knownKeys(),G.r,1,opt)[0];const d=document.createElement('div');d.className='msg';
-    if(vg){const res=addNote('hint',x,-1,vg.t);d.innerHTML=`<div class="a">${av(x,'smile')}</div><div class="bb"><small>${nm(x)}</small>${esc(voice(x,vg.txt))}<br>${chip(res)}</div>`}
-    else if(!it)d.innerHTML=`<div class="a">${av(x,'smile')}</div><div class="bb"><small>${nm(x)}</small>${esc(voice(x,'我沒什麼新鮮事耶。'))}</div>`;
-    else{const res=learn(it,it.self?'self':'said',x);d.innerHTML=`<div class="a">${av(x,'smile')}</div><div class="bb"><small>${nm(x)}</small>${esc(say(x,it))}<br>${chip(res)}</div>`}
-    box.appendChild(d);await wait(D(700))}
-  const b=el.querySelector('#go');b.style.opacity=1;b.onclick=advance;
-  if(G.tut&&G.step===2)coach('<b>橘色的是傳聞</b>，可能是真的，也可能是亂講。想確認，可以找當事人本人聊。','top','🤔');
+    const it=vg?null:S.talk(V(),x,knownKeys(),G.r,1,opt)[0];
+    if(vg)await bubble(box,x,voice(x,vg.txt),addNote('hint',x,-1,vg.t),true);
+    else if(!it)await bubble(box,x,voice(x,'我沒什麼新鮮事耶。'),null,true);
+    else{if(!it.self)rumor=true;await bubble(box,x,say(x,it),learn(it,it.self?'self':'said',x),true)}}
+  if(rumor)await bubble(box,'think',S.pick(G.r,['人一多，說法就多。哪些是真的，得自己判斷。','有些話聽聽就好。']));
+  const b=el.querySelector('#go');b.style.cssText='';b.onclick=advance;
+  if(G.tut&&G.step===2)coach('<b>橘色的是聽說的</b>，可能是真的，也可能是亂講。想確認的話，直接找當事人聊。','top','🤔');
 }
 
 // ===== 邀請 =====
@@ -906,7 +1121,7 @@ function invite(back){const w=G.w,cols=w.n>12?5:w.n>9?4:3;let sel=G.tut&&G.st[G.
     el.querySelector('.invg').innerHTML=w.P.slice().sort((a,b)=>a.rank-b.rank).map(p=>`<button class="pp ${p.id===sel?'hi':''} ${lockT&&p.id!==G.tutMeet?'off':''} ${G.st[p.id].inv>=0?'sent':''}" data-i="${p.id}"><div class="a" style="box-shadow:0 0 0 2.5px ${TIER[p.close][1]}">${A.avatar(p,G.st[p.id].inv<0?'smile':G.st[p.id].dec?'sad':'happy')}</div><b>${p.name}</b><small>第 ${p.rank}・${TIER[p.close][0]}</small>${stTag(p.id)}</button>`).join('');
     el.querySelectorAll('.invg .pp').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;msg=null;draw()});
     const c=el.querySelector('.invc');
-    if(sel<0){c.innerHTML=`<div class="hint">點一個人看你知道的事，再決定要不要邀。<br>邀請不花時間；答應了就會來，<b>寄出去不能收回</b>。</div>`;return}
+    if(sel<0){c.innerHTML=`<div class="hint">先想想我對每個人知道多少，再決定要不要邀。<br>寄邀請不花時間；答應了就會來，<b>寄出去就收不回來</b>。</div>`;return}
     const s=G.st[sel];
     c.innerHTML=`<div class="strip2">${seatInfo(sel)}</div>${msg?`<div class="msg"><div class="a">${av(sel,msg.m)}</div><div class="bb">${esc(msg.t)}${msg.res?'<br>'+chip(msg.res):''}</div></div>`:''}
       <div class="row">${s.inv>=0?`<span class="hint" style="margin:0">${dayName(s.inv)}寄出・${s.dec?'不來':'會來'}</span>`:acc>=cap()?'<span class="hint" style="margin:0">位子滿了</span>':`<button class="btn gold" id="send">寄出邀請給${nm(sel)}</button>`}</div>`;
@@ -914,46 +1129,35 @@ function invite(back){const w=G.w,cols=w.n>12?5:w.n>9?4:3;let sel=G.tut&&G.st[G.
       if(rp.r==='yes'){msg={m:'happy',t:S.pick(G.r,['好啊！一定到 🎉','太好了，我會準時到！','當然要去！要帶什麼嗎？'])}}
       else if(rp.r==='busy'){st.dec='busy';msg={m:'sad',t:'啊…週末已經排了別的事，下次早點跟我說嘛！',res:learn({fact:{key:`busy:${sel}`,k:'busy',a:sel,v:w.P[sel].busy}},'self',sel)}}
       else{st.dec='ex';st.j=rp.j;msg={m:'sad',t:`聽說${nm(rp.j)}會去…我還是不去好了。`,res:learn({fact:{key:S.rk(sel,rp.j),k:'rel',a:sel,b:rp.j,t:rp.rel}},'self',sel)}}
-      draw();if(G.tut&&sel===G.tutMeet)setTimeout(()=>coach('寄出了！回到城市去參加聚會吧。','bottom','💌'),300)};
+      draw();if(G.tut&&sel===G.tutMeet)setTimeout(()=>coach('寄出去了。好，去參加聚會吧。','bottom','💌'),300)};
   }
   draw();
-  if(G.tut&&sel>=0)coach(`點「寄出邀請」。${nm(sel)}排第 ${w.P[sel].rank}，又要早點約，先邀最保險。`,'top');
+  if(G.tut&&sel>=0)coach(`${nm(sel)}在我心裡排第 ${w.P[sel].rank}，又得早點約，現在<b>寄出邀請</b>最保險。`,'top');
 }
 
 // ===== 情報本 =====
-function book(back){const w=G.w,n=w.n;let sel=-1,page=0;
-  const el=screen(`<div class="top"><button class="iconbtn" id="bk">${A.I.back}</button><h2>情報本</h2><span class="chip">${G.entries.length} 條</span></div>
-   <div class="web"><svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
-   <div class="legend"><span><i style="border-color:${RELC.bff}"></i>死黨/朋友</span><span><i style="border-color:${RELC.couple}"></i>情侶/暗戀</span><span><i style="border-color:${RELC.feud}"></i>不合</span><span><i style="border-color:${RELC.ex}"></i>前任</span><span><i style="border-color:#999;border-top-style:dashed"></i>傳聞</span></div>
-   <div class="card"></div><div class="foot" style="padding-top:calc(var(--u)*2.5)"><button class="btn ghost" id="bk2">返回</button></div>`,'book');
-  el.querySelector('#bk').onclick=el.querySelector('#bk2').onclick=back;
-  const web=el.querySelector('.web'),svg=web.querySelector('svg'),pos=w.P.map((p,i)=>{const t=-Math.PI/2+i/n*Math.PI*2;return [50+41*Math.cos(t),50+40*Math.sin(t)]});
-  w.P.forEach((p,i)=>{const d=document.createElement('button');d.className='node';d.style.left=pos[i][0]+'%';d.style.top=pos[i][1]+'%';d.innerHTML=`<div class="a">${A.avatar(p,'smile')}</div><span>${p.name}</span>`;d.onclick=()=>{sel=sel===i?-1:i;page=0;draw()};web.appendChild(d)});
-  function draw(){let h='';const done=new Set();
-    for(const e of G.entries){if(e.k!=='rel'&&e.k!=='crush')continue;const pk=S.rk(e.a,e.b);if(done.has(pk))continue;done.add(pk);
-      const cs=latest(e.a,e.b),top=cs.slice().sort((x,y)=>y.when-x.when||y.sure-x.sure);const main=top[0];
-      const types=[...new Set(cs.filter(c=>c.when===main.when||c.sure===main.sure).map(c=>c.t))];
-      const conflict=types.length>1&&!(types.length===2&&types.includes('crush'));
-      const col=conflict?'#d29a2e':RELC[main.t]||'#999',dash=main.sure&&!conflict?'':'3 2.5',wd=main.t==='bff'||main.t==='couple'?3.4:main.t==='friend'?1.6:2.6;
-      const on=sel<0||e.a===sel||e.b===sel;const [x1,y1]=pos[e.a],[x2,y2]=pos[e.b];
-      h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${wd}" stroke-dasharray="${dash}" vector-effect="non-scaling-stroke" opacity="${on?(main.sure?.9:.6):.1}" stroke-linecap="round"/>`;
-      if(conflict&&on)h+=`<circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="2.6" fill="#d29a2e"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2+1.3}" font-size="3.6" text-anchor="middle" fill="#fff" font-weight="700">?</text>`}
-    svg.innerHTML=h;
-    web.querySelectorAll('.node').forEach((d,i)=>{d.classList.toggle('sel',i===sel);d.classList.toggle('dim',sel>=0&&i!==sel&&!latest(sel,i).length)});
-    const card=el.querySelector('.card');
-    if(sel<0){card.innerHTML=`<div class="hint">點頭像，看你對這個人知道多少。<br>實線是確認過的，虛線是聽來的傳聞，<br>黃色問號代表說法不一。這週關係可能會變，<br>每條情報都記了是哪天聽到的。</div>`;return}
-    card.innerHTML=personCard(sel);paginate(card,page,p=>{page=p;draw()})}
-  draw();
-}
-function personCard(i){const p=G.w.P[i];const es=G.entries.filter(e=>e.a===i||e.b===i);
+function notes(){closeCoach();const old=document.getElementById('notes');if(old){old.remove();return}
+  const el=document.createElement('div');el.id='notes';el.className='ovl';
+  el.innerHTML=`<div class="top"><h2>筆記</h2><span class="chip"></span><button class="iconbtn" id="ncl" style="margin-left:auto">${A.I.x}</button></div>
+   <div class="web"><svg class="lines"></svg></div>${LEGEND}<div class="card"></div><div style="height:calc(var(--u)*5 + env(safe-area-inset-bottom));flex:none"></div>`;
+  app.appendChild(el);el.querySelector('#ncl').onclick=()=>{el.remove();markNotes()};
+  relGraph(el,`<div class="hint mono2">越靠近我、圈越大的，是我越在乎的人。<br>點頭像看我記了什麼，也可以自己補上、改掉。<br>聽到的事沒記下來，我可能就忘了。</div>`,{edit:true});
+  document.querySelectorAll('.notebtn').forEach(n=>n.classList.remove('new'))}
+const noteBtn=()=>`<button class="iconbtn notebtn ${graphNew()?'new':''}" aria-label="筆記">${A.I.note}<i class="nd"></i></button>`;
+function markNotes(){const n=graphNew();document.querySelectorAll('.notebtn').forEach(b=>b.classList.toggle('new',n>0))}
+addEventListener('click',e=>{const b=e.target.closest('.notebtn');if(!b||!G)return;e.stopPropagation();notes()},true);
+addEventListener('click',ev=>{const b=ev.target.closest('.rec');if(!b||!G)return;ev.stopPropagation();const id=b.dataset.p,e=G.pend[id];if(!e)return;commit(e);
+  b.outerHTML=`<span class="intel done">✓ 記下了　${esc(label(e))}</span>`;SND.intel();markNotes();if(G.onRec)G.onRec(id)},true);
+function personCard(i,edit){const p=G.w.P[i];const es=G.entries.filter(e=>e.a===i||e.b===i);
   const tr=es.filter(e=>e.k==='trait'),bz=es.find(e=>e.k==='busy'),s=G.st[i];
-  const trH=tr.map(e=>`<span class="chip ${e.sure?'ok':'rum'}">${e.sure?'':'傳聞・'}${S.TRAITS[e.t].n}｜${S.TRAITS[e.t].d}</span>`).join('')+'<span class="chip">？</span>'.repeat(Math.max(0,2-new Set(tr.map(e=>e.t)).size));
+  const trH=tr.map(e=>`<span class="chip ${e.sure?'ok':'rum'}">${e.sure?'':'聽說・'}${S.TRAITS[e.t].n}｜${S.TRAITS[e.t].d}</span>`).join('');
   const cues=G.entries.filter(e=>(e.k==='cue'||e.k==='hint')&&e.a===i).map(e=>`<div class="rl"><span class="k">${e.k==='cue'?(e.t==='makeup'?'🫶':'🖤'):'🤫'}</span><span class="n">${dayName(e.when)}・${esc(e.k==='cue'?(e.t==='makeup'?label(e):'發了黑底長篇限動，好像心情不好'):HINTS[e.t][1]+'（沒說是誰）')}</span></div>`);
-  const rows=cues.concat(es.filter(e=>e.k==='rel'||e.k==='crush').sort((a,b)=>b.when-a.when).map(e=>{const o=e.a===i?e.b:e.a;const who=e.k==='crush'?(e.a===i?`暗戀 ${nm(e.b)}`:`被 ${nm(e.a)} 暗戀`):`${e.breakup?'分手了':RELN[e.t]}・${nm(o)}`;
-    const src=e.src==='known'?'<span class="chip ok">本來就知道</span>':e.src==='feed'?`<span class="chip ok">${dayName(e.when)}動態</span>`:e.src==='self'?`<span class="chip ok">${dayName(e.when)}${nm(e.by)}本人</span>`:`<span class="chip rum">${dayName(e.when)}${nm(e.by)}說</span>`;
-    return `<div class="rl"><span class="k">${e.breakup?'💔':RELI[e.t]}</span><span class="n">${who}</span><span class="s">${src}</span></div>`}));
+  const seen=new Set();
+  const rows=cues.concat(es.filter(e=>e.k==='rel'||e.k==='crush').sort((a,b)=>b.when-a.when).filter(e=>{const o=e.a===i?e.b:e.a;if(edit&&seen.has(o))return false;seen.add(o);return true}).map(e=>{const o=e.a===i?e.b:e.a;const who=e.k==='crush'?(e.a===i?`暗戀 ${nm(e.b)}`:`被 ${nm(e.a)} 暗戀`):`${e.breakup?'分手了':RELN[e.t]}・${nm(o)}`;
+    const src=e.src==='known'?'<span class="chip ok">本來就知道</span>':e.src==='me'?`<span class="chip ${e.sure?'ok':'rum'}">${dayName(e.when)}我記的</span>`:e.src==='feed'?`<span class="chip ok">${dayName(e.when)}動態</span>`:e.src==='self'?`<span class="chip ok">${dayName(e.when)}${nm(e.by)}本人</span>`:`<span class="chip rum">${dayName(e.when)}${nm(e.by)}說</span>`;
+    return `<${edit?`button class="rl eb" data-o="${o}"`:'div class="rl"'}><span class="k">${e.breakup?'💔':RELI[e.t]}</span><span class="n">${who}</span><span class="s">${src}</span></${edit?'button':'div'}>`}));
   return `<div class="ph"><div class="a">${A.avatar(p,'smile')}</div><div><b>${p.name}</b><small>${esc(p.job)}・${G.w.circles[p.circle]}</small>
-   <small>排第 ${p.rank}・${TIER[p.close][0]}${bz?`・<b style="color:var(--coral)">⏰ ${dayName(bz.t)}前要約</b>`:''}${s.inv>=0?`・${s.dec?'不來':'會來'}`:''}</small></div></div><div class="tr">${trH}</div><div class="list">${rows.join('')||'<div class="hint" style="margin:.4em 0">還不知道這個人跟誰有關係。</div>'}</div><div class="pager"></div>`}
+   <small><b style="color:${p.best?'#f0c87a':TIER[p.close][1]}">${tierName(p)}</b>${bz?`・<b style="color:var(--coral)">⏰ ${dayName(bz.t)}前要約</b>`:''}${s.inv>=0?`・${s.dec?'不來':'會來'}`:''}</small></div></div>${trH?`<div class="tr">${trH}</div>`:''}<div class="list">${rows.join('')||`<div class="hint" style="margin:.4em 0">${edit?'還沒記這個人跟誰有關係。':'還不知道這個人跟誰有關係。'}</div>`}</div><div class="pager"></div>${edit?'<div class="ed"><button data-m="pick">＋關係</button><button data-m="trait">個性</button><button data-m="busy">行程</button></div>':''}`}
 function paginate(card,page,go){const list=card.querySelector('.list'),pg=card.querySelector('.pager');if(!list)return;
   list.style.flex='1';list.style.minHeight='0';list.style.overflow='hidden';
   const rows=[...list.children];if(!rows.length)return;rows.forEach(r=>r.style.display='');
@@ -984,12 +1188,11 @@ function seatInfo(i){const p=G.w.P[i];const es=G.entries.filter(e=>e.a===i||e.b=
   return `<div class="a">${A.avatar(p,'smile')}</div><div><b>${p.name}</b>　第 ${p.rank}・${tr.join('、')||'個性？'}${bz?`・<b style="color:var(--coral)">⏰${dayName(bz.t)}前</b>`:''}<br>${rel.join('・')||'還沒有關係情報'}</div>`}
 function seat(fromWeek){const w=G.w,L=w.L;let sel=-1;const come=accepted();
   G.seat=G.seat.map((s,i)=>come.includes(i)?s:null);
-  const el=screen(`<div class="top"><button class="iconbtn" id="bk" title="情報本">${A.I.book}</button><h2>週六・生日趴</h2><button class="btn gold" id="go" style="height:calc(var(--u)*10);font-size:.9em">開趴</button></div>
-   <div class="headt"><div class="a">${meAv()}</div><div style="text-align:center"><b>你的頂樓派對</b><br><small>${AREA_IC[0]} ${S.AREAS[0]}就在你身邊</small></div><div class="cakemini">${cake}</div></div>
+  const el=screen(`<div class="top">${noteBtn()}<h2>週六・生日趴</h2><button class="btn gold" id="go" style="height:calc(var(--u)*10);font-size:.9em">開趴</button></div>
+   <div class="headt"><div class="a">${meAv()}</div><div style="text-align:center"><b>我的頂樓派對</b><br><small>${AREA_IC[0]} ${S.AREAS[0]}就在我旁邊</small></div><div class="cakemini">${cake}</div></div>
    <div class="hall"></div><div class="strip"></div>
    <div class="tray"><div class="in"></div><div class="lbl">今天會來的 ${come.length} 人：每個人都要排到一區</div></div><div style="height:calc(var(--u)*4 + env(safe-area-inset-bottom));flex:none"></div>`,'seat');
   const hall=el.querySelector('.hall'),tray=el.querySelector('.tray'),strip=el.querySelector('.strip');
-  el.querySelector('#bk').onclick=()=>book(()=>seat());
   el.querySelector('#go').onclick=()=>{const left=come.filter(i=>!G.seat[i]);if(left.length)return toast(`還有 ${left.length} 個人沒排到位子`);partyDay()};
   function tok(i){return `<div class="tok ${i===sel?'sel':''}" data-i="${i}"><div class="a">${av(i,'smile')}</div>${knownBadge(i)}<span class="nm">${nm(i)}</span></div>`}
   function render(){const lay=tableLayout(hall,L.tables);let h='';
@@ -999,7 +1202,7 @@ function seat(fromWeek){const w=G.w,L=w.L;let sel=-1;const come=accepted();
         h+=`<div class="seat ${i>=0?'full':''}" data-t="${t}" data-s="${k}" style="left:${x}px;top:${y}px">${i>=0?tok(i):''}</div>`}
       h+='</div>'}
     hall.innerHTML=h;tray.querySelector('.in').innerHTML=come.map(i=>G.seat[i]?'':tok(i)).join('')||'<span class="hint" style="grid-column:1/-1;margin:.4em auto">大家都排好了！</span>';
-    strip.innerHTML=sel>=0?seatInfo(sel):`<span class="hint" style="margin:0">點一個人，再點位子（也可以拖）。${AREA_IC[0]} ${S.AREAS[0]}在你身邊。</span>`}
+    strip.innerHTML=sel>=0?seatInfo(sel):`<span class="hint" style="margin:0">點一個人，再點位子（也可以拖）。${AREA_IC[0]} ${S.AREAS[0]}在我旁邊。</span>`}
   function placeAt(i,t,s){const j=G.seat.findIndex(x=>x&&x.t===t&&x.s===s);const from=G.seat[i];if(j>=0&&j!==i)G.seat[j]=from?{...from}:null;G.seat[i]={t,s}}
   function swap(i,j){const a=G.seat[i],b=G.seat[j];G.seat[i]=b?{...b}:null;G.seat[j]=a?{...a}:null}
   function tapTok(i){if(sel<0||sel===i)sel=sel===i?-1:i;else{swap(sel,i);sel=-1}render()}
@@ -1017,7 +1220,7 @@ function seat(fromWeek){const w=G.w,L=w.L;let sel=-1;const come=accepted();
     if(e.target.closest('.hall')&&sel>=0){sel=-1;render()}});
   requestAnimationFrame(render);window.onresize=()=>document.querySelector('#seat')&&render();
   if(fromWeek)toast('週六到了！朋友們快到了，先想好誰待哪一區 🎂',2200);
-  if(!save.seatTut){save.seatTut=1;persist();setTimeout(()=>coach('只有<b>答應要來的人</b>會出現。點一個人再點位子，也可以直接拖。紅色 ⚡ 代表你知道兩人有過節。','bottom'),fromWeek?1300:200)}
+  if(!save.seatTut){save.seatTut=1;persist();setTimeout(()=>coach('會來的就是這些人了。點一個人再點位子，也可以直接拖。紅色 ⚡ 是我知道有過節的兩個人。','bottom'),fromWeek?1300:200)}
 }
 
 // ===== 派對進行中 =====
@@ -1063,6 +1266,7 @@ function kstat(it){let worst='known',hint='';if(!it.facts.length)return {s:'none
     const old=es.find(e=>!e.lie&&truthAt(key,e.when)===e.t);
     if(old)return {s:'old',hint:`你在${dayName(old.when)}知道的是「${label(old)}」，之後變了`};
     const wrong=es.find(e=>e.t!==truth);if(wrong)return {s:'misled',hint:`你聽到的是「${label(wrong)}」（${nm(wrong.by)}說）`};
+    if(G.heard.has(key+'|'+truth)){if(worst!=='unknown'){worst='forgot';hint='聽過，但沒記進筆記'}continue}
     worst='unknown';hint=hintFor(f)}
   return {s:worst,hint}}
 function hintFor(f){const a=nm(f.a),b=f.b!=null?nm(f.b):'';
@@ -1077,7 +1281,7 @@ function result(){const w=G.w,a=G.assignFinal,res=G.res,opt=G.opt,rt=S.rate(w,re
   let tab='guests',sel=res.per.slice().sort((x,y)=>x.s-y.s)[0].id,page=0;
   const el=screen(`<div class="rhead"><h2>${rt.grade}</h2><div class="stars">${'★'.repeat(rt.stars)}<i>${'★'.repeat(5-rt.stars)}</i></div>
     <div class="bar"><i style="width:${Math.round(rt.pct*100)}%"></i><u style="left:${w.L.pass*100}%"></u></div>
-    <div class="rnum">全場開心指數 <b>${res.total}</b>　｜　理想 <b>${opt.total}</b>　｜　${rt.pass?'過關 🎉':'差一點，再試試'}</div></div>
+    <div class="rnum">全場開心指數 <b>${Math.round(res.total)}</b>　｜　理想 <b>${Math.round(opt.total)}</b>　｜　${rt.pass?'過關 🎉':'差一點，再試試'}</div></div>
    <div class="tabs"><button data-t="guests">每個人</button><button data-t="ana">分析</button><button data-t="best">理想排法</button></div>
    <div id="tabc" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
    <div class="foot"><button class="btn ghost" id="re">重排分區</button><button class="btn" id="nx">${rt.pass?'下一場':'換一場再試'}</button></div>`,'result');
@@ -1092,20 +1296,20 @@ function result(){const w=G.w,a=G.assignFinal,res=G.res,opt=G.opt,rt=S.rate(w,re
     else if(tab==='ana'){box.innerHTML=`<div class="why"><div class="list">${analyze().map(x=>`<div class="an"><span class="e">${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div><div class="pager"></div></div>`;paginate(box.querySelector('.why'),page,p=>{page=p;draw()})}
     else{const b=opt.assign;const tbls=[];for(let t=0;t<w.L.tables;t++)tbls.push(`<div class="t"><small>${AREA_IC[t]} ${S.AREAS[t]}</small><div class="fs">${b.map((x,i)=>x===t?`<div class="a">${A.avatar(w.P[i],'happy')}</div>`:'').join('')}</div><small>${b.map((x,i)=>x===t?nm(i):'').filter(Boolean).join('、')}</small></div>`);
       const out=b.map((x,i)=>x<0?nm(i):'').filter(Boolean);const bm=S.bestMove(w,a.slice(),G.st);
-      box.innerHTML=`<div class="why"><b>理想排法 ${opt.total} 分</b><span style="font-size:.8em;color:var(--ink2)">（電腦知道全部真相、邀請時機也剛好；你的是 ${res.total} 分）</span><div class="mini">${tbls.join('')}</div>
+      box.innerHTML=`<div class="why"><b>理想排法 ${Math.round(opt.total)} 分</b><span style="font-size:.8em;color:var(--ink2)">（電腦知道全部真相、邀請時機也剛好；你的是 ${Math.round(res.total)} 分）</span><div class="mini">${tbls.join('')}</div>
         <div class="an" style="margin-top:.5em"><span class="e">🚪</span><span>不邀：${out.join('、')||'全部都邀'}</span></div>
-        ${bm.gain>0?`<div class="an"><span class="e">🔁</span><span>同樣這些人，光是${bm.j!=null?`把 <b>${nm(bm.i)}</b> 和 <b>${nm(bm.j)}</b> 對調`:`把 <b>${nm(bm.i)}</b> 換到${S.AREAS[bm.t]}`}，就能 +${bm.gain}。可以按「重排分區」試試。</span></div>`:`<div class="an"><span class="e">🏆</span><span>同樣這些人，你的分區已經挑不出可以再改進的一步了。</span></div>`}</div>`}}
+        ${bm.gain>0?`<div class="an"><span class="e">🔁</span><span>同樣這些人，光是${bm.j!=null?`把 <b>${nm(bm.i)}</b> 和 <b>${nm(bm.j)}</b> 對調`:`把 <b>${nm(bm.i)}</b> 換到${S.AREAS[bm.t]}`}，就能 +${Math.round(bm.gain*10)/10}。可以按「重排分區」試試。</span></div>`:`<div class="an"><span class="e">🏆</span><span>同樣這些人，你的分區已經挑不出可以再改進的一步了。</span></div>`}</div>`}}
   draw();
   if(first)setTimeout(()=>coach('點每個人（也包括你自己），看開心或難過的<b>原因</b>。「分析」分頁有整場檢討。','bottom','🔍'),600);
 }
 function itemRows(items,host){return items.map(it=>{const k=host?{s:'none'}:kstat(it);
-  const tag=k.s==='known'?'<small class="kn">✓ 你有這條情報</small>':k.s==='unknown'?`<small class="un">？ 你沒查到：${esc(k.hint)}</small>`:k.s==='misled'?`<small class="ml">✗ 被假消息誤導：${esc(k.hint)}</small>`:k.s==='old'?`<small class="un">⌛ 情報過期：${esc(k.hint)}</small>`:'';
+  const tag=k.s==='known'?'<small class="kn">✓ 你有這條情報</small>':k.s==='unknown'?`<small class="un">？ 你沒查到：${esc(k.hint)}</small>`:k.s==='misled'?`<small class="ml">✗ 被假消息誤導：${esc(k.hint)}</small>`:k.s==='old'?`<small class="un">⌛ 情報過期：${esc(k.hint)}</small>`:k.s==='forgot'?'<small class="un">✎ 聽過，但沒記下來</small>':'';
   return `<div class="it"><span class="v ${it.v>0?'p':it.v<0?'m':'z'}">${it.v>0?'+':''}${it.v}</span><span class="t">${esc(it.txt)}${tag}</span></div>`})}
 function hostCard(){const r=G.res.host;return `<div class="h"><div class="a">${A.avatar(ME,A.moodOf(Math.round(r.s/3)))}</div><div><b>你（壽星）</b><small>排越前面的朋友來了，你越開心</small></div><span class="tot" style="color:${r.s>0?'var(--sage)':'var(--coral)'}">${r.s>0?'+':''}${r.s}</span></div>
   <div class="list">${itemRows(r.items,true).join('')||'<div class="hint">沒有人來…</div>'}</div><div class="pager"></div>`}
 function whyCard(i){const w=G.w,p=w.P[i],r=G.res.per[i],inv=G.assignFinal[i]>=0,s=G.st[i];
   const where=inv?`・${S.AREAS[G.assignFinal[i]]}`:s.dec?'・婉拒':'・沒邀';
-  return `<div class="h"><div class="a">${A.avatar(p,A.moodOf(r.s))}</div><div><b>${p.name}${where}</b><small>第 ${p.rank}・${p.traits.map(t=>S.TRAITS[t].n).join('、')}${s.inv>=0?`・${dayName(s.inv)}邀`:''}${p.busy!=null?`・${dayName(p.busy)}前要約`:''}</small></div><span class="tot" style="color:${r.s>0?'var(--sage)':r.s<0?'var(--coral)':'var(--mute)'}">${r.s>0?'+':''}${r.s}</span></div>
+  return `<div class="h"><div class="a">${A.avatar(p,A.moodOf(r.s))}</div><div><b>${p.name}${where}</b><small>${tierName(p)}・份量 ×${p.w}${p.traits.length?'・'+p.traits.map(t=>S.TRAITS[t].n).join('、'):''}${s.inv>=0?`・${dayName(s.inv)}邀`:''}${p.busy!=null?`・${dayName(p.busy)}前要約`:''}</small></div><span class="tot" style="color:${r.s>0?'var(--sage)':r.s<0?'var(--coral)':'var(--mute)'}">${r.s>0?'+':''}${r.s}</span></div>
    <div class="list">${itemRows(r.items).join('')||'<div class="hint">沒什麼特別的感覺。</div>'}</div><div class="pager"></div>`}
 function analyze(){const w=G.w,a=G.assignFinal,res=G.res,out=[];const all=[];res.per.forEach(p=>p.items.forEach(it=>all.push({i:p.id,...it})));
   const grp={};for(const x of all){const k=x.facts.find(f=>f.startsWith('rel:')||f.startsWith('crush:'));if(!k)continue;(grp[k]||(grp[k]={k,v:0,xs:[]})).v+=x.v;grp[k].xs.push(x)}
@@ -1114,10 +1318,10 @@ function analyze(){const w=G.w,a=G.assignFinal,res=G.res,out=[];const all=[];res
   const fRel=k=>{const f=w.facts.find(f=>f.key===k);return f?RELN[f.t]:''};
   if(best){const [x,y]=pairN(best.k);out.push(['👍',`最漂亮的一步：<b>${x}</b>和<b>${y}</b>（${fRel(best.k)}）待在一起，合計 +${best.v}。`])}
   if(worst){const [x,y]=pairN(worst.k),k=kstat(worst.xs[0]);
-    out.push(['💥',`最大失分：<b>${x}</b>和<b>${y}</b>是${fRel(worst.k)}，${worst.xs.some(z=>z.txt.includes('同一區')||z.txt.includes('待在一起'))?'卻待在同一區':worst.xs.some(z=>z.txt.includes('沒來'))?'卻只來了一個':worst.xs.some(z=>z.txt.includes('不同區'))?'卻被分到不同區':'卻都在派對上'}，合計 ${worst.v}。${k.s==='known'?'這條你其實知道。':k.s==='misled'?'你被假消息誤導了。':k.s==='old'?`你的情報過期了：${esc(k.hint)}。`:`你沒查到這件事：${esc(k.hint)}。`}`])}
+    out.push(['💥',`最大失分：<b>${x}</b>和<b>${y}</b>是${fRel(worst.k)}，${worst.xs.some(z=>z.txt.includes('同一區')||z.txt.includes('待在一起'))?'卻待在同一區':worst.xs.some(z=>z.txt.includes('沒來'))?'卻只來了一個':worst.xs.some(z=>z.txt.includes('不同區'))?'卻被分到不同區':'卻都在派對上'}，合計 ${worst.v}。${k.s==='known'?'這條你其實知道。':k.s==='misled'?'你被假消息誤導了。':k.s==='old'?`你的情報過期了：${esc(k.hint)}。`:k.s==='forgot'?'你其實聽過，只是沒記進筆記。':`你沒查到這件事：${esc(k.hint)}。`}`])}
   // 邀請時機
   const late=w.P.filter(p=>G.st[p.id].dec==='busy');
-  if(late.length){const p=late[0],k=kstat({facts:[`busy:${p.id}`]});out.push(['⏰',`<b>${p.name}</b>${dayName(p.busy)}前沒約就會排別的事，你${dayName(G.st[p.id].inv)}才邀。${k.s==='known'?'你其實知道，下次先寄這封。':`你沒查到：${esc(hintFor(w.facts.find(f=>f.key==='busy:'+p.id)))}。`}`])}
+  if(late.length){const p=late[0],k=kstat({facts:[`busy:${p.id}`]});out.push(['⏰',`<b>${p.name}</b>${dayName(p.busy)}前沒約就會排別的事，你${dayName(G.st[p.id].inv)}才邀。${k.s==='known'?'你其實知道，下次先寄這封。':k.s==='forgot'?'你其實聽過，只是沒記下來。':`你沒查到：${esc(hintFor(w.facts.find(f=>f.key==='busy:'+p.id)))}。`}`])}
   const exd=w.P.find(p=>G.st[p.id].dec==='ex');if(exd){const j=G.st[exd.id].j;out.push(['🚫',`你先邀了<b>${nm(j)}</b>，<b>${exd.name}</b>知道後就不來了。想兩個都要，得先邀跟你比較要好的那個，而且後邀的人要夠隨和或跟你夠好。`])}
   const proudLate=all.find(x=>x.txt.startsWith('最後一天才被邀'));if(proudLate)out.push(['🎭',`<b>${nm(proudLate.i)}</b>愛面子，最後一天才邀，覺得自己是備胎。`]);
   for(const e of G.entries.filter(e=>e.lie)){const tr=w.R[e.a][e.b];const trn=RELN[tr]||'不熟';const together=a[e.a]>=0&&a[e.a]===a[e.b];
@@ -1128,11 +1332,12 @@ function analyze(){const w=G.w,a=G.assignFinal,res=G.res,out=[];const all=[];res
   const outP=res.per.filter(p=>a[p.id]<0&&G.st[p.id].inv<0);
   const good=outP.find(p=>p.s>0);if(good)out.push(['🏠',`沒邀 <b>${nm(good.id)}</b> 是對的：${esc(res.per[good.id].items[0].txt)}。`]);
   const hurt=outP.filter(p=>p.s<=-3).sort((x,y)=>x.s-y.s)[0];if(hurt)out.push(['💌',`沒邀 <b>${nm(hurt.id)}</b> 代價很大：${esc(res.per[hurt.id].items.map(x=>x.txt).join('，'))}（${hurt.s}）。`]);
-  const gap=G.opt.total-res.total;out.push(['📈',gap>0?`理想排法是 ${G.opt.total} 分，你差 ${gap} 分。到「理想排法」分頁看差在哪。`:'你排出了理想解，完美！']);
+  const bf=w.P.find(p=>p.best);if(bf){const r=res.per[bf.id];out.push(['🤍',`<b>${bf.name}</b>是你的摯友，心情在總分裡算 3 倍。這次${a[bf.id]<0?'沒來，':''}是 ${r.s>0?'+':''}${r.s}，等於 ${r.s*3>0?'+':''}${Math.round(r.s*3*10)/10}。`])}
+  const gap=Math.round(G.opt.total-res.total);out.push(['📈',gap>0?`理想排法是 ${Math.round(G.opt.total)} 分，你差 ${gap} 分。到「理想排法」分頁看差在哪。`:'你排出了理想解，完美！']);
   return out.slice(0,7)}
 
 // ===== 測試用 =====
-window.API={get G(){return G},newGame,story,ranking,lock,city,feed,pickPerson,chat,pickCircle,party,invite,seat,partyDay,result,book,advance,
+window.API={get G(){return G},newGame,story,ranking,lock,city,feed,pickPerson,chat,pickCircle,party,invite,seat,partyDay,result,notes,advance,commit,
   inviteNow(i){const rp=S.reply(G.w,i,G.day,accepted());G.st[i].inv=G.day;if(rp.r!=='yes'){G.st[i].dec=rp.r;G.st[i].j=rp.j}return rp},
   place(a){G.seat=a.map(()=>null);const c=new Array(G.w.L.tables).fill(0);a.forEach((t,i)=>{if(t>=0)G.seat[i]={t,s:c[t]++}})}};
 if(Q.has('lv')){save.tut=1;newGame(+Q.get('lv'),+(Q.get('seed')||1));story()}else title();
