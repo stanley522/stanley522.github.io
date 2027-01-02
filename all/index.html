@@ -57,7 +57,7 @@ function render(){
   const open=document.querySelector('details')?.open;
   const fold=g=>(((g.play[0]||[])[1]||'').match(/^([a-z0-9-]+)\//)||[])[1];
   const gs=GAMES.filter(g=>(!g.probe||g._ok)&&!g.hidden).sort((a,b)=>(a.home||99)-(b.home||99)||(UPD[fold(b)]||0)-(UPD[fold(a)]||0)),hid=GAMES.filter(g=>g.hidden);
-  document.getElementById('count').textContent=gs.length+' 款';
+  document.getElementById('count').textContent=gs.filter(g=>!g.soon).length+' 款';
   document.getElementById('list').innerHTML=gs.map(card).join('')+(hid.length?`<details${open?' open':''}><summary>藏起來的（${hid.length}）</summary><div class="sub">${hid.map(card).join('')}</div></details>`:'');
 }
 let UPD={};

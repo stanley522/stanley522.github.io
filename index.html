@@ -63,6 +63,7 @@ header small{font-size:12px;color:var(--soft);white-space:nowrap}
 .dots{position:absolute;top:14px;right:14px;display:flex;gap:5px}
 .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff;width:14px;border-radius:3px}
 .live.soon{background:rgba(184,66,58,.85);letter-spacing:.2em}
+.teaser[hidden]{display:none}
 .teaser{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,19,18,.0);transition:background .35s ease;z-index:3}
 .teaser>div{text-align:center;color:#f4ecdc;opacity:0;transform:translateY(10px);transition:opacity .5s ease .1s,transform .5s ease .1s;padding:24px}
 .teaser.on{background:rgba(20,19,18,.82)}
@@ -119,7 +120,7 @@ function renderStrip(){
     b.innerHTML=`${g.art}<span>${esc(g.title)}</span>${i===cur?'<em class="now">放大中</em>':''}${g.soon?'<em class="soon">敬請期待</em>':''}`;
     b.setAttribute('aria-label','放大 '+g.title);b.onclick=()=>pick(i);s.appendChild(b)});
   const all=document.createElement('a');all.className='tile all';all.href='all/';
-  all.innerHTML=`<b>查看全部</b><small>${GAMES.filter(g=>!g.hidden&&(!g.probe||g._ok)).length} 款遊戲 ›</small>`;s.appendChild(all);
+  all.innerHTML=`<b>查看全部</b><small>${GAMES.filter(g=>!g.hidden&&!g.soon&&(!g.probe||g._ok)).length} 款遊戲 ›</small>`;s.appendChild(all);
 }
 function markStrip(){[...$('strip').querySelectorAll('button.tile')].forEach((b,i)=>{b.classList.toggle('on',i===cur);const e=b.querySelector('em.now');if(i===cur&&!e)b.insertAdjacentHTML('beforeend','<em class="now">放大中</em>');if(i!==cur&&e)e.remove()})}
 function pick(i){i=(i+list.length)%list.length;if(i===cur)return;cur=i;renderStage();markStrip()}
