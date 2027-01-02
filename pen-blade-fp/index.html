@@ -2640,6 +2640,9 @@ function calMenu(){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hi
   $('calC').onclick=()=>{const t='筆劍校正 '+txt();try{navigator.clipboard.writeText(t);$('calT').textContent='已複製，貼給我就好：'+t}catch(e){$('calT').textContent=t}};
   $('calD').onclick=()=>{Object.assign(c,CALD);calMenu()};
   $('calX').onclick=()=>{d.remove();calApply();G.camK=store.camK||'T';home()}}
+/* Jan 2: which character model a fighter should wear, for the 3D-model work (window.lookKey(f) → key or null) */
+const LOOKK={'阿守':'ashu','小梅':'koume','小春':'koharu','源太':'genta','鷹野':'takano','霧島':'kirishima','岩倉':'iwakura','颯':'hayate','白鳥':'shiratori','赤城':'akagi','風間':'kazama'};
+window.lookKey=f=>{try{if(!f)return null;let L=null;if(G.rp&&G.rp.full)L=LV[f.id==='A'?G.wA:G.lv];else if(G.mode==='watch')L=LV[f.id==='A'?G.wA:G.lv];else if(G.mode==='play')L=f.id==='B'?LV[G.lv]:null;else if(G.tut&&f.id==='B')return 'shifu';if(f.id==='A'&&G.mode!=='watch'&&!(G.rp&&G.rp.full))return store.look&&store.look!=='std'?store.look:null;if(!L)return null;const k=(L.foe||'').split('・').pop();return LOOKK[k]||null}catch(e){return null}};
 function cineEnd(){G.cine=0;document.body.classList.remove('cine');G.camK=store.camK||'T';G.camSide=store.camSide==='B'?'B':'A';if(typeof FSC!=='undefined')FSC.up()} /* back to holding the phone upright; the turn-back hint shows by itself */
 function cineWatch(a,b,kind){G.wA=a;G.wB=b;G.story=kind;showRot(()=>{G.cine=1;G.cn={t:0};document.body.classList.add('cine');watch()})}
 function cineTick(){if(!G.cine||!F||!F.f)return;const a=F.f[0],b=F.f[1],d=Math.abs(a.x-b.x),t=performance.now()/1000,C=G.cn||(G.cn={t:0}),wf=[a,b].find(f=>f.phase==='wind');let want=null;
