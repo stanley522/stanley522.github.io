@@ -222,6 +222,18 @@ const HLOOK = { /* Jan 1 22:14: from Gemini's character sheets in Drive 筆劍_�
   nobutsuna: { gi: 0x2e3548, hak: 0x2c3244, obi: 0xa58f62, hair: 0x18140f, knot: 1, beard: 'goat', kata: 1, mon: 1, col2: 0xeeeadf },   /* 上泉信綱: navy 肩衣 with white crests, a neat topknot and beard */
   jubei: { gi: 0x2b2927, hak: 0x282624, obi: 0x3a3632, hair: 0x15110f, wild: 1, knot: 1, beard: 'stub', patch: 1, col2: 0x55524c },        /* 柳生十兵衛: all in black, the eye patch */
   okita: { gi: 0x2c3550, hak: 0x2f3650, obi: 0x2a3048, hair: 0x18130f, tail: 20, haori: 0x8ec4d9, dandara: 1, cord: 1, col2: 0xf2efe8 }  /* 沖田總司: pale blue haori with white teeth at hem and cuffs */
+,
+  /* Jan 2 (Stanley: 遊戲剛開始時可以選角; 比較常出現的不要戴頭盔): the four students you can play and the people of your own dojo, in the dojo's navy, faces showing. They wear the turnaround models once those arrive (keys hero_boy_short …) */
+  hero_boy_short: { gi: 0x34466e, hak: 0x28345a, obi: 0x1e2742, hair: 0x17120f, nosw: 1, col2: 0xeeeadf },
+  hero_boy_bun: { gi: 0x34466e, hak: 0x28345a, obi: 0x1e2742, hair: 0x17120f, knot: 1, nosw: 1, col2: 0xeeeadf },
+  hero_girl_tail: { gi: 0x34466e, hak: 0x28345a, obi: 0x1e2742, hair: 0x120e0c, tail: 26, nosw: 1, col2: 0xeeeadf },
+  hero_girl_bob: { gi: 0x34466e, hak: 0x28345a, obi: 0x1e2742, hair: 0x120e0c, fringe: 1, nosw: 1, col2: 0xeeeadf },
+  ashu: { gi: 0x2a3a66, hak: 0x232c4c, obi: 0x7a5a32, hair: 0x1a1410, wild: 1, nosw: 1, col2: 0xeeeadf },
+  koume: { gi: 0x3a4a72, hak: 0x2a3456, obi: 0xa8323a, hair: 0x120e0c, knot: 1, fringe: 1, nosw: 1, col2: 0xa8323a },
+  koharu: { gi: 0x34466e, hak: 0x28345a, obi: 0x1e2742, hair: 0x100c0b, tail: 34, nosw: 1, col2: 0xeeeadf },
+  genta: { gi: 0x34466e, hak: 0x28345a, obi: 0x1e2742, hair: 0x19130f, nosw: 1, col2: 0xeeeadf },
+  takano: { gi: 0x16161a, hak: 0x1c1c22, obi: 0x2e2e34, hair: 0x0e0c0c, knot: 1, nosw: 1, col2: 0xeeeadf },
+  shifu: { gi: 0x2e2a28, hak: 0x3a3430, obi: 0x5a4a38, hair: 0x9a968e, beard: 'goat', beardC: 0xb4b0a8, nosw: 1, haori: 0x56524c, col2: 0xeeeadf }
 };
 function heroParts(U, k) {
   const L = HLOOK[k], skin = U.mats.skin, hairM = toon(L.hair), H = new THREE.Group(), C = new THREE.Group(), B = new THREE.Group();
@@ -246,13 +258,14 @@ function heroParts(U, k) {
   if (L.kata) { const km = toon(L.gi); for (const z of [-1, 1]) { const w = M(new THREE.BoxGeometry(9, 1.6, 8), km, 1.04); w.position.set(-1, 29, z * 13); w.rotation.x = z * -.25; C.add(w) } if (L.mon) for (const [x, y, z] of [[9.8, 24, 5.5], [9.8, 24, -5.5], [-10.2, 22, 0]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(1.7, 14), toon(0xeeeadf)); m.position.set(x, y, z); m.rotation.y = x > 0 ? Math.PI / 2 : -Math.PI / 2; C.add(m) } } /* 肩衣: stiff shoulder wings, white crests */
   if (L.hem) { const h = new THREE.Mesh(new THREE.CylinderGeometry(19.6, 21.6, 9, 36, 1, true), toon(L.hem, { side: THREE.DoubleSide })); h.position.y = 9.5; B.add(h) } /* the red fading up from the hem */
   /* swords worn at the left hip: the long one's empty scabbard and the short sword; 小次郎 carries his long scabbard on his back */
-  { const sm = toon(0x1a1614), short = swordModel(k, false).clone(); short.scale.setScalar(.58); short.position.set(-4, 47, 13); short.rotation.set(0, 0, 2.15); B.add(short); const ss = M(new THREE.CylinderGeometry(1.4, 1.6, 20, 8), sm, 1.08); ss.position.set(-9.5, 43, 13); ss.rotation.z = 2.15; B.add(ss);
+  if (!L.nosw) { const sm = toon(0x1a1614), short = swordModel(k, false).clone(); short.scale.setScalar(.58); short.position.set(-4, 47, 13); short.rotation.set(0, 0, 2.15); B.add(short); const ss = M(new THREE.CylinderGeometry(1.4, 1.6, 20, 8), sm, 1.08); ss.position.set(-9.5, 43, 13); ss.rotation.z = 2.15; B.add(ss);
     if (L.back) { const ls = M(new THREE.CylinderGeometry(1.5, 1.7, 54, 8), sm, 1.08); ls.position.set(-12, 66, 2); ls.rotation.set(.9, 0, 0); B.add(ls) } else { const ls = M(new THREE.CylinderGeometry(1.5, 1.7, 36, 8), sm, 1.08); ls.position.set(-9, 42, 14.5); ls.rotation.z = 2.0; B.add(ls) } }
   return { H, C, B };
 }
 function applyLook(root, f) {
   const U = root.userData; let k = '';
   try { if (!(G && G.mode === 'play' && f.id === 'A')) { const h = heroNow(f); if (h && HLOOK[h.k]) k = h.k } } catch (e) { }
+  try { if (!k && window.lookKey) { const q = window.lookKey(f); if (q && HLOOK[q]) k = q } } catch (e) { } /* Jan 2: your own chosen student and the people of your dojo */
   if (U.look === k) return; U.look = k;
   if (U.hp) { U.head.remove(U.hp.H); U.chest.remove(U.hp.C); U.body.remove(U.hp.B); U.hp = null }
   const m = U.mats, L = HLOOK[k];
@@ -347,6 +360,7 @@ function place(root, f, F, time, other) {
   /* Jan 2 (Stanley: 切換第一人稱和側面的時候 手竟然會動 第一人稱手比較高): the hands no longer move for the first-person camera; every view shows the same pose (set D3.fpHands=1 for the old first-person hands) */
   if (D3.fpHands && !f.bo && U.fp && U.fp !== 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [36, 74, 6]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 36, 86 - 74, -6]; const n = Math.hypot(...td); td = td.map(v => v / n) } /* 完全第一人稱: hands low in the middle, the blade straight at his throat */
   else if (D3.fpHands && !f.bo && U.fp === 'C' && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry') { th = [40, 76, 11]; const gap = Math.max(60, Math.abs(U.ox - f.x)); td = [gap - 40, 88 - 76, -11]; const n = Math.hypot(...td); td = td.map(v => v / n) } else if (D3.fpHands && U.fp && !f.bo) { th = [th[0] + 20, th[1] + 4, th[2] + 6] } /* while cutting, your hands stay out in front of the eyes */ /* first person, at rest: hands low on your right, the tip rising toward his face, like the drawn version */
+  if (!f.bo && !P.lunge && !(TYPE && TYPE[f.act]) && f.act !== 'parry' && U.ox != null) { const K2 = D3.spread == null ? 1.5 : D3.spread, Dw = Math.abs(U.ox - f.x) * K2, u = Math.max(0, Math.min(1, (125 - Dw) / 55)); if (u > 0) { th = [th[0] - 14 * u, th[1] + 9 * u, th[2] + 3 * u]; const d2 = [td[0] + (.42 - td[0]) * u, td[1] + (.9 - td[1]) * u, td[2] + (-.12 - td[2]) * u], n2 = Math.hypot(...d2); td = d2.map(v => v / n2) } } /* Jan 2 (Stanley's recording: up close the blades stood straight up with the hilts floating between them): up close the hands come back toward the chest and the tip rises at an angle, the same in every view */
   const fast = P.lunge > .5 ? 70 : 26, e = 1 - Math.exp(-dt * fast);
   if (!U.sh_h || dt === 0 || U.snap || f.bo) { U.sh_h = th; U.sh_d = td; U.snap = 0 } else { U.sh_h = L3(U.sh_h, th, e); U.sh_d = L3(U.sh_d, td, e) }
   U.hand = V(U.sh_h); U.bd = V(U.sh_d).normalize(); U.shY = 52 - P.crouch * .3 + 28;
