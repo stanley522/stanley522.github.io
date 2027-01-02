@@ -13,6 +13,8 @@ export function makeGM(THREE, d, tex) {
   tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 4; tex.needsUpdate = true;
   const gr = new THREE.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, THREE.RedFormat); gr.minFilter = gr.magFilter = THREE.NearestFilter; gr.needsUpdate = true;
   const mat = new THREE.MeshToonMaterial({ map: tex, gradientMap: gr, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
+  /* a flat lock of hair seen exactly from its edge would smear into a grey line: drop it there */
+  mat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'if (diffuseColor.a < .99 && abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < .12) discard;\n#include <alphatest_fragment>') };
   const ink = new THREE.MeshBasicMaterial({ map: tex, color: 0x080608, alphaTest: .5, side: THREE.BackSide });
   ink.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .34;') };
   /* the arm's outline steps back at the shoulder, so the sleeve runs into the jacket without a line between them (Jan 2) */
