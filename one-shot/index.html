@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#15130f">
 <title>一槍之前</title>
-<meta name="claude:search" content="一槍之前是一款手機上玩的 3D 第一人稱狙擊任務遊戲。玩家先看目標的行程情報，前一天到山谷小鎮偵察，找狙擊點和撤離路線，再挑開會或午餐的空檔潛入，算距離和風向開一槍，然後在保鑣找到你之前撤離。風格像電影裡的狙擊手，節奏安靜、重在計畫。">
+<meta name="claude:search" content="一槍之前是一款手機上玩的 3D 第一人稱狙擊任務遊戲。每天早上看地圖上的線報，開車到小鎮裡偵察目標會出現的地方，找建議的屋頂狙擊點；目標可能走正門，也可能把車直接開進地下室。挑對的一天動手，選樓梯或電梯上頂樓，算距離和風向開一槍，再決定丟下槍還是帶走，混進街上的人群離開。三個任務由易到難，後面的要跟好幾天，還要花錢買裝備。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -27,7 +27,7 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .pill{padding:5px 12px;border-radius:99px;background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:13px;white-space:nowrap}
 #clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;letter-spacing:.06em}
 #obj.warn{background:rgba(150,35,22,.6)}
-#wind{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 12px);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#wind{position:absolute;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 56px);display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 #threat{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px}
 #toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-size:22px;font-weight:700;letter-spacing:.08em;opacity:0;transition:opacity .4s;white-space:nowrap;font-family:"Noto Serif TC",serif}
@@ -80,34 +80,80 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .folder h3{font-size:13px;letter-spacing:.2em;color:#7a6a52;margin-top:clamp(6px,1.6vh,12px)}
 .folder .row .cta{background:#2b241a;color:#f3ede2;box-shadow:none}
 .folder .row .cta.sec{background:transparent;color:#2b241a;box-shadow:inset 0 0 0 1.5px #2b241a}
-#plan{background:rgba(10,9,7,.78)}
-.pl{width:min(900px,96vw);max-height:100%;display:flex;flex-direction:column;gap:10px}
-.pl h2{font-family:"Noto Serif TC",serif;font-size:clamp(20px,4vh,28px);font-weight:900;letter-spacing:.08em}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px}
-.col h4{font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:6px;font-weight:500}
-.col{display:flex;flex-direction:column;gap:6px}
-.list{display:flex;flex-direction:column;gap:6px}
-#pPerch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.opt{font:inherit;text-align:left;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
-.opt b{font-size:15px}.opt span{font-size:13px}.opt i{font-style:normal;font-size:11px;color:var(--soft)}
-.opt.sm b{font-size:13px}
-.opt.on{background:rgba(240,198,122,.2);border-color:rgba(240,198,122,.8)}
-.opt.off{opacity:.35}.opt.bad i{color:#ff8a6a}
-#pWarn{font-size:12px;color:#ff8a6a;min-height:1em}
-.pfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#pAssist{font:inherit;font-size:13px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
-#pAssist.on{border-color:var(--gold);color:var(--gold)}
-#end{background:radial-gradient(ellipse at center,rgba(12,10,7,.5),rgba(12,10,7,.86))}
+#end{background:radial-gradient(ellipse at center,rgba(12,10,7,.55),rgba(12,10,7,.9))}
 #end .card{width:min(520px,90vw);text-align:center}
 #eK{font-size:13px;letter-spacing:.3em;color:var(--gold)}
 #eH{font-family:"Noto Serif TC",serif;font-size:clamp(28px,6.5vh,42px);font-weight:900;letter-spacing:.06em;margin:4px 0 6px}
-#eWhy{font-size:15px;line-height:1.55}#eTip{font-size:13px;color:var(--soft);margin-top:6px}
-.stats{display:flex;justify-content:center;gap:clamp(14px,4vw,34px);margin-top:14px}
-.stats div{font-size:11px;color:var(--soft)}.stats b{display:block;font-size:21px;color:var(--ink);font-variant-numeric:tabular-nums}
+#eWhy{font-size:15px;line-height:1.55}#eTip{font-size:13px;color:var(--soft);margin-top:6px;line-height:1.5}
+#eMoney{margin-top:10px;font-size:20px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
 #end .row{justify-content:center}
-@media (max-height:380px){.opt{padding:5px 8px}.pl{gap:6px}.pl h2{font-size:18px}.pfoot .cta{padding:8px 16px;font-size:14px}}
-@media (max-height:440px){.folder{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)}.folder .desc{display:none}#title p{font-size:13px}.folder li{font-size:13px}}
-@media (max-aspect-ratio:1/1){.folder{grid-template-columns:1fr}.folder .pic{display:none}.cols{grid-template-columns:1fr;gap:10px}#pTime{display:grid;grid-template-columns:1fr 1fr}#pPerch,#pExit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.opt{padding:7px 8px}.opt i{font-size:10.5px;line-height:1.3}.opt span{font-size:12px}.opt b{font-size:14px}.opt.sm b{font-size:12.5px}.pl{gap:8px}.pfoot .cta{padding:11px 18px;font-size:15px}#title{align-items:flex-end;background:linear-gradient(0deg,rgba(12,10,7,.86) 20%,rgba(12,10,7,.1) 75%)}#tut{max-width:80vw;bottom:calc(env(safe-area-inset-bottom) + 250px)}}
+#tMoney{margin-top:10px;font-size:13px;color:var(--gold)}
+.folder .row .cta{background:#2b241a;color:#f3ede2;box-shadow:none}
+.folder ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.folder ul li{font-family:"Noto Sans TC";font-size:12px;background:rgba(0,0,0,.07);border-radius:99px;padding:3px 10px}
+.folder ul li b{color:#9b2e22;margin-right:4px}
+.folder p{font-size:14px;line-height:1.6;margin-top:6px}
+#bDays{font-family:"Noto Sans TC";font-weight:700;color:#9b2e22;margin-top:10px;font-size:14px}
+/* 每天的地圖 */
+#day{background:#15130f;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+.dwrap{width:min(1000px,100%);height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 14px}
+.dtop{grid-column:1/3;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#dHead{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(17px,3.6vh,22px);letter-spacing:.06em}
+#dMoney{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+#dAlert{font-size:12px;color:#ff8a6a}
+.dtop .sp{flex:1}
+.mini{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer}
+.mini:disabled{opacity:.35}
+#dMap{width:100%;height:100%;min-height:0;border-radius:12px;display:block}
+.dside{display:flex;flex-direction:column;gap:7px;min-height:0}
+#dLeads{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.lead{font:inherit;text-align:left;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:6px 9px;cursor:pointer;display:flex;flex-direction:column;gap:1px;position:relative}
+.lead b{font-size:15px}.lead i{font-style:normal;font-size:11px;color:var(--soft);line-height:1.3}
+.lead em{position:absolute;right:6px;top:5px;font-style:normal;font-size:10px;color:#7fd38a}
+.lead.today{border-color:rgba(255,207,112,.55)}.lead.today b{color:var(--gold)}
+.lead.on{background:rgba(240,198,122,.18);border-color:var(--gold)}
+#dDetail h4{font-size:15px;margin-bottom:2px}
+#dDetail p{font-size:12.5px;color:var(--soft);line-height:1.45}
+#dDetail p.ob{color:#ffcf70}
+.perches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:5px;margin-top:5px}
+.pc{font:inherit;text-align:left;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;padding:5px 8px;cursor:pointer;display:flex;flex-direction:column}
+.pc b{font-size:13px}.pc i{font-style:normal;font-size:10.5px;color:var(--soft)}
+.pc.on{background:rgba(240,198,122,.2);border-color:var(--gold)}.pc:disabled{opacity:.35}
+#dTip{font-size:12.5px;color:#ffcf70;min-height:1.2em}
+.dact{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.dact .cta{padding:10px 18px;font-size:15px}
+.cta:disabled{opacity:.3;box-shadow:none}
+/* 裝備 */
+#shop{position:absolute;inset:0;background:rgba(8,7,5,.82);display:flex;align-items:center;justify-content:center;z-index:5}
+.shopc{width:min(460px,92vw);background:#201d18;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 30px 60px -20px #000;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.shopc h3{font-family:"Noto Serif TC",serif;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+#sMoney{color:var(--gold);font-family:"Noto Sans TC";font-size:16px}
+.it{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.it div{flex:1;display:flex;flex-direction:column}.it b{font-size:14px}.it i{font-style:normal;font-size:11.5px;color:var(--soft)}
+.it button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:99px;padding:6px 12px;background:var(--ink);color:#1a160f;cursor:pointer;min-width:84px}
+.it button:disabled{background:rgba(255,255,255,.1);color:var(--soft)}
+/* 選擇 */
+#choice{position:absolute;inset:0;background:rgba(8,7,5,.55);display:flex;align-items:center;justify-content:center;z-index:6;pointer-events:auto}
+.chc{width:min(520px,92vw);background:rgba(28,25,20,.94);border-radius:16px;box-shadow:0 0 0 1px var(--line),0 30px 60px -20px #000;padding:14px;text-align:center}
+#chT{font-family:"Noto Serif TC",serif;font-size:21px;font-weight:900}
+#chS{font-size:12.5px;color:var(--soft);margin-top:2px;min-height:1em}
+#chO{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.copt{font:inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 10px;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.copt b{font-size:18px}.copt i{font-style:normal;font-size:12px;color:var(--soft);line-height:1.35}
+.copt:active{transform:scale(.97)}.copt.lock{opacity:.38}
+/* 樓梯、混入人群 */
+#busy{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;z-index:2}
+#busyT{font-size:15px;color:var(--soft)}#busyF{font-family:"Noto Serif TC",serif;font-size:44px;font-weight:900}
+.bar{width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin:6px auto 0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold)}
+#blend{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);text-align:center;padding:6px 14px;border-radius:12px;background:var(--glass);backdrop-filter:blur(6px)}
+#blendT{font-size:13px}#blend .bar i{background:#7fd38a}
+#ctx{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 98px);transform:translateX(-50%);font-size:12px;color:#ffcf70}
+#bUse{right:calc(env(safe-area-inset-right) + 204px);bottom:calc(env(safe-area-inset-bottom) + 120px);width:64px;height:64px;background:rgba(240,198,122,.35);border-color:rgba(255,230,170,.7)}
+#fade{z-index:1}
+.hud.driving>*:not(#toast):not(#sub):not(#fade){visibility:hidden}
+@media (max-height:440px){.folder{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)}.folder .desc{display:none}#title p{font-size:13px}.folder p{font-size:12.5px;margin-top:3px}.lead{padding:4px 8px}.lead b{font-size:13px}.dact .cta{padding:8px 14px;font-size:14px}#dDetail p{font-size:11.5px}.pc{padding:3px 7px}}
+@media (max-aspect-ratio:1/1){.folder{grid-template-columns:1fr}.folder .pic{display:none}#title{align-items:flex-end;background:linear-gradient(0deg,rgba(12,10,7,.86) 20%,rgba(12,10,7,.1) 75%)}#tut{max-width:80vw;bottom:calc(env(safe-area-inset-bottom) + 250px)}
+ .dwrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,36vh) minmax(0,1fr)}.dtop{grid-column:1}#dLeads{grid-template-columns:repeat(2,1fr)}.perches{grid-template-columns:repeat(2,1fr)}#chO{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-phase="title">
@@ -121,59 +167,60 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
   <canvas id="threat" width="440" height="440"></canvas>
   <div id="dot"></div>
   <div id="toast" class="txt"></div><div id="sub" class="txt"></div>
+  <div id="ctx" class="txt"></div>
+  <div id="blend" class="hide"><div id="blendT"></div><div class="bar"><i id="blendBar"></i></div></div>
   <div id="tut" class="hide"><b id="tutB"></b><span id="tutS"></span></div>
   <div id="joy"><i></i></div>
   <div class="btn" id="bCrouch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13" cy="5" r="2.4"/><path d="M12 8l-2 5 5 2 1 6M10 13l-4 3"/></svg><span>蹲</span></div>
-  <div class="btn" id="bProne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="14" r="2.4"/><path d="M8 15h8l5 2M11 15l3 3M2 20h20"/></svg><span>趴</span></div>
   <div class="btn" id="bScope"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg><span>開鏡</span></div>
   <div class="btn hide" id="bZoom"><span>8x</span></div>
   <div class="btn hide" id="bBreath"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h9a3 3 0 1 0-3-3M4 16h13a3 3 0 1 1-3 3"/></svg><span>屏息</span></div>
   <div class="btn hide" id="bRange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 8v8M21 8v8M8 10v4M13 10v4"/></svg><span>測距</span></div>
   <div class="btn hide" id="bFire"><svg class="rc" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,230,200,.9)" stroke-width="4" stroke-dasharray="295" stroke-dashoffset="295" id="rcRing"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h11l3-2h2v6h-2l-3-2H4z"/><path d="M8 13l-2 5h3l2-5z"/></svg><span>射擊</span></div>
-  <div class="btn hide" id="bClimb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg><span>爬上</span></div>
+  <div class="btn hide" id="bUse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 21V4h10v17M4 21h16M13 12h.01"/></svg><span>進入</span></div>
   <div class="btn hide" id="bDone"><span>結束偵察</span></div>
   <div id="fade"></div>
+  <div id="busy" class="hide txt"><div id="busyT"></div><div id="busyF"></div><div class="bar"><i id="busyBar"></i></div></div>
 </div>
 <div class="screen" id="title"><div>
-  <div class="k">狙擊任務 · 情報 · 偵察 · 一槍</div>
+  <div class="k">狙擊任務 · 線報 · 偵察 · 一槍</div>
   <h1>一槍之前</h1>
-  <p>真正的狙擊手，九成的時間都不在開槍。先讀懂目標的一天，前一天去看場地，挑對的空檔、對的位置，開完那一槍，還要能安靜離開。</p>
-  <div class="row"><button class="cta" id="goStart">打開任務資料夾</button></div>
+  <p>每天早上看線報，開車去看他會出現的地方。他可能走正門，也可能直接把車開進地下室。挑對的一天、對的屋頂，開完那一槍，再混進人群離開。</p>
+  <div class="row"><button class="cta" id="goStart">開始</button></div>
+  <div id="tMoney"></div>
 </div></div>
 <div class="screen hide" id="brief"><div class="folder">
   <div>
     <div class="stamp">機密 · 任務資料</div>
-    <h2>代號：灰鷺</h2>
+    <h2 id="bCode">代號：灰鷺</h2>
+    <div class="desc" id="bSub"></div>
     <div class="pic"><svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#c9bc9f"/><circle cx="60" cy="34" r="13" fill="#5a5247"/><path d="M42 26h36l-4-8H46z" fill="#6f6a60"/><path d="M36 25h48" stroke="#6f6a60" stroke-width="3"/><path d="M30 90c2-22 14-34 30-34s28 12 30 34z" fill="#8f8c85"/><path d="M56 58l4 14 4-14" fill="#5a2a22"/></svg></div>
-    <div class="desc">灰色西裝、灰色帽子。身邊總跟著兩名黑衣保鑣，鎮上另有三名巡邏。</div>
   </div>
   <div>
-    <h3>明天的行程</h3>
-    <ol>
-      <li><b>09:58</b><div>鎮公所三樓開會<i>開會時會走到西側窗邊講電話，每次不到十秒</i></div></li>
-      <li><b>12:28</b><div>廣場咖啡館午餐<i>習慣坐靠街、沒有陽傘的那張桌子，大約待兩分鐘</i></div></li>
-      <li><b>15:00</b><div>搭車離開小鎮<i>這條線索還在確認（這版還沒開放）</i></div></li>
-    </ol>
-    <h3>注意</h3>
-    <ol><li><b>風</b><div>山谷午後常有側風<i>看旗子，風大時瞄準點要往上風處偏</i></div></li></ol>
-    <div class="row"><button class="cta" id="goRecon">前一天：去鎮上偵察</button><button class="cta sec hide" id="goPlan">直接訂計畫</button></div>
+    <h3>他是誰</h3><p id="bWho"></p>
+    <h3>習慣</h3><p id="bHabit"></p>
+    <h3>會出現的地方</h3><ul id="bList"></ul>
+    <div id="bDays"></div>
+    <div class="row"><button class="cta" id="goDay">看第一天的地圖</button></div>
   </div>
 </div></div>
-<div class="screen hide" id="plan"><div class="pl">
-  <h2>行動計畫</h2>
-  <div class="cols">
-    <div class="col"><h4>時機</h4><div class="list" id="pTime"></div></div>
-    <div class="col"><h4>狙擊點</h4><div id="pPerch"></div></div>
-    <div class="col"><h4>撤離</h4><div class="list" id="pExit"></div></div>
+<div class="screen hide" id="day"><div class="dwrap">
+  <div class="dtop"><span id="dHead"></span><span id="dMoney"></span><span id="dAlert"></span><span class="sp"></span><button class="mini" id="dShop">裝備</button><button class="mini" id="dBack">標題</button></div>
+  <canvas id="dMap"></canvas>
+  <div class="dside">
+    <div id="dLeads"></div>
+    <div id="dDetail"></div>
+    <div id="dTip"></div>
+    <div class="dact"><button class="cta sec" id="dScout">開車去偵察</button><button class="cta" id="dOp">動手</button></div>
   </div>
-  <div id="pWarn"></div>
-  <div class="pfoot"><button class="cta" id="goOp">出發</button><button class="cta sec" id="backRecon">再偵察一次</button><button id="pAssist">彈著預測：開</button></div>
-</div></div>
+</div>
+  <div id="shop" class="hide"><div class="shopc"><h3>裝備 <span id="sMoney"></span></h3><div id="sList"></div><button class="mini" id="sClose" style="align-self:flex-end;margin-top:4px">好了</button></div></div>
+</div>
 <div class="screen hide" id="end"><div class="card">
-  <div id="eK"></div><h2 id="eH"></h2><div id="eWhy"></div><div id="eTip"></div>
-  <div class="stats"><div><b id="sT">0:00</b>用時</div><div><b id="sS">0</b>開槍</div><div><b id="sD">-</b>距離</div><div><b id="sE">-</b>撤離</div></div>
-  <div class="row"><button class="cta" id="again">同一個計畫再試</button><button class="cta sec" id="replan">改計畫</button><button class="cta sec" id="home">主畫面</button></div>
+  <div id="eK"></div><h2 id="eH"></h2><div id="eWhy"></div><div id="eTip"></div><div id="eMoney"></div>
+  <div class="row" id="eBtns"></div>
 </div></div>
+<div id="choice" class="hide"><div class="chc"><div id="chT"></div><div id="chS"></div><div id="chO"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/* sim.js — 靜谷：遊戲規則本體（不含畫面）。瀏覽器和 node 都能跑。
    座標：x 東、z 南、y 上。yaw=0 時面向 -z（北）。 */
@@ -856,89 +903,184 @@ const SIM = { moveAgent, collide, stanceStep, maxSpeed, TUNE, HALF, rng, makeWor
 if (typeof module !== 'undefined') module.exports = SIM; else root.SIM = SIM;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* town.js — 一槍之前：小鎮配置（資料與碰撞）。座標：x 東、z 南。 */
+/* city.js — 一槍之前 第二版：河灣鎮（街道、建築、地點、車的路線、建議狙擊點）。座標：x 東、z 南。 */
 (function (root) {
 'use strict';
-const TOWN = {};
-// 建築（地面以上的高度），roof: 'gable' 斜屋頂 / 'flat' 平頂
-TOWN.houses = [
-  { id: 'cafe', name: '廣場咖啡館', cx: -7, cz: -19, w: 12, d: 9, h: 6.5, roof: 'gable', col: '#d9c7a4', trim: '#6b3f2a' },
-  { id: 'hA', cx: -6, cz: 22, w: 10, d: 8, h: 7, roof: 'gable', col: '#cdb99a', trim: '#4f5a44' },
-  { id: 'hB', cx: -27, cz: -2, w: 8, d: 12, h: 7.5, roof: 'gable', col: '#d8cdb6', trim: '#6b4a32', rot: 1 },
-  { id: 'hC', cx: 9, cz: -22, w: 8, d: 8, h: 6, roof: 'gable', col: '#c9ae8a', trim: '#4d4135' },
-  { id: 'hD', cx: 12, cz: 23, w: 8, d: 7, h: 6.5, roof: 'gable', col: '#d4c3a0', trim: '#59432f' },
-  { id: 'hE', cx: -25, cz: -23, w: 9, d: 8, h: 6, roof: 'gable', col: '#c7b596', trim: '#3f4a3a' },
-  { id: 'hF', cx: 36, cz: -18, w: 9, d: 7, h: 6, roof: 'gable', col: '#cdbb9b', trim: '#604632' },
-  { id: 'hG', cx: -40, cz: 24, w: 8, d: 8, h: 5.5, roof: 'gable', col: '#d1c2a5', trim: '#4a3a2c' },
-];
-TOWN.hall = { x0: 19, x1: 29, z0: -8, z1: 8, h: 11.5, floor3: 7, room: { x1: 24, z0: -3, z1: 2 }, win: { z0: -2, z1: 1, y0: 7.6, y1: 9.4 }, door: { z0: 3, z1: 5 } };
-TOWN.tower = { cx: -24, cz: 18, s: 4, top: 13.2, h: 17.5, ladder: [-21.5, 18] };
-TOWN.barn = { cx: 56, cz: 50, w: 12, d: 8, h: 6, ladder: [49.4, 50] };
-TOWN.wtower = { cx: -82, cz: -62, r: 3, top: 10, ladder: [-79.4, -62] };
-TOWN.plaza = { x0: -18, x1: 18, z0: -14, z1: 14 };
-TOWN.table = { x: -5, z: -12.4 };          // 目標午餐座位（沒傘）
-TOWN.tables = [[-12, -12.4, 1], [-8.5, -12.4, 1], [-5, -12.4, 0], [-1.5, -12.6, 1]]; // 最後一個數字：有沒有傘
-TOWN.winSpot = { x: 20.7, z: -0.5 };       // 會議室窗邊（室內）
-TOWN.roomSpot = { x: 23, z: 0.5 };
-TOWN.start = { x: -8, z: 122, yaw: 0, name: '南邊小路' };
-TOWN.exits = [
-  { id: 'car', name: '北邊路口的車', x: 6, z: -118 },
-  { id: 'east', name: '東邊山路', x: 128, z: 6 },
-  { id: 'west', name: '西邊林道', x: -124, z: -22 },
-];
-// 候選狙擊點（名字、位置、要不要爬梯子）
-TOWN.perches = [
-  { id: 'tower', name: '鐘樓頂', plat: 'tower' },
-  { id: 'barn', name: '穀倉屋頂', plat: 'barn' },
-  { id: 'wtower', name: '水塔', plat: 'wtower' },
-  { id: 'hillE', name: '東坡草叢', x: 120, z: -48 },
-  { id: 'hillW', name: '西坡草叢', x: -136, z: -24 },
-  { id: 'field', name: '南邊草坡', x: -40, z: 68 },
-];
-TOWN.guardRoutes = [
-  [[-14, -8], [14, -8], [14, 10], [-14, 10]],
-  [[-18, 12], [-30, 30], [-46, 12], [-34, -12], [-20, 4]],
-  [[32, 18], [46, 40], [62, 60], [40, 44]],
-];
-TOWN.civSpots = [[-10, -4], [6, -2], [0, 8], [-14, 6], [12, 6], [4, -8], [-4, 12], [16, -10], [-20, -8], [8, 18]];
+const CITY = {};
+function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const SX = [-70, -20, 30, 80], SZ = [-60, 0, 60];
+const HW = (axis, c) => axis === 'z' && c === 0 ? 5 : 3.5; // 車道半寬（大道 10m）
+const SW = 2.6, FLOOR = 3.3;
+const B = { x0: -100, x1: 106, z0: -88, z1: 88 };
+CITY.SX = SX; CITY.SZ = SZ; CITY.HW = HW; CITY.SW = SW; CITY.B = B; CITY.FLOOR = FLOOR;
+function edges(lo, hi, cs, axis) { const e = [lo]; for (const c of cs) { const w = HW(axis, c) + SW; e.push(c - w, c + w); } e.push(hi); const o = []; for (let i = 0; i < e.length; i += 2) o.push([e[i], e[i + 1]]); return o; }
+const BX = edges(B.x0, B.x1, SX, 'x'), BZ = edges(B.z0, B.z1, SZ, 'z');
+CITY.blocks = [];
+for (let j = 0; j < BZ.length; j++) for (let i = 0; i < BX.length; i++) {
+  const b = { i, j, x0: BX[i][0], x1: BX[i][1], z0: BZ[j][0], z1: BZ[j][1] };
+  b.alley = b.z1 - b.z0 > 30 && !(i === 2 && j === 2) ? (b.z0 + b.z1) / 2 : null;
+  CITY.blocks.push(b);
+}
+// 街道長條（畫路面、行人穿越用）
+CITY.streets = [...SX.map(c => ({ axis: 'x', c, hw: HW('x', c) })), ...SZ.map(c => ({ axis: 'z', c, hw: HW('z', c) }))];
 
-function box(W, cx, cz, hx, hz, y0, y1, tag) { const b = { cx, cz, hx, hz, c: 1, s: 0, y0, y1, town: tag || 1 }; W.boxes.push(b); return b; }
-// 把小鎮放進世界（由 makeWorld 的 extra 呼叫）
-TOWN.install = function (W) {
-  const G = W.hAt(0, 0); TOWN.G = G;
-  for (const h of TOWN.houses) { const rot = h.rot ? 1 : 0; const hx = (rot ? h.d : h.w) / 2, hz = (rot ? h.w : h.d) / 2; h.hx = hx; h.hz = hz; h.y = G; box(W, h.cx, h.cz, hx, hz, G - 1, G + h.h + (h.roof === 'gable' ? 1.6 : 0), h.id); }
-  const H = TOWN.hall, R = H.room, wi = H.win, f3 = H.floor3;
-  const bx = (x0, x1, z0, z1, y0, y1) => box(W, (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, G + y0, G + y1, 'hall');
-  bx(H.x0, H.x1, H.z0, H.z1, -1, f3);                 // 一二樓
-  bx(H.x0, H.x1, H.z0, H.z1, 10, H.h);                // 屋頂
-  bx(R.x1, H.x1, H.z0, H.z1, f3, 10);                 // 三樓東半
-  bx(H.x0, R.x1, H.z0, R.z0, f3, 10); bx(H.x0, R.x1, R.z1, H.z1, f3, 10);
-  bx(H.x0, H.x0 + .4, R.z0, R.z1, f3, wi.y0); bx(H.x0, H.x0 + .4, R.z0, R.z1, wi.y1, 10);
-  bx(H.x0, H.x0 + .4, R.z0, wi.z0, wi.y0, wi.y1); bx(H.x0, H.x0 + .4, wi.z1, R.z1, wi.y0, wi.y1);
-  const T = TOWN.tower; box(W, T.cx, T.cz, T.s / 2, T.s / 2, G - 1, G + T.top - .2, 'tower');
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(W, T.cx + sx * (T.s / 2 - .25), T.cz + sz * (T.s / 2 - .25), .25, .25, G + T.top, G + T.h - 1.5, 'tower');
-  box(W, T.cx, T.cz, T.s / 2 + .3, T.s / 2 + .3, G + T.h - 1.5, G + T.h - 1.2, 'tower');
-  const B = TOWN.barn, by = W.hAt(B.cx, B.cz); B.y = by; box(W, B.cx, B.cz, B.w / 2, B.d / 2, by - 1, by + B.h, 'barn');
-  const WT = TOWN.wtower, wy = W.hAt(WT.cx, WT.cz); WT.y = wy; box(W, WT.cx, WT.cz, WT.r * .8, WT.r * .8, wy + WT.top + .2, wy + WT.top + 4.2, 'wt');
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(W, WT.cx + sx * 2, WT.cz + sz * 2, .15, .15, wy, wy + WT.top, 'wt');
-  // 高台（可以爬上去站的地方）
-  TOWN.plats = {
-    tower: { x: T.cx, z: T.cz, hx: T.s / 2 - .55, hz: T.s / 2 - .55, y: G + T.top, lx: T.ladder[0], lz: T.ladder[1] },
-    barn: { x: B.cx, z: B.cz, hx: B.w / 2 - .5, hz: B.d / 2 - .5, y: by + B.h, lx: B.ladder[0], lz: B.ladder[1] },
-    wtower: { x: WT.cx, z: WT.cz, hx: WT.r + .6, hz: WT.r + .6, y: wy + WT.top, lx: WT.ladder[0], lz: WT.ladder[1], ring: true },
-  };
-  for (const p of TOWN.perches) {
-    if (p.plat) { const P = TOWN.plats[p.plat]; p.x = P.x; p.z = P.z; p.y = P.y; }
-    else p.y = W.hAt(p.x, p.z);
+/* ---------- 特別的地點 ---------- */
+CITY.places = {
+  bank: { id: 'bank', name: '信和銀行大樓', x0: -56, x1: -36, z0: -28.25, z1: -7.6, fl: 6, front: 's', style: 'bank', door: [-46, -8.2] },
+  bankG: { id: 'bankG', name: '銀行停車場入口', x0: -36, x1: -26.1, z0: -28.25, z1: -7.6, fl: 1, front: 's', style: 'garage' },
+  hotel: { id: 'hotel', name: '河灣飯店', x0: -56, x1: -36, z0: 7.6, z1: 28.25, fl: 7, front: 'n', style: 'hotel', door: [-46, 8.2] },
+  hotelG: { id: 'hotelG', name: '飯店停車場入口', x0: -36, x1: -26.1, z0: 7.6, z1: 28.25, fl: 1, front: 'n', style: 'garage' },
+  rest: { id: 'rest', name: '金燈餐館', x0: 46, x1: 58, z0: -28.25, z1: -7.6, fl: 2, front: 's', style: 'rest', door: [52, -8.2] },
+};
+// 目標可能出現的地方
+CITY.venues = {
+  market: { id: 'market', name: '市場咖啡座', short: '市場', x: 4, z: 19, garage: false, canopy: false,
+    facts: ['露天座位，中午坐很久', '四周都是攤販和逛街的人'] },
+  bank: { id: 'bank', name: '信和銀行大樓', short: '銀行', x: -46, z: -6, garage: true,
+    facts: ['大樓有地下停車場，入口就在隔壁', '車停門口的話，走上台階只要幾秒'] },
+  hotel: { id: 'hotel', name: '河灣飯店', short: '飯店', x: -46, z: 6, garage: true, canopy: true,
+    facts: ['門口有雨遮，高處看下去會被擋住', '旁邊就是飯店的地下停車場'] },
+  rest: { id: 'rest', name: '金燈餐館', short: '餐館', x: 52, z: -6, garage: false,
+    facts: ['沒有停車場，車只能停在門口', '店裡看不到，只能趁他下車走進門'] },
+};
+// 目標的車：正門（stop 停車後下車走到門口）或地下室（hide 之後消失）
+CITY.routes = {
+  market: { door: { pts: [[-125, 2.5], [-8, 2.5], [1, 3.9], [4, 3.9], [12, 3.9], [18, 2.5], [125, 2.5]], stop: 3, walk: [[4, 5.6], [4, 11], [3.2, 16], [4, 18.6]], sit: [4, 19.15] } },
+  bank: {
+    door: { pts: [[125, -2.5], [-32, -2.5], [-38, -3.9], [-41, -3.9], [-50, -3.9], [-58, -2.5], [-125, -2.5]], stop: 3, walk: [[-41, -5.6], [-44, -6.4], [-46, -7.2], [-46, -8.6]] },
+    garage: { pts: [[125, -2.5], [-24, -2.5], [-29.5, -4.5], [-31, -8], [-31, -16]], hide: 3 },
+  },
+  hotel: {
+    door: { pts: [[-125, 2.5], [-58, 2.5], [-53, 3.9], [-50, 3.9], [-40, 3.9], [-34, 2.5], [125, 2.5]], stop: 3, walk: [[-50, 5.6], [-48, 6.6], [-46, 7.4], [-46, 8.8]] },
+    garage: { pts: [[-125, 2.5], [-38, 2.5], [-32.5, 4.5], [-31, 8], [-31, 16]], hide: 3 },
+  },
+  rest: { door: { pts: [[125, -2.5], [62, -2.5], [57, -3.9], [55, -3.9], [46, -3.9], [40, -2.5], [-125, -2.5]], stop: 3, walk: [[55, -5.6], [53.6, -6.6], [52, -7.4], [52, -8.8]] } },
+};
+CITY.home = { x: -112, z: -2.5, name: '安全屋' };
+
+/* ---------- 一般建築 ---------- */
+const NAMES = ['書店', '藥局', '麵包店', '咖啡館', '洗衣店', '花店', '鐘錶行', '五金行', '文具店', '茶行', '眼鏡行', '理髮廳', '冰店', '照相館', '糕餅舖', '布莊', '郵局', '診所', '唱片行', '當舖', '酒館', '米店', '雜貨店', '旅行社', '牙醫', '舊書攤', '樂器行', '鞋店', '銀樓', '報社', '畫廊', '麵館', '琴房', '修車行', '印刷行', '電器行', '燈具行', '帽店', '皮件行', '豆花店', '肉舖', '魚行', '香舖', '刻印店', '裁縫店', '竹器行', '陶瓷行', '藤椅店', '綢緞莊', '碾米廠', '腳踏車行', '彈子房', '撞球間', '補習班', '律師事務所', '會計行', '保險行', '貿易行', '電影院', '戲院', '澡堂', '客棧', '鐵工廠', '木器行', '漆器行', '古董店'];
+function gen() {
+  const R = rng(20270101); const out = [];
+  for (const p of Object.values(CITY.places)) out.push(Object.assign({ kind: p.style === 'garage' ? 'garage' : 'venue' }, p));
+  const taken = (x0, x1, z0, z1) => out.some(b => x0 < b.x1 - .1 && x1 > b.x0 + .1 && z0 < b.z1 - .1 && z1 > b.z0 + .1);
+  let n = 0;
+  for (const bk of CITY.blocks) {
+    const outerZ = bk.j === 0 || bk.j === 3, outerX = bk.i === 0 || bk.i === 4;
+    let rows;
+    if (bk.i === 2 && bk.j === 2) rows = [[36, bk.z1, 'n']];           // 市場：只有南邊一排
+    else if (bk.alley != null) rows = [[bk.z0, bk.alley - 2.5, 'n'], [bk.alley + 2.5, bk.z1, 's']];
+    else rows = [[bk.z0, bk.z1, bk.j === 0 ? 's' : 'n']];
+    for (const [z0, z1, front] of rows) {
+      const onAve = (front === 's' && Math.abs(z1 + 7.6) < .2) || (front === 'n' && Math.abs(z0 - 7.6) < .2);
+      let x = bk.x0;
+      while (x < bk.x1 - 1) {
+        let w = 9 + R() * 7; if (bk.x1 - (x + w) < 8) w = bk.x1 - x;
+        const x0 = x, x1 = x + w; x = x1;
+        if (taken(x0, x1, z0, z1)) { // 讓出特別建築：切成剩下的片段
+          const sp = out.filter(b => x0 < b.x1 && x1 > b.x0 && z0 < b.z1 && z1 > b.z0);
+          const lo = Math.min(...sp.map(b => b.x0)), hi = Math.max(...sp.map(b => b.x1));
+          if (lo - x0 > 4) pushB(x0, lo); if (x1 - hi > 4) pushB(hi, x1);
+          continue;
+        }
+        pushB(x0, x1);
+        function pushB(a, b2) {
+          let fl = outerZ || outerX ? 1 + (R() * 2 | 0) : 2 + (R() * 3 | 0) + (onAve ? 1 : 0);
+          if (bk.i === 2 && bk.j === 2) fl = 3 + (R() * 2 | 0);
+          const d = z1 - z0; const zz0 = outerZ && front === 's' ? z1 - Math.min(d, 14) : z0, zz1 = outerZ && front === 'n' ? z0 + Math.min(d, 14) : z1;
+          out.push({ id: 'b' + (n++), kind: 'b', x0: a, x1: b2, z0: zz0, z1: zz1, fl, front, style: R() * 6 | 0, shop: NAMES[n % NAMES.length], roofT: fl <= 2 && R() < .45 ? 'gable' : 'flat' });
+        }
+      }
+    }
   }
-  for (const e of TOWN.exits) e.y = W.hAt(e.x, e.z);
+  for (const b of out) {
+    b.h = b.fl * FLOOR + 1; b.cx = (b.x0 + b.x1) / 2; b.cz = (b.z0 + b.z1) / 2;
+    const fz = b.front === 'n' ? b.z0 : b.z1, sg = b.front === 'n' ? -1 : 1;
+    if (!b.door) b.door = [b.cx, fz + sg * .7];
+    const bk = CITY.blocks.find(k => b.cx > k.x0 && b.cx < k.x1 && b.cz > k.z0 && b.cz < k.z1);
+    const bz = b.front === 'n' ? b.z1 : b.z0;
+    b.back = bk && bk.alley != null && Math.abs(bz - (bk.alley + (b.front === 'n' ? -2.5 : 2.5))) < .3 ? [b.cx, bz - sg * .7] : null;
+    b.climb = b.kind === 'b' && b.fl >= 3 && b.roofT !== 'gable' && b.style !== 'rest';
+    b.lift = b.fl >= 4;
+    b.hatch = [b.cx + (b.x1 - b.x0) * .25, bz + sg * 2.2];
+  }
+  return out;
+}
+CITY.buildings = gen();
+CITY.byId = {}; for (const b of CITY.buildings) CITY.byId[b.id] = b;
+
+/* ---------- 放進世界 ---------- */
+function box(W, x0, x1, z0, z1, y0, y1, tag) { const b = { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, c: 1, s: 0, y0, y1, town: tag || 1 }; W.boxes.push(b); return b; }
+CITY.install = function (W) {
+  const G = W.hAt(0, 0); CITY.G = G;
+  CITY.plats = {};
+  for (const b of CITY.buildings) {
+    b.y = G;
+    box(W, b.x0, b.x1, b.z0, b.z1, G - 1, G + b.h + (b.roofT === 'gable' ? 1.8 : 0), b.id);
+    if (b.roofT !== 'gable' && b.kind !== 'garage') { // 女兒牆
+      const t = .3, y0 = G + b.h, y1 = G + b.h + .8;
+      box(W, b.x0, b.x1, b.z0, b.z0 + t, y0, y1, 'par'); box(W, b.x0, b.x1, b.z1 - t, b.z1, y0, y1, 'par');
+      box(W, b.x0, b.x0 + t, b.z0, b.z1, y0, y1, 'par'); box(W, b.x1 - t, b.x1, b.z0, b.z1, y0, y1, 'par');
+    }
+    if (b.climb) CITY.plats[b.id] = { x: b.cx, z: b.cz, hx: (b.x1 - b.x0) / 2 - .62, hz: (b.z1 - b.z0) / 2 - .62, y: G + b.h, b };
+  }
+  // 飯店雨遮
+  box(W, -51, -41, 4.6, 7.6, G + 3.3, G + 3.55, 'canopy');
+  // 市場攤位（矮桌）
+  for (const s of CITY.stalls) box(W, s[0] - 1.6, s[0] + 1.6, s[1] - .8, s[1] + .8, G, G + 1, 'stall');
 };
-// 目標點（世界座標，頭的位置）
-TOWN.targetHead = function (kind) {
-  if (kind === 'lunch') return [TOWN.table.x, TOWN.G + 1.25, TOWN.table.z];
-  return [TOWN.winSpot.x, TOWN.G + TOWN.hall.floor3 + 1.65, TOWN.winSpot.z];
+CITY.stalls = [[-9, 30], [-3, 30], [11, 30], [17, 30], [-10, 12], [18, 12]];
+CITY.tables = [[-3, 19.15], [0.5, 19.15], [4, 19.15], [7.5, 19.15], [11, 19.15], [-1.2, 23.8], [2.2, 23.8], [5.8, 23.8], [9.3, 23.8]];
+
+/* ---------- 行人、車的路線 ---------- */
+// 繞街廓人行道一圈（離建築線 1.3m）
+CITY.walkRings = CITY.blocks.map(b => { const o = 1.3; return [[b.x0 - o, b.z0 - o], [b.x1 + o, b.z0 - o], [b.x1 + o, b.z1 + o], [b.x0 - o, b.z1 + o]]; });
+// 繞街廓行駛（靠右，街廓在右手邊）
+CITY.carLoops = CITY.blocks.filter(b => b.i > 0 && b.i < 4 && b.j > 0 && b.j < 3).map(b => {
+  const off = (c, axis) => SW + (HW(axis, c) > 4 ? 2.5 : 1.75);
+  const zN = b.z0 - off(SZ[b.j - 1], 'z'), zS = b.z1 + off(SZ[b.j], 'z'), xW = b.x0 - off(SX[b.i - 1], 'x'), xE = b.x1 + off(SX[b.i], 'x');
+  return [[xW, zS], [xE, zS], [xE, zN], [xW, zN]]; // 逆時針（z 朝南）＝街廓在右邊
+});
+
+/* ---------- 建議狙擊點 ---------- */
+function expPts(vid) {
+  const G = CITY.G, r = CITY.routes[vid].door, pts = [];
+  for (const [x, z] of r.walk) pts.push([x, G + 1.65 + (vid === 'bank' && z < -6.8 ? .5 : 0), z]);
+  if (r.sit) { pts.length = 0; pts.push([r.sit[0], G + 1.25, r.sit[1]], [r.sit[0], G + 1.25, r.sit[1]], [4, G + 1.65, 14]); }
+  return pts;
+}
+CITY.expPts = expPts;
+const cache = {};
+CITY.perchesFor = function (W, SIM, vid) {
+  if (cache[vid]) return cache[vid];
+  const E = expPts(vid), V = CITY.venues[vid], cand = [];
+  for (const id in CITY.plats) {
+    const P = CITY.plats[id], b = P.b; if (b.id === vid) continue;
+    const d0 = Math.hypot(b.cx - V.x, b.cz - V.z); if (d0 > 190 || d0 < 18) continue;
+    let best = null;
+    const side = [];
+    for (let k = 0; k <= 4; k++) { const u = -1 + k * .5; side.push([P.x + u * P.hx, P.z - P.hz], [P.x + u * P.hx, P.z + P.hz], [P.x - P.hx, P.z + u * P.hz], [P.x + P.hx, P.z + u * P.hz]); }
+    for (const [x, z] of side) {
+      const y = P.y + 1.05; let v = 0;
+      for (const e of E) if (SIM.los(W, x, y, z, e[0], e[1], e[2])) v++;
+      const f = v / E.length, d = Math.hypot(x - V.x, z - V.z);
+      if (!best || f > best.f + .01 || (Math.abs(f - best.f) < .01 && d > best.d)) best = { id, x, z, y: P.y, f, d: Math.round(d) };
+    }
+    if (best && best.f >= .49) cand.push(best);
+  }
+  cand.sort((a, b) => a.d - b.d);
+  const pick = [];
+  const good = cand.filter(c => c.f >= .74); if (good.length >= 2) { cand.length = 0; cand.push(...good); }
+  if (cand.length) {
+    pick.push(cand[0]);
+    const far = cand.filter(c => c.d <= 170).pop(); if (far && far !== cand[0] && far.d - cand[0].d > 12) pick.push(far);
+    const mid = cand.find(c => c.d > cand[0].d + 12 && (!far || c.d < far.d - 12)); if (mid) pick.splice(1, 0, mid);
+  }
+  for (const p of pick) { const b = CITY.byId[p.id]; p.b = b; p.name = (b.name || (b.shop + '樓上')) + ' · ' + b.fl + 'F'; p.fl = b.fl; p.lift = b.lift; }
+  cache[vid] = pick; return pick;
 };
-if (typeof module !== 'undefined') module.exports = TOWN; else root.TOWN = TOWN;
+
+if (typeof module !== 'undefined') module.exports = CITY; else root.CITY = CITY;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* render.js — 靜谷：3D 畫面（three.js r128） */
@@ -1334,208 +1476,306 @@ function project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(camera)
 return { HOOK, C, canvasTex, get scene() { return scene; }, get renderer() { return renderer; }, get sun() { return sun; }, get hemi() { return hemi; }, init, buildWorld, setupAgents, frame, resize, spawnFx, doKick, project, get camera() { return camera; }, mobile };
 })();
 
-/* townrender.js — 一槍之前：小鎮與人物的畫面 */
-const TR = (function () {
+/* cityrender.js — 一槍之前 第二版：小鎮、車、人的畫面 */
+const CR = (function () {
 'use strict';
 const C = RND.C;
-let scene, flags = [], beams = {}, people = [];
-const mats = {};
+let scene, G = 0;
+const mats = {}, beams = {}, flags = [];
 function M(col, o) { const k = col + JSON.stringify(o || {}); return mats[k] || (mats[k] = new THREE.MeshLambertMaterial(Object.assign({ color: C(col) }, o || {}))); }
-function facadeTex(base, trim) {
-  return RND.canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = base; g.fillRect(0, 0, w, h);
-    g.globalAlpha = .08; for (let i = 0; i < 500; i++) { g.fillStyle = Math.random() < .5 ? '#000' : '#fff'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } g.globalAlpha = 1;
-    g.fillStyle = trim; g.fillRect(34, 30, 60, 66);           // 窗框
-    g.fillStyle = '#2b2a28'; g.fillRect(40, 36, 48, 54);      // 玻璃
-    g.fillStyle = 'rgba(255,230,180,.18)'; g.fillRect(40, 36, 48, 20);
-    g.fillStyle = trim; g.fillRect(62, 36, 4, 54); g.fillRect(40, 60, 48, 3);
-    g.fillStyle = trim; g.globalAlpha = .9; g.fillRect(16, 28, 16, 70); g.fillRect(96, 28, 16, 70); g.globalAlpha = 1; // 百葉窗
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(30, 96, 68, 5);
-    g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 124, w, 4);
+const tex = (w, h, f) => RND.canvasTex(w, h, f);
+const rep = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+function noise(g, w, h, n, a) { g.globalAlpha = a || .07; for (let i = 0; i < n; i++) { g.fillStyle = Math.random() < .5 ? '#000' : '#fff'; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } g.globalAlpha = 1; }
+const FONT = '"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
+
+/* ---------- 牆面 ---------- */
+const STY = [
+  { wall: '#e3d8c2', trim: '#6b5843', glass: '#34393c', shut: '#5d6b58' },
+  { wall: '#a9583f', trim: '#efe6d6', glass: '#2d3236', shut: null, brick: 1 },
+  { wall: '#9fa8aa', trim: '#e9e6df', glass: '#2a3034', shut: null },
+  { wall: '#d6a962', trim: '#f1e8d6', glass: '#33363a', shut: '#7a4a2f' },
+  { wall: '#b7c2a6', trim: '#f0ece2', glass: '#30373a', shut: '#44503c' },
+  { wall: '#ebe6dc', trim: '#555', glass: '#2e3337', shut: null, rail: 1 },
+];
+const SPECIAL = { bank: { wall: '#d9d6cf', trim: '#8c877c', glass: '#253038', tall: 1 }, hotel: { wall: '#efe4cd', trim: '#8a6a3c', glass: '#2b3338', rail: 1 }, rest: { wall: '#6e2a22', trim: '#d9b36a', glass: '#e9b66a' }, garage: { wall: '#8c8a84', trim: '#6a6862', glass: '#222' } };
+const wallCache = {};
+function wallTex(key) {
+  if (wallCache[key]) return wallCache[key];
+  const s = STY[key] || SPECIAL[key];
+  const t = rep(tex(128, 140, (g, w, h) => {
+    g.fillStyle = s.wall; g.fillRect(0, 0, w, h);
+    if (s.brick) { g.fillStyle = 'rgba(0,0,0,.13)'; for (let y = 0; y < h; y += 7) { g.fillRect(0, y, w, 1); for (let x = (y / 7 % 2) * 8; x < w; x += 16) g.fillRect(x, y, 1, 7); } }
+    noise(g, w, h, 600, .06);
+    if (key === 'garage') { g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 20; y < h; y += 30) g.fillRect(0, y, w, 4); wallCache[key] = null; return; }
+    const ww = s.tall ? 40 : 46, wh = s.tall ? 92 : 62, x0 = (w - ww) / 2, y0 = s.tall ? 20 : 34;
+    g.fillStyle = s.trim; g.fillRect(x0 - 5, y0 - 5, ww + 10, wh + 10);
+    g.fillStyle = s.glass; g.fillRect(x0, y0, ww, wh);
+    const gr = g.createLinearGradient(0, y0, 0, y0 + wh); gr.addColorStop(0, 'rgba(255,240,210,.22)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x0, y0, ww, wh);
+    if (key === 'rest') { g.fillStyle = 'rgba(255,200,120,.55)'; g.fillRect(x0, y0, ww, wh); }
+    g.fillStyle = s.trim; g.fillRect(x0 + ww / 2 - 2, y0, 4, wh); g.fillRect(x0, y0 + wh * .45, ww, 3);
+    if (s.shut) { g.fillStyle = s.shut; g.fillRect(x0 - 20, y0 - 4, 13, wh + 8); g.fillRect(x0 + ww + 7, y0 - 4, 13, wh + 8); g.fillStyle = 'rgba(0,0,0,.2)'; for (let y = y0; y < y0 + wh; y += 5) { g.fillRect(x0 - 20, y, 13, 1); g.fillRect(x0 + ww + 7, y, 13, 1); } }
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x0 - 8, y0 + wh + 5, ww + 16, 5);
+    if (s.rail) { g.fillStyle = s.trim; g.fillRect(x0 - 10, y0 + wh - 22, ww + 20, 3); for (let x = x0 - 10; x <= x0 + ww + 10; x += 6) g.fillRect(x, y0 + wh - 22, 1.5, 24); }
+    g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, h - 4, w, 4);
+  }));
+  wallCache[key] = t; return t;
+}
+// 一樓店面（整面一張）
+function shopTex(b) {
+  const sp = b.style === 'bank' || b.style === 'hotel' || b.style === 'rest' || b.style === 'garage' ? b.style : null;
+  return tex(512, 160, (g, w, h) => {
+    const s = sp ? SPECIAL[sp] : STY[b.style];
+    g.fillStyle = sp === 'bank' ? '#c9c5bc' : sp === 'hotel' ? '#d9ccb1' : sp === 'rest' ? '#5a211b' : sp === 'garage' ? '#7d7b75' : s.wall; g.fillRect(0, 0, w, h);
+    noise(g, w, h, 900, .06);
+    if (sp === 'garage') {
+      g.fillStyle = '#0c0c0d'; g.fillRect(90, 50, 332, 110); g.fillStyle = '#e8c23a'; for (let x = 90; x < 422; x += 28) { g.fillRect(x, 44, 14, 6); }
+      g.fillStyle = '#1f4f9a'; g.fillRect(440, 30, 48, 48); g.fillStyle = '#fff'; g.font = `900 40px ${FONT}`; g.textAlign = 'center'; g.fillText('P', 464, 70);
+      g.font = `700 22px ${FONT}`; g.fillStyle = '#eee'; g.fillText('停車場', 256, 36); return;
+    }
+    if (sp === 'bank') {
+      for (let i = 0; i < 6; i++) { const x = 20 + i * 88; g.fillStyle = '#e8e5de'; g.fillRect(x, 30, 26, 130); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(x + 20, 30, 6, 130); }
+      g.fillStyle = '#20282e'; for (let i = 0; i < 5; i++) g.fillRect(56 + i * 88, 50, 40, 110);
+      g.fillStyle = '#b89a52'; g.fillRect(150, 6, 212, 26); g.fillStyle = '#2b2416'; g.font = `900 22px ${FONT}`; g.textAlign = 'center'; g.fillText('信 和 銀 行', 256, 27); return;
+    }
+    if (sp === 'hotel') {
+      g.fillStyle = '#20262a'; g.fillRect(60, 46, 392, 114); g.fillStyle = 'rgba(255,220,160,.35)'; g.fillRect(60, 46, 392, 114);
+      g.fillStyle = '#8a6a3c'; for (let x = 60; x <= 452; x += 56) g.fillRect(x, 46, 5, 114);
+      g.fillStyle = '#2a2420'; g.fillRect(130, 4, 252, 34); g.fillStyle = '#e7c579'; g.font = `900 24px ${FONT}`; g.textAlign = 'center'; g.fillText('河 灣 飯 店', 256, 30); return;
+    }
+    if (sp === 'rest') {
+      g.fillStyle = '#e9b66a'; g.fillRect(40, 56, 150, 90); g.fillRect(322, 56, 150, 90); g.fillStyle = 'rgba(120,50,20,.55)'; for (let x = 40; x < 190; x += 10) { g.fillRect(x, 56, 2, 90); g.fillRect(x + 282, 56, 2, 90); }
+      g.fillStyle = '#2a120e'; g.fillRect(222, 50, 68, 110); g.fillStyle = '#d9b36a'; g.fillRect(150, 6, 212, 34); g.fillStyle = '#5a1a12'; g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.fillText('金 燈 餐 館', 256, 32); return;
+    }
+    const aw = ['#2f5d4f', '#9a3b2f', '#35507a', '#b8863a', '#5a3d6b', '#44603a'][(b.shop.length + b.fl) % 6];
+    // 櫥窗與門
+    g.fillStyle = '#2a2d30'; g.fillRect(30, 66, 190, 86); g.fillRect(292, 66, 190, 86);
+    const gl = g.createLinearGradient(0, 66, 0, 152); gl.addColorStop(0, 'rgba(255,225,170,.45)'); gl.addColorStop(1, 'rgba(255,200,130,.15)'); g.fillStyle = gl; g.fillRect(30, 66, 190, 86); g.fillRect(292, 66, 190, 86);
+    g.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 7; i++) { g.fillRect(40 + i * 26, 118 - (i % 3) * 8, 16, 34 + (i % 3) * 8); g.fillRect(302 + i * 26, 120 - (i % 2) * 10, 18, 32 + (i % 2) * 10); }
+    g.fillStyle = '#3a2b20'; g.fillRect(230, 60, 52, 100); g.fillStyle = 'rgba(255,220,160,.25)'; g.fillRect(236, 68, 40, 50);
+    // 遮陽棚
+    for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#efe6d2' : aw; g.fillRect(20 + i * 30, 44, 30, 18); }
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(20, 62, 472, 4);
+    // 招牌
+    g.fillStyle = '#231d17'; g.fillRect(170, 6, 172, 32); g.fillStyle = '#f1e3c2'; g.font = `700 22px ${FONT}`; g.textAlign = 'center'; g.fillText(b.shop, 256, 30);
   });
 }
-function boxUV(geo, w, h, d, unit) {
-  const uv = geo.attributes.uv; // 面順序 +x -x +y -y +z -z，每面 4 點
-  const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
-  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / unit, uv.getY(i) * dims[f][1] / unit); }
+function roofTex() { return rep(tex(128, 128, (g, w, h) => { g.fillStyle = '#6f6b64'; g.fillRect(0, 0, w, h); noise(g, w, h, 2500, .12); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, h); })); }
+function setUV(geo, w, h, d, uw, uh) { // 面順序 +x -x +y -y +z -z
+  const uv = geo.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / uw, uv.getY(i) * dims[f][1] / uh); }
 }
-function addBox(x, y, z, w, h, d, mat, rotY, shadow) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); if (rotY) m.rotation.y = rotY;
-  m.castShadow = shadow !== false; m.receiveShadow = true; scene.add(m); return m;
+// 合併靜態小物件
+const bins = {};
+function put(key, mat, geo, x, y, z, ry) {
+  const m = new THREE.Matrix4().makeRotationY(ry || 0); m.setPosition(x, y, z);
+  const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(m);
+  (bins[key] || (bins[key] = { mat, list: [] })).list.push(g);
 }
-function gable(cx, y, cz, w, d, hh, col, rot) {
-  // 屋脊沿著長邊
-  const L = Math.max(w, d) + .8, S = Math.min(w, d) / 2 + .5;
+const bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function flush(shadow) {
+  for (const k in bins) {
+    const { mat, list } = bins[k]; let n = 0; for (const g of list) n += g.attributes.position.count;
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2); let o = 0;
+    for (const g of list) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = shadow !== false && k !== 'paint'; mesh.receiveShadow = true; scene.add(mesh);
+    delete bins[k];
+  }
+}
+function gable(cx, y, cz, w, d, hh, col) {
+  const L = Math.max(w, d) + .6, S = Math.min(w, d) / 2 + .4;
   const v = new Float32Array([-L / 2, 0, -S, L / 2, 0, -S, L / 2, hh, 0, -L / 2, hh, 0, -L / 2, 0, S, L / 2, 0, S]);
-  const idx = [0, 2, 1, 0, 3, 2, 4, 5, 2, 4, 2, 3, 0, 4, 3, 1, 2, 5, 0, 1, 5, 0, 5, 4];
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(v, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo.toNonIndexed(), M(col, { flatShading: true, side: THREE.DoubleSide })); m.geometry.computeVertexNormals();
-  m.position.set(cx, y, cz); m.rotation.y = (w >= d ? 0 : Math.PI / 2) + (rot || 0); m.castShadow = true; scene.add(m); return m;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(v, 3)); geo.setIndex([0, 2, 1, 0, 3, 2, 4, 5, 2, 4, 2, 3, 0, 4, 3, 1, 2, 5]);
+  const g2 = geo.toNonIndexed(); g2.computeVertexNormals(); const m = new THREE.Mesh(g2, M(col, { flatShading: true, side: THREE.DoubleSide }));
+  m.position.set(cx, y, cz); m.rotation.y = w >= d ? 0 : Math.PI / 2; m.castShadow = true; scene.add(m);
 }
+
+/* ---------- 建置 ---------- */
 function build(W) {
-  scene = RND.scene; const G = TOWN.G;
-  // 廣場石板
-  const cob = RND.canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#9a8f7e'; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 16) for (let x = -(y / 16 % 2) * 12; x < w; x += 24) { const c = 130 + Math.random() * 45 | 0; g.fillStyle = `rgb(${c + 8},${c},${c - 12})`; g.beginPath(); g.roundRect ? g.roundRect(x + 1.5, y + 1.5, 21, 13, 4) : g.rect(x + 1.5, y + 1.5, 21, 13); g.fill(); }
-  });
-  cob.wrapS = cob.wrapT = THREE.RepeatWrapping; cob.repeat.set(9, 9);
-  const pl = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), new THREE.MeshLambertMaterial({ map: cob }));
-  pl.rotation.x = -Math.PI / 2; pl.position.set(0, G + .04, 0); pl.receiveShadow = true; scene.add(pl);
-  // 房子
-  for (const h of TOWN.houses) {
-    const tex = facadeTex(h.col, h.trim); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    const w = h.hx * 2, d = h.hz * 2, geo = new THREE.BoxGeometry(w, h.h, d); boxUV(geo, w, h.h, d, 3);
-    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex })); m.position.set(h.cx, G + h.h / 2, h.cz); m.castShadow = m.receiveShadow = true; scene.add(m);
-    gable(h.cx, G + h.h, h.cz, w, d, 2.2, h.id === 'cafe' ? '#8a4a32' : ['#9a5138', '#7d4a35', '#8f5a3c'][h.cx & 1 ? 1 : 0]);
+  scene = RND.scene; G = CITY.G; const B = CITY.B;
+  // 路面
+  const asph = rep(tex(256, 256, (g, w, h) => { g.fillStyle = '#4a4a4c'; g.fillRect(0, 0, w, h); noise(g, w, h, 5000, .1); g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 10 + Math.random() * 30, 0, 7); g.fill(); } }));
+  asph.repeat.set(26, 20);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(250, 200), new THREE.MeshLambertMaterial({ map: asph }));
+  road.rotation.x = -Math.PI / 2; road.position.set(3, G + .02, 0); road.receiveShadow = true; scene.add(road);
+  const ave = new THREE.Mesh(new THREE.PlaneGeometry(60, 10), new THREE.MeshLambertMaterial({ map: asph })); ave.rotation.x = -Math.PI / 2; ave.position.set(-130, G + .021, 0); scene.add(ave);
+  // 人行道與街廓地面
+  const pave = rep(tex(128, 128, (g, w, h) => { g.fillStyle = '#a9a398'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.14)'; for (let i = 0; i <= w; i += 32) { g.fillRect(i, 0, 1.5, h); g.fillRect(0, i, w, 1.5); } noise(g, w, h, 1200, .08); }));
+  const cob = rep(tex(256, 256, (g, w, h) => { g.fillStyle = '#8f8575'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) for (let x = -(y / 16 % 2) * 12; x < w; x += 24) { const c = 128 + Math.random() * 45 | 0; g.fillStyle = `rgb(${c + 8},${c},${c - 12})`; g.fillRect(x + 1.5, y + 1.5, 21, 13); } }));
+  for (const bk of CITY.blocks) {
+    const e = CITY.SW, w = bk.x1 - bk.x0 + e * 2, d = bk.z1 - bk.z0 + e * 2;
+    const t = pave.clone(); t.needsUpdate = true; t.repeat.set(w / 4, d / 4);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ map: t })); m.rotation.x = -Math.PI / 2; m.position.set((bk.x0 + bk.x1) / 2, G + .05, (bk.z0 + bk.z1) / 2); m.receiveShadow = true; scene.add(m);
+    // 路緣石
+    for (const [x, z, ww, dd] of [[(bk.x0 + bk.x1) / 2, bk.z0 - e, w, .22], [(bk.x0 + bk.x1) / 2, bk.z1 + e, w, .22], [bk.x0 - e, (bk.z0 + bk.z1) / 2, .22, d], [bk.x1 + e, (bk.z0 + bk.z1) / 2, .22, d]]) put('curb', M('#bdb7ab'), bx(ww, .16, dd), x, G + .08, z);
   }
-  // 咖啡館露臺
-  const cafe = TOWN.houses[0], front = cafe.cz + cafe.hz;
-  const aw = RND.canvasTex(64, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#efe6d2' : '#2f5d4f'; g.fillRect(i * 8, 0, 8, 64); } });
-  const awn = new THREE.Mesh(new THREE.PlaneGeometry(cafe.hx * 2 - 1, 1.3), new THREE.MeshLambertMaterial({ map: aw, side: THREE.DoubleSide }));
-  awn.position.set(cafe.cx, G + 2.75, front + .55); awn.rotation.x = -Math.PI / 2 + .45; awn.castShadow = true; scene.add(awn);
-  addBox(cafe.cx + 3.2, G + 1.1, front + .02, 1.2, 2.2, .06, M('#3b2b20'), 0, false);
-  for (const [x, z, um] of TOWN.tables) {
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, .04, 16), M('#e8e3d8')); top.position.set(x, G + .74, z); top.castShadow = true; scene.add(top);
-    addBox(x, G + .37, z, .06, .74, .06, M('#2b2b2b'));
-    for (const s of [-1, 1]) { addBox(x + s * .62, G + .24, z, .4, .04, .4, M('#5a3a26')); addBox(x + s * .8, G + .48, z, .04, .5, .4, M('#5a3a26')); }
-    if (um) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.35, .5, 10, 1, true), M(um === 1 ? '#b8433a' : '#2f5d4f', { side: THREE.DoubleSide })); c.position.set(x, G + 2.45, z); c.castShadow = true; scene.add(c); addBox(x, G + 1.3, z, .04, 2.3, .04, M('#ddd')); }
+  const mk = new THREE.Mesh(new THREE.PlaneGeometry(37.8, 28.4), new THREE.MeshLambertMaterial({ map: (() => { const t = cob.clone(); t.needsUpdate = true; t.repeat.set(6, 4.5); return t; })() }));
+  mk.rotation.x = -Math.PI / 2; mk.position.set(5, G + .06, 21.8); mk.receiveShadow = true; scene.add(mk);
+  // 標線與斑馬線
+  const paint = M('#e9e4d4'), yel = M('#d8b340');
+  for (const s of CITY.streets) {
+    const main = s.hw > 4, len = s.axis === 'z' ? 212 : 180, lo = s.axis === 'z' ? -104 : -90;
+    for (let u = lo; u < lo + len; u += 6) {
+      if (CITY.streets.some(o => o.axis !== s.axis && Math.abs(u + 1.5 - o.c) < o.hw + CITY.SW + 2)) continue;
+      if (s.axis === 'z') { if (main) { put('paint', yel, bx(3, .01, .14), u + 1.5, G + .03, -.12); put('paint', yel, bx(3, .01, .14), u + 1.5, G + .03, .12); put('paint', paint, bx(2, .01, .12), u + 1.5, G + .03, 2.5 * 0); } else put('paint', paint, bx(2.4, .01, .14), u + 1.5, G + .03, s.c); }
+      else put('paint', paint, bx(.14, .01, 2.4), s.c, G + .03, u + 1.5);
+    }
   }
-  // 噴水池
-  const fb = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, .6, 24), M('#a89d8a')); fb.position.set(3, G + .3, 2); fb.castShadow = fb.receiveShadow = true; scene.add(fb);
-  const fw = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, .05, 24), new THREE.MeshLambertMaterial({ color: C('#5f8aa0'), transparent: true, opacity: .85 })); fw.position.set(3, G + .55, 2); scene.add(fw);
-  addBox(3, G + 1.1, 2, .3, 1.6, .3, M('#a89d8a'));
-  // 鎮公所
-  const H = TOWN.hall, ht = facadeTex('#e3dccb', '#5a4d3b'); ht.wrapS = ht.wrapT = THREE.RepeatWrapping;
-  const hallMat = new THREE.MeshLambertMaterial({ map: ht });
-  for (const b of W.boxes) if (b.town === 'hall') {
-    const w = b.hx * 2, d = b.hz * 2, hh = b.y1 - b.y0, geo = new THREE.BoxGeometry(w, hh, d); boxUV(geo, w, hh, d, 3);
-    const m = new THREE.Mesh(geo, hallMat); m.position.set(b.cx, (b.y0 + b.y1) / 2, b.cz); m.castShadow = m.receiveShadow = true; scene.add(m);
+  for (const sx of CITY.SX) for (const sz of CITY.SZ) {
+    const hx = CITY.HW('x', sx), hz = CITY.HW('z', sz);
+    for (let k = -hx + .5; k < hx; k += 1.1) { put('paint', paint, bx(.6, .01, 2.6), sx + k, G + .03, sz - hz - CITY.SW - 1.6); put('paint', paint, bx(.6, .01, 2.6), sx + k, G + .03, sz + hz + CITY.SW + 1.6); }
+    for (let k = -hz + .5; k < hz; k += 1.1) { put('paint', paint, bx(2.6, .01, .6), sx - hx - CITY.SW - 1.6, G + .03, sz + k); put('paint', paint, bx(2.6, .01, .6), sx + hx + CITY.SW + 1.6, G + .03, sz + k); }
   }
-  // 會議室內部（暗暗的、有桌子）
-  const R = H.room;
-  addBox((H.x0 + R.x1) / 2, G + H.floor3 + .02, (R.z0 + R.z1) / 2, R.x1 - H.x0, .04, R.z1 - R.z0, M('#3a2f27'), 0, false);
-  addBox(22.6, G + H.floor3 + .75, -.5, 1.2, .06, 2.6, M('#5b3b28'));
-  addBox(H.x0 + .6, G + H.floor3 + 2.6, -.5, .05, .3, 3.4, M('#7a2a22'), 0, false);
-  addBox((H.x0 + H.x1) / 2, G + H.h + .4, (H.z0 + H.z1) / 2, H.x1 - H.x0 + .3, .8, H.z1 - H.z0 + .3, M('#b5ab98'));
-  addBox(H.x0 - .02, G + 2.5, (H.door.z0 + H.door.z1) / 2, .1, 3, H.door.z1 - H.door.z0, M('#3b2b20'), 0, false);
-  flag(H.x0 + 2, G + H.h + .8, 0, 7);
-  // 鐘樓
-  const T = TOWN.tower, st = facadeTex('#cfc4ad', '#5c5144');
-  const tg = new THREE.BoxGeometry(T.s, T.top, T.s); boxUV(tg, T.s, T.top, T.s, 3);
-  const tm = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ map: st })); tm.position.set(T.cx, G + T.top / 2, T.cz); tm.castShadow = tm.receiveShadow = true; scene.add(tm);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) addBox(T.cx + sx * (T.s / 2 - .25), G + T.top + (T.h - 1.5 - T.top) / 2, T.cz + sz * (T.s / 2 - .25), .5, T.h - 1.5 - T.top, .5, M('#b9ae98'));
-  addBox(T.cx, G + T.h - 1.35, T.cz, T.s + .6, .3, T.s + .6, M('#a89d8a'));
-  const pr = new THREE.Mesh(new THREE.ConeGeometry(T.s * .85, 3, 4), M('#7d4a35', { flatShading: true })); pr.rotation.y = Math.PI / 4; pr.position.set(T.cx, G + T.h + .3, T.cz); pr.castShadow = true; scene.add(pr);
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(.55, 12, 8, 0, 6.3, 0, 1.9), M('#8a6a2e', { side: THREE.DoubleSide })); bell.position.set(T.cx, G + T.h - 1.9, T.cz); scene.add(bell);
-  ladder(T.ladder[0] + .05, G, T.ladder[1], G + T.top, 'x');
-  // 穀倉
-  const B = TOWN.barn, wood = RND.canvasTex(64, 64, g => { g.fillStyle = '#7b3b2a'; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 0; x < 64; x += 8) g.fillRect(x, 0, 1.5, 64); });
-  wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
-  const bg = new THREE.BoxGeometry(B.w, B.h, B.d); boxUV(bg, B.w, B.h, B.d, 2);
-  const bm = new THREE.Mesh(bg, new THREE.MeshLambertMaterial({ map: wood })); bm.position.set(B.cx, B.y + B.h / 2, B.cz); bm.castShadow = bm.receiveShadow = true; scene.add(bm);
-  addBox(B.cx, B.y + B.h + .05, B.cz, B.w + .3, .1, B.d + .3, M('#5b5650'));
-  for (let i = 0; i < 5; i++) { const hb = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 1.1, 14), M('#c9a95a')); hb.rotation.z = Math.PI / 2; hb.position.set(B.cx - 8 - (i % 3) * 1.3, B.y + .6 + (i > 2 ? 1.1 : 0), B.cz + 3 + (i > 2 ? .6 : 0)); hb.castShadow = true; scene.add(hb); }
-  ladder(B.ladder[0] - .05, B.y, B.ladder[1], B.y + B.h, 'x');
-  // 水塔
-  const WT = TOWN.wtower;
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(.13, .16, WT.top, 6), M('#5a5a55')); lg.position.set(WT.cx + sx * 2, WT.y + WT.top / 2, WT.cz + sz * 2); lg.castShadow = true; scene.add(lg); }
-  const tank = new THREE.Mesh(new THREE.CylinderGeometry(WT.r * .85, WT.r * .85, 4, 20), M('#8b8f86')); tank.position.set(WT.cx, WT.y + WT.top + 2.2, WT.cz); tank.castShadow = true; scene.add(tank);
-  const tc = new THREE.Mesh(new THREE.ConeGeometry(WT.r * .95, 1.2, 20), M('#6e716a')); tc.position.set(WT.cx, WT.y + WT.top + 4.8, WT.cz); tc.castShadow = true; scene.add(tc);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(WT.r * .85, WT.r + .8, 24), M('#4f4f4a', { side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(WT.cx, WT.y + WT.top + .02, WT.cz); ring.receiveShadow = true; scene.add(ring);
-  ladder(WT.ladder[0] + .4, WT.y, WT.ladder[1], WT.y + WT.top, 'x');
-  // 撤離點：車、路牌
-  for (const e of TOWN.exits) {
-    if (e.id === 'car') {
-      const car = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, .7, 4.2), M('#3c4b55')); body.position.y = .65; car.add(body);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.6, .6, 2.2), M('#2a3238')); cab.position.set(0, 1.3, -.2); car.add(cab);
-      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .25, 12), M('#151515')); wh.rotation.z = Math.PI / 2; wh.position.set(sx * .9, .33, sz * 1.35); car.add(wh); }
-      car.position.set(e.x, e.y, e.z); car.rotation.y = .3; car.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(car);
-    } else { addBox(e.x, e.y + 1, e.z, .12, 2, .12, M('#5a4030')); addBox(e.x, e.y + 1.8, e.z, 1.2, .35, .06, M('#d9cba8')); }
+  // 建築
+  const roofM = new THREE.MeshLambertMaterial({ map: roofTex() }); roofM.map.repeat.set(1, 1);
+  for (const b of CITY.buildings) {
+    const w = b.x1 - b.x0, d = b.z1 - b.z0, sk = ['bank', 'hotel', 'rest', 'garage'].includes(b.style) ? b.style : b.style;
+    const wm = new THREE.MeshLambertMaterial({ map: wallTex(sk) || null, color: sk === 'garage' ? C('#8c8a84') : undefined });
+    const shop = new THREE.MeshLambertMaterial({ map: shopTex(b) });
+    const gh = Math.min(b.h, CITY.FLOOR + 1);
+    const g1 = bx(w, gh, d); setUV(g1, w, gh, d, 3, 3.3);
+    const mats1 = [wm, wm, roofM, roofM, wm, wm]; mats1[b.front === 'n' ? 5 : 4] = shop;
+    const m1 = new THREE.Mesh(g1, mats1); m1.position.set(b.cx, G + gh / 2, b.cz); m1.castShadow = m1.receiveShadow = true; scene.add(m1);
+    if (b.h > gh + .1) {
+      const uh = b.h - gh, g2 = bx(w, uh, d); setUV(g2, w, uh, d, 3, 3.3);
+      const m2 = new THREE.Mesh(g2, [wm, wm, roofM, roofM, wm, wm]); m2.position.set(b.cx, G + gh + uh / 2, b.cz); m2.castShadow = m2.receiveShadow = true; scene.add(m2);
+    }
+    put('cornice', M('#cfc8b8'), bx(w + .3, .3, d + .3), b.cx, G + gh, b.cz);
+    if (b.roofT === 'gable') gable(b.cx, G + b.h, b.cz, w, d, 2, ['#8f4f36', '#7a4a35', '#6c5a4a'][b.fl % 3]);
+    else if (b.kind !== 'garage') {
+      const t = .3, y = G + b.h + .4;
+      put('par', M('#bfb8aa'), bx(w, .8, t), b.cx, y, b.z0 + t / 2); put('par', M('#bfb8aa'), bx(w, .8, t), b.cx, y, b.z1 - t / 2);
+      put('par', M('#bfb8aa'), bx(t, .8, d), b.x0 + t / 2, y, b.cz); put('par', M('#bfb8aa'), bx(t, .8, d), b.x1 - t / 2, y, b.cz);
+      // 屋頂小物：樓梯間、冷氣、水塔
+      if (b.climb) { put('hut', M('#a39d90'), bx(2.2, 2.5, 2.2), b.hatch[0], G + b.h + 1.25, b.hatch[1]); put('hutd', M('#4a3b2e'), bx(.9, 1.9, .1), b.hatch[0], G + b.h + .95, b.hatch[1] + (b.front === 'n' ? -1.12 : 1.12)); }
+      const R = (b.x0 * 7 + b.z0 * 3) | 0;
+      if (R % 3 === 0) { const x = b.x0 + 2.2, z = b.cz; put('ac', M('#d0cfc8'), bx(1.2, .9, .9), x, G + b.h + .45, z); }
+      if (R % 4 === 1 && w > 10) { const tk = new THREE.CylinderGeometry(.9, .9, 1.8, 12); put('tank', M('#5c6a72'), tk, b.x1 - 2.5, G + b.h + 1.6, b.cz); for (const s of [-1, 1]) put('tankl', M('#444'), bx(.12, .8, .12), b.x1 - 2.5 + s * .7, G + b.h + .4, b.cz); }
+    }
   }
-  // 路燈
-  for (const [x, z] of [[-16, -12], [16, -12], [-16, 12], [16, 12]]) { addBox(x, G + 1.8, z, .08, 3.6, .08, M('#2b2b2b')); const l = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), M('#f3e7c4', { emissive: C('#4a3e20') })); l.position.set(x, G + 3.7, z); scene.add(l); }
-  flag(-12, G, 8, 5, true);
+  // 特別建築的配件
+  const H = CITY.byId.hotel, BK = CITY.byId.bank, RS = CITY.byId.rest;
+  put('canopy', M('#2b2a28'), bx(10, .25, 3), -46, G + 3.42, 6.1); for (const x of [-50.6, -41.4]) put('post', M('#b8a06a'), bx(.14, 3.3, .14), x, G + 1.65, 4.75);
+  put('canopyT', M('#c9a95a'), bx(10.1, .08, 3.1), -46, G + 3.58, 6.1);
+  for (let i = 0; i < 3; i++) put('step', M('#cdc9c0'), bx(6, (i + 1) * .16, .45 * (3 - i)), -46, G + (i + 1) * .08, -7.6 + .45 * (3 - i) / 2);
+  const vs = tex(64, 256, (g, w, h) => { g.fillStyle = '#2a2420'; g.fillRect(0, 0, w, h); g.fillStyle = '#e7c579'; g.font = `900 40px ${FONT}`; g.textAlign = 'center'; '河灣飯店'.split('').forEach((c, i) => g.fillText(c, 32, 52 + i * 56)); });
+  const vsm = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 5.6), new THREE.MeshLambertMaterial({ map: vs, side: THREE.DoubleSide })); vsm.position.set(-37.2, G + 9, H.z0 - .5); vsm.rotation.y = Math.PI / 2; scene.add(vsm);
+  for (const x of [48, 56]) { const l = new THREE.Mesh(new THREE.SphereGeometry(.32, 10, 8), new THREE.MeshLambertMaterial({ color: C('#d8402a'), emissive: C('#5a1208') })); l.position.set(x, G + 3.6, RS.z1 + .5); scene.add(l); put('lstr', M('#222'), bx(.03, .6, .03), x, G + 4.05, RS.z1 + .5); }
+  // 市場：攤位、桌子、陽傘
+  for (const [x, z] of CITY.stalls) {
+    put('stall', M('#7a5a3a'), bx(3.2, 1, 1.6), x, G + .5, z);
+    for (const sx of [-1.5, 1.5]) for (const sz of [-.7, .7]) put('pole', M('#5a5a5a'), bx(.07, 2.5, .07), x + sx, G + 1.25, z + sz);
+    const col = ['#b8433a', '#2f5d4f', '#c9902f', '#35507a'][((x + 20) / 6 | 0) % 4];
+    put('tarp' + col, M(col), bx(3.6, .06, 2), x, G + 2.5, z);
+    for (let k = 0; k < 5; k++) put('fruit' + k, M(['#d2682a', '#c93a2a', '#e0c04a', '#6a9a3a', '#8a3a5a'][k]), bx(.5, .28, .4), x - 1.2 + k * .6, G + 1.14, z);
+  }
+  for (const [x, z] of CITY.tables) {
+    put('tt', M('#e8e3d8'), new THREE.CylinderGeometry(.45, .45, .04, 14), x, G + .74, z); put('tl', M('#2b2b2b'), bx(.06, .74, .06), x, G + .37, z);
+    for (const s of [-1, 1]) { put('ch', M('#5a3a26'), bx(.4, .04, .4), x, G + .45, z + s * .62); put('ch', M('#5a3a26'), bx(.4, .5, .04), x, G + .7, z + s * .82); }
+    if (Math.round(x * 3 + z) % 3 === 0) { put('um', M('#2f5d4f', { side: THREE.DoubleSide }), new THREE.ConeGeometry(1.2, .45, 10, 1, true), x, G + 2.4, z); put('ump', M('#ddd'), bx(.04, 2.3, .04), x, G + 1.2, z); }
+  }
+  // 路燈（大道兩側）、長椅、花台
+  for (let x = -96; x <= 104; x += 16) for (const z of [-6.6, 6.6]) {
+    if (CITY.SX.some(s => Math.abs(x - s) < 7)) continue;
+    put('lamp', M('#2b2b2b'), bx(.1, 4.6, .1), x, G + 2.3, z); put('lampA', M('#2b2b2b'), bx(.1, .08, 1), x, G + 4.6, z + (z < 0 ? .45 : -.45));
+    put('lampL', M('#f3e7c4', { emissive: C('#4a3e20') }), bx(.34, .14, .34), x, G + 4.52, z + (z < 0 ? .9 : -.9));
+  }
+  for (const [x, z, r] of [[-8, 9.4, 0], [16, 9.4, 0], [40, -9.4, 0], [-70, 9.4, 0]]) { put('bench', M('#6b4a30'), bx(1.8, .08, .5), x, G + .45, z); put('benchL', M('#333'), bx(1.6, .45, .4), x, G + .22, z); }
+  // 停在路邊的車
+  const parked = [[-86, -3.9, 0], [-64, 3.9, 1], [20, -3.9, 0], [36, 3.9, 1], [70, 3.9, 1], [92, -3.9, 0], [-20 - 7.5, -30, 2], [30 + 5.2, 36, 2], [-70 + 5.2, -40, 2], [80 - 5.2, 20, 2]];
+  for (const [x, z, o] of parked) { const c = makeCar(['#8a2a22', '#2f4a5c', '#d9d2c2', '#3a3a3a', '#5b6b3a', '#7a6a4a'][(x * z) & 3]); c.position.set(x, G, z); c.rotation.y = o === 2 ? 0 : Math.PI / 2; scene.add(c); }
+  // 旗子（看風向）
+  flag(BK.x0 + 3, G + BK.fl * CITY.FLOOR + 1.8, BK.cz, 5); flag(H.x1 - 3, G + H.fl * CITY.FLOOR + 1.8, H.cz, 5); flag(-12, G, 34, 7); flag(22, G, 34, 7); flag(40, G + 14, -40, 4);
+  flush();
 }
-function ladder(x, y0, z, y1, ax) {
-  const h = y1 - y0 + 1, g = new THREE.Group();
-  for (const s of [-.25, .25]) { const r = new THREE.Mesh(new THREE.BoxGeometry(.05, h, .05), M('#4a3a2a')); r.position.set(0, h / 2, s); g.add(r); }
-  for (let y = .3; y < h; y += .35) { const r = new THREE.Mesh(new THREE.BoxGeometry(.04, .04, .5), M('#4a3a2a')); r.position.set(0, y, 0); g.add(r); }
-  g.position.set(x, y0, z); if (ax === 'z') g.rotation.y = Math.PI / 2; scene.add(g);
-}
-function flag(x, y, z, pole, ground) {
-  const py = ground ? y : y;
-  addBox(x, py + pole / 2, z, .07, pole, .07, M('#d8d2c4'));
+function flag(x, y, z, pole) {
+  put('fp', M('#d8d2c4'), bx(.08, pole, .08), x, y + pole / 2, z);
   const geo = new THREE.PlaneGeometry(1.6, 1, 10, 4); geo.translate(.8, 0, 0);
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: C('#b8433a'), side: THREE.DoubleSide }));
-  m.position.set(x, py + pole - .55, z); m.castShadow = true; scene.add(m);
-  flags.push({ m, base: geo.attributes.position.array.slice() });
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: C(['#b8433a', '#2f5d4f', '#c9902f'][flags.length % 3]), side: THREE.DoubleSide }));
+  m.position.set(x, y + pole - .55, z); m.castShadow = true; scene.add(m); flags.push({ m, base: geo.attributes.position.array.slice() });
 }
-// 風向：旗子朝下風方向飄
 function updFlags(t, wind) {
-  const ang = Math.atan2(-wind.z, wind.x), k = Math.min(1, Math.abs(wind.s) / 6);
+  const ang = Math.atan2(-wind.z, wind.x), k = Math.min(1, Math.abs(wind.s) / 5);
   for (const f of flags) {
-    f.m.rotation.y = ang;
-    const p = f.m.geometry.attributes.position, a = p.array, b = f.base;
-    for (let i = 0; i < p.count; i++) { const x = b[i * 3], y = b[i * 3 + 1]; const droop = (1 - k) * x * .55; a[i * 3] = x * (.55 + .45 * k); a[i * 3 + 1] = y - droop; a[i * 3 + 2] = Math.sin(t * (4 + k * 6) - x * 3) * .12 * x * (.4 + k); }
+    f.m.rotation.y = ang; const p = f.m.geometry.attributes.position, a = p.array, b = f.base;
+    for (let i = 0; i < p.count; i++) { const x = b[i * 3], y = b[i * 3 + 1]; a[i * 3] = x * (.55 + .45 * k); a[i * 3 + 1] = y - (1 - k) * x * .55; a[i * 3 + 2] = Math.sin(t * (4 + k * 6) - x * 3) * .12 * x * (.4 + k); }
     p.needsUpdate = true; f.m.geometry.computeVertexNormals();
   }
 }
-function beam(id, x, y, z, col) {
-  if (!beams[id]) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 60, 12, 1, true), new THREE.MeshBasicMaterial({ color: C(col), transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-    scene.add(m); beams[id] = m;
-  }
-  const m = beams[id]; m.position.set(x, y + 30, z); m.visible = true; return m;
+
+/* ---------- 車 ---------- */
+function makeCar(col, kind) {
+  const g = new THREE.Group(), body = M(col), dark = M('#1c2226'), chrome = M('#c9c9c4');
+  const lo = new THREE.Mesh(bx(1.8, .62, 4.3), body); lo.position.y = .62; g.add(lo);
+  const cab = new THREE.Mesh(bx(1.62, .58, 2.2), kind === 'vip' ? M('#121416') : dark); cab.position.set(0, 1.2, .15); g.add(cab);
+  const roof = new THREE.Mesh(bx(1.5, .06, 1.9), body); roof.position.set(0, 1.5, .15); g.add(roof);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .24, 12), M('#121212')); w.rotation.z = Math.PI / 2; w.position.set(sx * .88, .34, sz * 1.38); g.add(w); }
+  for (const s of [-.6, .6]) { const l = new THREE.Mesh(bx(.34, .14, .05), M('#f4ecd0', { emissive: C('#3a3424') })); l.position.set(s, .72, -2.16); g.add(l); const r = new THREE.Mesh(bx(.34, .12, .05), M('#a0201a', { emissive: C('#300806') })); r.position.set(s, .72, 2.16); g.add(r); }
+  const bp = new THREE.Mesh(bx(1.84, .14, .12), chrome); bp.position.set(0, .4, -2.18); g.add(bp);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g; // 車頭朝 -z
 }
-function hideBeams() { for (const k in beams) beams[k].visible = false; }
+const cars = [];
+function setCars(list) { for (const c of cars) scene.remove(c.m); cars.length = 0; for (const c of list) { const m = makeCar(c.col, c.kind); scene.add(m); cars.push({ m, c }); } }
+function updCars() { for (const { m, c } of cars) { m.visible = !c.hidden; m.position.set(c.x, G, c.z); m.rotation.y = c.yaw; } }
 
 /* ---------- 人 ---------- */
 const LOOK = {
   target: { shirt: '#b9b7b0', pants: '#8f8d88', hat: '#8a8a86', skin: '#d8b596' },
   guard: { shirt: '#22262b', pants: '#1c1f23', skin: '#c9a283', glasses: 1 },
-  civ: [{ shirt: '#a44a3f', pants: '#3b4a5c' }, { shirt: '#e0d2b4', pants: '#5a4a3a' }, { shirt: '#4f6b5a', pants: '#2f2f33' }, { shirt: '#c68a3c', pants: '#3a3f46' }, { shirt: '#6a5a8a', pants: '#44403a' }, { shirt: '#8aa0b4', pants: '#4a3f33' }],
+  cop: { shirt: '#2c4a78', pants: '#1c2636', skin: '#c9a283', cap: '#1c2636' },
+  civ: [{ shirt: '#a44a3f', pants: '#3b4a5c' }, { shirt: '#e0d2b4', pants: '#5a4a3a' }, { shirt: '#4f6b5a', pants: '#2f2f33' }, { shirt: '#c68a3c', pants: '#3a3f46' }, { shirt: '#6a5a8a', pants: '#44403a' }, { shirt: '#8aa0b4', pants: '#4a3f33' }, { shirt: '#d9c27a', pants: '#2f3a4a' }, { shirt: '#5a6e8a', pants: '#6a5a44' }, { shirt: '#b0605a', pants: '#2b2b2b' }, { shirt: '#f0ece2', pants: '#56606a' }],
 };
+let people = [];
+const pMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+function part(list, geo, col, x, y, z) { const g = geo.index ? geo.toNonIndexed() : geo; g.translate(x, y, z); const c = C(col), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let k = 0; k < n; k++) { a[k * 3] = c.r; a[k * 3 + 1] = c.g; a[k * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); list.push(g); }
+function mergeVC(list) {
+  let n = 0; for (const g of list) n += g.attributes.position.count;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0;
+  for (const g of list) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); col.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, pMat); m.castShadow = true; return m;
+}
 function makePerson(kind, i) {
-  const L = kind === 'civ' ? Object.assign({ skin: ['#e0bfa0', '#b98d6a', '#d9b08c', '#8a6448'][i % 4] }, LOOK.civ[i % LOOK.civ.length]) : LOOK[kind];
+  const L = kind === 'civ' ? Object.assign({ skin: ['#e0bfa0', '#b98d6a', '#d9b08c', '#8a6448'][i % 4], skirt: i % 5 === 2 }, LOOK.civ[i % LOOK.civ.length]) : LOOK[kind];
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const mS = M(L.shirt), mP = M(L.pants), mK = M(L.skin);
-  const legs = [], arms = [];
-  for (const s of [-.11, .11]) { const g = new THREE.Group(); g.position.set(s, .9, 0); const l = new THREE.Mesh(new THREE.CylinderGeometry(.075, .065, .9, 6), mP); l.position.y = -.45; g.add(l); const sh = new THREE.Mesh(new THREE.BoxGeometry(.12, .08, .24), M('#222')); sh.position.set(0, -.88, -.05); g.add(sh); body.add(g); legs.push(g); }
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(.42, .6, .24), mS); torso.position.y = 1.22; body.add(torso);
-  for (const s of [-.27, .27]) { const g = new THREE.Group(); g.position.set(s, 1.48, 0); const a = new THREE.Mesh(new THREE.CylinderGeometry(.055, .05, .62, 6), mS); a.position.y = -.31; g.add(a); const hd = new THREE.Mesh(new THREE.SphereGeometry(.055, 6, 5), mK); hd.position.y = -.64; g.add(hd); body.add(g); arms.push(g); }
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 10), mK); head.position.y = 1.66; body.add(head);
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(.135, 12, 8, 0, 6.3, 0, 1.4), M(kind === 'civ' ? ['#2a2118', '#5a3c22', '#1b1b1b', '#8a6a44'][i % 4] : '#1d1a17')); hair.position.y = 1.68; body.add(hair);
-  if (L.hat) { const br = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .02, 16), M(L.hat)); br.position.y = 1.76; body.add(br); const cr = new THREE.Mesh(new THREE.CylinderGeometry(.13, .14, .14, 14), M(L.hat)); cr.position.y = 1.83; body.add(cr); }
-  if (L.glasses) { const gl = new THREE.Mesh(new THREE.BoxGeometry(.22, .045, .04), M('#080808')); gl.position.set(0, 1.68, -.12); body.add(gl); }
-  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  const legs = [], arms = [], core = [];
+  for (const s of [-.11, .11]) { const g = new THREE.Group(); g.position.set(s, .9, 0); const pl = []; part(pl, new THREE.CylinderGeometry(.075, .065, .9, 6), L.skirt ? L.skin : L.pants, 0, -.45, 0); part(pl, bx(.12, .08, .24), '#222', 0, -.88, -.05); g.add(mergeVC(pl)); body.add(g); legs.push(g); }
+  if (L.skirt) part(core, new THREE.CylinderGeometry(.2, .3, .5, 10), L.pants, 0, .72, 0);
+  part(core, bx(.42, .6, .24), L.shirt, 0, 1.22, 0);
+  part(core, new THREE.SphereGeometry(.13, 10, 8), L.skin, 0, 1.66, 0);
+  part(core, new THREE.SphereGeometry(.135, 10, 6, 0, 6.3, 0, 1.4), kind === 'civ' ? ['#2a2118', '#5a3c22', '#1b1b1b', '#8a6a44', '#bcb6aa'][i % 5] : '#1d1a17', 0, 1.68, 0);
+  if (L.hat) { part(core, new THREE.CylinderGeometry(.22, .22, .02, 14), L.hat, 0, 1.76, 0); part(core, new THREE.CylinderGeometry(.13, .14, .14, 12), L.hat, 0, 1.83, 0); }
+  if (L.cap) { part(core, new THREE.CylinderGeometry(.14, .14, .08, 10), L.cap, 0, 1.78, 0); part(core, bx(.2, .02, .12), L.cap, 0, 1.75, -.15); }
+  if (L.glasses) part(core, bx(.22, .045, .04), '#080808', 0, 1.68, -.12);
+  if (kind === 'civ' && i % 3 === 0) part(core, bx(.28, .3, .1), ['#6b4a30', '#2b2b2b', '#a4553f'][i % 3], .3, .95, 0);
+  body.add(mergeVC(core));
+  for (const s of [-.27, .27]) { const g = new THREE.Group(); g.position.set(s, 1.48, 0); const al = []; part(al, new THREE.CylinderGeometry(.055, .05, .62, 6), L.shirt, 0, -.31, 0); part(al, new THREE.SphereGeometry(.055, 6, 5), L.skin, 0, -.64, 0); g.add(mergeVC(al)); body.add(g); arms.push(g); }
   scene.add(root);
   return { root, body, legs, arms, fall: 0, phase: Math.random() * 6 };
 }
-function setupPeople(Mx) {
-  for (const p of people) scene.remove(p.root);
-  people = Mx.agents.map((A, i) => A.kind && A.kind !== 'player' ? makePerson(A.kind, i) : null);
-}
+function setupPeople(Mx) { for (const p of people) if (p) scene.remove(p.root); people = Mx.agents.map((A, i) => A.kind && A.kind !== 'player' ? makePerson(A.kind, i) : null); }
 function drawPeople(Mx, t, st) {
   Mx.agents.forEach((A, i) => {
     const p = people[i]; if (!p) return;
     p.root.visible = !A.hidden; if (A.hidden) return;
     p.root.position.set(A.x, A.y, A.z); p.root.rotation.y = A.yaw;
     if (!A.alive) { p.fall = Math.min(1, p.fall + .04); p.body.rotation.x = -Math.PI / 2 * p.fall * p.fall; p.body.position.set(0, .12 * p.fall, .3 * p.fall); p.legs.forEach(l => l.rotation.x = 0); return; }
-    if (A.sit) {
-      p.body.position.set(0, -.42, 0); p.body.rotation.x = 0;
-      p.legs.forEach(l => { l.rotation.x = Math.PI / 2; }); p.arms.forEach((a, k) => a.rotation.x = -.9 + Math.sin(t * .7 + k) * .08 * (A.talk || 0));
-      return;
-    }
+    if (A.sit) { p.body.position.set(0, -.42, 0); p.body.rotation.x = 0; p.legs.forEach(l => { l.rotation.x = Math.PI / 2; }); p.arms.forEach((a, k) => a.rotation.x = -.9 + Math.sin(t * .7 + k) * .08); return; }
     p.body.position.set(0, 0, 0); p.body.rotation.x = 0;
     const sp = Math.min(1.6, A.speed / 2.2); p.phase += (st.dt || .016) * (4 + A.speed * 2.2);
     const sw = Math.sin(p.phase) * .55 * sp;
-    p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw; p.arms[0].rotation.x = -sw * .8; p.arms[1].rotation.x = sw * .8;
+    p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw; p.arms[0].rotation.x = -sw * .8; p.arms[1].rotation.x = sw * .8; p.arms[1].rotation.z = 0;
     if (A.phone) { p.arms[1].rotation.x = -2.6; p.arms[1].rotation.z = .2; }
     if (A.speed > .3) p.root.position.y += Math.abs(Math.cos(p.phase)) * .035 * sp;
   });
 }
-return { build, setupPeople, drawPeople, updFlags, beam, hideBeams };
+function beam(id, x, y, z, col, r) {
+  if (!beams[id]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 60, 14, 1, true), new THREE.MeshBasicMaterial({ color: C(col), transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); scene.add(m); beams[id] = m; }
+  const m = beams[id]; m.scale.set(r || .6, 1, r || .6); m.position.set(x, y + 30, z); m.visible = true; return m;
+}
+function hideBeams() { for (const k in beams) beams[k].visible = false; }
+return { build, updFlags, makeCar, setCars, updCars, setupPeople, drawPeople, beam, hideBeams };
 })();
 
 /* audio.js — 合成音效（從靜谷沿用） */
@@ -1584,7 +1824,7 @@ const AU = (function () {
   };
 })();
 
-/* op.js — 一槍之前：任務流程、人物行為、彈道、介面 */
+/* game.js — 一槍之前 第二版：任務、天數、偵察、行動、撤離 */
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1592,201 +1832,340 @@ const Q = new URLSearchParams(location.search);
 const SPEED = +Q.get('speed') || 1;
 const FOV = 62, ZOOM = [FOV, 6.5, 2.6], BINO = 9;
 const V0 = 820, GRAV = 45, KW = 6;
-const clamp = SIM.clamp, gauss = SIM.gauss;
-let save = { recon: null, ops: 0, wins: 0, tut: 0 };
-try { save = Object.assign(save, JSON.parse(localStorage.getItem('yiqiang-v1') || '{}')); } catch (e) { }
-const store = () => { try { localStorage.setItem('yiqiang-v1', JSON.stringify(save)); } catch (e) { } };
+const clamp = SIM.clamp, gauss = SIM.gauss, rnd = Math.random;
+const KEY = 'yiqiang-v2';
+
+/* ---------- 裝備與任務 ---------- */
+const GEAR = {
+  basic: { name: '獵鹿步槍', price: 1800, desc: '8 倍鏡，基本款', rifle: 1 },
+  pro: { name: '精準步槍', price: 4500, desc: '多一段 20 倍鏡，晃動少三成', rifle: 1 },
+  range: { name: '雷射測距儀', price: 700, desc: '開鏡時可以量距離' },
+  sil: { name: '消音器', price: 1500, desc: '槍聲小，警察晚 8 秒才找到那棟樓' },
+  coat: { name: '便服外套', price: 400, desc: '換上就能更快混進人群' },
+};
+const L = (v, t, note) => ({ v, t, note });
+const MIS = [
+  { code: '灰鷺', sub: '第一個任務', days: 2, pay: 5000, guards: 1, cops: 1, tut: 1,
+    who: '市府採購官，收了不少錢。', habit: '每天中午都在市場咖啡座吃飯，坐同一張桌子。',
+    leads: [[L('market', '12:30', '中午在市場吃飯')], [L('market', '12:30', '中午在市場吃飯')]], door: { market: 1 } },
+  { code: '白狐', sub: '謹慎的人', days: 5, pay: 9000, guards: 2, cops: 2,
+    who: '替人洗錢的會計師，出門一定坐車。', habit: '常用的地方有三個，但不一定走正門。多看幾天再動手。',
+    leads: [[L('hotel', '08:40', '從飯店出門'), L('bank', '10:00', '到銀行開會')], [L('bank', '10:00', '到銀行開會')], [L('rest', '12:30', '約人在金燈餐館午餐'), L('hotel', '16:30', '回飯店')], [L('hotel', '08:40', '從飯店出門'), L('bank', '10:00', '到銀行開會')], [L('rest', '12:30', '又約在金燈餐館')]],
+    door: { hotel: .55, bank: .2, rest: 1 } },
+  { code: '渡鴉', sub: '最難的一個', days: 6, pay: 16000, guards: 3, cops: 3, fast: 1,
+    who: '走私集團的頭，身邊總有三個保鑣。', habit: '行程常常臨時改。被嚇到一次就會更小心。',
+    leads: [[L('hotel', '08:40', '從飯店出門'), L('market', '12:30', '可能去市場')], [L('bank', '10:00', '到銀行')], [L('hotel', '16:30', '回飯店'), L('rest', '12:30', '可能在餐館見人')], [L('market', '12:30', '可能去市場'), L('bank', '10:00', '到銀行')], [L('hotel', '08:40', '從飯店出門')], [L('rest', '12:30', '在餐館見人'), L('bank', '10:00', '到銀行')]],
+    door: { hotel: .45, bank: .15, rest: .7, market: .6 } },
+];
+let save = { mi: 0, money: 0, gear: { basic: 1, range: 1 }, run: null, cleared: 0 };
+try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
+const has = k => !!save.gear[k];
+const rifleK = () => has('pro') ? 'pro' : has('basic') ? 'basic' : null;
+function newRun(mi) { save.run = { mi, day: 1, scouted: {}, obs: {}, alert: 0, money0: save.money, gear0: Object.assign({}, save.gear), sel: null, perch: 0 }; store(); }
+const mis = () => MIS[save.run ? save.run.mi : S.mi != null ? S.mi : save.mi];
 
 /* ---------- 世界 ---------- */
 const canvas = $('cv');
 RND.init(canvas);
-RND.HOOK.people = (M, t, st) => TR.drawPeople(M, t, st);
+RND.HOOK.people = (M, t, st) => CR.drawPeople(M, t, st);
 const W0 = SIM.makeWorld(7);
-const W = SIM.makeWorld(7, { flat: { x: 0, z: 0, r: 48, h: W0.rawH(0, 0) }, extra: TOWN.install });
-RND.HOOK.grassSkip = (x, z) => TOWN.perches.some(p => !p.plat && Math.hypot(x - p.x, z - p.z) < 10);
+const W = SIM.makeWorld(7, { flat: { x: 0, z: 0, r: 122, h: W0.rawH(0, 0) }, extra: CITY.install });
+RND.HOOK.grassSkip = (x, z) => x > -130 && x < 128 && z > -98 && z < 98;
 RND.buildWorld(W);
-TR.build(W);
-const G0 = TOWN.G;
-function resize() { RND.resize(innerWidth, innerHeight); drawReticle(); }
-addEventListener('resize', resize);
+CR.build(W);
+const G = CITY.G;
+addEventListener('resize', () => { RND.resize(innerWidth, innerHeight); drawReticle(); drawDayMap(); });
+const wind = { x: 0, z: 0, s: 0 };
+function windStep(t) { const s = 2.2 + Math.sin(t * .19) * .9 + Math.sin(t * .51 + 1) * .4; wind.s = s; wind.x = s * S.windDir; wind.z = s * .3 * Math.sin(t * .07); }
 
-// 風：慢慢變化
-const wind = { x: 0, z: 0, s: 0, base: 3.2, dir: 1 };
-function windStep(t) {
-  const s = wind.base + Math.sin(t * .21) * 1.1 + Math.sin(t * .53 + 1) * .5;
-  wind.s = s; wind.x = s * wind.dir; wind.z = s * .25 * Math.sin(t * .07);
+/* ---------- 狀態 ---------- */
+const S = { phase: 'title', t: 0, M: null, kind: null, venue: null, perch: null, mode: null, tArr: 70, bullets: [], shots: 0, alarm: false, alarmT: 0, result: null, scope: 0, stance: 0, yaw: 0, pitch: 0, breath: 0, breathCd: 0, range: null, carry: true, rifle: false, usedLift: false, blend: 0, busy: null, paused: false, cars: [], hint: null, windDir: 1, seen: 0 };
+window.S = S;
+function mk(id, kind, x, z) { return { id, kind, x, z, y: G, yaw: 0, pitch: 0, sv: 0, stance: 0, vx: 0, vz: 0, speed: 0, scoped: false, scopeT: 0, lastFire: -99, alive: true, gn: { eye: 1, glint: .5 }, aw: 0, hidden: false, scan: rnd() * 6 }; }
+const ringLen = r => { let L = 0; for (let i = 0; i < 4; i++) { const a = r[i], b = r[(i + 1) % 4]; L += Math.hypot(b[0] - a[0], b[1] - a[1]); } return L; };
+function ringPos(r, u) { let L = ringLen(r), d = ((u % 1) + 1) % 1 * L; for (let i = 0; i < 4; i++) { const a = r[i], b = r[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l) return [a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l]; d -= l; } return r[0]; }
+// 把人放到車道邊，開車過去
+function dropFor(b, off) {
+  const sz = b.front === 'n' ? CITY.SZ.filter(z => z < b.z0).pop() : CITY.SZ.find(z => z > b.z1);
+  const hw = CITY.HW('z', sz), cz = b.front === 'n' ? sz + hw - 1.1 : sz - hw + 1.1;
+  const x = b.door[0] + (off || 6), fz = b.front === 'n' ? b.z0 - 1.6 : b.z1 + 1.6;
+  return { x, z: cz, px: x - 2.5, pz: fz, sz, yaw: b.front === 'n' ? -Math.PI / 2 : Math.PI / 2 };
+}
+function drivePath(d) {
+  const p = [[CITY.home.x, 2.5]];
+  if (Math.abs(d.sz) < 1) { p.push([d.x - 10, d.z > 0 ? 2.5 : -2.5], [d.x, d.z]); return p; }
+  const cx = CITY.SX.reduce((a, c) => Math.abs(c - d.x) < Math.abs(a - d.x) ? c : a, CITY.SX[0]);
+  p.push([cx - 6, 2.5], [cx + (d.sz > 0 ? -1.75 : 1.75), d.sz > 0 ? 8 : -8], [cx + (d.sz > 0 ? -1.75 : 1.75), d.sz + (d.sz > 0 ? -8 : 8)], [cx + (d.x > cx ? 6 : -6), d.z], [d.x, d.z]);
+  return p;
 }
 
-/* ---------- 人物 ---------- */
-function mk(id, kind, x, z) {
-  return { id, kind, x, z, y: W.hAt(x, z), yaw: 0, pitch: 0, sv: 0, stance: 0, vx: 0, vz: 0, speed: 0, scoped: false, scopeT: 0, lastFire: -99,
-    alive: true, gn: { eye: 1, glint: .5 }, aw: 0, sus: null, path: null, pi: 0, wait: 0, plat: null, sit: false, phone: false, hidden: false, scan: Math.random() * 6 };
-}
-const S = { phase: 'title', t: 0, M: null, timing: 'lunch', perch: null, exit: null, assist: true, events: [], bullets: [], shots: 0, seen: 0, alarm: false, alarmT: 0, result: null, hits: 0, acc: 0, found: { perch: {}, exit: {}, routes: {} }, hint: null, scope: 0, stance: 0, yaw: 0, pitch: 0, breath: 0, breathCd: 0, range: null, clock0: 0 };
-window.S = S; window.TOWN = TOWN;
-function newMission(phase) {
-  const A = [];
-  const P = mk(0, 'player', TOWN.start.x, TOWN.start.z); P.yaw = TOWN.start.yaw; A.push(P);
-  const T = mk(1, 'target', 24, 0); T.hidden = true; A.push(T);
-  const B1 = mk(2, 'guard', 18, 4), B2 = mk(3, 'guard', 18, 6); A.push(B1, B2);
-  TOWN.guardRoutes.forEach((r, i) => { const g = mk(4 + i, 'guard', r[0][0], r[0][1]); g.path = r; g.pi = 1; A.push(g); });
-  for (let i = 0; i < 6; i++) { const sp = TOWN.civSpots[i]; const c = mk(A.length, 'civ', sp[0], sp[1]); c.pi = i; A.push(c); }
+/* ---------- 一天的開始 ---------- */
+function newDay(kind, venue, perchIdx) {
+  const m = mis(), run = save.run, A = [];
+  S.mi = run.mi; S.kind = kind; S.venue = venue; S.t = 0; S.bullets = []; S.shots = 0; S.alarm = false; S.result = null; S.scope = 0; S.stance = 0; S.breath = 0; S.breathCd = 0; S.range = null;
+  S.carry = true; S.rifle = kind === 'op'; S.usedLift = false; S.blend = 0; S.busy = null; S.paused = false; S.seen = 0; S.windDir = rnd() < .5 ? 1 : -1; S.obsDone = false; S.msgT = 0; S.escaped = false; S.dropAsked = false;
+  const lead = todayLead(venue);
+  S.mode = lead ? rollMode(venue) : null;
+  S.tArr = kind === 'op' ? (m.tut ? 75 : 70) : 55;
+  let b;
+  if (kind === 'op') { S.perch = CITY.perchesFor(W, SIM, venue)[perchIdx]; b = S.perch.b; } else { S.perch = null; b = CITY.byId[venue] || null; }
+  const V = CITY.venues[venue];
+  let drop;
+  if (kind === 'op') drop = dropFor(b, 6);
+  else if (venue === 'market') drop = { x: -8, z: 3.9, px: -3, pz: 6.4, sz: 0, yaw: Math.PI / 2 };
+  else { const sd = V.z < 0 ? 1 : -1; drop = { x: V.x + 30, z: sd * 3.9, px: V.x + 17, pz: sd * 6.4, sz: 0, yaw: sd > 0 ? Math.PI / 2 : -Math.PI / 2 }; }
+  S.drop = drop;
+  const P = mk(0, 'player', drop.px, drop.pz); P.yaw = drop.yaw; A.push(P);
+  const T = mk(1, 'target', 0, 0); T.hidden = true; A.push(T);
+  const ng = m.guards; for (let i = 0; i < ng; i++) { const g = mk(A.length, 'guard', 0, 0); g.hidden = true; g.body = 1; g.gn.eye = m.tut ? .75 : 1 + run.alert * .1; A.push(g); }
+  for (let i = 0; i < m.cops; i++) { const r = CITY.walkRings[[6, 7, 11, 12, 8][i % 5]]; const c = mk(A.length, 'cop', 0, 0); c.ring = r; c.u = rnd(); c.dir = rnd() < .5 ? 1 : -1; c.spd = 1.2; const p = ringPos(r, c.u); c.x = p[0]; c.z = p[1]; A.push(c); }
+  // 行人：三三兩兩一起走，大道兩側多一點；街角有人站著聊天
+  const near = [5, 6, 7, 8, 10, 11, 13, 12, 16, 17, 15, 6, 7, 11, 12];
+  for (let gi = 0; gi < 13; gi++) {
+    const r = CITY.walkRings[gi < 10 ? near[gi % near.length] : (rnd() * CITY.walkRings.length | 0)], u = rnd(), dir = rnd() < .5 ? 1 : -1, spd = 1.05 + rnd() * .35, n = 2 + (rnd() * 3 | 0), Lr = ringLen(r);
+    for (let k = 0; k < n; k++) { const c = mk(A.length, 'civ', 0, 0); c.ring = r; c.u = u + (k >> 1) * 1.1 / Lr * -dir; c.lat = (k % 2 ? .45 : -.45) + (rnd() - .5) * .2; c.dir = dir; c.spd = spd; A.push(c); }
+  }
+  for (let gi = 0; gi < 7; gi++) {
+    const r = CITY.walkRings[near[(gi * 3 + 1) % near.length]], p = ringPos(r, (gi * .37 + .11) % 1);
+    for (let k = 0; k < 3; k++) { const a = k * 2.1 + gi, c = mk(A.length, 'civ', p[0] + Math.cos(a) * .7, p[1] + Math.sin(a) * .7); c.stay = 1; c.yaw = SIM.yawTo(p[0] - c.x, p[1] - c.z); c.chat = 1; A.push(c); }
+  }
+  // 狙擊點那棟樓附近（前門人行道、後巷口）有人站著聊天，撤離時可以混進去
+  if (kind === 'op') {
+    const pb = S.perch.b, fz = pb.front === 'n' ? pb.z0 - 1.4 : pb.z1 + 1.4, spots = [[pb.door[0] + 9, fz]];
+    const bk = CITY.blocks.find(k => pb.cx > k.x0 && pb.cx < k.x1 && pb.cz > k.z0 && pb.cz < k.z1);
+    if (pb.back && bk) spots.push([pb.cx - bk.x0 < bk.x1 - pb.cx ? bk.x0 - 1.4 : bk.x1 + 1.4, bk.alley]);
+    for (const [sx, sz] of spots) for (let k = 0; k < 3; k++) { const a = k * 2.1 + sx, c = mk(A.length, 'civ', sx + Math.cos(a) * .7, sz + Math.sin(a) * .7); c.stay = 1; c.yaw = SIM.yawTo(sx - c.x, sz - c.z); c.chat = 1; A.push(c); }
+  }
+  // 市場裡坐著、站著的人
+  CITY.tables.forEach(([x, z], i) => { if (Math.abs(x - 4) < .1 && Math.abs(z - 19.15) < .1) return; if (i % 2) return; const c = mk(A.length, 'civ', x, z + (i % 4 ? .62 : -.62)); c.sit = 1; c.yaw = i % 4 ? 0 : Math.PI; c.stay = 1; A.push(c); });
+  CITY.stalls.forEach(([x, z], i) => { const c = mk(A.length, 'civ', x + (i % 2 ? .8 : -.8), z + 1.5); c.stay = 1; c.yaw = Math.PI; c.look = 1; A.push(c); });
   const M = { W, t: 0, agents: A, player: 0, ease: 1, opt: { noZone: true } };
-  S.M = M; S.phase = phase; S.t = 0; S.events = []; S.bullets = []; S.shots = 0; S.seen = 0; S.alarm = false; S.result = null; S.caughtBy = -1;
-  S.scope = 0; S.stance = 0; S.yaw = P.yaw; S.pitch = 0; S.breath = 0; S.range = null; S.escape = 0;
-  const easy = save.ops === 0;
-  for (const g of A) if (g.kind === 'guard') g.gn.eye = easy ? .8 : 1.05;
-  if (phase === 'op') {
-    if (S.timing === 'lunch') { B1.x = 20; B1.z = 3; B2.x = 20; B2.z = 6; }
-    else { B1.x = 23.5; B1.z = -2.2; B1.y = G0 + TOWN.hall.floor3; B1.indoor = true; B2.x = 17.6; B2.z = 4; B2.y = W.hAt(17.6, 4); T.indoor = true; T.x = 23; T.z = .5; T.y = G0 + TOWN.hall.floor3; }
-    S.clock0 = S.timing === 'lunch' ? 12 * 60 + 28 : 9 * 60 + 58;
-  } else { T.hidden = true; B1.hidden = B2.hidden = true; S.clock0 = 15 * 60 + 10; }
-  TR.setupPeople(M);
+  S.M = M;
+  // 車：車流、目標的車、自己的車
+  const cars = [];
+  CITY.carLoops.forEach((lp, i) => { if (i % 3 === 2) return; cars.push({ kind: 'traffic', col: ['#8a2a22', '#2f4a5c', '#d9d2c2', '#3a3a3a', '#5b6b3a', '#7a6a4a', '#b8863a'][i % 7], pts: lp, loop: 1, seg: (rnd() * 4) | 0, f: rnd(), spd: 7 + rnd() * 2, x: 0, z: 0, yaw: 0 }); });
+  const mine = { kind: 'mine', col: '#6a5a44', x: drop.x, z: drop.z, yaw: drop.yaw, parked: 1 }; cars.push(mine); S.myCar = mine;
+  S.vip = null;
+  if (lead && S.mode !== 'no') {
+    const rt = CITY.routes[venue][S.mode];
+    const v = { kind: 'vip', col: '#15181b', pts: rt.pts, rt, seg: 0, f: 0, spd: 9, x: rt.pts[0][0], z: rt.pts[0][1], yaw: 0, hidden: true, state: 'wait' };
+    let Lr = 0; const endI = rt.stop != null ? rt.stop : rt.hide; for (let i = 0; i < endI; i++) Lr += Math.hypot(rt.pts[i + 1][0] - rt.pts[i][0], rt.pts[i + 1][1] - rt.pts[i][1]);
+    v.start = Math.max(1, S.tArr - Lr / 9 - 1.5); cars.push(v); S.vip = v;
+  }
+  for (const c of cars) if (c.loop) placeOnLoop(c);
+  S.cars = cars; CR.setCars(cars); CR.setupPeople(M);
+  P.y = G; S.yaw = P.yaw; S.pitch = 0;
+  const gm = lead ? hm(lead.t) - S.tArr * 4 / 60 : 14 * 60; S.clock0 = gm;
   return M;
 }
+const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+function todayLead(v) { const r = save.run; if (!r) return null; return (mis().leads[r.day - 1] || []).find(l => l.v === v); }
+function rollMode(v) {
+  const m = mis(), run = save.run, base = (m.door[v] == null ? 1 : m.door[v]) - run.alert * .15;
+  if (m.tut) return 'door';
+  if (window.__forceMode) return window.__forceMode;
+  if (rnd() < Math.max(.08, base)) return 'door';
+  return CITY.venues[v].garage ? 'garage' : 'no';
+}
+function placeOnLoop(c) { const a = c.pts[c.seg], b = c.pts[(c.seg + 1) % c.pts.length]; c.x = a[0] + (b[0] - a[0]) * c.f; c.z = a[1] + (b[1] - a[1]) * c.f; c.yaw = SIM.yawTo(b[0] - a[0], b[1] - a[1]); }
 
-/* ---------- 行為 ---------- */
-function moveTo(A, x, z, spd, dt) {
+/* ---------- 車 ---------- */
+function carStep(c, dt) {
+  if (c.kind === 'mine') return;
+  if (c.kind === 'vip') return vipStep(c, dt);
+  const a = c.pts[c.seg], b = c.pts[(c.seg + 1) % c.pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  // 前面有車就慢下來
+  let sp = c.spd; for (const o of S.cars) { if (o === c || o.hidden) continue; const dx = o.x - c.x, dz = o.z - c.z, fw = SIM.fwd(c.yaw, 0), ahead = dx * fw[0] + dz * fw[2], side = Math.abs(dx * fw[2] - dz * fw[0]); if (ahead > 0 && ahead < 9 && side < 1.6) sp = Math.min(sp, (ahead - 5) * 1.4); }
+  c.f += Math.max(0, sp) * dt / L; if (c.f >= 1) { c.f -= 1; c.seg = (c.seg + 1) % c.pts.length; }
+  const a2 = c.pts[c.seg], b2 = c.pts[(c.seg + 1) % c.pts.length];
+  c.x = a2[0] + (b2[0] - a2[0]) * c.f; c.z = a2[1] + (b2[1] - a2[1]) * c.f;
+  c.yaw += SIM.angDiff(c.yaw, SIM.yawTo(b2[0] - a2[0], b2[1] - a2[1])) * Math.min(1, dt * 5);
+}
+function vipStep(c, dt) {
+  if (c.state === 'wait') { if (S.t < c.start) return; c.state = 'drive'; c.hidden = false; }
+  if (c.state === 'stop' || c.state === 'gone') return;
+  const rt = c.rt, pts = rt.pts; if (c.seg >= pts.length - 1) { c.hidden = true; c.state = 'gone'; return; }
+  const a = pts[c.seg], b = pts[c.seg + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  let sp = c.spd;
+  if (rt.stop != null && c.seg < rt.stop && !c.leave) { let rem = (1 - c.f) * L; for (let i = c.seg + 1; i < rt.stop; i++) rem += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); sp = Math.max(1.2, Math.min(sp, rem * .9)); }
+  if (c.abort) sp = 12;
+  c.f += sp * dt / L;
+  if (c.f >= 1) {
+    c.f = 0; c.seg++;
+    if (rt.stop != null && c.seg === rt.stop && !c.leave && !c.abort) { c.state = 'stop'; c.stopT = S.t; }
+    if (rt.hide != null && c.seg === rt.hide) { c.hidden = true; c.state = 'gone'; garageMsg(); }
+  }
+  const a2 = pts[Math.min(c.seg, pts.length - 1)], b2 = pts[Math.min(c.seg + 1, pts.length - 1)];
+  c.x = a2[0] + (b2[0] - a2[0]) * c.f; c.z = a2[1] + (b2[1] - a2[1]) * c.f;
+  if (b2 !== a2) c.yaw += SIM.angDiff(c.yaw, SIM.yawTo(b2[0] - a2[0], b2[1] - a2[1])) * Math.min(1, dt * 5);
+}
+function garageMsg() {
+  toast('他把車直接開進地下室', 3); sub(S.kind === 'op' ? '今天沒機會了。按「收工」回去' : '記下來了：今天走地下室', 4);
+  note('garage');
+}
+function note(mode) { if (S.obsDone) return; S.obsDone = true; const o = save.run.obs; (o[S.venue] || (o[S.venue] = [])).push({ d: save.run.day, m: mode }); store(); if (S.kind === 'op' && mode !== 'door') S.dayOver = mode; }
+
+/* ---------- 人 ---------- */
+function moveTo(A, x, z, spd, dt, free) {
   const dx = x - A.x, dz = z - A.z, d = Math.hypot(dx, dz);
-  if (d < .25) { A.vx = A.vz = 0; A.speed = 0; return true; }
+  if (d < .25) { A.speed = 0; return true; }
   const s = Math.min(spd, d / dt);
-  if (A.indoor) { A.x += dx / d * s * dt; A.z += dz / d * s * dt; A.speed = s; }
-  else SIM.moveAgent(S.M, A, dx / d * s, dz / d * s, dt);
+  if (free) { A.x += dx / d * s * dt; A.z += dz / d * s * dt; A.speed = s; A.y = G; } else SIM.moveAgent(S.M, A, dx / d * s, dz / d * s, dt);
   A.yaw += SIM.angDiff(A.yaw, SIM.yawTo(dx, dz)) * Math.min(1, dt * 6);
   return false;
 }
-function stopAgent(A, dt) { if (A.indoor) { A.speed = 0; return; } SIM.moveAgent(S.M, A, 0, 0, dt); }
-const LUNCH_PATH = [[18.2, 4], [10, -2], [0, -9.5], [-5.6, -11.2], [-5.62, -12.4]];
 function targetStep(T, dt) {
-  const t = S.t, tm = S.timing, M = S.M;
-  if (!T.alive) return;
-  if (T.flee) { // 受驚逃跑
-    const f = T.flee; if (moveTo(T, f[0], f[1], 4.2, dt)) { T.hidden = true; if (!S.result) endOp(false, 'escape'); }
-    if (T.indoor) T.y = G0 + TOWN.hall.floor3;
+  const v = S.vip; if (!v || !T.alive) return;
+  const rt = v.rt;
+  if (T.flee) { if (moveTo(T, T.flee[0], T.flee[1], 4.5, dt, 1)) T.hidden = true; return; }
+  if (v.state === 'stop' && !T.out && S.t > v.stopT + 2) {
+    if (S.abortT) return;
+    T.out = 1; T.hidden = false; T.x = rt.walk[0][0]; T.z = rt.walk[0][1]; T.pi = 1; T.yaw = SIM.yawTo(rt.walk[1][0] - T.x, rt.walk[1][1] - T.z); if (S.kind === 'scout') note('door');
+  }
+  if (!T.out || T.hidden) return;
+  if (T.sitT) { // 市場：坐著吃飯
+    T.sit = true; T.speed = 0; T.yaw = 0;
+    if (S.t - T.sitT > 55 || S.abortT) { T.sit = false; T.sitT = 0; T.back = 1; T.pi = rt.walk.length - 2; }
     return;
   }
-  if (tm === 'lunch') {
-    if (t < 38) { T.hidden = true; return; }
-    if (t < 190) {
-      if (T.hidden) { T.hidden = false; T.x = 18.2; T.z = 4; T.pi = 0; }
-      if (T.pi < LUNCH_PATH.length) { const p = LUNCH_PATH[T.pi]; if (moveTo(T, p[0], p[1], 1.25, dt)) T.pi++; T.sit = false; }
-      else { T.sit = true; T.speed = 0; T.yaw = -Math.PI / 2; T.talk = 1; }
-    } else {
-      T.sit = false; T.talk = 0;
-      if (moveTo(T, 18.2, 4, 1.3, dt)) { T.hidden = true; if (!S.result) endOp(false, 'missed'); }
-    }
-  } else {
-    T.hidden = false; T.indoor = true;
-    const cyc = (t - 30) % 27, on = t > 30 && cyc < 10 && t < 200;
-    const p = on ? TOWN.winSpot : TOWN.roomSpot;
-    moveTo(T, p.x, p.z, .9, dt); T.y = G0 + TOWN.hall.floor3;
-    T.phone = on; if (on && T.speed < .1) T.yaw = Math.PI / 2 + .3;
-    if (t > 205 && !S.result) endOp(false, 'missed');
+  if (T.back) { // 走回車上
+    const p = rt.walk[T.pi]; if (moveTo(T, p[0], p[1], 1.3, dt, 1)) { T.pi--; if (T.pi < 0) { T.hidden = true; v.leave = 1; v.state = 'drive'; v.seg = rt.stop; v.f = 0; S.window = 0; if (S.kind === 'op' && !S.alarm) dayEnd('missed'); } } return;
   }
+  const p = rt.walk[T.pi];
+  if (T.pi < rt.walk.length) {
+    if (moveTo(T, p[0], p[1], S.abortT ? 2.6 : 1.15, dt, 1)) { T.pi++; if (T.pi >= rt.walk.length) T.doorT = S.t; }
+  } else if (rt.sit) { T.x = rt.sit[0]; T.z = rt.sit[1]; T.sitT = S.t; }
+  else if (S.t - T.doorT > .8) { T.hidden = true; T.in = 1; setTimeout(() => { }, 0); v.leaveT = S.t + 3; if (S.kind === 'op' && !S.alarm) dayEnd('missed', 2.5); }
 }
-function bodyguardStep(B, T, k, dt) {
-  if (S.phase !== 'op' || B.hidden) { B.hidden = true; return; }
-  if (S.alarm) return searchStep(B, dt);
-  if (S.timing === 'lunch') {
-    if (T.hidden) { stopAgent(B, dt); return; }
-    const off = T.sit ? (k ? [-3.9, -11.2] : [-7.4, -11.4]) : null;
-    if (off) { moveTo(B, off[0], off[1], 1.6, dt); if (B.speed < .1) { B.scan += dt * .5; B.yaw = Math.PI + Math.sin(B.scan) * .9; } }
-    else { const fw = SIM.fwd(T.yaw, 0); moveTo(B, T.x - fw[0] * 1.6 + (k ? 1 : -1) * Math.cos(T.yaw) * .9, T.z - fw[2] * 1.6 - (k ? 1 : -1) * Math.sin(T.yaw) * .9, 1.6, dt); }
-  } else {
-    if (B.indoor) { B.y = G0 + TOWN.hall.floor3; B.scan += dt * .4; B.yaw = Math.PI / 2 + Math.sin(B.scan) * .6; B.speed = 0; }
-    else { stopAgent(B, dt); B.scan += dt * .5; B.yaw = Math.PI / 2 + Math.sin(B.scan) * 1.1; }
-  }
+function guardStep(g, k, dt) {
+  const v = S.vip, T = S.M.agents[1];
+  if (S.alarm) return chaseStep(g, dt);
+  if (!v || v.state !== 'stop' && !T.out) { g.hidden = true; return; }
+  if (g.hidden) { if (S.t < v.stopT + 1 + k * .4) return; g.hidden = false; const w = v.rt.walk[0]; g.x = w[0] + (k - 1) * 1.2; g.z = w[1]; }
+  let gx, gz;
+  if (T.sitT) { const a = k * 2.1 + .6; gx = T.x + Math.cos(a) * 2.2; gz = T.z + Math.sin(a) * 2.2; }
+  else if (T.out && !T.hidden) { const fw = SIM.fwd(T.yaw, 0); gx = T.x - fw[0] * 1.4 + (k - 1) * fw[2] * 1.3; gz = T.z - fw[2] * 1.4 - (k - 1) * fw[0] * 1.3; }
+  else { const w = v.rt.walk[v.rt.walk.length - 1]; gx = w[0] + (k - 1) * 1.6; gz = w[1] + (S.venue === 'market' ? 0 : 2); if (T.in && S.t > T.doorT + 4) { g.hidden = true; return; } }
+  if (moveTo(g, gx, gz, 1.8, dt, 1)) { g.scan += dt * .6; g.yaw += Math.sin(g.scan) * dt * 1.2; }
 }
-function patrolStep(Gd, dt) {
-  if (S.alarm && S.phase === 'op') return searchStep(Gd, dt);
-  if (Gd.sus && S.phase === 'op') { // 起疑：停下來看
-    stopAgent(Gd, dt); Gd.yaw += SIM.angDiff(Gd.yaw, SIM.yawTo(Gd.sus.x - Gd.x, Gd.sus.z - Gd.z)) * Math.min(1, dt * 3);
-    if (Gd.aw < .25) Gd.sus = null; return;
-  }
-  if (Gd.wait > 0) { Gd.wait -= dt; stopAgent(Gd, dt); Gd.scan += dt; Gd.yaw += Math.sin(Gd.scan * 1.3) * dt * .8; return; }
-  const p = Gd.path[Gd.pi];
-  if (moveTo(Gd, p[0], p[1], 1.35, dt)) { Gd.pi = (Gd.pi + 1) % Gd.path.length; Gd.wait = 2 + Math.random() * 3; }
+function walkerStep(c, dt) {
+  if (c.panic) { if (moveTo(c, c.panic[0], c.panic[1], 3.6, dt, 1)) c.hidden = true; return; }
+  if (c.stay) { c.speed = 0; if (c.look) { c.scan += dt * .3; c.yaw = Math.PI + Math.sin(c.scan) * .6; } return; }
+  const L = ringLen(c.ring); c.u += c.dir * c.spd * dt / L;
+  const p = ringPos(c.ring, c.u), q = ringPos(c.ring, c.u + c.dir * .5 / L), dx = q[0] - p[0], dz = q[1] - p[1], dl = Math.hypot(dx, dz) || 1, la = c.lat || 0;
+  c.x = p[0] - dz / dl * la; c.z = p[1] + dx / dl * la; c.y = G; c.speed = c.spd; c.yaw = SIM.yawTo(dx, dz);
+  if (c.kind === 'cop') { c.scan += dt * .5; }
 }
-function searchStep(Gd, dt) {
-  if (!Gd.search) { const sp = S.shotFrom; const d = Math.hypot(sp.x - Gd.x, sp.z - Gd.z); Gd.search = { x: sp.x + gauss(Math.random) * d * .14, z: sp.z + gauss(Math.random) * d * .14, n: 0 }; }
-  const s = Gd.search;
-  if (moveTo(Gd, s.x, s.z, 3.6, dt) || Gd.stuck > 3) {
-    s.n++; const a = Math.random() * 6.28, r = 4 + Math.random() * 12;
-    Gd.search = { x: S.shotFrom.x + Math.cos(a) * r + gauss(Math.random) * 6, z: S.shotFrom.z + Math.sin(a) * r + gauss(Math.random) * 6, n: s.n };
-  }
-  Gd.indoor = false;
+function chaseStep(g, dt) {
+  if (g.hidden && !g.climber) return;
+  if (g.goal) {
+    if (g.climber && g.inT) { if (S.t > g.inT + 12) { const pl = CITY.plats[S.shotB.id]; if (pl) { g.hidden = false; g.x = S.shotB.hatch[0]; g.z = S.shotB.hatch[1]; g.y = pl.y; g.onRoof = 1; g.climber = 0; } } return; }
+    if (g.onRoof) { g.scan += dt; g.yaw += dt * 1.4; return; }
+    if (moveTo(g, g.goal[0], g.goal[1], g.run || 4.6, dt, 1)) { g.speed = 0; if (g.climber && !g.inT) { g.inT = S.t; g.hidden = true; } g.scan += dt * .8; g.yaw += Math.sin(g.scan) * dt * 2; }
+  } else walkerStep(g, dt);
 }
-function civStep(C, dt) {
-  if (S.alarm && S.phase === 'op') { if (!C.run) { const a = Math.atan2(C.z, C.x) + gauss(Math.random) * .4; C.run = [Math.cos(a) * 70, Math.sin(a) * 70]; } if (moveTo(C, C.run[0], C.run[1], 3.8, dt)) C.hidden = true; return; }
-  if (C.wait > 0) { C.wait -= dt; stopAgent(C, dt); return; }
-  const p = TOWN.civSpots[C.pi % TOWN.civSpots.length];
-  if (moveTo(C, p[0], p[1], 1.1, dt)) { C.pi = (C.pi + 1 + (Math.random() * 3 | 0)) % TOWN.civSpots.length; C.wait = 3 + Math.random() * 8; }
-}
-// 玩家移動（含高台）
+
+/* ---------- 玩家 ---------- */
 function playerStep(P, dt) {
-  const I = input, tgt = S.stance;
-  P.stance = tgt; SIM.stanceStep(P, dt);
+  if (S.busy) { P.speed = 0; P.hidden = true; return; }
+  P.hidden = false; P.stance = S.stance; SIM.stanceStep(P, dt);
   P.scoped = S.scope > 0; if (P.scoped) P.scopeT += dt; else P.scopeT = 0;
   P.yaw = S.yaw; P.pitch = S.pitch;
-  const spd = SIM.iv(SIM.SPD, P.sv) * (P.scoped ? .35 : 1) * (S.climb ? 0 : 1);
-  let mx = clamp(I.mx, -1, 1), mz = clamp(I.mz, -1, 1); const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  let mx = clamp(input.mx, -1, 1), mz = clamp(input.mz, -1, 1); const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  const run = ml > .9 && S.stance === 0;
+  const spd = (S.stance === 1 ? 1.6 : run ? 4.2 : 1.9) * (P.scoped ? .35 : 1);
   const s = Math.sin(P.yaw), c = Math.cos(P.yaw);
   const wx = (mx * c - mz * s) * spd, wz = (-mx * s - mz * c) * spd;
   if (P.plat) {
-    const pl = TOWN.plats[P.plat];
+    const pl = CITY.plats[P.plat];
     P.vx += (wx - P.vx) * Math.min(1, dt * 9); P.vz += (wz - P.vz) * Math.min(1, dt * 9);
-    const ox = P.x, oz = P.z; P.x += P.vx * dt; P.z += P.vz * dt;
-    if (pl.ring) { let dx = P.x - pl.x, dz = P.z - pl.z, d = Math.hypot(dx, dz) || 1; const r = clamp(d, TOWN.wtower.r * .85 + .35, TOWN.wtower.r + .55); P.x = pl.x + dx / d * r; P.z = pl.z + dz / d * r; }
-    else { P.x = clamp(P.x, pl.x - pl.hx, pl.x + pl.hx); P.z = clamp(P.z, pl.z - pl.hz, pl.z + pl.hz); }
+    const ox = P.x, oz = P.z; P.x = clamp(P.x + P.vx * dt, pl.x - pl.hx, pl.x + pl.hx); P.z = clamp(P.z + P.vz * dt, pl.z - pl.hz, pl.z + pl.hz);
     P.speed = Math.hypot(P.x - ox, P.z - oz) / dt; P.y = pl.y;
-  } else SIM.moveAgent(S.M, P, wx, wz, dt);
-  // 晃動
-  const amp = SIM.iv([.0062, .0034, .0011], P.sv) * (P.speed > .3 ? 3 : 1) * (S.breath > 0 ? .14 : S.breathCd > 0 ? 2.2 : 1) * (P.scoped ? 1 : 0);
+  } else { SIM.moveAgent(S.M, P, wx, wz, dt); P.y = G; }
+  // 靠著女兒牆架槍：跟趴著一樣穩
+  const rest = P.plat && S.stance === 1 && edgeDist(P) < 1.1;
+  S.rested = rest;
+  const k = rifleK() === 'pro' ? .7 : 1;
+  const amp = (rest ? .0011 : S.stance === 1 ? .0034 : .0062) * k * (P.speed > .3 ? 3 : 1) * (S.breath > 0 ? .14 : S.breathCd > 0 ? 2.2 : 1) * (P.scoped ? 1 : 0);
   const t = S.t; P.swY = amp * (Math.sin(t * .9) + .6 * Math.sin(t * 2.1 + 1)) / 1.6; P.swP = amp * (Math.sin(t * 1.4 + 2) + .5 * Math.sin(t * .7)) / 1.5;
   if (S.breath > 0) { S.breath -= dt; if (S.breath <= 0) S.breathCd = 2.2; } else if (S.breathCd > 0) S.breathCd -= dt;
 }
-// 保鑣的視線
+function edgeDist(P) { const pl = CITY.plats[P.plat]; return Math.min(pl.hx - Math.abs(P.x - pl.x), pl.hz - Math.abs(P.z - pl.z)); }
+
+/* ---------- 被發現 ---------- */
 let detT = 0;
 function detectStep(dt) {
   detT -= dt; if (detT > 0) return; const step = .2; detT += step;
-  const M = S.M, P = M.agents[0];
+  const M = S.M, P = M.agents[0]; if (P.hidden) { for (const g of M.agents) if (g.kind === 'guard' || g.kind === 'cop') g.aw = Math.max(0, g.aw - .1 * step); return; }
+  const crowd = crowdN(P);
   for (const g of M.agents) {
-    if (g.kind !== 'guard' || !g.alive || g.hidden) continue;
-    const r = SIM.detectRate(M, g, P);
-    const eyeK = S.alarm ? 1.8 : 1;
-    if (r && r.r > 0) {
-      let a = g.aw + r.s * step * eyeK;
-      const cap = S.alarm ? .95 : .7;
-      if (a < cap) a = Math.min(cap, a + (r.g + r.f) * step * eyeK);
-      g.aw = Math.min(2, a); g.why = r;
-      if (g.aw > .45 && !g.sus) { g.sus = { x: P.x, z: P.z }; if (S.phase === 'op') S.seen++; }
-      if (g.sus) { g.sus.x = P.x; g.sus.z = P.z; }
-    } else g.aw = Math.max(0, g.aw - .1 * step);
-    if (g.aw >= 1 && S.phase === 'op' && !S.result) { S.caughtBy = g.id; endOp(false, S.alarm ? 'caught' : 'spotted'); }
+    if ((g.kind !== 'guard' && g.kind !== 'cop') || g.hidden || !g.alive) continue;
+    const e = [g.x, g.y + 1.6, g.z], pc = SIM.eyeOf(P), d = Math.hypot(P.x - g.x, P.z - g.z);
+    if (!S.alarm) {
+      if (!P.plat) { g.aw = Math.max(0, g.aw - .1 * step); continue; }
+      const r = SIM.detectRate(M, g, P);
+      if (r && r.r > 0) { const up = .45; let a = g.aw + r.s * step * up; if (a < .7) a = Math.min(.7, a + (r.g + r.f) * step * up); g.aw = Math.min(2, a); if (g.aw > .45 && !g.sus) { g.sus = 1; S.seen++; } }
+      else g.aw = Math.max(0, g.aw - .08 * step);
+      if (g.aw >= 1 && S.kind === 'op') spottedEarly();
+      continue;
+    }
+    if (d > 75 || !SIM.los(W, e[0], e[1], e[2], pc[0], pc[1] - .4, pc[2])) { g.aw = Math.max(0, g.aw - .12 * step); continue; }
+    const face = Math.abs(SIM.angDiff(g.yaw, SIM.yawTo(P.x - g.x, P.z - g.z))) < 1.3 || g.goal ? 1 : .35;
+    const base = P.plat ? 1.5 : S.carry ? .8 : .17, runK = P.speed > 2.6 ? 2 : 1, crowdK = crowd >= 2 && P.speed < 2.6 ? .3 : 1;
+    const rate = base * runK * crowdK * face * Math.max(0, 1.3 - d / 58) * (mis().fast ? 1.2 : 1);
+    g.aw = Math.min(2, g.aw + rate * step);
+    if (g.aw > .45 && !g.sus) { g.sus = 1; S.seen++; }
+    if (g.aw >= 1 && !S.result) { S.caughtBy = g.kind; dayEnd('caught'); }
   }
 }
+function crowdN(P) { let n = 0; for (const c of S.M.agents) if (c.kind === 'civ' && !c.hidden && !c.panic && Math.hypot(c.x - P.x, c.z - P.z) < 4.5) n++; return n; }
+function spottedEarly() {
+  if (S.abortT) return; S.abortT = S.t; save.run.alert++; store();
+  toast('保鑣注意到屋頂上有人', 2.6); sub('目標取消了行程', 3);
+  const v = S.vip; if (v) { if (v.state === 'drive') { v.abort = 1; v.rt = Object.assign({}, v.rt, { stop: null }); } if (v.state === 'stop') { v.leave = 1; } }
+  const T = S.M.agents[1]; if (T.out && !T.hidden) T.flee = v.rt.walk[v.rt.walk.length - 1];
+  setTimeout(() => { if (!S.result) dayEnd('spotted'); }, 3000 / SPEED);
+}
 
-/* ---------- 彈道 ---------- */
-const ZERO = .5 * GRAV * Math.pow(100 / V0, 2) / 100; // 100 公尺歸零
+/* ---------- 開槍 ---------- */
+const ZERO = .5 * GRAV * Math.pow(100 / V0, 2) / 100;
 function fireShot() {
-  const P = S.M.agents[0]; if (P.cd > 0 || S.phase !== 'op' || S.result) return;
+  const P = S.M.agents[0]; if (P.cd > 0 || S.kind !== 'op' || S.result || !S.rifle || !P.plat || S.busy) return;
   const e = SIM.eyeOf(P);
-  const sp = S.scope ? (P.scopeT > .3 ? SIM.iv([.0009, .0005, .00025], P.sv) : .01) : .03;
-  const yaw = P.yaw + P.swY + gauss(Math.random) * sp, pitch = P.pitch + P.swP + ZERO + gauss(Math.random) * sp * .8;
+  const sp = S.scope ? (P.scopeT > .3 ? (S.rested ? .00025 : S.stance === 1 ? .0005 : .0009) : .01) : .03;
+  const yaw = P.yaw + P.swY + gauss(rnd) * sp, pitch = P.pitch + P.swP + ZERO + gauss(rnd) * sp * .8;
   const f = SIM.fwd(yaw, pitch);
   S.bullets.push({ x: e[0] + f[0] * .6, y: e[1] + f[1] * .6 - .03, z: e[2] + f[2] * .6, vx: f[0] * V0, vy: f[1] * V0, vz: f[2] * V0, d: 0 });
   P.cd = 1.6; P.lastFire = S.t; S.shots++;
   RND.doKick(); AU.shot(0, 0); AU.bolt();
-  if (!S.alarm) { S.alarm = true; S.alarmT = S.t; S.shotFrom = { x: P.x, z: P.z }; toast('槍響了，撤離！', 2.4); }
-  else S.shotFrom = { x: P.x, z: P.z };
-  for (const g of S.M.agents) if (g.kind === 'guard') g.search = null;
+  if (!S.alarm) alarmStart();
+  if (!S.dropAsked) { S.dropAsked = true; setTimeout(() => askDrop(), 900 / SPEED); }
 }
-function targetSpheres(A) {
-  if (A.sit) { const f = SIM.fwd(A.yaw, 0); return [[A.x + f[0] * .05, A.y + 1.22, A.z + f[2] * .05, .13, 1], [A.x, A.y + .95, A.z, .22, 0], [A.x, A.y + .6, A.z, .2, 0]]; }
-  return SIM.spheres(A);
+function alarmStart() {
+  const P = S.M.agents[0], M = S.M; S.alarm = true; S.alarmT = S.t; S.window = 0;
+  for (const g of M.agents) g.aw *= .35;
+  const b = CITY.byId[P.plat] || S.perch.b; S.shotB = b;
+  const V = CITY.venues[S.venue], d = Math.hypot(b.cx - V.x, b.cz - V.z);
+  const ta = Math.max(7, 9 + d * .11 + (has('sil') ? 8 : 0) - (S.usedLift ? 5 : 0) - (mis().fast ? 3 : 0) + (mis().tut ? 10 : 0)); S.policeT = ta;
+  toast(has('sil') ? '噗。' : '槍聲在街上迴盪', 1.6);
+  const dir = b.front === 'n' ? -1 : 1, fd = b.door;
+  // 兩個警察沿著街跑來前門，一個繞到後門，一個上樓搜
+  const add = (x, z, goal, o) => { const c = mk(M.agents.length, 'cop', x, z); Object.assign(c, { goal, run: 4.6 }, o || {}); M.agents.push(c); return c; };
+  add(fd[0] + 4.6 * ta, fd[1] + dir * 2.5, [fd[0] + 1.5, fd[1] + dir * 1.5]);
+  add(fd[0] - 4.6 * ta, fd[1] + dir * 3, [fd[0] - 1.5, fd[1] + dir * 2.2], { climber: 1 });
+  if (b.back && !mis().tut) add(b.back[0] + (b.x1 - b.x0) / 2 + 4.6 * (ta + 8), b.back[1], [b.back[0] + 1, b.back[1]]);
+  if (mis().fast) add(fd[0] + 4.6 * (ta + 5), fd[1] + dir * 4, [fd[0] + 4, fd[1] + dir * 3]);
+  for (const g of M.agents) { if (g.kind === 'cop' && !g.goal) { g.goal = [fd[0] + (rnd() - .5) * 8, fd[1] + dir * (2 + rnd() * 3)]; g.run = 3.8; } if (g.kind === 'guard' && !g.hidden) { g.goal = [fd[0] + (rnd() - .5) * 6, fd[1] + dir * 3]; g.run = 4.2; } }
+  CR.setupPeople(M);
+  // 附近的人散開
+  const sil = has('sil');
+  for (const c of M.agents) if (c.kind === 'civ' && !c.hidden) { const dv = Math.hypot(c.x - V.x, c.z - V.z), db = Math.hypot(c.x - b.cx, c.z - b.cz); if (dv < (sil ? 18 : 26)) { const a = Math.atan2(c.z - V.z, c.x - V.x) + gauss(rnd) * .5; c.panic = [c.x + Math.cos(a) * 45, c.z + Math.sin(a) * 45]; c.stay = 0; c.sit = 0; } }
 }
+function targetSpheres(A) { if (A.sit) return [[A.x, A.y + 1.22, A.z, .13, 1], [A.x, A.y + .95, A.z, .22, 0], [A.x, A.y + .6, A.z, .2, 0]]; return SIM.spheres(A); }
+function segS(b, dx, dy, dz, s) { const fx = b.x - s[0], fy = b.y - s[1], fz = b.z - s[2]; const A = dx * dx + dy * dy + dz * dz, B = 2 * (fx * dx + fy * dy + fz * dz), C = fx * fx + fy * fy + fz * fz - s[3] * s[3]; const D = B * B - 4 * A * C; if (D < 0) return -1; const t = (-B - Math.sqrt(D)) / (2 * A); return t >= 0 && t <= 1 ? t : -1; }
 function bulletStep(dt) {
-  const M = S.M;
+  const M = S.M, T = M.agents[1];
   for (let i = S.bullets.length - 1; i >= 0; i--) {
     const b = S.bullets[i];
     b.vx += wind.x * KW * dt; b.vz += wind.z * KW * dt; b.vy -= GRAV * dt;
@@ -1799,37 +2178,19 @@ function bulletStep(dt) {
       for (const s of (A.kind === 'target' ? targetSpheres(A) : SIM.spheres(A))) { const t = segS(b, dx, dy, dz, s); if (t >= 0 && t < ht) { ht = t; hit = { A, head: s[4] }; } }
     }
     if (hit) {
-      const A = hit.A, x = b.x + dx * ht, y = b.y + dy * ht, z = b.z + dz * ht;
-      RND.spawnFx('dust', x, y, z, {});
+      const A = hit.A; RND.spawnFx('dust', b.x + dx * ht, b.y + dy * ht, b.z + dz * ht, {});
       A.alive = false; A.sit = false;
-      const d = Math.hypot(A.x - M.agents[0].x, A.z - M.agents[0].z);
-      if (A.kind === 'target') { S.killDist = d; S.head = hit.head; toast(hit.head ? '命中 · ' + Math.round(d) + ' 公尺' : '命中 · ' + Math.round(d) + ' 公尺', 2); AU.hit(); S.escape = 1; }
-      else { endOp(false, 'civ'); }
+      if (A.kind === 'target') { S.killDist = Math.hypot(A.x - M.agents[0].x, A.z - M.agents[0].z); S.head = hit.head; toast('命中 · ' + Math.round(S.killDist) + ' 公尺', 2); AU.hit(); }
+      else { S.civHit = 1; toast('打到別人了', 2); }
       S.bullets.splice(i, 1); continue;
     }
-    if (tw >= 0) {
-      const x = b.x + dx * tw, y = b.y + dy * tw, z = b.z + dz * tw; RND.spawnFx('dust', x, y, z, {});
-      // 打偏：目標逃
-      const T = M.agents[1]; if (T.alive && !T.flee && Math.hypot(x - T.x, z - T.z) < 25) targetFlee(T);
-      S.bullets.splice(i, 1); continue;
-    }
+    if (tw >= 0) { const x = b.x + dx * tw, z = b.z + dz * tw; RND.spawnFx('dust', x, b.y + dy * tw, z, {}); if (T.alive && !T.flee && Math.hypot(x - T.x, z - T.z) < 25) targetFlee(T); S.bullets.splice(i, 1); continue; }
     b.x += dx; b.y += dy; b.z += dz; b.d += Math.hypot(dx, dy, dz);
-    const T = M.agents[1]; if (T.alive && !T.flee && Math.hypot(b.x - T.x, b.z - T.z) < 3) targetFlee(T);
+    if (T.alive && !T.flee && Math.hypot(b.x - T.x, b.z - T.z) < 3) targetFlee(T);
     if (b.d > 700) S.bullets.splice(i, 1);
   }
 }
-function targetFlee(T) {
-  if (T.hidden || !T.alive) return;
-  T.sit = false; T.phone = false;
-  T.flee = S.timing === 'lunch' ? [-3.8, -14.0] : [27.5, 1.5]; // 衝進咖啡館門 / 逃出會議室
-  toast('打偏了，目標在逃！', 1.8);
-}
-function segS(b, dx, dy, dz, s) {
-  const fx = b.x - s[0], fy = b.y - s[1], fz = b.z - s[2];
-  const A = dx * dx + dy * dy + dz * dz, B = 2 * (fx * dx + fy * dy + fz * dz), C = fx * fx + fy * fy + fz * fz - s[3] * s[3];
-  const D = B * B - 4 * A * C; if (D < 0) return -1; const t = (-B - Math.sqrt(D)) / (2 * A); return t >= 0 && t <= 1 ? t : -1;
-}
-// 彈著預測（輔助）
+function targetFlee(T) { if (T.hidden || !T.alive || !T.out) return; T.sit = false; T.sitT = 0; const w = S.vip.rt.walk; T.flee = S.venue === 'market' ? [4, 4.5] : w[w.length - 1]; toast('打偏了，他躲起來了', 1.8); }
 function predictImpact(range) {
   const P = S.M.agents[0], e = SIM.eyeOf(P), f = SIM.fwd(P.yaw + P.swY, P.pitch + P.swP + ZERO);
   let x = e[0], y = e[1], z = e[2], vx = f[0] * V0, vy = f[1] * V0, vz = f[2] * V0, d = 0; const dt = .004;
@@ -1837,65 +2198,282 @@ function predictImpact(range) {
   return [x, y, z];
 }
 function rangeNow() {
-  const P = S.M.agents[0], e = SIM.eyeOf(P), f = SIM.fwd(P.yaw, P.pitch), L = 600;
-  let t = SIM.rayWorld(W, e[0], e[1], e[2], f[0] * L, f[1] * L, f[2] * L); let best = t < 0 ? 1 : t;
-  for (const A of S.M.agents) { if (A.id === 0 || A.hidden) continue; for (const s of (A.kind === 'target' ? targetSpheres(A) : SIM.spheres(A))) { const tt = segS({ x: e[0], y: e[1], z: e[2] }, f[0] * L, f[1] * L, f[2] * L, [s[0], s[1], s[2], s[3] + .15]); if (tt >= 0 && tt < best) best = tt; } }
-  return best >= 1 && t < 0 ? null : best * L;
+  const P = S.M.agents[0], e = SIM.eyeOf(P), f = SIM.fwd(P.yaw, P.pitch), Lr = 600;
+  const t = SIM.rayWorld(W, e[0], e[1], e[2], f[0] * Lr, f[1] * Lr, f[2] * Lr); let best = t < 0 ? 1 : t;
+  for (const A of S.M.agents) { if (A.id === 0 || A.hidden) continue; for (const s of (A.kind === 'target' ? targetSpheres(A) : SIM.spheres(A))) { const tt = segS({ x: e[0], y: e[1], z: e[2] }, f[0] * Lr, f[1] * Lr, f[2] * Lr, [s[0], s[1], s[2], s[3] + .15]); if (tt >= 0 && tt < best) best = tt; } }
+  return best >= 1 && t < 0 ? null : best * Lr;
 }
 
-/* ---------- 偵察 ---------- */
-function perchView(p) {
-  const out = {};
-  for (const k of ['lunch', 'meet']) {
-    const t = TOWN.targetHead(k); let best = 0; const pts = [];
-    if (p.plat) { const pl = TOWN.plats[p.plat]; if (pl.ring) for (let a = 0; a < 6.28; a += .5) pts.push([pl.x + Math.cos(a) * 3.4, pl.z + Math.sin(a) * 3.4]); else for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) pts.push([pl.x + dx * pl.hx * .9, pl.z + dz * pl.hz * .9]); }
-    else for (let dx = -2; dx <= 2; dx += 2) for (let dz = -2; dz <= 2; dz += 2) pts.push([p.x + dx, p.z + dz]);
-    for (const [x, z] of pts) { const y = p.plat ? p.y : W.hAt(x, z); if (SIM.los(W, x, y + .34, z, t[0], t[1], t[2])) best = 2; else if (best < 1 && SIM.los(W, x, y + 1.05, z, t[0], t[1], t[2])) best = 1; }
-    out[k] = { v: best, d: Math.round(Math.hypot(p.x - t[0], p.z - t[2])) };
-  }
-  return out;
+/* ---------- 門、樓梯、電梯 ---------- */
+function nearUse() {
+  const P = S.M.agents[0]; if (S.busy || S.result) return null;
+  if (P.plat) { const b = CITY.byId[P.plat]; return Math.hypot(P.x - b.hatch[0], P.z - b.hatch[1]) < 2.6 ? { k: 'down', b } : null; }
+  if (Math.hypot(P.x - S.myCar.x, P.z - S.myCar.z) < 3.2 && S.alarm) return { k: 'car' };
+  if (S.alarm) return null;
+  for (const b of CITY.buildings) { if (!b.climb) continue; for (const d of [b.door, b.back]) if (d && Math.hypot(P.x - d[0], P.z - d[1]) < 2.3) return { k: 'up', b }; }
+  return null;
 }
-const VIEW = {}; for (const p of TOWN.perches) VIEW[p.id] = perchView(p);
-function reconStep() {
+function use() {
+  const n = nearUse(); if (!n) return;
+  const tut = mis().tut, b = n.b;
+  if (n.k === 'car') { if (S.M.agents.some(g => (g.kind === 'cop' || g.kind === 'guard') && g.aw > .6 && !g.hidden)) { sub('有警察盯著你，先甩掉他', 2.4); return; } S.escaped = 'car'; return finishEscape(); }
+  if (n.k === 'up') {
+    const stairT = Math.round(b.fl * 2.4 + 1), liftNote = S.kind === 'op' ? '電梯有監視器，開槍後警察會更快找來' : '快，但電梯裡有監視器';
+    choose(`進入${b.shop}的大樓`, `頂樓在 ${b.fl} 樓`, [
+      { t: '走樓梯', s: `${stairT} 秒，沒人看到`, go: () => ride(b, 'up', stairT, false) },
+      { t: '搭電梯', s: b.lift ? `4 秒。${liftNote}` : '這棟沒有電梯', lock: !b.lift ? '這棟沒有電梯' : tut ? '第一次先走樓梯' : null, go: () => ride(b, 'up', 4, true) },
+    ]);
+  } else {
+    const stairT = Math.round(b.fl * 2.1 + 1);
+    choose('下樓', S.alarm ? `警察大約 ${Math.max(0, Math.round(S.policeT - (S.t - S.alarmT)))} 秒後到前門` : '', [
+      { t: '走樓梯', s: `${stairT} 秒，從${b.back ? '後門出去（巷子）' : '前門出去'}`, go: () => ride(b, 'down', stairT, false) },
+      { t: '搭電梯', s: b.lift ? '4 秒，從大廳前門出去' : '這棟沒有電梯', lock: !b.lift ? '這棟沒有電梯' : tut ? '這次走樓梯，從後門出去' : null, go: () => ride(b, 'down', 4, true) },
+    ]);
+  }
+}
+function ride(b, dir, sec, lift) {
   const P = S.M.agents[0];
-  for (const p of TOWN.perches) {
-    if (S.found.perch[p.id]) continue;
-    const near = p.plat ? P.plat === p.plat : Math.hypot(P.x - p.x, P.z - p.z) < 6;
-    if (near) {
-      S.found.perch[p.id] = 1; store();
-      const v = VIEW[p.id], msg = [];
-      if (v.lunch.v) msg.push(`午餐座位 ${v.lunch.d}m${v.lunch.v === 1 ? '（要蹲）' : ''}`);
-      if (v.meet.v) msg.push(`會議室窗 ${v.meet.d}m${v.meet.v === 1 ? '（要蹲）' : ''}`);
-      toast(`找到狙擊點：${p.name}`, 2.6); sub(msg.length ? '看得到：' + msg.join('、') : '這裡兩個都看不到', 4);
-      hintNext('perch');
-    }
-  }
-  for (const e of TOWN.exits) if (!S.found.exit[e.id] && Math.hypot(P.x - e.x, P.z - e.z) < 9) { S.found.exit[e.id] = 1; store(); toast('找到撤離點：' + e.name, 2.4); hintNext('exit'); }
-  // 看到保鑣就記下他的巡邏路線
-  for (const g of S.M.agents) {
-    if (g.kind !== 'guard' || !g.path || S.found.routes[g.id]) continue;
-    const d = Math.hypot(g.x - P.x, g.z - P.z); if (d > 90) continue;
-    const e = SIM.eyeOf(P); const pr = RND.project(g.x, g.y + 1.2, g.z);
-    if (pr.on && Math.abs(pr.x) < 1 && Math.abs(pr.y) < 1 && SIM.los(W, e[0], e[1], e[2], g.x, g.y + 1.5, g.z)) { S.found.routes[g.id] = 1; store(); sub('記下了一名巡邏保鑣的路線', 2.5); }
-  }
+  S.scope = 0; S.stance = 0; drawReticle();
+  S.busy = { until: S.t + sec, sec, label: dir === 'up' ? (lift ? '搭電梯上樓' : '走樓梯上樓') : (lift ? '搭電梯下樓' : '走樓梯下樓'), fl: b.fl, dir, b, lift };
+  if (lift && dir === 'up') S.usedLift = true;
+  $('fade').classList.add('on'); AU.step(.1);
 }
+function busyDone() {
+  const P = S.M.agents[0], B = S.busy; S.busy = null; $('fade').classList.remove('on');
+  const b = B.b;
+  if (B.dir === 'up') { const pl = CITY.plats[b.id]; P.plat = b.id; P.x = b.hatch[0]; P.z = b.hatch[1] + (b.front === 'n' ? -1.9 : 1.9); P.y = pl.y; S.yaw = b.front === 'n' ? 0 : Math.PI; hintNext('roof'); }
+  else {
+    P.plat = null; const out = !B.lift && b.back ? b.back : b.door, sg = out === b.door ? (b.front === 'n' ? -1 : 1) : (b.front === 'n' ? 1 : -1);
+    P.x = out[0]; P.z = out[1] + sg * .6; P.y = G; S.yaw = sg > 0 ? Math.PI : 0; S.exitVia = out === b.door ? 'front' : 'back'; hintNext('ground');
+  }
+  P.vx = P.vz = 0;
+}
+function askDrop() {
+  if (S.result) return;
+  const tut = mis().tut, k = rifleK();
+  choose('槍怎麼辦？', '丟下跑得快、好混進人群；帶著走比較顯眼', [
+    { t: '丟下槍', s: `${k ? GEAR[k].name + '就沒了（' + GEAR[k].price + '）' : ''}，警察比較不會注意你`, go: () => { S.carry = false; S.rifle = false; S.scope = 0; S.dropped = k; drawReticle(); hintNext('dropped'); } },
+    { t: '帶著走', s: '留著下次用，但被看到就完了', lock: tut ? '這次先丟下，練習混進人群' : null, go: () => { S.carry = true; S.rifle = false; S.scope = 0; drawReticle(); hintNext('dropped'); } },
+  ]);
+}
+function choose(title, sub2, opts) {
+  S.paused = true; $('chT').textContent = title; $('chS').textContent = sub2 || '';
+  const box = $('chO'); box.innerHTML = '';
+  opts.forEach(o => { const b = document.createElement('button'); b.className = 'copt' + (o.lock ? ' lock' : ''); b.innerHTML = `<b>${o.t}</b><i>${o.lock || o.s}</i>`; b.onclick = () => { if (o.lock) return; $('choice').classList.add('hide'); S.paused = false; o.go(); }; box.appendChild(b); });
+  $('choice').classList.remove('hide');
+}
+
+/* ---------- 一天的結束 ---------- */
+function finishEscape() {
+  if (S.result) return; const T = S.M.agents[1];
+  if (S.civHit) return dayEnd('civ');
+  dayEnd(!T.alive ? 'win' : 'flee');
+}
+function dayEnd(why, delay) {
+  if (S.result) return;
+  S.result = { why, t: S.t }; S.scope = 0; S.busy = null; S.paused = false; $('choice').classList.add('hide'); $('fade').classList.remove('on'); drawReticle();
+  const run = save.run, m = mis();
+  if (S.dropped) { delete save.gear[S.dropped]; }
+  if (why === 'flee') run.alert++;
+  const msg = { caught: '被警察攔下了', civ: '誤傷了路人', spotted: '被發現了', missed: '他進去了', garage: '今天沒機會', no: '他今天沒出現', flee: '他逃掉了', win: '任務完成', done: '收工' }[why] || '';
+  if (msg) toast(msg, 2);
+  setTimeout(showEnd, (delay || (why === 'win' ? 1.2 : 1.8)) * 1000 / SPEED);
+  store();
+}
+function showEnd() {
+  const r = S.result, run = save.run, m = mis(); show('end');
+  let kick, head, why, tip, btns = [];
+  const over = r.why === 'caught' || r.why === 'civ' || (run.alert >= 3 && r.why !== 'win');
+  const lastDay = run.day >= m.days;
+  if (r.why === 'win') {
+    const clean = S.seen === 0, bonus = clean ? Math.round(m.pay * .2) : 0;
+    save.money += m.pay + bonus; save.cleared = Math.max(save.cleared, run.mi + 1); save.mi = Math.min(MIS.length - 1, run.mi + 1);
+    kick = `代號 ${m.code} · 第 ${run.day} 天`; head = '任務完成';
+    why = `${S.head ? '一槍命中頭部' : '命中目標'}，距離 ${Math.round(S.killDist || 0)} 公尺。${S.escaped === 'car' ? '開車離開了。' : '混進人群離開了。'}`;
+    tip = `報酬 ${m.pay.toLocaleString()}${bonus ? ` ＋ 沒被注意到 ${bonus.toLocaleString()}` : ''}。${S.dropped ? `${GEAR[S.dropped].name}丟在屋頂了，下次要再買。` : ''}`;
+    save.run = null; btns = [MIS[save.mi] && save.cleared < MIS.length ? ['next', '下一個任務'] : ['home', '回到標題'], ['home2', '回到標題']];
+    if (save.cleared >= MIS.length) btns = [['home', '三個任務都完成了']];
+  } else if (over) {
+    kick = `代號 ${m.code} · 第 ${run.day} 天`; head = r.why === 'caught' ? '被抓到了' : r.why === 'civ' ? '誤傷了路人' : '目標離開了小鎮';
+    why = r.why === 'caught' ? (S.carry && !S.rifle ? '帶著槍走在街上太顯眼。' : S.exitVia === 'front' ? '從前門出去正好撞上警察。' : '在警察眼前待太久了。') : r.why === 'civ' ? '等目標身邊沒人擋著再開槍。' : '他被嚇了三次，離開小鎮了。';
+    tip = r.why === 'caught' ? '開槍後慢慢走進人多的地方；跑步會被注意。丟下槍比較安全。' : '';
+    save.money = run.money0; save.gear = Object.assign({}, run.gear0); const mi = run.mi; newRun(mi);
+    btns = [['retry', '重新開始這個任務'], ['home', '回到標題']];
+  } else {
+    kick = `代號 ${m.code} · 第 ${run.day} 天`;
+    const T = {
+      missed: ['他走進去了', '錯過了時機。他只會在門口露臉幾秒，提早就位。'],
+      garage: ['他開進了地下室', '這裡常常這樣。換個地方，或賭下一次。'],
+      no: ['他今天沒出現', '線報不一定準。'],
+      spotted: ['保鑣看到你了', '在屋頂上蹲低，開鏡前先確定保鑣沒在看你這邊。他會更小心。'],
+      flee: ['他逃掉了', '你安全離開了，但他會更小心。'],
+      done: ['收工', ''],
+    }[r.why] || ['今天結束了', ''];
+    head = T[0]; why = T[1]; tip = run.alert ? `他現在的警覺：${'●'.repeat(run.alert)}${'○'.repeat(Math.max(0, 3 - run.alert))}（滿了就會離開小鎮）` : '';
+    if (S.kind === 'scout') { head = '偵察完成'; why = `${CITY.venues[S.venue].name}：建議的狙擊點記在地圖上了。`; tip = obsLine(S.venue); }
+    if (lastDay) { head = '時間到了'; why = '他離開了小鎮。'; save.money = run.money0; save.gear = Object.assign({}, run.gear0); const mi = run.mi; newRun(mi); btns = [['retry', '重新開始這個任務'], ['home', '回到標題']]; }
+    else { run.day++; btns = [['day', `第 ${run.day} 天`]]; }
+  }
+  store();
+  $('eK').textContent = kick; $('eH').textContent = head; $('eWhy').textContent = why; $('eTip').textContent = tip || '';
+  $('eMoney').textContent = '$' + save.money.toLocaleString();
+  $('eBtns').innerHTML = btns.map(([k, t], i) => `<button class="cta${i ? ' sec' : ''}" data-k="${k}">${t}</button>`).join('');
+}
+function obsLine(v) { const o = save.run && save.run.obs[v]; if (!o || !o.length) return ''; return '看過的：' + o.map(x => `第${x.d}天${{ door: '走正門', garage: '開進地下室', no: '沒出現' }[x.m]}`).join('、'); }
+$('eBtns').addEventListener('click', e => {
+  const k = e.target.closest('button')?.dataset.k; if (!k) return;
+  if (k === 'day') openDay();
+  else if (k === 'retry') openDay();
+  else if (k === 'next') { newRun(save.mi); openBrief(); }
+  else { toTitle(); }
+});
+
+/* ---------- 畫面切換 ---------- */
+function show(id) { for (const s of ['title', 'brief', 'day', 'end']) $(s).classList.toggle('hide', s !== id); $('hud').style.visibility = id ? 'hidden' : 'visible'; document.body.dataset.phase = id || S.kind; if (id !== 'day') $('shop').classList.add('hide'); }
+function toTitle() {
+  S.phase = 'title'; S.M = null; CR.setupPeople({ agents: [] }); CR.setCars([]); show('title');
+  const r = save.run, c = save.cleared;
+  $('goStart').textContent = r ? `繼續：${MIS[r.mi].code} · 第 ${r.day} 天` : c >= MIS.length ? '重玩第一個任務' : c ? `任務${'一二三'[save.mi]}：${MIS[save.mi].code}` : '開始';
+  $('tMoney').textContent = c || save.money ? `存款 $${save.money.toLocaleString()}` : '';
+}
+$('goStart').addEventListener('click', () => { AU.start(); if (!save.run) { if (save.cleared >= MIS.length) save.mi = 0; newRun(save.mi); openBrief(); } else openDay(); });
+function openBrief() {
+  const m = mis(); show('brief');
+  $('bCode').textContent = '代號：' + m.code; $('bSub').textContent = `任務${'一二三'[save.run.mi]} · ${m.sub}`;
+  $('bWho').textContent = m.who; $('bHabit').textContent = m.habit;
+  $('bDays').textContent = `${m.days} 天內完成 · 報酬 $${m.pay.toLocaleString()}`;
+  $('bList').innerHTML = [...new Set(m.leads.flat().map(l => l.v))].map(v => `<li>${CITY.venues[v].name}</li>`).join('');
+}
+$('goDay').addEventListener('click', openDay);
+
+/* ---------- 每天的地圖 ---------- */
+function openDay() {
+  S.phase = 'day'; show('day'); const run = save.run, m = mis();
+  const leads = m.leads[run.day - 1];
+  if (!run.sel || !allVenues().includes(run.sel)) run.sel = leads[0].v;
+  renderDay(); requestAnimationFrame(drawDayMap);
+}
+const allVenues = () => [...new Set(mis().leads.flat().map(l => l.v))];
+function renderDay() {
+  const run = save.run, m = mis(), today = m.leads[run.day - 1], tut = m.tut;
+  $('dHead').textContent = `${m.code} · 第 ${run.day} 天／共 ${m.days} 天`;
+  $('dMoney').textContent = '$' + save.money.toLocaleString();
+  $('dAlert').textContent = run.alert ? '警覺 ' + '●'.repeat(run.alert) + '○'.repeat(Math.max(0, 3 - run.alert)) : '';
+  // 線報
+  $('dLeads').innerHTML = allVenues().map(v => {
+    const t = today.find(l => l.v === v), later = m.leads.map((ls, i) => ls.find(l => l.v === v) && i + 1 > run.day ? i + 1 : 0).filter(Boolean);
+    const when = t ? `今天 ${t.t} · ${t.note}` : later.length ? `第 ${later.join('、')} 天可能會來` : '之後沒有線報';
+    return `<button class="lead${t ? ' today' : ''}${run.sel === v ? ' on' : ''}" data-v="${v}"><b>${CITY.venues[v].short}</b><i>${when}</i>${run.scouted[v] ? '<em>已偵察</em>' : ''}</button>`;
+  }).join('');
+  const v = run.sel, V = CITY.venues[v], lead = today.find(l => l.v === v), sc = run.scouted[v];
+  let det = `<h4>${V.name}</h4>`;
+  if (sc) {
+    det += `<p>${V.facts.join('。')}。</p>`; const ob = obsLine(v); if (ob) det += `<p class="ob">${ob}</p>`;
+    const ps = CITY.perchesFor(W, SIM, v);
+    det += `<div class="perches">${ps.map((p, i) => `<button class="pc${run.perch === i ? ' on' : ''}" data-p="${i}" ${tut && i ? 'disabled' : ''}><b>${i + 1}. ${p.b.shop}頂樓</b><i>${p.d} 公尺 · ${p.fl} 樓${p.lift ? ' · 有電梯' : ''}${p.f < .74 ? ' · 只看得到一下' : ''}</i></button>`).join('')}</div>`;
+  } else det += `<p>還沒去看過。去偵察才知道哪裡可以架槍。</p>`;
+  $('dDetail').innerHTML = det;
+  const canScout = !(tut && run.day === 2), canOp = !!(lead && sc && rifleK() && !(tut && run.day === 1));
+  $('dScout').disabled = !canScout; $('dOp').disabled = !canOp;
+  $('dScout').textContent = `開車去偵察${V.short}`; $('dOp').textContent = lead ? `今天去${V.short}動手` : '今天他不會來這裡';
+  let tip = '';
+  if (!rifleK()) tip = '沒有槍。先到「裝備」買一把。';
+  else if (tut && run.day === 1) tip = '第一天：先去市場偵察，看看從哪裡打得到他的座位。';
+  else if (tut && run.day === 2) tip = '第二天：中午去市場動手。';
+  else if (lead && !sc) tip = '今天他會來，但還沒偵察過這裡。可以去偵察，順便看他怎麼進門。';
+  else if (!lead) tip = '他今天不會來這裡，適合先偵察。';
+  $('dTip').textContent = tip;
+  $('dShop').disabled = !!tut;
+}
+$('dLeads').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; save.run.sel = b.dataset.v; save.run.perch = 0; store(); renderDay(); drawDayMap(); });
+$('dDetail').addEventListener('click', e => { const b = e.target.closest('button.pc'); if (!b) return; save.run.perch = +b.dataset.p; store(); renderDay(); drawDayMap(); });
+$('dScout').addEventListener('click', () => startDrive('scout'));
+$('dOp').addEventListener('click', () => startDrive('op'));
+$('dShop').addEventListener('click', openShop);
+$('dBack').addEventListener('click', toTitle);
+function drawDayMap() {
+  if (S.phase !== 'day' || !save.run) return;
+  const c = $('dMap'), r = c.getBoundingClientRect(); if (!r.width) return;
+  const dpr = Math.min(2, devicePixelRatio || 1); c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = r.width, h = r.height, B = CITY.B, sc = Math.min(w / (B.x1 - B.x0 + 30), h / (B.z1 - B.z0 + 14));
+  const X = x => w / 2 + (x - 3) * sc, Z = z => h / 2 + z * sc;
+  g.fillStyle = '#1d1b17'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#34312b'; for (const bk of CITY.blocks) g.fillRect(X(bk.x0 - 2.6), Z(bk.z0 - 2.6), (bk.x1 - bk.x0 + 5.2) * sc, (bk.z1 - bk.z0 + 5.2) * sc);
+  for (const b of CITY.buildings) { const k = Math.min(1, b.fl / 7); g.fillStyle = `rgb(${86 + k * 60},${80 + k * 54},${70 + k * 44})`; g.fillRect(X(b.x0) + .5, Z(b.z0) + .5, (b.x1 - b.x0) * sc - 1, (b.z1 - b.z0) * sc - 1); }
+  g.fillStyle = '#5a5244'; g.fillRect(X(-14), Z(7.6), 38 * sc, 28 * sc);
+  g.fillStyle = '#e8e1d2'; g.font = `500 ${Math.max(9, sc * 5)}px ${getComputedStyle(document.body).fontFamily}`; g.textAlign = 'center';
+  // 安全屋
+  g.fillStyle = '#7fd38a'; g.beginPath(); g.arc(X(-100), Z(0), 4, 0, 7); g.fill(); g.fillText('安全屋', X(-100), Z(0) - 8);
+  const run = save.run, m = mis(), today = m.leads[run.day - 1], tt = performance.now() / 1000;
+  for (const v of allVenues()) {
+    const V = CITY.venues[v], t = today.find(l => l.v === v), x = X(V.x), z = Z(V.z);
+    if (t) { const pr = 10 + Math.sin(tt * 3) * 3; const gr = g.createRadialGradient(x, z, 2, x, z, pr * 2.2); gr.addColorStop(0, 'rgba(255,205,110,.9)'); gr.addColorStop(1, 'rgba(255,205,110,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, z, pr * 2.2, 0, 7); g.fill(); }
+    g.fillStyle = t ? '#ffcf70' : 'rgba(220,214,200,.55)'; g.beginPath(); g.arc(x, z, 5, 0, 7); g.fill();
+    if (run.sel === v) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, z, 9, 0, 7); g.stroke(); }
+    g.fillStyle = t ? '#fff3d6' : 'rgba(230,224,210,.7)'; g.fillText(V.short + (t ? ' ' + t.t : ''), x, z - 12);
+    if (run.scouted[v] && run.sel === v) CITY.perchesFor(W, SIM, v).forEach((p, i) => { const px = X(p.b.cx), pz = Z(p.b.cz); g.strokeStyle = 'rgba(255,207,112,.6)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(px, pz); g.lineTo(x, z); g.stroke(); g.setLineDash([]); g.fillStyle = run.perch === i ? '#ffcf70' : 'rgba(255,207,112,.5)'; g.fillRect(px - 7, pz - 7, 14, 14); g.fillStyle = '#1d1b17'; g.fillText(i + 1, px, pz + 4); });
+  }
+  if (S.phase === 'day') requestAnimationFrame(() => setTimeout(drawDayMap, 60));
+}
+/* ---------- 裝備 ---------- */
+function openShop() {
+  $('shop').classList.remove('hide'); renderShop();
+}
+function renderShop() {
+  $('sMoney').textContent = '$' + save.money.toLocaleString();
+  $('sList').innerHTML = Object.entries(GEAR).map(([k, g]) => {
+    const own = has(k) || (k === 'basic' && has('pro')); const cant = save.money < g.price;
+    return `<div class="it"><div><b>${g.name}</b><i>${g.desc}</i></div><button data-k="${k}" ${own || cant ? 'disabled' : ''}>${own ? '已經有了' : '$' + g.price.toLocaleString()}</button></div>`;
+  }).join('');
+}
+$('sList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, g = GEAR[k]; if (save.money < g.price) return; save.money -= g.price; save.gear[k] = 1; store(); renderShop(); renderDay(); });
+$('sClose').addEventListener('click', () => $('shop').classList.add('hide'));
+
+/* ---------- 開車 ---------- */
+function startDrive(kind) {
+  AU.start(); const run = save.run, v = run.sel;
+  newDay(kind, v, run.perch);
+  if (kind === 'scout') { run.scouted[v] = 1; store(); }
+  const d = S.drop, path = drivePath(d); let L = 0; for (let i = 1; i < path.length; i++) L += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+  S.drive = { path, L, u: 0, spd: Math.max(18, L / 6.5), seg: 0, f: 0, x: path[0][0], z: path[0][1], yaw: -Math.PI / 2 };
+  S.myCar.parked = 0; S.phase = 'drive'; show(null); document.body.dataset.phase = 'drive';
+  toast(kind === 'op' ? '出發' : '去看看', 1.5); sub(`${CITY.venues[v].name}${kind === 'op' ? ' · ' + S.perch.b.shop + '那棟' : ''}`, 2.5);
+}
+function driveStep(dt) {
+  const D = S.drive, c = S.myCar; let adv = D.spd * dt;
+  while (adv > 0 && D.seg < D.path.length - 1) { const a = D.path[D.seg], b = D.path[D.seg + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); const rem = (1 - D.f) * l; if (adv < rem) { D.f += adv / l; adv = 0; } else { adv -= rem; D.f = 0; D.seg++; } }
+  if (D.seg >= D.path.length - 1) { c.x = S.drop.x; c.z = S.drop.z; c.yaw = D.yaw; return arrive(); }
+  const a = D.path[D.seg], b = D.path[D.seg + 1]; c.x = a[0] + (b[0] - a[0]) * D.f; c.z = a[1] + (b[1] - a[1]) * D.f;
+  D.yaw += SIM.angDiff(D.yaw, SIM.yawTo(b[0] - a[0], b[1] - a[1])) * Math.min(1, dt * 4); c.yaw = D.yaw;
+}
+function arrive() {
+  S.phase = S.kind; S.myCar.parked = 1; S.drive = null; document.body.dataset.phase = S.kind;
+  const P = S.M.agents[0], V = CITY.venues[S.venue];
+  S.yaw = S.kind === 'scout' ? SIM.yawTo(V.x - P.x, V.z - P.z) : (S.drop.pz < S.drop.z ? 0 : Math.PI);
+  const lead = todayLead(S.venue), m = mis();
+  if (S.kind === 'scout') { toast('偵察 · ' + V.short, 2.2); sub(lead ? `他大約 ${Math.round(S.tArr / 60 * 4)} 分鐘後會到，看看他怎麼進門` : '金色光柱是建議的狙擊點，可以上去看看', 3.5); }
+  else { toast(`${lead.t.slice(0, 2)}點前 · ${V.short}`, 2.2); sub(`先上${S.perch.b.shop}的頂樓（金色光柱）`, 3.5); }
+  S.hint = m.tut ? 0 : null;
+}
+function skipDrive() { if (S.phase === 'drive') { const D = S.drive; D.seg = D.path.length - 1; driveStep(0); } }
 
 /* ---------- 操作 ---------- */
 const input = { mx: 0, mz: 0 };
 let joyId = null, joyX = 0, joyY = 0, lookId = null, lookX = 0, lookY = 0;
 const joy = $('joy'), joyK = joy.firstElementChild;
-function fov() { return S.phase === 'recon' && S.scope ? BINO : ZOOM[S.scope]; }
+const live = () => (S.phase === 'scout' || S.phase === 'op') && !S.result && !S.paused;
+function fov() { return S.phase === 'scout' && S.scope ? BINO : ZOOM[S.scope]; }
 function sens() { return fov() / FOV * (S.scope ? 1.25 : 1) * .0058; }
-function live() { return S.phase === 'recon' || (S.phase === 'op' && !S.result); }
 canvas.addEventListener('pointerdown', e => {
-  AU.start(); if (!live()) return;
+  AU.start(); if (S.phase === 'drive') { skipDrive(); return; } if (!live()) return;
   const left = e.clientX < innerWidth * .42;
   if (left && joyId === null) { joyId = e.pointerId; joyX = e.clientX; joyY = e.clientY; joy.style.left = joyX + 'px'; joy.style.top = joyY + 'px'; joy.style.display = 'block'; joyK.style.transform = ''; }
   else if (!left && lookId === null) { lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY; }
   try { canvas.setPointerCapture(e.pointerId); } catch (x) { }
 });
 canvas.addEventListener('pointermove', e => {
-  if (e.pointerId === joyId) { let dx = e.clientX - joyX, dy = e.clientY - joyY; const d = Math.hypot(dx, dy), m = 50; if (d > m) { dx *= m / d; dy *= m / d; } joyK.style.transform = `translate(${dx}px,${dy}px)`; input.mx = dx / m; input.mz = -dy / m; }
+  if (e.pointerId === joyId) { let dx = e.clientX - joyX, dy = e.clientY - joyY; const d = Math.hypot(dx, dy), m = 50; if (d > m) { dx *= m / d; dy *= m / d; } joyK.style.transform = `translate(${dx}px,${dy}px)`; input.mx = dx / m; input.mz = -dy / m; hintNext('move'); }
   else if (e.pointerId === lookId) { const mx = e.clientX - lookX, my = e.clientY - lookY; lookX = e.clientX; lookY = e.clientY; S.yaw -= mx * sens(); S.pitch = clamp(S.pitch - my * sens(), -1.2, 1.2); }
 });
 function endPtr(e) { if (e.pointerId === joyId) { joyId = null; input.mx = input.mz = 0; joy.style.display = 'none'; } if (e.pointerId === lookId) lookId = null; }
@@ -1903,151 +2481,45 @@ for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.ad
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('blur', () => { joyId = lookId = null; input.mx = input.mz = 0; joy.style.display = 'none'; });
 const keys = new Set();
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys.add(k); if (!live()) return; if (k === 'c') act('crouch'); if (k === 'z') act('prone'); if (k === 'e') act('scope'); if (k === 'f' || k === ' ') act('fire'); if (k === 'r') act('range'); if (k === 'shift') act('breath'); if (k === 'q') act('zoom'); if (k === 'g') act('climb'); });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys.add(k); if (!live()) return; if (k === 'c') act('crouch'); if (k === 'e') act('scope'); if (k === 'f' || k === ' ') act('fire'); if (k === 'r') act('range'); if (k === 'shift') act('breath'); if (k === 'q') act('zoom'); if (k === 'g') act('use'); });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 function btn(id, a) { const b = $(id); b.addEventListener('pointerdown', e => { e.stopPropagation(); AU.start(); b.classList.add('press'); act(a); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => b.classList.remove('press')); }
-[['bFire', 'fire'], ['bScope', 'scope'], ['bZoom', 'zoom'], ['bCrouch', 'crouch'], ['bProne', 'prone'], ['bBreath', 'breath'], ['bRange', 'range'], ['bClimb', 'climb'], ['bDone', 'done']].forEach(([i, a]) => btn(i, a));
+[['bFire', 'fire'], ['bScope', 'scope'], ['bZoom', 'zoom'], ['bCrouch', 'crouch'], ['bBreath', 'breath'], ['bRange', 'range'], ['bUse', 'use'], ['bDone', 'done']].forEach(([i, a]) => btn(i, a));
+function canScope() { const P = S.M.agents[0]; return S.phase === 'scout' || (S.phase === 'op' && S.rifle && P.plat); }
 function act(a) {
   if (!live()) return; const P = S.M.agents[0];
+  if (S.busy && a !== 'done') return;
   if (a === 'fire') fireShot();
-  else if (a === 'scope') { S.scope = S.scope ? 0 : 1; AU.scope(); S.range = null; drawReticle(); hintNext('scope'); }
-  else if (a === 'zoom') { if (S.scope) { S.scope = S.scope === 1 ? 2 : 1; AU.scope(); drawReticle(); } }
-  else if (a === 'crouch') { S.stance = S.stance === 1 ? 0 : 1; hintNext('stance'); }
-  else if (a === 'prone') { S.stance = S.stance === 2 ? 0 : 2; hintNext('stance'); }
+  else if (a === 'scope') { if (!canScope()) return; S.scope = S.scope ? 0 : 1; AU.scope(); S.range = null; drawReticle(); hintNext('scope'); }
+  else if (a === 'zoom') { if (S.scope && rifleK() === 'pro' && S.phase === 'op') { S.scope = S.scope === 1 ? 2 : 1; AU.scope(); drawReticle(); } }
+  else if (a === 'crouch') { S.stance = S.stance === 1 ? 0 : 1; hintNext('crouch'); }
   else if (a === 'breath') { if (S.scope && S.breath <= 0 && S.breathCd <= 0) { S.breath = 5; hintNext('breath'); } }
-  else if (a === 'range') { if (S.scope) { S.range = rangeNow(); S.rangeT = S.t; hintNext('range'); } }
-  else if (a === 'climb') climb();
-  else if (a === 'done') { if (S.phase === 'recon') finishRecon(); }
-}
-function nearLadder() {
-  const P = S.M.agents[0];
-  if (P.plat) { const pl = TOWN.plats[P.plat]; return Math.hypot(P.x - pl.lx, P.z - pl.lz) < 2.6 ? 'down' : null; }
-  for (const k in TOWN.plats) { const pl = TOWN.plats[k]; if (Math.hypot(P.x - pl.lx, P.z - pl.lz) < 2.2) return k; }
-  return null;
-}
-function climb() {
-  const P = S.M.agents[0], n = nearLadder(); if (!n || S.climb) return;
-  S.climb = 1; S.stance = 0; S.scope = 0; $('fade').classList.add('on');
-  setTimeout(() => {
-    if (n === 'down') { const pl = TOWN.plats[P.plat]; P.plat = null; const d = Math.hypot(pl.lx - pl.x, pl.lz - pl.z) || 1; P.x = pl.lx + (pl.lx - pl.x) / d * 1.2; P.z = pl.lz + (pl.lz - pl.z) / d * 1.2; P.y = W.hAt(P.x, P.z); }
-    else { const pl = TOWN.plats[n]; P.plat = n; const d = Math.hypot(pl.lx - pl.x, pl.lz - pl.z) || 1; P.x = pl.lx - (pl.lx - pl.x) / d * 1.0; P.z = pl.lz - (pl.lz - pl.z) / d * 1.0; P.y = pl.y; }
-    P.vx = P.vz = 0; S.climb = 0; $('fade').classList.remove('on'); AU.step(.15);
-  }, 650 / SPEED);
-}
-
-/* ---------- 流程 ---------- */
-function show(id) { for (const s of ['title', 'brief', 'plan', 'end']) $(s).classList.toggle('hide', s !== id); $('hud').style.visibility = id ? 'hidden' : 'visible'; }
-function toBrief() { AU.start(); show('brief'); $('goRecon').textContent = anyFound() ? '再去偵察一次' : '前一天：去鎮上偵察'; $('goPlan').classList.toggle('hide', !anyFound()); }
-function anyFound() { return Object.keys(S.found.perch).length > 0 && Object.keys(S.found.exit).length > 0; }
-function startRecon() {
-  newMission('recon'); show(null); document.body.dataset.phase = 'recon';
-  S.hint = save.tut ? null : 0; hintShow();
-  toast('前一天 · 下午', 2.4); sub('今天沒帶槍，好好看場地', 3);
-}
-function finishRecon() {
-  if (!anyFound()) { sub('至少找到一個狙擊點和一個撤離點', 3); return; }
-  save.tut = 1; store(); openPlan();
-}
-function openPlan() {
-  show('plan'); document.body.dataset.phase = 'plan';
-  if (!S.perch || !S.found.perch[S.perch]) S.perch = TOWN.perches.find(p => S.found.perch[p.id] && VIEW[p.id][S.timing].v)?.id || TOWN.perches.find(p => S.found.perch[p.id])?.id;
-  if (!S.exit || !S.found.exit[S.exit]) S.exit = TOWN.exits.find(e => S.found.exit[e.id]).id;
-  renderPlan();
-}
-function renderPlan() {
-  const tm = [['meet', '09:58', '鎮公所三樓開會', '會在西窗邊講電話'], ['lunch', '12:28', '廣場咖啡館午餐', '坐靠街、沒傘的位子']];
-  $('pTime').innerHTML = tm.map(([k, c, a, b]) => `<button class="opt${S.timing === k ? ' on' : ''}" data-t="${k}"><b>${c}</b><span>${a}</span><i>${b}</i></button>`).join('');
-  $('pPerch').innerHTML = TOWN.perches.map(p => {
-    const f = S.found.perch[p.id], v = VIEW[p.id][S.timing];
-    const st = !f ? '還沒去過' : v.v === 2 ? `看得到 · ${v.d}m` : v.v === 1 ? `要蹲才看得到 · ${v.d}m` : '看不到目標';
-    return `<button class="opt sm${S.perch === p.id ? ' on' : ''}${f ? '' : ' off'}${f && !v.v ? ' bad' : ''}" data-p="${p.id}" ${f ? '' : 'disabled'}><b>${p.name}</b><i>${st}</i></button>`;
-  }).join('');
-  $('pExit').innerHTML = TOWN.exits.map(e => { const f = S.found.exit[e.id]; return `<button class="opt sm${S.exit === e.id ? ' on' : ''}${f ? '' : ' off'}" data-e="${e.id}" ${f ? '' : 'disabled'}><b>${e.name}</b><i>${f ? Math.round(Math.hypot(e.x - (TOWN.perches.find(p => p.id === S.perch) || e).x, e.z - (TOWN.perches.find(p => p.id === S.perch) || e).z)) + 'm（從狙擊點）' : '還沒去過'}</i></button>`; }).join('');
-  $('pAssist').classList.toggle('on', S.assist);
-  const v = S.perch && VIEW[S.perch][S.timing];
-  $('pWarn').textContent = v && !v.v ? '這個狙擊點看不到這個時段的目標。' : '';
-}
-$('plan').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.t) S.timing = b.dataset.t; if (b.dataset.p) S.perch = b.dataset.p; if (b.dataset.e) S.exit = b.dataset.e;
-  if (b.id === 'pAssist') S.assist = !S.assist;
-  if (b.id === 'goOp') return startOp();
-  if (b.id === 'backRecon') return startRecon();
-  renderPlan();
-});
-function startOp() {
-  AU.start(); newMission('op'); show(null); document.body.dataset.phase = 'op';
-  const p = TOWN.perches.find(x => x.id === S.perch);
-  toast(S.timing === 'lunch' ? '當天 · 中午' : '當天 · 上午', 2.2); sub(`先到${p.name}，目標大約一分鐘後出現`, 3.5);
-  S.opHint = 0;
-}
-function endOp(win, why) {
-  if (S.result) return;
-  S.result = { win, why, t: S.t };
-  S.scope = 0; drawReticle();
-  if (win) { save.ops++; save.wins++; } else if (why !== 'quit') save.ops++;
-  store();
-  setTimeout(() => showEnd(), win ? 900 : 1800);
-  if (!win) toast({ spotted: '被保鑣發現了', caught: '撤離時被抓到了', civ: '誤傷了無辜的人', escape: '目標躲起來了', missed: '錯過了時機' }[why] || '任務失敗', 2);
-}
-function fmt(s) { s = Math.max(0, Math.round(s)); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); }
-function showEnd() {
-  const r = S.result, P = S.M.agents[0]; show('end'); document.body.dataset.phase = 'end';
-  const reason = {
-    spotted: ['保鑣注意到你了', '移動時壓低身子，避開巡邏的視線；巡邏路線在偵察時可以先記下來。'],
-    caught: ['撤離時被追上', '開槍後先趴低，沿著草叢離開；太近的狙擊點很難脫身。'],
-    civ: ['子彈打到了別人', '等目標身邊沒人擋著再開槍，風大時瞄準點要往上風處偏。'],
-    escape: ['打偏了，目標躲進屋裡', '趴下、屏息、先測距；看旗子判斷風向。'],
-    missed: ['時機過了', '目標只出現一段時間，提早到狙擊點等。'],
-  };
-  if (r.win) {
-    const clean = S.seen === 0, rank = S.shots === 1 && clean ? '完美' : S.shots <= 2 ? '俐落' : '完成';
-    $('eK').textContent = '任務完成 · ' + rank; $('eH').textContent = '一槍之後，安全離開';
-    $('eWhy').textContent = `${S.head ? '一槍命中頭部' : '命中目標'}，距離 ${Math.round(S.killDist || 0)} 公尺，從${TOWN.exits.find(e => e.id === S.exit).name}撤離。`;
-    $('eTip').textContent = S.shots > 1 ? '試試只用一發。' : '換個時段或狙擊點再挑戰。';
-  } else {
-    const [a, b] = reason[r.why] || ['任務失敗', ''];
-    $('eK').textContent = '任務失敗'; $('eH').textContent = a; $('eWhy').textContent = ''; $('eTip').textContent = b;
+  else if (a === 'range') { if (S.scope && has('range')) { S.range = rangeNow(); S.rangeT = S.t; hintNext('range'); } }
+  else if (a === 'use') use();
+  else if (a === 'done') {
+    if (S.phase === 'scout') dayEnd('done', .3);
+    else if (S.phase === 'op' && !S.alarm) { if (S.dayOver) dayEnd(S.dayOver, .3); else choose('今天收工？', '這一天就過去了', [{ t: '收工', s: '回安全屋', go: () => dayEnd('done', .3) }, { t: '繼續等', s: '', go: () => { } }]); }
   }
-  $('sT').textContent = fmt(r.t); $('sS').textContent = S.shots; $('sD').textContent = S.killDist ? Math.round(S.killDist) + 'm' : '-'; $('sE').textContent = S.escapeT ? fmt(S.escapeT) : '-';
 }
-$('goStart').addEventListener('click', toBrief);
-$('goRecon').addEventListener('click', startRecon);
-$('goPlan').addEventListener('click', openPlan);
-$('again').addEventListener('click', startOp);
-$('replan').addEventListener('click', openPlan);
-$('home').addEventListener('click', () => { S.phase = 'title'; S.M = null; TR.setupPeople({ agents: [] }); show('title'); document.body.dataset.phase = 'title'; });
-if (save.recon) S.found = save.recon;
-save.recon = S.found;
 
-/* ---------- 提示（偵察的第一次、行動的第一次） ---------- */
-const RH = [
-  { k: 'start', t: '按住左邊移動，右邊拖曳看', s: '地圖上的灰點是可能的狙擊點' },
-  { k: 'perch', t: '先去最近的狙擊點看看', s: '到了就知道看不看得到目標' },
-  { k: 'exit', t: '再找一個撤離點（綠點）', s: '開槍後要從那裡離開' },
-  { k: 'done', t: '夠了就按「結束偵察」', s: '也可以多看幾個地方，或按「望遠」看遠處' },
-];
-function hintShow() { const h = S.hint == null ? null : RH[S.hint]; $('tut').classList.toggle('hide', !h); if (h) { $('tutB').textContent = h.t; $('tutS').textContent = h.s; } }
+/* ---------- 教學提示（只有第一個任務） ---------- */
+const HS = {
+  scout: [['move', '按住左邊移動，右邊拖曳看', '先走到金色光柱那棟樓'], ['door', '走到樓下的門口，按「進入」', '光柱底下那棟'], ['roof', '蹲下，按「望遠」', '看看市場中間的咖啡座'], ['scope', '找到有綠色陽傘的座位區', '他會坐在正中間那張桌子'], ['done', '看清楚了，按「結束偵察」', '明天中午再來']],
+  op: [['move', '上那棟樓的頂樓', '金色光柱那棟，門口按「進入」'], ['roof', '蹲下，靠到面向市場的牆邊', '靠著牆架槍最穩'], ['crouch', '按「開鏡」，等他坐下', '灰西裝、灰帽子的人'], ['scope', '對準他，按「測距」', '紅點是子彈會落下的地方'], ['range', '按「屏息」再開槍', '屏息時幾乎不晃'], ['breath', '對好了就按「射擊」', '看旗子判斷風向'], ['fire', '', ''], ['dropped', '走到屋頂的樓梯間，按「下樓」', '警察快到了'], ['ground', '走進人群，慢慢走，不要跑', '身邊有兩三個人就行']],
+};
 function hintNext(ev) {
-  if (S.phase === 'recon' && S.hint != null) {
-    if (S.hint <= 1 && ev === 'perch') S.hint = 2; else if (S.hint === 2 && ev === 'exit') S.hint = 3;
-    if (S.hint === 3 && ev === 'perch' && Object.keys(S.found.exit).length) S.hint = 3;
-    hintShow();
-  }
+  if (S.hint == null || !mis().tut) return; const L2 = HS[S.phase === 'op' ? 'op' : 'scout']; const cur = L2[S.hint]; if (!cur) return;
+  const idx = L2.findIndex((h, i) => i >= S.hint && h[0] === ev);
+  if (idx >= 0) S.hint = idx + 1;
+  if (ev === 'fire') S.hint = L2.findIndex(h => h[0] === 'dropped');
 }
-function opHint() {
-  if (S.phase !== 'op' || S.result || save.wins > 0) { if (S.phase === 'op') $('tut').classList.add('hide'); return; }
-  const P = S.M.agents[0], p = TOWN.perches.find(x => x.id === S.perch);
-  const at = p.plat ? P.plat === p.plat : Math.hypot(P.x - p.x, P.z - p.z) < 6;
-  let h;
-  if (S.alarm) h = ['往綠色光柱走', '趴低、走草叢，不要被保鑣看到'];
-  else if (!at) h = p.plat ? ['走到金色光柱，靠近梯子按「爬」', '繞開巡邏的保鑣'] : ['走到金色光柱', '繞開巡邏的保鑣，蹲著走比較不顯眼'];
-  else if (P.sv < 1.5 && VIEW[p.id][S.timing].v === 2) h = ['按「趴」，瞄準會比較穩', '趴著晃動最小'];
-  else if (!S.scope) h = ['按「開鏡」，找灰西裝、灰帽子的人', '目標出現前先把十字對準位置'];
-  else if (!S.range) h = ['對準目標按「測距」', '圓點是預測的彈著點（輔助開著時）'];
-  else if (S.breath <= 0) h = ['按住呼吸：按「屏息」再開槍', '屏息時幾乎不晃，只能撐五秒'];
-  else h = ['對好了就按「射擊」', '風往哪吹，瞄準點就往反方向偏'];
-  $('tut').classList.remove('hide'); $('tutB').textContent = h[0]; $('tutS').textContent = h[1];
+function hintShow() {
+  const on = S.hint != null && mis().tut && (S.phase === 'scout' || S.phase === 'op') && !S.result;
+  let h = on ? HS[S.phase][S.hint] : null;
+  if (S.phase === 'scout' && on && S.hint === 1 && CITY.byId[S.M.agents[0].plat]) h = null;
+  if (h && S.phase === 'op' && S.hint >= 2 && S.hint <= 5 && S.dropAsked) h = null;
+  if (h && h[0] === 'fire') h = null;
+  $('tut').classList.toggle('hide', !h || !h[1]); if (h) { $('tutB').textContent = h[1]; $('tutS').textContent = h[2]; }
 }
 
 /* ---------- 介面小工具 ---------- */
@@ -2058,139 +2530,153 @@ function drawReticle() {
   const c = $('ret'), d = Math.min(innerWidth, innerHeight) * .92; c.width = c.height = Math.round(d * 1.5); c.style.width = c.style.height = d + 'px';
   const g = c.getContext('2d'), w = c.width, m = w / 2; g.clearRect(0, 0, w, w);
   if (!S.scope) return;
-  const f = fov() * Math.PI / 180, pxPerMrad = (w / (2 * Math.tan(f / 2) * (innerHeight > innerWidth ? innerWidth / innerHeight : 1))) * .001 * (innerHeight / d) * (d / innerHeight);
-  // 以畫面高為基準：整個視野高度 = 2tan(f/2)
-  const k = (innerHeight * 1.5) / (2 * Math.tan(f / 2)) * .001; // 每 mrad 幾個 canvas 像素
+  if (S.phase === 'scout') { g.strokeStyle = 'rgba(20,20,20,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(m - 30, m); g.lineTo(m + 30, m); g.moveTo(m, m - 30); g.lineTo(m, m + 30); g.stroke(); return; }
+  const f = fov() * Math.PI / 180, k = (innerHeight * 1.5) / (2 * Math.tan(f / 2)) * .001;
   g.strokeStyle = '#0b0b0b'; g.fillStyle = '#0b0b0b'; g.lineWidth = 2.2;
   g.beginPath(); g.moveTo(0, m); g.lineTo(m - 12 * k, m); g.moveTo(m + 12 * k, m); g.lineTo(w, m); g.moveTo(m, 0); g.lineTo(m, m - 12 * k); g.moveTo(m, m + 12 * k); g.lineTo(m, w); g.stroke();
   g.lineWidth = 1.2; g.beginPath(); g.moveTo(m - 12 * k, m); g.lineTo(m + 12 * k, m); g.moveTo(m, m - 12 * k); g.lineTo(m, m + 12 * k); g.stroke();
-  for (let i = -10; i <= 10; i++) { if (!i) continue; const L = i % 5 ? 4 : 9; g.beginPath(); g.moveTo(m + i * k, m - L); g.lineTo(m + i * k, m + L); g.stroke(); g.beginPath(); g.moveTo(m - L, m + i * k); g.lineTo(m + L, m + i * k); g.stroke(); }
-  g.font = `${Math.round(w * .022)}px "Noto Sans TC",sans-serif`; g.textAlign = 'left';
-  g.fillText('5', m + 5 * k + 4, m - 10); g.fillText('10', m + 10 * k + 4, m - 10);
+  for (let i = -10; i <= 10; i++) { if (!i) continue; const Lh = i % 5 ? 4 : 9; g.beginPath(); g.moveTo(m + i * k, m - Lh); g.lineTo(m + i * k, m + Lh); g.stroke(); g.beginPath(); g.moveTo(m - Lh, m + i * k); g.lineTo(m + Lh, m + i * k); g.stroke(); }
   g.beginPath(); g.arc(m, m, 1.8, 0, 7); g.fill();
 }
-
-/* ---------- 小地圖 ---------- */
-const mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = 192;
-const MAPR = 150;
-const m2 = (x, z) => [(x / (MAPR * 2) + .5) * 192, (z / (MAPR * 2) + .5) * 192];
-(function drawMapBase() {
-  const g = mapBase.getContext('2d'), img = g.createImageData(192, 192);
-  for (let j = 0; j < 192; j++) for (let i = 0; i < 192; i++) {
-    const x = (i / 191 - .5) * MAPR * 2, z = (j / 191 - .5) * MAPR * 2, gg = W.gAt(x, z), sh = (W.hAt(x + 2, z) - W.hAt(x - 2, z)) * 4;
-    const o = (j * 192 + i) * 4; img.data[o] = 176 - sh * 6 - gg * 50; img.data[o + 1] = 162 - sh * 6 - gg * 20; img.data[o + 2] = 112 - sh * 5 - gg * 40; img.data[o + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  g.fillStyle = 'rgba(150,140,125,.9)'; const [a, b] = m2(-18, -14), [c2, d2] = m2(18, 14); g.fillRect(a, b, c2 - a, d2 - b);
-  g.fillStyle = 'rgba(70,60,50,.9)';
-  for (const bx of W.boxes) if (bx.town && bx.y1 - bx.y0 > 2) { const [u, v] = m2(bx.cx - bx.hx, bx.cz - bx.hz), [u2, v2] = m2(bx.cx + bx.hx, bx.cz + bx.hz); g.fillRect(u, v, Math.max(1.5, u2 - u), Math.max(1.5, v2 - v)); }
-})();
+// 小地圖
+const MAPR = 60;
 function drawMap() {
-  const c = $('map'), g = c.getContext('2d'), P = S.M.agents[0];
-  g.save(); g.clearRect(0, 0, 192, 192); g.beginPath(); g.arc(96, 96, 96, 0, 7); g.clip(); g.drawImage(mapBase, 0, 0);
-  // 巡邏路線
-  g.setLineDash([3, 3]); g.strokeStyle = 'rgba(200,60,50,.8)'; g.lineWidth = 1.5;
-  TOWN.guardRoutes.forEach((r, i) => { if (!S.found.routes[4 + i]) return; g.beginPath(); r.forEach((p, k) => { const [u, v] = m2(p[0], p[1]); k ? g.lineTo(u, v) : g.moveTo(u, v); }); g.closePath(); g.stroke(); });
-  g.setLineDash([]);
-  const tgt = TOWN.targetHead(S.timing === 'lunch' ? 'lunch' : 'meet');
-  if (S.phase === 'recon') for (const k of ['lunch', 'meet']) { const t = TOWN.targetHead(k), [u, v] = m2(t[0], t[2]); g.strokeStyle = '#ffd37a'; g.lineWidth = 1.5; g.beginPath(); g.arc(u, v, 4, 0, 7); g.stroke(); }
-  else { const [u, v] = m2(tgt[0], tgt[2]); g.strokeStyle = '#ff7a5a'; g.lineWidth = 2; g.beginPath(); g.arc(u, v, 4.5, 0, 7); g.stroke(); }
-  for (const p of TOWN.perches) { if (S.phase === 'op' && p.id !== S.perch) continue; const [u, v] = m2(p.x, p.z); g.fillStyle = S.phase === 'op' ? '#f0c67a' : S.found.perch[p.id] ? '#f0c67a' : 'rgba(235,235,235,.75)'; g.beginPath(); g.arc(u, v, 3.5, 0, 7); g.fill(); }
-  for (const e of TOWN.exits) { if (S.phase === 'op' && e.id !== S.exit) continue; const [u, v] = m2(e.x, e.z); g.fillStyle = S.found.exit[e.id] || S.phase === 'op' ? '#7fd38a' : 'rgba(150,220,160,.55)'; g.fillRect(u - 3, v - 3, 6, 6); }
-  const [u, v] = m2(P.x, P.z); g.translate(u, v); g.rotate(-S.yaw);
-  g.fillStyle = '#fff'; g.strokeStyle = '#1a1510'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -8); g.lineTo(5.5, 6); g.lineTo(0, 3); g.lineTo(-5.5, 6); g.closePath(); g.stroke(); g.fill();
+  const c = $('map'), g = c.getContext('2d'), P = S.M.agents[0]; const s = 96 / MAPR;
+  g.save(); g.clearRect(0, 0, 192, 192); g.beginPath(); g.arc(96, 96, 96, 0, 7); g.clip();
+  g.fillStyle = '#4a4740'; g.fillRect(0, 0, 192, 192);
+  g.translate(96, 96); g.rotate(S.yaw); g.translate(-P.x * s, -P.z * s);
+  g.fillStyle = '#6d685e'; for (const bk of CITY.blocks) g.fillRect((bk.x0 - 2.6) * s, (bk.z0 - 2.6) * s, (bk.x1 - bk.x0 + 5.2) * s, (bk.z1 - bk.z0 + 5.2) * s);
+  g.fillStyle = '#2f2c27'; for (const b of CITY.buildings) g.fillRect(b.x0 * s, b.z0 * s, (b.x1 - b.x0) * s, (b.z1 - b.z0) * s);
+  const V = CITY.venues[S.venue]; g.strokeStyle = '#ff8a6a'; g.lineWidth = 3; g.beginPath(); g.arc(V.x * s, V.z * s, 7, 0, 7); g.stroke();
+  const ps = S.kind === 'op' ? [S.perch] : CITY.perchesFor(W, SIM, S.venue);
+  for (const p of ps) { g.fillStyle = 'rgba(255,207,112,.85)'; g.fillRect(p.b.x0 * s, p.b.z0 * s, (p.b.x1 - p.b.x0) * s, (p.b.z1 - p.b.z0) * s); }
+  g.fillStyle = '#7fd38a'; g.fillRect(S.myCar.x * s - 4, S.myCar.z * s - 4, 8, 8);
+  if (S.alarm) for (const a of S.M.agents) if ((a.kind === 'cop' || (a.kind === 'guard' && !a.hidden)) && !a.hidden) { g.fillStyle = a.aw > .5 ? '#ff4a3a' : '#5a8cff'; g.beginPath(); g.arc(a.x * s, a.z * s, 4.5, 0, 7); g.fill(); }
   g.restore();
+  g.fillStyle = '#fff'; g.strokeStyle = '#1a1510'; g.lineWidth = 2; g.beginPath(); g.moveTo(96, 86); g.lineTo(102, 102); g.lineTo(96, 98); g.lineTo(90, 102); g.closePath(); g.stroke(); g.fill();
 }
 function drawAware() {
   const c = $('threat'), g = c.getContext('2d'); g.clearRect(0, 0, 440, 440);
   if (!S.M || S.phase !== 'op') return; const P = S.M.agents[0];
   for (const a of S.M.agents) {
-    if (a.kind !== 'guard' || a.hidden || a.aw < .18) continue;
+    if ((a.kind !== 'guard' && a.kind !== 'cop') || a.hidden || a.aw < .18) continue;
     const d = SIM.angDiff(S.yaw, SIM.yawTo(a.x - P.x, a.z - P.z)), ang = -d - Math.PI / 2, k = Math.min(1, a.aw);
     g.strokeStyle = k > .7 ? `rgba(255,70,50,${.4 + k * .5})` : `rgba(255,200,80,${.3 + k * .5})`; g.lineWidth = 8 + k * 6; g.lineCap = 'round';
     g.beginPath(); g.arc(220, 220, 190, ang - .12 - k * .25, ang + .12 + k * .25); g.stroke();
   }
 }
 
+/* ---------- 每一格 ---------- */
 function tick(h) {
   const M = S.M, P = M.agents[0];
+  for (const c of S.cars) carStep(c, h);
+  if (S.phase === 'drive') { driveStep(h); for (const a of M.agents) if ((a.kind === 'civ' || a.kind === 'cop') && !a.hidden) walkerStep(a, h); return; }
   S.t += h; M.t = S.t; windStep(S.t);
-  if (!S.result) playerStep(P, h); else stopAgent(P, h);
-  const T = M.agents[1];
-  if (S.phase === 'op') targetStep(T, h);
+  if (S.busy && S.t >= S.busy.until) busyDone();
+  if (!S.result) playerStep(P, h);
+  const T = M.agents[1]; targetStep(T, h);
+  let gk = 0;
   for (const a of M.agents) {
     if (a.id < 2 || !a.alive) continue;
-    if (a.kind === 'guard') { if (a.id <= 3) bodyguardStep(a, T, a.id - 2, h); else patrolStep(a, h); }
-    else if (a.kind === 'civ' && !a.hidden) civStep(a, h);
+    if (a.kind === 'guard' && a.body) guardStep(a, gk++, h);
+    else if (a.goal) chaseStep(a, h);
+    else if ((a.kind === 'civ' || a.kind === 'cop') && !a.hidden) walkerStep(a, h);
   }
+  if (S.mode === 'no' && todayLead(S.venue) && !S.obsDone && S.t > S.tArr + 20) { note('no'); toast('他今天沒出現', 2.6); sub(S.kind === 'op' ? '按「收工」回去' : '記下來了', 3); }
   if (S.phase === 'op') {
     detectStep(h); bulletStep(h); if (P.cd > 0) P.cd -= h;
-    if (S.alarm && !S.result) { const e = TOWN.exits.find(x => x.id === S.exit); if (!P.plat && Math.hypot(P.x - e.x, P.z - e.z) < 5) { if (!T.alive) { S.escapeT = S.t - S.alarmT; endOp(true, 'ok'); } else { endOp(false, 'escape'); } } }
+    if (S.alarm && !S.result && !P.plat && !S.busy) {
+      const n = crowdN(P);
+      if (n >= 2 && P.speed < 2.6) S.blend = Math.min(1, S.blend + h / (S.carry ? 8 : 3.5) * (has('coat') ? 1.6 : 1)); else S.blend = Math.max(0, S.blend - h * .12);
+      if (S.blend >= 1) { S.escaped = 'crowd'; finishEscape(); }
+    }
+    // 樓頂被搜到
+    if (S.alarm && P.plat && !S.result) for (const g of M.agents) if (g.onRoof && S.shotB && P.plat === S.shotB.id) { S.caughtBy = 'cop'; dayEnd('caught'); break; }
   }
-  if (S.phase === 'recon') reconStep();
 }
-window.__ff = sec => { for (let i = 0; i < sec * 60 && S.M && S.phase !== 'end'; i++) tick(1 / 60); };
+window.__ff = sec => { for (let i = 0; i < sec * 60 && S.M && !S.result; i++) if (!S.paused) tick(1 / 60); };
+
 /* ---------- 主迴圈 ---------- */
 let last = performance.now(), lastUi = 0;
-const orbit = { a: 3.9, r: 62, h: 18, look: 1.0 };
-show('title'); document.body.dataset.phase = 'title';
+const orbit = { a: 2.2, r: 95, h: 34, look: .9 };
+toTitle();
 function loop(now) {
   requestAnimationFrame(loop);
   const rdt = Math.min(.05, (now - last) / 1000); last = now; const dt = rdt * SPEED;
   let st;
-  if (S.M && (S.phase === 'recon' || S.phase === 'op' || S.phase === 'end')) {
-    if (keys.size && joyId === null) { let kx = 0, kz = 0; if (keys.has('w')) kz++; if (keys.has('s')) kz--; if (keys.has('a')) kx--; if (keys.has('d')) kx++; input.mx = kx; input.mz = kz; }
-    let acc = Math.min(.25, dt); const M = S.M, P = M.agents[0];
-    while (acc > 1e-4) { const h = Math.min(1 / 60, acc); acc -= h; if (S.phase === 'end') break; tick(h); }
-    const e = SIM.eyeOf(P);
-    st = { t: S.t, dt, fov: fov(), yaw: S.yaw + (S.scope ? P.swY : 0), pitch: S.pitch + (S.scope ? P.swP : 0), scoped: S.scope > 0, rechamber: P.cd > 0 ? Math.sin(Math.min(1, (1.6 - P.cd) / 1.3) * Math.PI) : 0, hideRifle: S.phase !== 'op', lerpX: e[0], lerpY: e[1], lerpZ: e[2] };
-  } else st = { t: (S.t += dt), dt, fov: FOV, orbit };
-  RND.frame(S.M && S.phase !== 'title' ? S.M : null, st);
-  // 介面
-  if (S.M && S.phase !== 'title') {
-    const P = S.M.agents[0];
-    $('scope').classList.toggle('on', S.scope > 0);
-    $('dot').style.display = S.scope ? 'none' : '';
-    $('toast').classList.toggle('on', S.t < toastT); $('sub').classList.toggle('on', S.t < subT);
-    const op = S.phase === 'op';
-    $('bFire').classList.toggle('hide', !op); $('bBreath').classList.toggle('hide', !S.scope || !op); $('bRange').classList.toggle('hide', !S.scope || !op); $('bZoom').classList.toggle('hide', !S.scope || !op);
-    $('bDone').classList.toggle('hide', S.phase !== 'recon');
-    $('bScope').querySelector('span').textContent = op ? (S.scope ? '收鏡' : '開鏡') : (S.scope ? '收起' : '望遠');
-    $('bZoom').querySelector('span').textContent = S.scope === 2 ? '20x' : '8x';
-    $('bCrouch').classList.toggle('on', S.stance === 1); $('bProne').classList.toggle('on', S.stance === 2); $('bScope').classList.toggle('on', S.scope > 0);
-    $('bBreath').classList.toggle('on', S.breath > 0); $('bBreath').classList.toggle('lock', S.breathCd > 0);
-    const nl = live() ? nearLadder() : null; $('bClimb').classList.toggle('hide', !nl); $('bClimb').querySelector('span').textContent = nl === 'down' ? '爬下' : '爬上';
-    $('rcRing').style.strokeDashoffset = 295 * (1 - Math.max(0, P.cd || 0) / 1.6);
-    // 預測彈著點
-    const pd = $('pred');
-    if (op && S.scope && S.assist && S.range && !S.result) { const q = predictImpact(S.range), pr = RND.project(q[0], q[1], q[2]); if (pr.on) { pd.style.display = 'block'; pd.style.left = ((pr.x + 1) / 2 * innerWidth) + 'px'; pd.style.top = ((1 - pr.y) / 2 * innerHeight) + 'px'; } else pd.style.display = 'none'; } else pd.style.display = 'none';
-    // 光柱
-    TR.hideBeams();
-    if (op) { const p = TOWN.perches.find(x => x.id === S.perch), e = TOWN.exits.find(x => x.id === S.exit); if (!S.alarm) TR.beam('perch', p.x, p.y, p.z, '#ffcf70'); TR.beam('exit', e.x, e.y, e.z, '#7fe08f'); }
-    else if (S.phase === 'recon') { for (const p of TOWN.perches) if (!S.found.perch[p.id]) TR.beam('p' + p.id, p.x, p.y, p.z, '#d8d8d8'); for (const e of TOWN.exits) if (!S.found.exit[e.id]) TR.beam('e' + e.id, e.x, e.y, e.z, '#7fe08f'); }
-    TR.updFlags(S.t, wind);
-    if (now - lastUi > 100) {
-      lastUi = now; drawMap();
-      const gm = S.clock0 + S.t / 60 * 4; $('clock').textContent = `${String(Math.floor(gm / 60) % 24).padStart(2, '0')}:${String(Math.floor(gm % 60)).padStart(2, '0')}`;
-      const cross = -(wind.x * Math.cos(S.yaw) - wind.z * Math.sin(S.yaw)); // 正：往右吹
-      $('windv').textContent = `${cross > 0 ? '側風 →' : '側風 ←'} ${Math.abs(cross).toFixed(1)} m/s`;
-      $('rangev').textContent = S.range ? `距離 ${Math.round(S.range)} m` : '距離 —';
-      $('wind').classList.toggle('hide', !op);
-      const P2 = P, p = TOWN.perches.find(x => x.id === S.perch), ex = TOWN.exits.find(x => x.id === S.exit);
-      let obj = '';
-      if (S.phase === 'recon') obj = `偵察 · 狙擊點 ${Object.keys(S.found.perch).length}/${TOWN.perches.length} · 撤離點 ${Object.keys(S.found.exit).length}/${TOWN.exits.length}`;
-      else if (op && !S.alarm) obj = `前往${p.name}` + (p.plat && P2.plat === p.plat || !p.plat && Math.hypot(P2.x - p.x, P2.z - p.z) < 6 ? ' · 已就位，等目標' : ` · ${Math.round(Math.hypot(P2.x - p.x, P2.z - p.z))}m`);
-      else if (op) obj = `撤離到${ex.name} · ${Math.round(Math.hypot(P2.x - ex.x, P2.z - ex.z))}m`;
-      $('obj').textContent = obj; $('obj').classList.toggle('warn', op && S.alarm);
-      opHint();
+  const inWorld = S.M && ['drive', 'scout', 'op', 'end'].includes(S.phase) || (S.M && S.result);
+  if (inWorld) {
+    if (keys.size && joyId === null) { let kx = 0, kz = 0; if (keys.has('w')) kz++; if (keys.has('s')) kz--; if (keys.has('a')) kx--; if (keys.has('d')) kx++; input.mx = kx * .8; input.mz = kz * .8; }
+    let acc = Math.min(.25, dt); const P = S.M.agents[0];
+    if (!S.paused) while (acc > 1e-4) { const h = Math.min(1 / 60, acc); acc -= h; if (S.result && S.phase !== 'drive') { for (const c of S.cars) carStep(c, h); break; } tick(h); }
+    CR.updCars();
+    if (S.phase === 'drive') {
+      const c = S.myCar, f = SIM.fwd(c.yaw, 0), cx = c.x - f[0] * 9, cz = c.z - f[2] * 9;
+      st = { t: S.t, dt, fov: 58, yaw: c.yaw, pitch: -.24, scoped: false, hideRifle: true, lerpX: cx, lerpY: G + 4.6, lerpZ: cz };
+    } else {
+      const e = SIM.eyeOf(P);
+      st = { t: S.t, dt, fov: fov(), yaw: S.yaw + (S.scope ? P.swY || 0 : 0), pitch: S.pitch + (S.scope ? P.swP || 0 : 0), scoped: S.scope > 0, rechamber: P.cd > 0 ? Math.sin(Math.min(1, (1.6 - P.cd) / 1.3) * Math.PI) : 0, hideRifle: !(S.phase === 'op' && S.rifle && P.plat && !S.busy), lerpX: e[0], lerpY: e[1], lerpZ: e[2] };
     }
-    drawAware();
+  } else st = { t: (S.t += dt), dt, fov: 55, orbit };
+  RND.frame(inWorld ? S.M : null, st);
+  if (inWorld && S.phase !== 'drive') ui(now);
+  else { $('hud').classList.toggle('driving', S.phase === 'drive'); }
+}
+function ui(now) {
+  const P = S.M.agents[0], op = S.phase === 'op';
+  $('hud').classList.remove('driving');
+  $('scope').classList.toggle('on', S.scope > 0); $('dot').style.display = S.scope ? 'none' : '';
+  $('toast').classList.toggle('on', S.t < toastT); $('sub').classList.toggle('on', S.t < subT);
+  const onRoofGun = op && S.rifle && P.plat && !S.busy;
+  $('bFire').classList.toggle('hide', !onRoofGun);
+  $('bBreath').classList.toggle('hide', !S.scope || !op); $('bRange').classList.toggle('hide', !S.scope || !op || !has('range')); $('bZoom').classList.toggle('hide', !S.scope || !op || rifleK() !== 'pro');
+  $('bScope').classList.toggle('hide', !(S.phase === 'scout' || onRoofGun));
+  $('bScope').querySelector('span').textContent = op ? (S.scope ? '收鏡' : '開鏡') : (S.scope ? '收起' : '望遠');
+  $('bZoom').querySelector('span').textContent = S.scope === 2 ? '20x' : '8x';
+  $('bCrouch').classList.toggle('on', S.stance === 1); $('bScope').classList.toggle('on', S.scope > 0);
+  $('bBreath').classList.toggle('on', S.breath > 0); $('bBreath').classList.toggle('lock', S.breathCd > 0);
+  const nu = live() ? nearUse() : null; $('bUse').classList.toggle('hide', !nu); if (nu) $('bUse').querySelector('span').textContent = { up: '進入', down: '下樓', car: '上車' }[nu.k];
+  $('bDone').classList.toggle('hide', !(S.phase === 'scout' || (op && !S.alarm)) || !!S.result); $('bDone').textContent = S.phase === 'scout' ? '結束偵察' : '收工';
+  $('rcRing').style.strokeDashoffset = 295 * (1 - Math.max(0, P.cd || 0) / 1.6);
+  const pd = $('pred');
+  if (op && S.scope && S.range && !S.result && P.plat) { const q = predictImpact(S.range), pr = RND.project(q[0], q[1], q[2]); if (pr.on) { pd.style.display = 'block'; pd.style.left = ((pr.x + 1) / 2 * innerWidth) + 'px'; pd.style.top = ((1 - pr.y) / 2 * innerHeight) + 'px'; } else pd.style.display = 'none'; } else pd.style.display = 'none';
+  // 樓梯／電梯
+  $('busy').classList.toggle('hide', !S.busy);
+  if (S.busy) { const B = S.busy, k = clamp(1 - (B.until - S.t) / B.sec, 0, 1); $('busyT').textContent = B.label; const fl = B.dir === 'up' ? Math.max(1, Math.ceil(k * B.fl)) : Math.max(1, Math.ceil((1 - k) * B.fl)); $('busyF').textContent = B.lift ? `${fl}F` : `${fl} 樓`; $('busyBar').style.width = (k * 100) + '%'; }
+  // 混入人群
+  const showBlend = op && S.alarm && !P.plat && !S.busy && !S.result;
+  $('blend').classList.toggle('hide', !showBlend); if (showBlend) { $('blendBar').style.width = (S.blend * 100) + '%'; const n = crowdN(P); $('blendT').textContent = n >= 2 ? (P.speed > 2.6 ? '別跑，慢慢走' : S.carry ? '混入人群（帶著槍，比較慢）' : '混入人群') : '往人多的地方走'; }
+  // 光柱
+  CR.hideBeams();
+  if (!S.result) {
+    if (op && !P.plat && !S.alarm) { const b = S.perch.b; CR.beam('perch', b.door[0], G, b.door[1], '#ffcf70', .7); }
+    if (S.phase === 'scout' && !P.plat) CITY.perchesFor(W, SIM, S.venue).forEach((p, i) => CR.beam('p' + i, p.b.door[0], G, p.b.door[1], '#ffcf70', .6));
+    if (P.plat) { const b = CITY.byId[P.plat]; CR.beam('hatch', b.hatch[0], G + b.h, b.hatch[1], op && S.alarm ? '#7fe08f' : '#d8d8d8', .5); }
+    if (op && S.alarm && !P.plat) CR.beam('car', S.myCar.x, G, S.myCar.z, '#7fe08f', .8);
   }
+  CR.updFlags(S.t, wind);
+  hintShow();
+  if (now - lastUi > 100) {
+    lastUi = now; drawMap();
+    const gm = S.clock0 + S.t / 60 * 4; $('clock').textContent = `${String(Math.floor(gm / 60) % 24).padStart(2, '0')}:${String(Math.floor(gm % 60)).padStart(2, '0')}`;
+    const cross = -(wind.x * Math.cos(S.yaw) - wind.z * Math.sin(S.yaw));
+    $('windv').textContent = `${cross > 0 ? '側風 →' : '側風 ←'} ${Math.abs(cross).toFixed(1)} m/s`;
+    $('rangev').textContent = S.range ? `距離 ${Math.round(S.range)} m` : '距離 —';
+    $('wind').classList.toggle('hide', !(op && P.plat && S.rifle));
+    const lead = todayLead(S.venue); let obj = '';
+    const left = lead ? Math.max(0, Math.round((S.tArr - S.t) / 60 * 4)) : 0;
+    if (S.phase === 'scout') obj = lead && !S.obsDone ? `偵察 · 他大約 ${left} 分鐘後到` : `偵察 · ${CITY.venues[S.venue].short}`;
+    else if (op && !S.alarm) obj = S.dayOver ? '今天沒機會了' : P.plat ? (left > 0 ? `已就位 · 他大約 ${left} 分鐘後到` : '他到了') : `前往${S.perch.b.shop}頂樓 · ${Math.round(Math.hypot(P.x - S.perch.b.door[0], P.z - S.perch.b.door[1]))}m`;
+    else if (op) obj = P.plat ? '快下樓' : '混進人群，或回到車上';
+    $('obj').textContent = obj; $('obj').classList.toggle('warn', op && S.alarm);
+    $('ctx').textContent = S.rested && S.scope ? '靠牆架槍 · 很穩' : '';
+  }
+  drawAware();
 }
 requestAnimationFrame(loop);
-resize();
+RND.resize(innerWidth, innerHeight); drawReticle();
 window.__pred = predictImpact;
-window.OP = { act, startRecon, startOp, openPlan, toBrief, input, S };
+window.OP = { act, startDrive, openDay, newRun, S, save, choose, use, CITY, W, skipDrive, store };
 })();
 </script>
 </body>
