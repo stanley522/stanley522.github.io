@@ -2671,7 +2671,11 @@ function chAfter(c,won,L){running=false;const s=ST();const seen=s.seen=s.seen||{
   if(c===1){s.ch=2;s.c2=0;save();talk([won?['師弟・阿守','……輸了。你才來半年耶。']:['師弟・阿守','嘿嘿，我贏了！你還早呢。'],['','那天晚上，我們一起擦道場的地。','dojo'],['師弟・阿守','我來兩年了。'],['師弟・阿守','一次都沒贏過大師兄。'],['','……那我們一起變強。'],['師弟・阿守','嗯！總有一天贏他。']],home);return}
   if(c===2){s.c2=1;save();talk(won?[['師妹・小梅','可惡！掃就掃嘛……'],['','接下來一個禮拜，小梅邊掃邊瞪我。']]:[['師妹・小梅','嘻嘻，掃把在那邊喔。'],['','接下來一個禮拜，我天天掃道場。']],home);return}
   if(c===3){raidUndo();s.ch=4;s.raid=1;save();talk(won?[['霧島道場・風間','……原來不是只有鷹野。'],['霧島道場・風間','記住，我還會再來。']]:[['','我也輸了。'],['','這時，門口有人走進來。'],['大師兄・鷹野','……風間。'],['','大師兄一刀就結束了。'],['霧島道場・風間','哼，算你們運氣好。']],()=>talk([['','那天阿守不見了。'],['','我在倉庫後面找到他。'],['師弟・阿守','……我好沒用。'],['','走，陪你練。'],['師弟・阿守','……嗯。']],home));return}
-  if(c===4){if(!won){save();talk([['大師兄・鷹野','還早。'],['','（練好了再去找他。）']],home);return}s.ch=5;s.late=1;save();if(typeof kidGrow==='function')try{kidGrow()}catch(e){}talk([['大師兄・鷹野','……好。'],['大師兄・鷹野','明天，跟我去霧島。'],['','阿守在門邊看著。'],['師弟・阿守','師兄！'],['師弟・阿守','等我，我也會追上的。']],home);return}
+  if(c===4){const tail=[['','阿守在門邊看著。'],['師弟・阿守','師兄！'],['師弟・阿守','等我，我也會追上的。']];
+    if(!won){s.l4=(s.l4||0)+1;save();if(s.l4<3){talk([['大師兄・鷹野','還早。'],['','（練好了再去找他。）']],home);return}
+      /* Jan 2 (Stanley: 輸三次也過): the third time you get up, he accepts you; his strength never changed */
+      s.ch=5;s.late=1;save();if(typeof kidGrow==='function')try{kidGrow()}catch(e){}talk([['','我又一次從地上爬起來。'],['大師兄・鷹野','……還要？'],['','我點頭。'],['大師兄・鷹野','打倒你三次，你站起來三次。'],['大師兄・鷹野','外面要的就是這個。'],['大師兄・鷹野','明天，跟我去霧島。']],()=>talk(tail,home));return}
+    s.ch=5;s.late=1;save();if(typeof kidGrow==='function')try{kidGrow()}catch(e){}talk([['大師兄・鷹野','……好。'],['大師兄・鷹野','明天，跟我去霧島。']].concat(tail),home);return}
   home()}
 function chMain(){const s=ST(),c=chNow();
   if(c===1)return {t:'師弟・阿守',s:'第一場',go:()=>chFight(1,'阿守',[['師弟・阿守','師兄！陪我打一場！'],['師弟・阿守','先拿兩本的人贏喔。']])};
