@@ -2618,7 +2618,7 @@ function filmOne(la,lb,seed){const R0=Math.random,saveF=F,saveM=G.mode,saveLv=G.
   return {score:+(tot/info.length+(info.length===3?3:0)).toFixed(2),w:sc.A>sc.B?'A':'B',sc,info,rounds}}
 function playFilm(la,lb,seed,done){const r=filmOne(la,lb,seed);G.cine=1;G.cn={t:0};document.body.classList.add('cine');G.mode='watch';replayFull(r.rounds,()=>{cineEnd();G.mode='home';$('wbar').hidden=true;$('pad').classList.remove('watching');document.body.classList.remove('watching');done&&done()},{lv:lb,wA:la});return r}
 /* Jan 2 (Stanley: 第一人稱看起來很近但側看有距離 很誤導; 用一個校正的方式; 我自己校正過後就以那個為正值去調整): a page to tune the first-person eye against the side view */
-const CALD={fov:40,back:0,h:97,lh:80,z:9};
+const CALD={fov:36,back:3,h:100,lh:78,z:5}; /* Jan 2 06:03: Stanley's own calibration, for everyone */
 function calApply(){const c=store.cal||{};if(window.D3){D3.fpFov=c.fov??CALD.fov;D3.fpBack=c.back??CALD.back;D3.fpH=c.h??CALD.h;D3.fpLH=c.lh??CALD.lh;D3.fpZ=c.z??CALD.z}}
 function calMenu(){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hidden=true;document.body.classList.remove('inHome');document.body.classList.add('watching');$('pad').classList.add('watching');$('wbar').hidden=true;
   const c=Object.assign({},CALD,store.cal||{});let gap=95;G.camK='A';G.camSide='A';F=newFight(true,300);const a=F.f[0],b=F.f[1];
@@ -2631,6 +2631,7 @@ function calMenu(){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hi
    ${sl('fov','視角寬度',20,75,1)}${sl('back','眼睛往後',-40,80,1)}${sl('h','眼睛高度',60,140,1)}${sl('lh','看的高度',40,120,1)}${sl('z','眼睛左右',-30,30,1)}
    <div class="cr"><button id="calS">儲存</button><button id="calC">複製數值</button><button id="calD">預設</button><button id="calX">返回</button></div><div class="cd" id="calT"></div>`;
   const paint=()=>{$('calG').textContent=gap;$('calR').textContent=reach();d.querySelectorAll('[data-cam]').forEach(x=>x.classList.toggle('on',x.dataset.cam===G.camK));d.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',+x.dataset.g===gap))};
+  window.__calGap=g=>{gap=g;put();paint()}; /* test hook */
   const live=()=>{if(window.D3){D3.fpFov=c.fov;D3.fpBack=c.back;D3.fpH=c.h;D3.fpLH=c.lh;D3.fpZ=c.z}};live();paint();
   d.querySelectorAll('[data-cam]').forEach(x=>x.onclick=()=>{G.camK=x.dataset.cam;paint()});
   d.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{gap=+x.dataset.g;put();paint()});
@@ -2895,5 +2896,5 @@ if(document.readyState==='complete')setTimeout(begin,300);else addEventListener(
 
 
 }
-</script><script type="module" src="d3.js?v=ccac7d0c"></script>
+</script><script type="module" src="d3.js?v=b41ed44b"></script>
 </body></html>
