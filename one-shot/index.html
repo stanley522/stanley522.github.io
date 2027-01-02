@@ -115,6 +115,9 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 #dDetail h4{font-size:15px;margin-bottom:2px}
 #dDetail p{font-size:12.5px;color:var(--soft);line-height:1.45}
 #dDetail p.ob{color:#ffcf70}
+#dDetail p.sel{color:var(--ink);font-size:12.5px;margin-top:4px}
+.lead i.iv{color:#7fd38a}
+#dMap{cursor:pointer}
 .perches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:5px;margin-top:5px}
 .pc{font:inherit;text-align:left;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;padding:5px 8px;cursor:pointer;display:flex;flex-direction:column}
 .pc b{font-size:13px}.pc i{font-style:normal;font-size:10.5px;color:var(--soft)}
@@ -125,10 +128,13 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 .cta:disabled{opacity:.3;box-shadow:none}
 /* 裝備 */
 #shop{position:absolute;inset:0;background:rgba(8,7,5,.82);display:flex;align-items:center;justify-content:center;z-index:5}
-.shopc{width:min(460px,92vw);background:#201d18;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 30px 60px -20px #000;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.shopc{width:min(720px,94vw);background:#201d18;border-radius:14px;box-shadow:0 0 0 1px var(--line),0 30px 60px -20px #000;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
 .shopc h3{font-family:"Noto Serif TC",serif;font-size:20px;display:flex;justify-content:space-between;align-items:center}
 #sMoney{color:var(--gold);font-family:"Noto Sans TC";font-size:16px}
 .it{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.it svg{width:34px;height:34px;flex:none;color:#e8d7ae;background:rgba(255,255,255,.06);border-radius:9px;padding:5px}
+.it.own svg{color:#7fd38a}
+#sList{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
 .it div{flex:1;display:flex;flex-direction:column}.it b{font-size:14px}.it i{font-style:normal;font-size:11.5px;color:var(--soft)}
 .it button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:99px;padding:6px 12px;background:var(--ink);color:#1a160f;cursor:pointer;min-width:84px}
 .it button:disabled{background:rgba(255,255,255,.1);color:var(--soft)}
@@ -150,10 +156,12 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
 #ctx{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 98px);transform:translateX(-50%);font-size:12px;color:#ffcf70}
 #bUse{right:calc(env(safe-area-inset-right) + 204px);bottom:calc(env(safe-area-inset-bottom) + 120px);width:64px;height:64px;background:rgba(240,198,122,.35);border-color:rgba(255,230,170,.7)}
 #fade{z-index:1}
+#bWait{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);border-radius:99px;width:auto;height:auto;padding:7px 14px;font-size:13px;background:rgba(240,198,122,.3);border-color:rgba(255,230,170,.7)}
+#bWait.press{transform:translateX(-50%) scale(.95)}
 .hud.driving>*:not(#toast):not(#sub):not(#fade){visibility:hidden}
 @media (max-height:440px){.folder{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)}.folder .desc{display:none}#title p{font-size:13px}.folder p{font-size:12.5px;margin-top:3px}.lead{padding:4px 8px}.lead b{font-size:13px}.dact .cta{padding:8px 14px;font-size:14px}#dDetail p{font-size:11.5px}.pc{padding:3px 7px}}
-@media (max-aspect-ratio:1/1){.folder{grid-template-columns:1fr}.folder .pic{display:none}#title{align-items:flex-end;background:linear-gradient(0deg,rgba(12,10,7,.86) 20%,rgba(12,10,7,.1) 75%)}#tut{max-width:80vw;bottom:calc(env(safe-area-inset-bottom) + 250px)}
- .dwrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,36vh) minmax(0,1fr)}.dtop{grid-column:1}#dLeads{grid-template-columns:repeat(2,1fr)}.perches{grid-template-columns:repeat(2,1fr)}#chO{grid-template-columns:1fr}}
+@media (max-aspect-ratio:1/1){#sList{grid-template-columns:1fr}.it{padding:4px 0}.folder{grid-template-columns:1fr}.folder .pic{display:none}#title{align-items:flex-end;background:linear-gradient(0deg,rgba(12,10,7,.86) 20%,rgba(12,10,7,.1) 75%)}#tut{max-width:80vw;bottom:calc(env(safe-area-inset-bottom) + 250px)}
+ .dwrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,31vh) minmax(0,1fr)}.dtop{grid-column:1}#dLeads{grid-template-columns:repeat(3,1fr)}.lead{padding:5px 7px}.lead b{font-size:14px}.lead i{font-size:10.5px}.perches{grid-template-columns:repeat(3,1fr)}.pc{padding:4px 6px}.pc b{font-size:12.5px}.pc i{font-size:10px}#dDetail p{font-size:11.5px;line-height:1.4}#dDetail h4{font-size:14px}.dside{gap:5px}#chO{grid-template-columns:1fr}}
 </style>
 <!--fs--><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><script src="/fs.js"></script>
 </head>
@@ -180,6 +188,7 @@ body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,san
   <div class="btn hide" id="bFire"><svg class="rc" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,230,200,.9)" stroke-width="4" stroke-dasharray="295" stroke-dashoffset="295" id="rcRing"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h11l3-2h2v6h-2l-3-2H4z"/><path d="M8 13l-2 5h3l2-5z"/></svg><span>射擊</span></div>
   <div class="btn hide" id="bUse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 21V4h10v17M4 21h16M13 12h.01"/></svg><span>進入</span></div>
   <div class="btn hide" id="bDone"><span>結束偵察</span></div>
+  <div class="btn hide" id="bWait"><span>快轉到他出現 ⏩</span></div>
   <div id="fade"></div>
   <div id="busy" class="hide txt"><div id="busyT"></div><div id="busyF"></div><div class="bar"><i id="busyBar"></i></div></div>
 </div>
@@ -1001,7 +1010,7 @@ function gen() {
     const bk = CITY.blocks.find(k => b.cx > k.x0 && b.cx < k.x1 && b.cz > k.z0 && b.cz < k.z1);
     const bz = b.front === 'n' ? b.z1 : b.z0;
     b.back = bk && bk.alley != null && Math.abs(bz - (bk.alley + (b.front === 'n' ? -2.5 : 2.5))) < .3 ? [b.cx, bz - sg * .7] : null;
-    b.climb = b.kind === 'b' && b.fl >= 3 && b.roofT !== 'gable' && b.style !== 'rest';
+    b.climb = b.kind === 'b' && b.fl >= 2 && b.roofT !== 'gable';
     b.lift = b.fl >= 4;
     b.hatch = [b.cx + (b.x1 - b.x0) * .25, bz + sg * 2.2];
   }
@@ -1025,6 +1034,12 @@ CITY.install = function (W) {
     }
     if (b.climb) CITY.plats[b.id] = { x: b.cx, z: b.cz, hx: (b.x1 - b.x0) / 2 - .62, hz: (b.z1 - b.z0) / 2 - .62, y: G + b.h, b };
   }
+  // 行道樹（會擋視線和子彈）
+  CITY.trees = [];
+  const addT = (x, z) => { if (CITY.buildings.some(b => x > b.x0 - 1 && x < b.x1 + 1 && z > b.z0 - 1 && z < b.z1 + 1)) return; const h = 6.5 + ((x * 13 + z * 7) & 3) * .5, t = { x, z, y: G, h, cr: 2.1 }; CITY.trees.push(t); W.obs.push({ t: 1, o: t, x, z, br: t.cr + .2 }); };
+  for (const c of SX) for (let z = -84; z <= 84; z += 13) { if (SZ.some(q => Math.abs(z - q) < 10)) continue; addT(c - HW('x', c) - 1.1, z + 3); addT(c + HW('x', c) + 1.1, z - 3); }
+  for (const c of [-60, 60]) for (let x = -96; x <= 104; x += 14) { if (SX.some(q => Math.abs(x - q) < 10)) continue; addT(x, c - HW('z', c) - 1.1); addT(x + 7, c + HW('z', c) + 1.1); }
+  for (const [x, z] of [[-11, 34], [21, 34], [-11, 10.5], [21, 10.5]]) addT(x, z);
   // 飯店雨遮
   box(W, -51, -41, 4.6, 7.6, G + 3.3, G + 3.55, 'canopy');
   // 市場攤位（矮桌）
@@ -1052,6 +1067,19 @@ function expPts(vid) {
 }
 CITY.expPts = expPts;
 const cache = {};
+const infoCache = {};
+CITY.perchInfo = function (W, SIM, id, vid) {
+  const key = id + '|' + vid; if (infoCache[key]) return infoCache[key];
+  const P = CITY.plats[id]; if (!P) return null;
+  const E = expPts(vid), V = CITY.venues[vid]; let best = null;
+  for (let k = 0; k <= 8; k++) { const u = -1 + k * .25; for (const [x, z] of [[P.x + u * P.hx, P.z - P.hz], [P.x + u * P.hx, P.z + P.hz], [P.x - P.hx, P.z + u * P.hz], [P.x + P.hx, P.z + u * P.hz]]) {
+    let v = 0; for (const e of E) if (SIM.los(W, x, P.y + 1.05, z, e[0], e[1], e[2])) v++;
+    const f = v / E.length, d = Math.hypot(x - V.x, z - V.z);
+    if (!best || f > best.f + .01 || (Math.abs(f - best.f) < .01 && d < best.d)) best = { id, x, z, y: P.y, f, d: Math.round(d) };
+  } }
+  const b = CITY.byId[id]; best.b = b; best.name = b.shop + '頂樓'; best.fl = b.fl; best.lift = b.lift;
+  return infoCache[key] = best;
+};
 CITY.perchesFor = function (W, SIM, vid) {
   if (cache[vid]) return cache[vid];
   const E = expPts(vid), V = CITY.venues[vid], cand = [];
@@ -1654,6 +1682,25 @@ function build(W) {
       if (R % 4 === 1 && w > 10) { const tk = new THREE.CylinderGeometry(.9, .9, 1.8, 12); put('tank', M('#5c6a72'), tk, b.x1 - 2.5, G + b.h + 1.6, b.cz); for (const s of [-1, 1]) put('tankl', M('#444'), bx(.12, .8, .12), b.x1 - 2.5 + s * .7, G + b.h + .4, b.cz); }
     }
   }
+  // 每層樓的腰線、店面遮陽棚
+  for (const b of CITY.buildings) {
+    if (b.kind === 'garage') continue; const w = b.x1 - b.x0, d = b.z1 - b.z0, fz = b.front === 'n' ? b.z0 : b.z1, sg = b.front === 'n' ? -1 : 1;
+    for (let f = 2; f < b.fl; f++) { const y = G + CITY.FLOOR + 1 + (f - 1) * CITY.FLOOR; put('band', M('#d8d0bf'), bx(w + .12, .14, d + .12), b.cx, y, b.cz); }
+    if (b.kind === 'b') {
+      const col = ['#2f5d4f', '#9a3b2f', '#35507a', '#b8863a', '#5a3d6b', '#44603a'][(b.shop.length + b.fl) % 6], aw = Math.min(w - 1, 9);
+      const g2 = bx(aw, .06, 1.3); g2.rotateX(sg * -.38); put('awn' + col, M(col), g2, b.cx, G + 2.95, fz + sg * .6);
+      put('awnv' + col, M(col), bx(aw, .28, .04), b.cx, G + 2.62, fz + sg * 1.2);
+    }
+  }
+  // 行道樹
+  const leafM = [M('#4e6b35', { flatShading: true }), M('#5d7a3c', { flatShading: true }), M('#6b833f', { flatShading: true })];
+  for (const t of CITY.trees) {
+    put('trunk', M('#5a4532'), new THREE.CylinderGeometry(.13, .2, t.h * .55, 6), t.x, G + t.h * .27, t.z);
+    const k = ((t.x * 3 + t.z) | 0) & 3;
+    put('leaf' + (k % 3), leafM[k % 3], new THREE.IcosahedronGeometry(t.cr, 0), t.x, G + t.h * .6, t.z);
+    put('leaf' + ((k + 1) % 3), leafM[(k + 1) % 3], new THREE.IcosahedronGeometry(t.cr * .72, 0), t.x + .7, G + t.h * .78, t.z - .4);
+    put('grate', M('#3a3a38'), bx(1.2, .04, 1.2), t.x, G + .05, t.z);
+  }
   // 特別建築的配件
   const H = CITY.byId.hotel, BK = CITY.byId.bank, RS = CITY.byId.rest;
   put('canopy', M('#2b2a28'), bx(10, .25, 3), -46, G + 3.42, 6.1); for (const x of [-50.6, -41.4]) put('post', M('#b8a06a'), bx(.14, 3.3, .14), x, G + 1.65, 4.75);
@@ -1843,6 +1890,8 @@ const GEAR = {
   range: { name: '雷射測距儀', price: 700, desc: '開鏡時可以量距離' },
   sil: { name: '消音器', price: 1500, desc: '槍聲小，警察晚 8 秒才找到那棟樓' },
   coat: { name: '便服外套', price: 400, desc: '換上就能更快混進人群' },
+  bipod: { name: '腳架', price: 900, desc: '蹲下就能架穩，不用靠著牆' },
+  intel: { name: '線人情報', price: 600, desc: '今天他會走正門、開進地下室，還是不來', once: 1 },
 };
 const L = (v, t, note) => ({ v, t, note });
 const MIS = [
@@ -1863,7 +1912,7 @@ try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
 const has = k => !!save.gear[k];
 const rifleK = () => has('pro') ? 'pro' : has('basic') ? 'basic' : null;
-function newRun(mi) { save.run = { mi, day: 1, scouted: {}, obs: {}, alert: 0, money0: save.money, gear0: Object.assign({}, save.gear), sel: null, perch: 0 }; store(); }
+function newRun(mi) { save.run = { mi, day: 1, scouted: {}, obs: {}, alert: 0, money0: save.money, gear0: Object.assign({}, save.gear), sel: null, pick: {}, modes: {}, intel: {} }; store(); }
 const mis = () => MIS[save.run ? save.run.mi : S.mi != null ? S.mi : save.mi];
 
 /* ---------- 世界 ---------- */
@@ -1875,6 +1924,7 @@ const W = SIM.makeWorld(7, { flat: { x: 0, z: 0, r: 122, h: W0.rawH(0, 0) }, ext
 RND.HOOK.grassSkip = (x, z) => x > -130 && x < 128 && z > -98 && z < 98;
 RND.buildWorld(W);
 CR.build(W);
+RND.hemi.intensity = .78; RND.sun.intensity = 2.05; RND.renderer.toneMappingExposure = 1.0; if (RND.scene.fog) RND.scene.fog.density = .0024;
 const G = CITY.G;
 addEventListener('resize', () => { RND.resize(innerWidth, innerHeight); drawReticle(); drawDayMap(); });
 const wind = { x: 0, z: 0, s: 0 };
@@ -1902,15 +1952,16 @@ function drivePath(d) {
 }
 
 /* ---------- 一天的開始 ---------- */
-function newDay(kind, venue, perchIdx) {
+function pickOf(v) { const r = save.run; r.pick = r.pick || {}; const ps = CITY.perchesFor(W, SIM, v); return r.pick[v] && CITY.plats[r.pick[v]] ? r.pick[v] : ps[0] && ps[0].id; }
+function newDay(kind, venue, pid) {
   const m = mis(), run = save.run, A = [];
   S.mi = run.mi; S.kind = kind; S.venue = venue; S.t = 0; S.bullets = []; S.shots = 0; S.alarm = false; S.result = null; S.scope = 0; S.stance = 0; S.breath = 0; S.breathCd = 0; S.range = null;
   S.carry = true; S.rifle = kind === 'op'; S.usedLift = false; S.blend = 0; S.busy = null; S.paused = false; S.seen = 0; S.windDir = rnd() < .5 ? 1 : -1; S.obsDone = false; S.msgT = 0; S.escaped = false; S.dropAsked = false;
   const lead = todayLead(venue);
   S.mode = lead ? rollMode(venue) : null;
-  S.tArr = kind === 'op' ? (m.tut ? 75 : 70) : 55;
+  S.tArr = kind === 'op' ? (m.tut ? 50 : 45) : 35;
   let b;
-  if (kind === 'op') { S.perch = CITY.perchesFor(W, SIM, venue)[perchIdx]; b = S.perch.b; } else { S.perch = null; b = CITY.byId[venue] || null; }
+  if (kind === 'op') { S.perch = CITY.perchInfo(W, SIM, pid, venue); b = S.perch.b; } else { S.perch = null; b = CITY.byId[venue] || null; }
   const V = CITY.venues[venue];
   let drop;
   if (kind === 'op') drop = dropFor(b, 6);
@@ -1963,6 +2014,11 @@ function newDay(kind, venue, perchIdx) {
 const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 function todayLead(v) { const r = save.run; if (!r) return null; return (mis().leads[r.day - 1] || []).find(l => l.v === v); }
 function rollMode(v) {
+  const run = save.run; run.modes = run.modes || {}; const key = run.day + '|' + v;
+  if (!run.modes[key]) { run.modes[key] = rollMode0(v); store(); }
+  return run.modes[key];
+}
+function rollMode0(v) {
   const m = mis(), run = save.run, base = (m.door[v] == null ? 1 : m.door[v]) - run.alert * .15;
   if (m.tut) return 'door';
   if (window.__forceMode) return window.__forceMode;
@@ -2027,7 +2083,7 @@ function targetStep(T, dt) {
   if (!T.out || T.hidden) return;
   if (T.sitT) { // 市場：坐著吃飯
     T.sit = true; T.speed = 0; T.yaw = 0;
-    if (S.t - T.sitT > 55 || S.abortT) { T.sit = false; T.sitT = 0; T.back = 1; T.pi = rt.walk.length - 2; }
+    if (S.t - T.sitT > 40 || S.abortT) { T.sit = false; T.sitT = 0; T.back = 1; T.pi = rt.walk.length - 2; }
     return;
   }
   if (T.back) { // 走回車上
@@ -2075,7 +2131,7 @@ function playerStep(P, dt) {
   P.yaw = S.yaw; P.pitch = S.pitch;
   let mx = clamp(input.mx, -1, 1), mz = clamp(input.mz, -1, 1); const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
   const run = ml > .9 && S.stance === 0;
-  const spd = (S.stance === 1 ? 1.6 : run ? 4.2 : 1.9) * (P.scoped ? .35 : 1);
+  const spd = (S.stance === 1 ? 1.7 : run ? 4.4 : 2.2) * (P.scoped ? .35 : 1);
   const s = Math.sin(P.yaw), c = Math.cos(P.yaw);
   const wx = (mx * c - mz * s) * spd, wz = (-mx * s - mz * c) * spd;
   if (P.plat) {
@@ -2085,7 +2141,7 @@ function playerStep(P, dt) {
     P.speed = Math.hypot(P.x - ox, P.z - oz) / dt; P.y = pl.y;
   } else { SIM.moveAgent(S.M, P, wx, wz, dt); P.y = G; }
   // 靠著女兒牆架槍：跟趴著一樣穩
-  const rest = P.plat && S.stance === 1 && edgeDist(P) < 1.1;
+  const rest = P.plat && S.stance === 1 && (edgeDist(P) < 1.1 || has('bipod'));
   S.rested = rest;
   const k = rifleK() === 'pro' ? .7 : 1;
   const amp = (rest ? .0011 : S.stance === 1 ? .0034 : .0062) * k * (P.speed > .3 ? 3 : 1) * (S.breath > 0 ? .14 : S.breathCd > 0 ? 2.2 : 1) * (P.scoped ? 1 : 0);
@@ -2148,7 +2204,7 @@ function alarmStart() {
   for (const g of M.agents) g.aw *= .35;
   const b = CITY.byId[P.plat] || S.perch.b; S.shotB = b;
   const V = CITY.venues[S.venue], d = Math.hypot(b.cx - V.x, b.cz - V.z);
-  const ta = Math.max(7, 9 + d * .11 + (has('sil') ? 8 : 0) - (S.usedLift ? 5 : 0) - (mis().fast ? 3 : 0) + (mis().tut ? 10 : 0)); S.policeT = ta;
+  const ta = policeT(d, S.usedLift); S.policeT = ta;
   toast(has('sil') ? '噗。' : '槍聲在街上迴盪', 1.6);
   const T0 = M.agents[1], v0 = S.vip; if (v0 && !T0.out && v0.state !== 'gone') { v0.abort = 1; v0.leave = 1; v0.rt = Object.assign({}, v0.rt, { stop: null }); if (v0.state === 'stop') v0.state = 'drive'; S.abortT = S.t; }
   const dir = b.front === 'n' ? -1 : 1, fd = b.door;
@@ -2164,6 +2220,7 @@ function alarmStart() {
   const sil = has('sil');
   for (const c of M.agents) if (c.kind === 'civ' && !c.hidden) { const dv = Math.hypot(c.x - V.x, c.z - V.z), db = Math.hypot(c.x - b.cx, c.z - b.cz); if (dv < (sil ? 18 : 26)) { const a = Math.atan2(c.z - V.z, c.x - V.x) + gauss(rnd) * .5; c.panic = [c.x + Math.cos(a) * 45, c.z + Math.sin(a) * 45]; c.stay = 0; c.sit = 0; } }
 }
+function policeT(d, lift) { return Math.max(7, Math.round(5 + d * .17 + (has('sil') ? 8 : 0) - (lift ? 5 : 0) - (mis().fast ? 3 : 0) + (mis().tut ? 10 : 0))); }
 function targetSpheres(A) { if (A.sit) return [[A.x, A.y + 1.22, A.z, .13, 1], [A.x, A.y + .95, A.z, .22, 0], [A.x, A.y + .6, A.z, .2, 0]]; return SIM.spheres(A); }
 function segS(b, dx, dy, dz, s) { const fx = b.x - s[0], fy = b.y - s[1], fz = b.z - s[2]; const A = dx * dx + dy * dy + dz * dz, B = 2 * (fx * dx + fy * dy + fz * dz), C = fx * fx + fy * fy + fz * fz - s[3] * s[3]; const D = B * B - 4 * A * C; if (D < 0) return -1; const t = (-B - Math.sqrt(D)) / (2 * A); return t >= 0 && t <= 1 ? t : -1; }
 function bulletStep(dt) {
@@ -2220,16 +2277,16 @@ function use() {
   const tut = mis().tut, b = n.b;
   if (n.k === 'car') { if (S.M.agents.some(g => (g.kind === 'cop' || g.kind === 'guard') && g.aw > .6 && !g.hidden)) { sub('有警察盯著你，先甩掉他', 2.4); return; } S.escaped = 'car'; return finishEscape(); }
   if (n.k === 'up') {
-    const stairT = Math.round(b.fl * 2.4 + 1), liftNote = S.kind === 'op' ? '電梯有監視器，開槍後警察會更快找來' : '快，但電梯裡有監視器';
+    const stairT = Math.round(b.fl * 1.5 + .5), liftNote = S.kind === 'op' ? '電梯有監視器，開槍後警察會更快找來' : '快，但電梯裡有監視器';
     choose(`進入${b.shop}的大樓`, `頂樓在 ${b.fl} 樓`, [
       { t: '走樓梯', s: `${stairT} 秒，沒人看到`, go: () => ride(b, 'up', stairT, false) },
-      { t: '搭電梯', s: b.lift ? `4 秒。${liftNote}` : '這棟沒有電梯', lock: !b.lift ? '這棟沒有電梯' : tut ? '第一次先走樓梯' : null, go: () => ride(b, 'up', 4, true) },
+      { t: '搭電梯', s: b.lift ? `3 秒。${liftNote}` : '這棟沒有電梯', lock: !b.lift ? '這棟沒有電梯' : tut ? '第一次先走樓梯' : null, go: () => ride(b, 'up', 3, true) },
     ]);
   } else {
-    const stairT = Math.round(b.fl * 2.1 + 1);
+    const stairT = Math.round(b.fl * 1.7 + 1);
     choose('下樓', S.alarm ? `警察大約 ${Math.max(0, Math.round(S.policeT - (S.t - S.alarmT)))} 秒後到前門` : '', [
       { t: '走樓梯', s: `${stairT} 秒，從${b.back ? '後門出去（巷子）' : '前門出去'}`, go: () => ride(b, 'down', stairT, false) },
-      { t: '搭電梯', s: b.lift ? '4 秒，從大廳前門出去' : '這棟沒有電梯', lock: !b.lift ? '這棟沒有電梯' : tut ? '這次走樓梯，從後門出去' : null, go: () => ride(b, 'down', 4, true) },
+      { t: '搭電梯', s: b.lift ? '3 秒，從大廳前門出去' : '這棟沒有電梯', lock: !b.lift ? '這棟沒有電梯' : tut ? '這次走樓梯，從後門出去' : null, go: () => ride(b, 'down', 3, true) },
     ]);
   }
 }
@@ -2365,14 +2422,17 @@ function renderDay() {
   $('dLeads').innerHTML = allVenues().map(v => {
     const t = today.find(l => l.v === v), later = m.leads.map((ls, i) => ls.find(l => l.v === v) && i + 1 > run.day ? i + 1 : 0).filter(Boolean);
     const when = t ? `今天 ${t.t} · ${t.note}` : later.length ? `第 ${later.join('、')} 天可能會來` : '之後沒有線報';
-    return `<button class="lead${t ? ' today' : ''}${run.sel === v ? ' on' : ''}" data-v="${v}"><b>${CITY.venues[v].short}</b><i>${when}</i>${run.scouted[v] ? '<em>已偵察</em>' : ''}</button>`;
+    const iv = t && run.intel && run.intel[run.day] ? { door: '線人：會走正門', garage: '線人：會開進地下室', no: '線人：今天不會來' }[rollMode(v)] : '';
+    return `<button class="lead${t ? ' today' : ''}${run.sel === v ? ' on' : ''}" data-v="${v}"><b>${CITY.venues[v].short}</b><i>${when}</i>${iv ? `<i class="iv">${iv}</i>` : ''}${run.scouted[v] ? '<em>已偵察</em>' : ''}</button>`;
   }).join('');
   const v = run.sel, V = CITY.venues[v], lead = today.find(l => l.v === v), sc = run.scouted[v];
   let det = `<h4>${V.name}</h4>`;
   if (sc) {
     det += `<p>${V.facts.join('。')}。</p>`; const ob = obsLine(v); if (ob) det += `<p class="ob">${ob}</p>`;
-    const ps = CITY.perchesFor(W, SIM, v);
-    det += `<div class="perches">${ps.map((p, i) => `<button class="pc${run.perch === i ? ' on' : ''}" data-p="${i}" ${tut && i ? 'disabled' : ''}><b>${i + 1}. ${p.b.shop}頂樓</b><i>${p.d} 公尺 · ${p.fl} 樓${p.lift ? ' · 有電梯' : ''}${p.f < .74 ? ' · 只看得到一下' : ''}</i></button>`).join('')}</div>`;
+    const ps = CITY.perchesFor(W, SIM, v), pid = pickOf(v), cur = CITY.perchInfo(W, SIM, pid, v);
+    det += `<div class="perches">${ps.map((p, i) => `<button class="pc${pid === p.id ? ' on' : ''}" data-b="${p.id}" ${tut && i ? 'disabled' : ''}><b>${p.b.shop}</b><i>${p.d}m · 警察 ${policeT(p.d)} 秒</i></button>`).join('')}</div>`;
+    if (cur) { const vw = cur.f >= .74 ? '看得到門口' : cur.f >= .49 ? '只看得到一下' : cur.f > .1 ? '幾乎看不到' : '看不到'; det += `<p class="sel">${cur.b.shop}頂樓 · ${cur.fl} 樓${cur.lift ? '有電梯' : ''} · ${cur.d} 公尺 · ${vw} · 開槍後警察約 ${policeT(cur.d)} 秒到</p>`; }
+    if (!tut) det += `<p>也可以在地圖上點任何一棟平頂樓。越近越好瞄，越遠越有時間跑。</p>`;
   } else det += `<p>還沒去看過。去偵察才知道哪裡可以架槍。</p>`;
   $('dDetail').innerHTML = det;
   const canScout = !(tut && run.day === 2), canOp = !!(lead && sc && rifleK() && !(tut && run.day === 1));
@@ -2387,8 +2447,17 @@ function renderDay() {
   $('dTip').textContent = tip;
   $('dShop').disabled = !!tut;
 }
-$('dLeads').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; save.run.sel = b.dataset.v; save.run.perch = 0; store(); renderDay(); drawDayMap(); });
-$('dDetail').addEventListener('click', e => { const b = e.target.closest('button.pc'); if (!b) return; save.run.perch = +b.dataset.p; store(); renderDay(); drawDayMap(); });
+$('dLeads').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; save.run.sel = b.dataset.v; store(); renderDay(); drawDayMap(); });
+$('dDetail').addEventListener('click', e => { const b = e.target.closest('button.pc'); if (!b) return; save.run.pick[save.run.sel] = b.dataset.b; store(); renderDay(); drawDayMap(); });
+let mapXf = null;
+$('dMap').addEventListener('click', e => {
+  const run = save.run; if (!run || !mapXf || mis().tut) return; const r = $('dMap').getBoundingClientRect();
+  const x = mapXf.ix(e.clientX - r.left), z = mapXf.iz(e.clientY - r.top);
+  const vHit = allVenues().find(v => Math.hypot(CITY.venues[v].x - x, CITY.venues[v].z - z) < 9); if (vHit) { run.sel = vHit; store(); renderDay(); return; }
+  if (!run.scouted[run.sel]) return;
+  const b = CITY.buildings.find(q => q.climb && x > q.x0 - 1 && x < q.x1 + 1 && z > q.z0 - 1 && z < q.z1 + 1); if (!b) return;
+  run.pick[run.sel] = b.id; store(); renderDay();
+});
 $('dScout').addEventListener('click', () => startDrive('scout'));
 $('dOp').addEventListener('click', () => startDrive('op'));
 $('dShop').addEventListener('click', openShop);
@@ -2399,7 +2468,7 @@ function drawDayMap() {
   const dpr = Math.min(2, devicePixelRatio || 1); c.width = r.width * dpr; c.height = r.height * dpr;
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const w = r.width, h = r.height, B = CITY.B, sc = Math.min(w / (B.x1 - B.x0 + 30), h / (B.z1 - B.z0 + 14));
-  const X = x => w / 2 + (x - 3) * sc, Z = z => h / 2 + z * sc;
+  const X = x => w / 2 + (x - 3) * sc, Z = z => h / 2 + z * sc; mapXf = { ix: px => (px - w / 2) / sc + 3, iz: pz => (pz - h / 2) / sc };
   g.fillStyle = '#1d1b17'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#34312b'; for (const bk of CITY.blocks) g.fillRect(X(bk.x0 - 2.6), Z(bk.z0 - 2.6), (bk.x1 - bk.x0 + 5.2) * sc, (bk.z1 - bk.z0 + 5.2) * sc);
   for (const b of CITY.buildings) { const k = Math.min(1, b.fl / 7); g.fillStyle = `rgb(${86 + k * 60},${80 + k * 54},${70 + k * 44})`; g.fillRect(X(b.x0) + .5, Z(b.z0) + .5, (b.x1 - b.x0) * sc - 1, (b.z1 - b.z0) * sc - 1); }
@@ -2414,7 +2483,11 @@ function drawDayMap() {
     g.fillStyle = t ? '#ffcf70' : 'rgba(220,214,200,.55)'; g.beginPath(); g.arc(x, z, 5, 0, 7); g.fill();
     if (run.sel === v) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, z, 9, 0, 7); g.stroke(); }
     g.fillStyle = t ? '#fff3d6' : 'rgba(230,224,210,.7)'; g.fillText(V.short + (t ? ' ' + t.t : ''), x, z - 12);
-    if (run.scouted[v] && run.sel === v) CITY.perchesFor(W, SIM, v).forEach((p, i) => { const px = X(p.b.cx), pz = Z(p.b.cz); g.strokeStyle = 'rgba(255,207,112,.6)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(px, pz); g.lineTo(x, z); g.stroke(); g.setLineDash([]); g.fillStyle = run.perch === i ? '#ffcf70' : 'rgba(255,207,112,.5)'; g.fillRect(px - 7, pz - 7, 14, 14); g.fillStyle = '#1d1b17'; g.fillText(i + 1, px, pz + 4); });
+    if (run.scouted[v] && run.sel === v) {
+      if (!m.tut) { g.strokeStyle = 'rgba(255,207,112,.28)'; g.lineWidth = 1; for (const b of CITY.buildings) if (b.climb) g.strokeRect(X(b.x0) + 1.5, Z(b.z0) + 1.5, (b.x1 - b.x0) * sc - 3, (b.z1 - b.z0) * sc - 3); }
+      const pid = pickOf(v), sug = CITY.perchesFor(W, SIM, v).map(p => p.id);
+      for (const id of new Set([...sug, pid])) { const p = CITY.perchInfo(W, SIM, id, v), b = p.b, on = id === pid; g.fillStyle = on ? 'rgba(255,207,112,.95)' : 'rgba(255,207,112,.4)'; g.fillRect(X(b.x0) + 1, Z(b.z0) + 1, (b.x1 - b.x0) * sc - 2, (b.z1 - b.z0) * sc - 2); if (on) { g.strokeStyle = 'rgba(255,207,112,.8)'; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(X(p.x), Z(p.z)); g.lineTo(x, z); g.stroke(); g.setLineDash([]); } }
+    }
   }
   if (S.phase === 'day') requestAnimationFrame(() => setTimeout(drawDayMap, 60));
 }
@@ -2422,23 +2495,29 @@ function drawDayMap() {
 function openShop() {
   $('shop').classList.remove('hide'); renderShop();
 }
+const ICON = {
+  basic: '<path d="M3 13h13l3-2h2v4h-2l-3-1H9l-2 4H5l1-4H3z"/>', pro: '<path d="M2 13h14l3-2h3v4h-3l-3-1H9l-2 4H5l1-4H2z"/><rect x="8" y="9" width="6" height="2.4" rx="1"/>',
+  range: '<rect x="4" y="8" width="16" height="8" rx="2"/><circle cx="9" cy="12" r="2.2" fill="#201d18"/>', sil: '<rect x="3" y="10.5" width="18" height="3.4" rx="1.6"/>',
+  coat: '<path d="M8 4l4 3 4-3 4 4-2 3v9H6v-9L4 8z"/>', bipod: '<path d="M12 6v4M12 10l-5 9M12 10l5 9" stroke="currentColor" stroke-width="2" fill="none"/><rect x="5" y="4" width="14" height="3" rx="1"/>',
+  intel: '<path d="M4 6h16v10H9l-5 4z"/>' };
 function renderShop() {
+  const run = save.run;
   $('sMoney').textContent = '$' + save.money.toLocaleString();
   $('sList').innerHTML = Object.entries(GEAR).map(([k, g]) => {
-    const own = has(k) || (k === 'basic' && has('pro')); const cant = save.money < g.price;
-    return `<div class="it"><div><b>${g.name}</b><i>${g.desc}</i></div><button data-k="${k}" ${own || cant ? 'disabled' : ''}>${own ? '已經有了' : '$' + g.price.toLocaleString()}</button></div>`;
+    const own = g.once ? !!(run && run.intel && run.intel[run.day]) : has(k) || (k === 'basic' && has('pro')); const cant = save.money < g.price;
+    return `<div class="it${own ? ' own' : ''}"><svg viewBox="0 0 24 24" fill="currentColor">${ICON[k]}</svg><div><b>${g.name}</b><i>${g.desc}</i></div><button data-k="${k}" ${own || cant ? 'disabled' : ''}>${own ? (g.once ? '今天買過了' : '已經有了') : '$' + g.price.toLocaleString()}</button></div>`;
   }).join('');
 }
-$('sList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, g = GEAR[k]; if (save.money < g.price) return; save.money -= g.price; save.gear[k] = 1; store(); renderShop(); renderDay(); });
+$('sList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, g = GEAR[k]; if (save.money < g.price) return; save.money -= g.price; if (g.once) { save.run.intel = save.run.intel || {}; save.run.intel[save.run.day] = 1; } else save.gear[k] = 1; store(); renderShop(); renderDay(); });
 $('sClose').addEventListener('click', () => $('shop').classList.add('hide'));
 
 /* ---------- 開車 ---------- */
 function startDrive(kind) {
   AU.start(); const run = save.run, v = run.sel;
-  newDay(kind, v, run.perch);
+  newDay(kind, v, pickOf(v));
   if (kind === 'scout') { run.scouted[v] = 1; store(); }
   const d = S.drop, path = drivePath(d); let L = 0; for (let i = 1; i < path.length; i++) L += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-  S.drive = { path, L, u: 0, spd: Math.max(18, L / 6.5), seg: 0, f: 0, x: path[0][0], z: path[0][1], yaw: -Math.PI / 2 };
+  S.drive = { path, L, u: 0, spd: Math.max(22, L / 4), seg: 0, f: 0, x: path[0][0], z: path[0][1], yaw: -Math.PI / 2 };
   S.myCar.parked = 0; S.phase = 'drive'; show(null); document.body.dataset.phase = 'drive';
   toast(kind === 'op' ? '出發' : '去看看', 1.5); sub(`${CITY.venues[v].name}${kind === 'op' ? ' · ' + S.perch.b.shop + '那棟' : ''}`, 2.5);
 }
@@ -2486,7 +2565,7 @@ const keys = new Set();
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys.add(k); if (!live()) return; if (k === 'c') act('crouch'); if (k === 'e') act('scope'); if (k === 'f' || k === ' ') act('fire'); if (k === 'r') act('range'); if (k === 'shift') act('breath'); if (k === 'q') act('zoom'); if (k === 'g') act('use'); });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 function btn(id, a) { const b = $(id); b.addEventListener('pointerdown', e => { e.stopPropagation(); AU.start(); b.classList.add('press'); act(a); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => b.classList.remove('press')); }
-[['bFire', 'fire'], ['bScope', 'scope'], ['bZoom', 'zoom'], ['bCrouch', 'crouch'], ['bBreath', 'breath'], ['bRange', 'range'], ['bUse', 'use'], ['bDone', 'done']].forEach(([i, a]) => btn(i, a));
+[['bWait', 'wait'], ['bFire', 'fire'], ['bScope', 'scope'], ['bZoom', 'zoom'], ['bCrouch', 'crouch'], ['bBreath', 'breath'], ['bRange', 'range'], ['bUse', 'use'], ['bDone', 'done']].forEach(([i, a]) => btn(i, a));
 function canScope() { const P = S.M.agents[0]; return S.phase === 'scout' || (S.phase === 'op' && S.rifle && P.plat); }
 function act(a) {
   if (!live()) return; const P = S.M.agents[0];
@@ -2498,12 +2577,18 @@ function act(a) {
   else if (a === 'breath') { if (S.scope && S.breath <= 0 && S.breathCd <= 0) { S.breath = 5; hintNext('breath'); } }
   else if (a === 'range') { if (S.scope && has('range')) { S.range = rangeNow(); S.rangeT = S.t; hintNext('range'); } }
   else if (a === 'use') use();
+  else if (a === 'wait') waitSkip();
   else if (a === 'done') {
     if (S.phase === 'scout') dayEnd('done', .3);
     else if (S.phase === 'op' && !S.alarm) { if (S.dayOver) dayEnd(S.dayOver, .3); else choose('今天收工？', '這一天就過去了', [{ t: '收工', s: '回安全屋', go: () => dayEnd('done', .3) }, { t: '繼續等', s: '', go: () => { } }]); }
   }
 }
 
+function canWait() { const P = S.M.agents[0], lead = todayLead(S.venue); if (!lead || S.alarm || S.result || S.busy || S.obsDone || S.mode === 'no' && S.t > S.tArr) return false; return S.t < S.tArr - 9 && (S.phase === 'scout' || P.plat); }
+function waitSkip() {
+  if (!canWait()) return; $('fade').classList.add('on');
+  setTimeout(() => { const n = Math.round((S.tArr - 7 - S.t) * 30); for (let i = 0; i < n && !S.result && !S.abortT; i++) tick(1 / 30); $('fade').classList.remove('on'); sub('他快到了', 2); }, 260);
+}
 /* ---------- 教學提示（只有第一個任務） ---------- */
 const HS = {
   scout: [['move', '按住左邊移動，右邊拖曳看', '先走到金色光柱那棟樓'], ['door', '走到樓下的門口，按「進入」', '光柱底下那棟'], ['roof', '蹲下，按「望遠」', '看看市場中間的咖啡座'], ['scope', '找到有綠色陽傘的座位區', '他會坐在正中間那張桌子'], ['done', '看清楚了，按「結束偵察」', '明天中午再來']],
@@ -2638,6 +2723,7 @@ function ui(now) {
   $('bCrouch').classList.toggle('on', S.stance === 1); $('bScope').classList.toggle('on', S.scope > 0);
   $('bBreath').classList.toggle('on', S.breath > 0); $('bBreath').classList.toggle('lock', S.breathCd > 0);
   const nu = live() ? nearUse() : null; $('bUse').classList.toggle('hide', !nu); if (nu) $('bUse').querySelector('span').textContent = { up: '進入', down: '下樓', car: '上車' }[nu.k];
+  $('bWait').classList.toggle('hide', !(live() && canWait()));
   $('bDone').classList.toggle('hide', !(S.phase === 'scout' || (op && !S.alarm)) || !!S.result); $('bDone').textContent = S.phase === 'scout' ? '結束偵察' : '收工';
   $('rcRing').style.strokeDashoffset = 295 * (1 - Math.max(0, P.cd || 0) / 1.6);
   const pd = $('pred');
