@@ -1994,7 +1994,7 @@ const G={ai:{plan:[],pd:100,pdT:0},mode:'home',lv:1,tut:0,sc:{A:0,B:0},rd:0,wait
 let F=newFight(true,300),running=false,last=0,acc=0;
 const store=(()=>{try{return JSON.parse(localStorage.getItem('penblade-fp1')||'{}')}catch(e){return{}}})();
 if(store.ranked==null&&(store.best||0)>=RANKAT){store.ranked=1} /* players who already climbed keep their rating */
-const save=()=>{try{localStorage.setItem('penblade-fp1',JSON.stringify(store))}catch(e){}};
+const save=()=>{try{localStorage.setItem('penblade-fp1',JSON.stringify(store))}catch(e){}};if(store.look==='std'){store.look='hero_boy_short';save()} /* the old 護具 look is gone */
 const setUnl=v=>{store.unlockAll=v;save();try{localStorage.setItem('penblade.unlockAll',v?'1':'0')}catch(e){}};if(QS.get('unlock')==='all')setUnl(1);else if(QS.get('unlock')==='off')setUnl(0); /* 破解版: ?unlock=all opens every master */
 {let n=0,t0=0;const h=document.querySelector('h1');if(h)h.addEventListener('click',()=>{const t=Date.now();n=t-t0<600?n+1:1;t0=t;if(n>=5){n=0;setUnl(store.unlockAll||UNL()?0:1);if(G.mode==='home')home();say2(store.unlockAll?'全部解鎖：所有人都能打、能看（測試用，戰績不變）':'全部解鎖關閉：回到原本的進度','#ffc94d');if(G.mode==='home')home()}})} /* tap the title five times */
 /* the gate: a first screen with the dojo's front doors; tap to push them open (each 畫風 has its own look) */
@@ -2728,18 +2728,17 @@ function calMenu(){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hi
   $('calD').onclick=()=>{Object.assign(c,CALD);calMenu()};
   $('calX').onclick=()=>{d.remove();calApply();G.camK=store.camK||'T';home()}}
 /* Jan 2: which character model a fighter should wear, for the 3D-model work (window.lookKey(f) → key or null) */
-const LOOKK={'阿守':'ashu','小梅':'koume','小春':'koharu','源太':'genta','鷹野':'takano','霧島':'kirishima','岩倉':'iwakura','颯':'hayate','白鳥':'shiratori','赤城':'akagi','風間':'kazama'};
-window.lookKey=f=>{try{if(!f)return null;if(G.pv&&f.id==='A')return G.pv==='std'?null:G.pv;let L=null;if(G.rp&&G.rp.full)L=LV[f.id==='A'?G.wA:G.lv];else if(G.mode==='watch')L=LV[f.id==='A'?G.wA:G.lv];else if(G.mode==='play')L=f.id==='B'?LV[G.lv]:null;else if(G.tut&&f.id==='B')return 'shifu';if(f.id==='A'&&G.mode!=='watch'&&!(G.rp&&G.rp.full))return store.look&&store.look!=='std'?store.look:null;if(!L)return null;const k=(L.foe||'').split('・').pop();return LOOKK[k]||null}catch(e){return null}};
+window.lookKey=f=>{try{if(!f)return null;if(G.pv&&f.id==='A')return G.pv;const R=G.rp&&G.rp.full?G.rp:null,m=R&&R.meta,A=f.id==='A',mine=G.mode!=='watch'&&!(m&&m.a&&m.a!=='你');if(A&&mine)return store.look||null;if(m&&m.mode==='net')return null;if(!R&&G.mode!=='watch'&&G.mode!=='play')return G.tut?'shifu':null;const L=LV[A?G.wA:G.lv];return L&&window.D3&&D3.who?D3.who(L.foe,L.mate):null}catch(e){return null}}; /* one person, one look: the list of faces is D3.who in d3.js */
 /* Jan 2 (Stanley: 遊戲剛開始時可以選角): pick your student before the story; change later in 其他 > 裝備 */
 function charSelect(done,back){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hidden=true;document.body.classList.remove('inHome');document.body.classList.add('watching');$('pad').classList.add('watching');$('wbar').hidden=true;
   let sel=store.look||'hero_boy_short';G.pv=sel;G.camK='B';G.camSide='B';F=newFight(true,300);const a=F.f[0],b=F.f[1];a.x=a.px=270;b.x=b.px=380; /* seen through 阿守's eyes, so your face shows */G.wA=1;G.lv=mate('阿守')||1;
   let d=$('selp');if(!d){d=document.createElement('div');d.id='selp';$('pad').appendChild(d);['pointerdown','pointermove','pointerup','touchstart','touchmove'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()))}
-  const opts=LOOKS.filter(x=>back||x[0]!=='std');
+  const opts=LOOKS;
   d.innerHTML=`<b class="st">選你的樣子</b><div class="sg">${opts.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')}<button id="selFace">${store.face?'換我的臉':'用我的臉（試做）'}</button></div><div class="sn">穿的都是自家道館的道著。之後可以在「其他 › 裝備」換。</div><div class="cr"><button id="selOK">確定</button>${back?'<button id="selX">返回</button>':''}</div>`;
   const paint=()=>d.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===sel));paint();
   d.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{audioOn();sel=x.dataset.k;G.pv=sel;paint()});
   const end=()=>{d.remove();G.pv=null;G.camK=store.camK||'T';G.camSide=store.camSide==='B'?'B':'A';$('pad').classList.remove('watching');document.body.classList.remove('watching');G.mode='home'};
-  $('selFace').onclick=()=>{if(sel==='std'){say2('先選一位主角，再把臉貼上去','#ffc94d');return}store.look=sel;save();d.remove();faceMenu(()=>charSelect(done,back))};
+  $('selFace').onclick=()=>{store.look=sel;save();d.remove();faceMenu(()=>charSelect(done,back))};
   $('selOK').onclick=()=>{store.look=sel;save();end();done&&done()};if(back)$('selX').onclick=()=>{end();done&&done()}}
 /* Jan 2 (Stanley: 有可能拍照直接幫人生成嗎; 選角做完就試第一種): your own face on your student. The photo stays on the phone: it is cropped here, turned into a small picture (128 px) with soft edges and a painted tone, and only that is kept. The photo itself is never stored or sent. */
 window.faceFor=f=>{try{if(!store.face||!f)return null;if(G.pv&&f.id==='A')return store.face;if(f.id==='A'&&G.mode!=='watch'&&!(G.rp&&G.rp.full))return store.face;return null}catch(e){return null}};
