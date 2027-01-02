@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121116">
 <title>遊戲間</title>
-<meta name="description" content="隨手做的小遊戲：筆劍、一槍之前、靜谷、慢慢收、雨城、有規則的電梯、雨滴小園、規則格鬥、點燈。">
+<meta name="description" content="隨手做的小遊戲：一念、一槍之前、靜谷、慢慢收、雨城、有規則的電梯、雨滴小園、規則格鬥、點燈。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
@@ -88,7 +88,7 @@ header small{font-size:12px;color:var(--soft);white-space:nowrap}
   <div class="stage" id="stage"></div>
   <div class="strip" id="strip"></div>
 </div>
-<script src="games.js?v=3"></script>
+<script src="games.js?v=4"></script>
 <script>
 
 
@@ -105,7 +105,7 @@ function renderStage(){
   const old=st.querySelector('.view');
   const v=document.createElement('div');v.className='view out';
   v.innerHTML=(g.scene?'<canvas></canvas>':`<div class="svgbox" style="--tint:${g.tint}">${g.art}</div>`)+
-    `<div class="shade"></div><div class="dots">${list.map((x,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>${g.scene?'<div class="live"><i></i>入道</div>':''}${g.soon?`<div class="live soon">敬請期待</div><div class="teaser" hidden><div><small>筆劍・第三章</small><h3>${esc(g.title.replace('筆劍：',''))}</h3><p>${esc(g.teaser||'').replace(/\n/g,'<br>')}</p><em>點一下收起</em></div></div>`:''}
+    `<div class="shade"></div><div class="dots">${list.map((x,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</div>${g.scene?'<div class="live"><i></i>入道</div>':''}${g.soon?`<div class="live soon">敬請期待</div><div class="teaser" hidden><div><small>一念・第三章</small><h3>${esc(g.title.replace(/^.*：/,''))}</h3><p>${esc(g.teaser||'').replace(/\n/g,'<br>')}</p><em>點一下收起</em></div></div>`:''}
      <div class="info"><div class="kicker">${esc(g.kicker||'')}</div><h2>${esc(g.title)}</h2><p>${esc(g.line)}</p>
      <div class="acts">${g.soon?'<a class="go" href="#" data-teaser>▶ 看預告</a>':''}${g.play.map((p,i)=>`<a class="${i?'':'go'}" href="${p[1]}">${esc(i?p[0]:(p[0]==='開始玩'?'▶ 開始玩':'▶ '+p[0]))}</a>`).join('')}</div></div>`;
   st.appendChild(v);
