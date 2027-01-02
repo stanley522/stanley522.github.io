@@ -264,7 +264,7 @@ function applyLook(root, f) {
 
 /* ---------- 三視圖人物 (Jan 2, Stanley's Gemini turnaround sheets): a skinned model per master, loaded when he first appears.
    Off switch: D3.gm = false, or localStorage penblade-gm = '0' — then the shapes above are drawn as before ---------- */
-const GMK = { musashi: 1 }, GMM = {}; let GMJ = null; D3.gm = true; try { D3.gm = localStorage.getItem('penblade-gm') !== '0' } catch (e) { }
+const GMK = { musashi: 1, kojiro: 1, bokuden: 1, ittosai: 1, nobutsuna: 1, jubei: 1, okita: 1 }, GMM = {}; let GMJ = null; D3.gm = true; try { D3.gm = localStorage.getItem('penblade-gm') !== '0' } catch (e) { }
 function gmLoad(k) { if (GMM[k]) return GMM[k].m; const o = GMM[k] = { m: null }, dir = window.GM_DIR || 'gm/'; GMJ = GMJ || import(window.GM_JS || './gm/gm.js');
   Promise.all([GMJ, fetch(dir + k + '.json').then(r => r.json()), new Promise((ok, no) => TL.load(dir + k + '.webp', ok, undefined, no))]).then(([j, d, t]) => { o.m = j.makeGM(THREE, d, t) }).catch(e => console.warn('gm', k, e)); return null }
 function gmDraw(g, time) { const U = g.userData, k = D3.gm && GMK[U.look] ? U.look : '', M0 = k ? gmLoad(k) : null; U.gms = U.gms || {};
