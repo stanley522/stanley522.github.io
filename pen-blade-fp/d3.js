@@ -302,8 +302,8 @@ function place(root, f, F, time, other) {
     if (U.vx == null || newRd || Math.abs(tx - U.vx) > 160) U.vx = tx; else { const mx = 300 * vd; U.vx += Math.max(-mx, Math.min(mx, tx - U.vx)) } /* Jan 1 22:23 (Stanley: 移動還是很多瞬移): the drawn body never moves faster than 300 (about 5 m/s), so shoves, knockbacks and separations are seen travelling; a new round still cuts straight to the start */
     root.position.set(U.vx, 0, 0) } root.rotation.y = dir > 0 ? 0 : Math.PI; U.ox = other.x;
   /* dodge: a side step */
-  let dz = 0; if (f.act === 'dodge') dz = Math.sin(Math.min(1, f.el / .3) * Math.PI) * 22 * (f.dside || 1);
-  root.position.z = dz * (dir > 0 ? 1 : -1);
+  let dz = 0, tw = 0; if (f.act === 'dodge') { const e = Math.sin(Math.min(1, f.el / .3) * Math.PI); dz = e * 9 * (f.dside || 1); tw = e * 1.05 * (f.dside || 1) } /* Jan 2 (Stanley: 閃是不是該用側身而不是左右平移): a dodge turns the body sideways (hanmi), with only a small step */
+  root.position.z = dz * (dir > 0 ? 1 : -1); root.rotation.y += tw;
   const walk = f.mv ? time * 10 : 0, bob = f.mv ? Math.abs(Math.sin(walk)) * 1.6 : Math.sin(time * (f.breath ? 6 : 2.2)) * (f.breath ? .9 : .35);
   { const ld = Math.min(.1, Math.max(0, time - (U.lgt ?? time))); U.lgt = time; U.lg = U.lg == null || P.lunge > U.lg ? P.lunge : U.lg + Math.max(-40 * ld, P.lunge - U.lg) } U.body.position.set(U.lg, -P.crouch * .6 + bob * .4, 0); /* the body comes back from a lunge over a moment */
   U.body.rotation.z = -(P.lean + (f.wt || 0) * 4) * Math.PI / 180;
