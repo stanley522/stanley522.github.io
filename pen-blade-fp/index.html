@@ -1363,8 +1363,9 @@ const HKEY={'宮本武藏':'musashi','佐佐木小次郎':'kojiro','塚原卜傳
 const SOULS=()=>{try{const a=JSON.parse(localStorage.getItem('penblade.souls')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}; /* souls brought home from 筆劍：行道 (same site) */
 const isHeroLv=i=>!!(LV[i]&&HKEY[LV[i].foe]),UNL=()=>{try{return localStorage.getItem('penblade.unlockAll')==='1'}catch(e){return false}},heroOpen=i=>!!store.unlockAll||UNL()||SOULS().includes(HKEY[LV[i].foe]);
 const prevNon=i=>{let k=i-1;while(k>1&&isHeroLv(k))k--;return k};
-const isOpen=i=>{if(i<=1)return true;if(isHeroLv(i))return heroOpen(i);const k=prevNon(i);return !!(store.beat&&store.beat[LV[k].key||LV[k].foe])||(store.best||0)>=k}; /* one at a time; a master opens once his soul is brought home from 筆劍：行道 (or with 全部解鎖) */
-const lockTxt=i=>isHeroLv(i)?'去行道帶回他的魂':`先打贏${LV[prevNon(i)].foe}`;
+const outLock=i=>{const L=LV[i];if(!L||L.mate||!(S.ink&&FP)||(typeof mate!=='function'))return false;const b=mate('鷹野');if(!b||(store.beat&&store.beat[LV[b].foe]))return false;const mo=new Set();for(let j=1;j<=NLV;j++)if(LV[j]&&LV[j].mate){mo.add(LV[j].orig);mo.add(LV[j].foe)}for(const k in (store.beat||{}))if(!mo.has(k))return false;return true}; /* Jan 2 (Stanley: 至少要自家道館打到一個程度才可以往外挑戰): outside fighters wait until you have beaten the senior student (players who already won outside keep it) */
+const isOpen=i=>{if(i<=1)return true;if(outLock(i))return false;if(isHeroLv(i))return heroOpen(i);const k=prevNon(i);return !!(store.beat&&store.beat[LV[k].key||LV[k].foe])||(store.best||0)>=k}; /* one at a time; a master opens once his soul is brought home from 筆劍：行道 (or with 全部解鎖) */
+const lockTxt=i=>outLock(i)?'先打贏大師兄鷹野':isHeroLv(i)?'去行道帶回他的魂':`先打贏${LV[prevNon(i)].foe}`;
 const RANKAT=3; /* new players: no rating until they beat the third opponent */
 const SEQS=[['stutter','halfin','ATK'],['halfout','slidein','ATK'],['halfin','halfout'],['feintS','ATK'],['stutter','slidein','ATK'],['halfout','dash','ATK'],['feintK','halfin','ATK'],['halfin','stutter','halfout']];
 const FOOTN={steady:'送足穩進',press:'步步進逼',rhythm:'節奏多變',edge:'守在邊緣試探'};
@@ -2412,7 +2413,7 @@ function home(){if(typeof FSC!=='undefined')FSC.up();dojoNames();running=false;G
   const op=isOpen(G.pick),t=tierOf(L.r);
   $('wbar').hidden=true;$('pad').classList.remove('watching');$('meN').textContent='你';
   const need=G.pick>1?LV[G.pick-1].foe:'';
-  if(S.ink&&FP){homeA(L,op,E,P);if(!store.tut&&!(store.story&&store.story.intro)&&!TEST&&!window.AIM)setTimeout(storyIntro,30);return}
+  if(S.ink&&FP){homeA(L,op,E,P);if(!store.tut&&!(store.story&&store.story.intro)&&!TEST&&!window.AIM)setTimeout(storyIntro,30);else if(!TEST&&!window.AIM)setTimeout(storyBeat,30);return}
   card(store.ranked?`你的分數 ${P}`:'新手期・還不計分',store.ranked?'':`打贏第 ${RANKAT} 位對手後開始計分`,[[store.tut?(op?'開始對戰':`🔒 ${lockTxt(G.pick)}`):'先上教學',()=>store.tut?(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')):tut(1),1,store.tut&&!op],[store.tut?'教學':(op?'直接對戰':`🔒 ${lockTxt(G.pick)}`),()=>store.tut?tut(1):(op?play(G.pick):say2(`${lockTxt(G.pick)}就會解鎖`,'#ffc94d')),0,!store.tut&&!op],['觀戰',watchMenu],['格擋練習',drillMenu],['能力測驗',skMenu],['連線',netMenu],['重播',replayMenu]].concat((SWORDS().length||UNL())?[[(mySword()==='std'?'':`<i style="display:inline-block;width:54px;height:15px;vertical-align:-2px;margin-right:6px;background:url(art/swords/${mySword()}.webp) left center/auto 15px no-repeat"></i>`)+'刀・'+SWN[mySword()],()=>{const own=['std',...(UNL()?Object.keys(SWN).slice(1):SWORDS())],i=own.indexOf(mySword());store.sword=own[(i+1)%own.length];save();say2('對英雄時帶'+SWN[store.sword]+(store.sword==='std'?'':'的刀'),'#ffc94d');home()}]]:[]),
    `<div class="opp"><button data-d="-1" aria-label="上一位">◀</button>${heroImg(L)}<div><b>${op?'':'🔒 '}${L.foe}${!LV[G.pick].ab&&G.pick>=10?'・古代劍豪':''}</b><span>${G.pick}/${NLV}・${L.r}分・${op?(store.ranked?`預估勝率${E}%`:'新手期'):lockTxt(G.pick)}</span><span>${L.sty}${L.foot?'・'+FOOTN[L.foot]:''}</span></div><button data-d="1" aria-label="下一位">▶</button></div>
 `);
@@ -2470,6 +2471,11 @@ function mateTalk(){const k=mate('阿守'),big=mate('鷹野'),beat=n=>n&&store.b
 function dojoMenu(){const M=mateTalk(),k=mate('阿守'),big=mate('鷹野');
   card('同門','找人說說話',[['師父',()=>talk(sensei(),dojoMenu),1],['大師兄',()=>talk(M.big,()=>big?cardAsk(big,'和大師兄比一場？',dojoMenu):dojoMenu())],['師姐',()=>talk(gossip(),dojoMenu)],['師弟',()=>talk(M.kid,()=>k?cardAsk(k,'和師弟比一場？',dojoMenu):dojoMenu())],['返回',home]])}
 function cardAsk(i,q,back){card(q,`${LV[i].foe}・${(LV[i].sty||'').split('・')[0]}`,[[isOpen(i)?'比一場':`🔒 ${lockTxt(i)}`,()=>isOpen(i)?(G.pick=i,play(i)):say2(`${lockTxt(i)}就會解鎖`,'#ffc94d'),1,!isOpen(i)],['返回',back]])}
+const BEATL={'阿守':'……下次我一定贏回來！','小梅':'你出手前都會停一下耶，我記住了。','阿健':'好快……我連你什麼時候進來都沒看到。','千代':'你是不是偷偷練過？','阿勇':'再一場！這次我不退了。','小夏':'不錯嘛，師父看人果然準。','新藏':'你的距離抓得比我好，我得重練了。','阿澄':'被你看穿了。下次我換個路數。','小春':'……你學得很快。外面的人可沒我們這麼客氣。','源太':'服了。不過大師兄可不是我。'};
+function storyBeat(){if(!(S.ink&&FP))return false;store.story=store.story||{};const seen=store.story.seen=store.story.seen||{};
+  for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||!L.mate||!(store.beat&&store.beat[L.foe])||seen[L.foe])continue;seen[L.foe]=1;save();const k=L.foe.split('・')[1];
+    if(k==='鷹野'){talk([['大師兄・鷹野','……是我輸了。'],['師父','鷹野是這個道館最穩的人。你贏了他，這裡就沒什麼能教你的了。'],['師父','外面的道館、那些劍豪，現在你可以去挑戰了。記住：在外面輸了，回來練；別把命丟在外面。']],home);return true}
+    talk([[L.foe,BEATL[k]||'下次再比。']],home);return true}return false}
 function storyIntro(){store.story=store.story||{};store.story.intro=1;save();const a=mate('小春'),b=mate('鷹野');
   talk([['師父','你就是新來的？先別急著拿刀。'],['師父','今天小春和鷹野要練一場。坐到旁邊，看他們怎麼走、怎麼等、怎麼出手。'],['師父','看完我再親自試試你。']],()=>{if(a&&b){G.wA=a;G.wB=b;G.story='intro';watch()}else tut(1)})}
 function storyAfterWatch(){G.story=0;talk([['師父','看到了嗎？真正砍到人的那一刀，前面都等了很久。'],['大師兄・鷹野','……師父，他看得懂嗎？'],['師父','看不看得懂，打一場就知道。拿起竹刀，我來試你。']],()=>tut(1))}
