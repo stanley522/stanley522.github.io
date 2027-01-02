@@ -1,6 +1,6 @@
 /* 三視圖人物 (Jan 2): a fighter built from his turnaround sheet, skinned, driven by the dojo's own poses.
    Frame: +x toward the foe, y up, +z his right. Parts ride on d3.js's fighter groups; the old shapes go to layer 1 (not drawn) while this is on. */
-import { HAND } from './hand.js';
+import { HAND } from './hand.js?v=82c90edc';
 export function makeGM(THREE, d, tex) {
   const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer };
   const pq = new Int16Array(raw(d.pos)), pos = new Float32Array(pq.length); for (let i = 0; i < pq.length; i++) pos[i] = pq[i] / 100;

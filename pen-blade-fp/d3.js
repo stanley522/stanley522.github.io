@@ -264,15 +264,18 @@ function heroParts(U, k) {
 }
 function applyLook(root, f) {
   root.userData.gk = gmKey(f);
-  const U = root.userData; let k = '';
+  const U = root.userData; let k = '', fc = null;
   try { if (!(G && G.mode === 'play' && f.id === 'A')) { const h = heroNow(f); if (h && HLOOK[h.k]) k = h.k } } catch (e) { }
   try { if (!k && window.lookKey) { const q = window.lookKey(f); if (q && HLOOK[q]) k = q } } catch (e) { } /* Jan 2: your own chosen student and the people of your dojo */
-  if (U.look === k) return; U.look = k;
+  try { fc = window.faceFor ? window.faceFor(f) : null } catch (e) { }
+  if (fc && HLOOK[k]) U.gk = ''; /* for now your own face goes on the drawn head; the turnaround models don't take a face picture yet */
+  const lk = k + (fc && HLOOK[k] ? '|' + fc.length + fc.slice(-24) : ''); if (U.lookFull === lk) return; U.lookFull = lk; U.look = k;
   if (U.hp) { U.head.remove(U.hp.H); U.chest.remove(U.hp.C); U.body.remove(U.hp.B); U.hp = null }
   const m = U.mats, L = HLOOK[k];
   U.armor.forEach(o => o.visible = !L);
   if (!L) { m.navy.color.set(0x34466e); m.navy2.color.set(0x24304f); m.hak.color.set(0x28345a); m.gl.forEach(g => g.color.set(0x1c2438)); m.lea.color.set(0x2a3450); return }
   U.hp = heroParts(U, k); U.head.add(U.hp.H); U.chest.add(U.hp.C); U.body.add(U.hp.B);
+  if (fc) { const tx = new THREE.TextureLoader().load(fc); tx.colorSpace = THREE.SRGBColorSpace; const g = new THREE.SphereGeometry(7.05, 24, 18, Math.PI - .95, 1.9, .62, 1.55), mk = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false })); mk.scale.set(1, 1.12, .95); mk.position.set(0, 8, 0); mk.renderOrder = 2; U.hp.H.add(mk) } /* Jan 2 (Stanley: 拍照直接幫人生成): the player's own face, made on the phone, laid over the front of the head */
   const sleeve = L.haori || L.gi; m.navy.color.set(L.gi); m.navy2.color.set(sleeve); m.hak.color.set(L.hak); m.gl.forEach(g => g.color.set(sleeve)); m.lea.color.copy(m.skin.color); /* bare hands on the hilt, sleeves in the coat's colour */
 }
 
@@ -280,7 +283,7 @@ function applyLook(root, f) {
    Off switch: D3.gm = false, or localStorage penblade-gm = '0' — then the shapes above are drawn as before ---------- */
 const GMK = { musashi: 1, kojiro: 1, bokuden: 1, ittosai: 1, nobutsuna: 1, jubei: 1, okita: 1, akagi: 1, shiratori: 1, hayate: 1, iwakura: 1, shifu: 1, koume: 1, koharu: 1, genta: 1, hero_boy_short: 1, hero_boy_bun: 1, hero_girl_tail: 1, hero_girl_bob: 1, m_home: 1, m_kirishima: 1, m_tesshin: 1, m_hayate: 1, m_shushin: 1, m_akagi: 1 }, GMM = {}; let GMJ = null; D3.gm = true; try { D3.gm = localStorage.getItem('penblade-gm') !== '0' } catch (e) { }
 function gmLoad(k) { if (GMM[k]) return GMM[k].m; const o = GMM[k] = { m: null }, dir = window.GM_DIR || 'gm/'; GMJ = GMJ || import(window.GM_JS || './gm/gm.js');
-  Promise.all([GMJ, fetch(dir + k + '.json').then(r => r.json()), new Promise((ok, no) => TL.load(dir + k + '.webp', ok, undefined, no))]).then(([j, d, t]) => { o.m = j.makeGM(THREE, d, t) }).catch(e => { o.bad = 1; console.warn('gm', k, e) }); return null }
+  Promise.all([GMJ, fetch(dir + k + '.json' + ((window.GM_V || {})[k] ? '?v=' + window.GM_V[k] : '')).then(r => r.json()), new Promise((ok, no) => TL.load(dir + k + '.webp' + ((window.GM_V || {})[k] ? '?v=' + window.GM_V[k] : ''), ok, undefined, no))]).then(([j, d, t]) => { o.m = j.makeGM(THREE, d, t) }).catch(e => { o.bad = 1; console.warn('gm', k, e) }); return null }
 function gmDraw(g, time) { const U = g.userData, k = D3.gm && GMK[U.gk] ? U.gk : '', M0 = k ? gmLoad(k) : null; U.gms = U.gms || {};
   if (U.gmk && (U.gmk !== k || !M0)) { U.gms[U.gmk].show(false); U.gmk = ''; U.gmOn = false }
   if (k && !M0) { U.gmw = U.gmw || performance.now(); if (!GMM[k].bad && performance.now() - U.gmw < 2500) g.visible = false; return } U.gmw = 0; /* a breath of waiting rather than the old shapes flashing by */
