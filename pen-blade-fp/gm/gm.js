@@ -1,0 +1,89 @@
+/* 三視圖人物 (Jan 2): a fighter built from his turnaround sheet, skinned, driven by the dojo's own poses.
+   Frame: +x toward the foe, y up, +z his right. Parts ride on d3.js's fighter groups; the old shapes go to layer 1 (not drawn) while this is on. */
+import { HAND } from './hand.js';
+export function makeGM(THREE, d, tex) {
+  const raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer };
+  const pq = new Int16Array(raw(d.pos)), pos = new Float32Array(pq.length); for (let i = 0; i < pq.length; i++) pos[i] = pq[i] / 100;
+  const at = (A, n, norm) => new THREE.BufferAttribute(A, n, norm), base = { position: at(pos, 3), normal: at(new Int8Array(raw(d.nor)), 3, true), uv: at(new Uint16Array(raw(d.uv)), 2, true), skinIndex: at(new Uint8Array(raw(d.j)), 4), skinWeight: at(new Uint8Array(raw(d.w)), 4, true) };
+  const geo = idx => { const g = new THREE.BufferGeometry(); for (const k in base) g.setAttribute(k, base[k]); g.setIndex(at(idx, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 55, 0), 90); return g };
+  const solid = new Uint16Array(raw(d.solid)), cards = new Uint16Array(raw(d.cards)), all = new Uint16Array(solid.length + cards.length); all.set(solid); all.set(cards, solid.length);
+  const J8 = new Uint8Array(raw(d.j)), W8 = new Uint8Array(raw(d.w)), arm = v => { let n = 0; for (const k of ['upR', 'loR', 'upL', 'loL']) for (let i = 0; i < 4; i++) if (J8[v * 4 + i] === d.bones[k] && W8[v * 4 + i] > 60) n = 1; return n }, part = (A, q) => { const o = []; for (let i = 0; i < A.length; i += 3) if (arm(A[i]) === q) o.push(A[i], A[i + 1], A[i + 2]); return new Uint16Array(o) };
+  const G0 = geo(part(all, 0)), G1 = geo(part(solid, 0)), G2 = geo(part(all, 1)), G3 = geo(part(solid, 1)); /* body and arms apart: through his own eyes only the arms are drawn */
+  tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 4; tex.needsUpdate = true;
+  const gr = new THREE.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, THREE.RedFormat); gr.minFilter = gr.magFilter = THREE.NearestFilter; gr.needsUpdate = true;
+  const mat = new THREE.MeshToonMaterial({ map: tex, gradientMap: gr, alphaTest: .5, alphaToCoverage: true, side: THREE.DoubleSide });
+  const ink = new THREE.MeshBasicMaterial({ map: tex, color: 0x080608, alphaTest: .5, side: THREE.BackSide });
+  ink.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .34;') };
+  const N = Object.keys(d.bones).length, V3 = THREE.Vector3, UP = new V3(0, 1, 0);
+
+  /* real hands (Jan 2, Stanley: 手沒辦法改嗎): one sculpted grip, mirrored for the left; it turns with the forearm and stays closed on the hilt */
+  const hp = new Int16Array(raw(HAND.pos)), hm = z => { const q = new Float32Array(hp.length); for (let i = 0; i < q.length; i++) q[i] = hp[i] / 1000 * (i % 3 === 2 ? z : 1); const nn = new Int8Array(raw(HAND.nor)), ix = new Uint16Array(raw(HAND.idx)); if (z < 0) { for (let i = 2; i < nn.length; i += 3) nn[i] = -nn[i]; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t } }
+    const h = new THREE.BufferGeometry(); h.setAttribute('position', at(q, 3)); h.setAttribute('normal', at(nn, 3, true)); h.setAttribute('color', at(new Uint8Array(raw(HAND.col)), 3, true)); h.setIndex(at(ix, 1)); return h };
+  const HG = { R: hm(1), L: hm(-1) }, hmat = new THREE.MeshToonMaterial({ color: d.skin || 0xd8a47a, vertexColors: true, gradientMap: gr }), hink = new THREE.MeshBasicMaterial({ color: 0x080608, side: THREE.BackSide });
+  hink.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * .2;') };
+
+  function attach(g) { /* g: a d3.js fighter */
+    const U = g.userData, B = [], inv = []; for (let i = 0; i < N; i++) { B.push(new THREE.Bone()); inv.push(new THREE.Matrix4()) }
+    const b = k => B[d.bones[k]], piv = (k, x, y, z) => { b(k).position.set(x, y, z); inv[d.bones[k]].makeTranslation(-x, -y, -z) };
+    for (const k of ['body', 'hemR', 'hemL', 'chest', 'head', 'sash', 'upR', 'loR', 'upL', 'loL']) U.body.add(b(k));
+    piv('chest', 0, 56, 0); piv('head', -1, 88, 0); piv('sash', 11, 58, 0); piv('hemR', 0, 56, 0); piv('hemL', 0, 56, 0);
+    inv[d.bones.loR].makeTranslation(-d.LU, 0, 0); inv[d.bones.loL].makeTranslation(-d.LU, 0, 0);
+    for (const k of ['upR', 'loR', 'upL', 'loL']) b(k).matrixAutoUpdate = false;
+    g.add(b('footR'), b('footL')); for (const s of 'RL') { piv('shin' + s, 0, 6, 0); b('foot' + s).add(b('shin' + s)) }
+    const TY = (d.neck || 88) + 15; if (d.bones.tail !== undefined) { U.body.add(b('tail')); piv('tail', -8, TY, 0) }
+    const sk = new THREE.Skeleton(B, inv), m = new THREE.SkinnedMesh(G0, mat), o = new THREE.SkinnedMesh(G1, ink), ma = new THREE.SkinnedMesh(G2, mat), oa = new THREE.SkinnedMesh(G3, ink), I4 = new THREE.Matrix4();
+    for (const q of [m, o, ma, oa]) { q.frustumCulled = false; q.bind(sk, I4); g.add(q) } m.castShadow = ma.castShadow = true;
+    const HD = {}; for (const s of 'RL') { const h = HD[s] = new THREE.Group(); h.matrixAutoUpdate = false; const a = new THREE.Mesh(HG[s], hmat), k = new THREE.Mesh(HG[s], hink); a.castShadow = true; h.add(a, k); h.ax = new V3(); U.body.add(h) }
+    const st = { bw: 0, v: 0, next: null, ft: { R: { q: -1, l: [9, 6.5] }, L: { q: -1, l: [-13, -6.5] } }, on: null, t: 0, hx: 0, sv: 0, sx: 0, up: { R: new V3(0, 1, 0), L: new V3(0, 1, 0) } };
+    let old = [];
+    const show = (on, vis = true) => { m.visible = o.visible = on && vis; ma.visible = oa.visible = HD.R.visible = HD.L.visible = on; if (st.on === on) return; st.on = on;
+      if (on) { const sw = new Set(); U.sword.traverse(q => sw.add(q)); U.sword.children.forEach(c => { if (c.type === 'Group' && c !== U.blade) c.traverse(q => sw.delete(q)) }); old = []; for (const p of [U.body, ...U.feet]) p.traverse(q => { if (q.isMesh && !sw.has(q) && q.parent !== HD.R && q.parent !== HD.L) { old.push(q); q.layers.set(1) } }) }
+      else old.forEach(q => q.layers.set(0)) };
+    const X = new V3(), Yv = new V3(), Z = new V3();
+    function limb(bone, P, Q, L, key, w) { X.copy(Q).sub(P); const len = X.length() || 1e-3; X.multiplyScalar(1 / len); Yv.copy(UP).addScaledVector(X, -X.y); const n = Yv.length(); const p = st.up[key]; if (n > .25) p.lerp(Yv.multiplyScalar(1 / n), w).normalize(); Yv.copy(p).addScaledVector(X, -p.dot(X)).normalize(); Z.crossVectors(X, Yv); const s = len / L; bone.matrix.makeBasis(X.clone().multiplyScalar(s), Yv, Z); bone.matrix.setPosition(P); bone.matrixWorldNeedsUpdate = true }
+    function pose(time) {
+      const dt = Math.min(.1, Math.max(0, time - st.t)); st.t = time; const e = q => 1 - Math.exp(-dt * q) || 1;
+      const cy = U.chest.position.y - 52, hand = U.hand, bd = U.bd;
+      /* the fists never enter the body: both stay outside an oval round the trunk, and off the face */
+      { let px = 0; const lean = Math.max(0, hand.x - 24) * .006; for (const o of [-3.4, -13.2]) { const x = hand.x + bd.x * o, y = hand.y + bd.y * o, z = hand.z + bd.z * o;
+          if (y < 90 + cy) { const r = z / 17.5; if (Math.abs(r) < 1) px = Math.max(px, .5 + Math.max(0, y - 56) * lean + 16.6 * Math.sqrt(1 - r * r) - x) }
+          const hy = y - 97 - cy, q = 169 - hy * hy - z * z; if (q > 0) px = Math.max(px, 1.5 + 40 * lean + Math.sqrt(q) - x) }
+        if (px > 0) { hand.x += px; U.sword.position.copy(hand) } st.push = px }
+      b('chest').position.y = 56 + cy; b('head').position.y = 88 + cy; if (d.bones.tail !== undefined) { b('tail').position.y = TY + cy + Math.abs(st.sx) * 2; b('tail').rotation.z = Math.max(-.25, Math.min(.6, st.sx * 1.5)) + Math.sin(time * 1.7) * .03; b('tail').position.x = b('head').position.x - 7 }
+      /* the trunk follows the hands a little: shoulders turn and lean into a cut */
+      const tw = Math.max(-.35, Math.min(.35, -hand.z * .022)), ln = Math.max(0, hand.x - 24) * .006; b('chest').rotation.set(0, tw, -ln); b('head').rotation.set(0, tw * .3, 0); b('head').position.x = -1 + Math.sin(ln) * 32;
+      /* steps (Jan 2, Stanley: 走的時候腳沒有動 是用滑的): okuri-ashi. A foot on the ground does not move at all; the foot on the side he is going to lifts and steps first, the other follows when it lands */
+      const yaw = g.rotation.y, cw = Math.cos(yaw), sn = Math.sin(yaw), bx = U.body.position.x, bw = g.position.x + bx * cw, zw = g.position.z - bx * sn;
+      const v0 = dt ? ((bw - st.bw) * Math.cos(yaw)) / dt : 0; st.bw = bw; if (Math.abs(v0) < 600) st.v += (v0 - st.v) * Math.min(1, dt * 14);
+      const down = Math.abs(g.rotation.z) > .02, cut = (U.pw || 0) > .7 && (U.ps || 0) < .97 ? 1 : 0, lunge = U.striking || cut ? 1 : 0, reach = cut ? (U.pt === 't' ? 17 : 9) * (1 - (U.ps || 0)) + 5 : lunge ? 4 : 0, FT = st.ft, /* the front foot goes out with the cut and lands as it lands */ off = { R: [9 + reach, 6.5], L: [-13, -6.5] };
+      const at = (s, k) => { const [ox, oz] = off[s], x = ox + k; return [bw + x * cw + oz * sn, zw - x * sn + oz * cw] };
+      if (!down) { for (const s of 'RL') { const f = FT[s], w = at(s, 0); if (!f.p || Math.hypot(f.p[0] - w[0], f.p[1] - w[1]) > 70) { f.p = w; f.yaw = yaw; f.q = -1 } }
+        const ahead = s => { const f = FT[s], w = at(s, 0), dx = w[0] - f.p[0], dz = w[1] - f.p[1]; return [dx * cw - dz * sn, dx * sn + dz * cw] };
+        const go = (s, k) => { const f = FT[s], sp = Math.abs(st.v); f.q = 0; f.from = f.p.slice(); f.y0 = f.yaw; f.dur = Math.max(.1, .24 - sp * .0009) * k; f.h = 2.6 + Math.min(2.2, sp * .02) + lunge };
+        if (!(FT.R.q >= 0 || FT.L.q >= 0)) { const r = ahead('R'), l = ahead('L'), dr = Math.hypot(...r), dl = Math.hypot(...l), lead = cut && dr > 5 ? 'R' : st.v < -6 || (Math.abs(st.v) <= 6 && l[0] < -3) ? 'L' : 'R', foll = lead === 'R' ? 'L' : 'R', D = { R: dr, L: dl }, lim = { R: 5, L: lunge ? 15 : 5 };
+          const yawOff = Math.abs(Math.atan2(Math.sin(yaw - FT.R.yaw), Math.cos(yaw - FT.R.yaw))) > .35;
+          if (st.next && D[st.next] > 1.5 && !(lunge && st.next === 'L' && D.L < 15)) { go(st.next, .85); st.next = null } else { st.next = null; if (D[lead] > lim[lead] || yawOff) { go(lead, lunge ? .8 : 1); st.next = foll } else if (D[foll] > lim[foll] + 3) go(foll, .9) } }
+        if (lunge && (U.ps || 0) > 0 && FT.R.q < 0 && ahead('R')[0] > 9) { go('R', .55); st.next = 'L' } /* 踏み込み: the front foot does not wait for the other */
+        for (const s of 'RL') { const f = FT[s]; if (f.q < 0) continue; f.q += dt / f.dur; const q = Math.min(1, f.q), e2 = q * q * (3 - 2 * q), w = at(s, Math.max(-9, Math.min(9, st.v * f.dur * (1 - q) + st.v * .07))); f.p = [f.from[0] + (w[0] - f.from[0]) * e2, f.from[1] + (w[1] - f.from[1]) * e2]; f.yaw = f.y0 + Math.atan2(Math.sin(yaw - f.y0), Math.cos(yaw - f.y0)) * e2; f.lift = Math.sin(Math.PI * q) * f.h; f.pitch = (1 - q) * .42 * Math.sin(Math.PI * Math.min(1, q * 1.6 + .1)) - .16 * Math.sin(Math.PI * q) * q; if (f.q >= 1) { f.q = -1; f.lift = 0; f.pitch = 0 } } }
+      const ft = []; for (const s of 'RL') { const f = FT[s], q = b('foot' + s); if (!down) { const dx = f.p[0] - g.position.x, dz = f.p[1] - g.position.z; f.l = [dx * cw - dz * sn, dx * sn + dz * cw] }
+        const lx = f.l[0] - bx, rest = s === 'L' || lx < -8 ? Math.min(.55, Math.max(0, (-lx - 6) * .03)) : 0; f.hp = (f.hp || 0) + (rest - (f.hp || 0)) * Math.min(1, dt * 14); const p = Math.max(f.pitch || 0, f.hp) + Math.min(0, f.pitch || 0);
+        q.rotation.set(0, down ? 0 : f.yaw - yaw, -p, 'YZX'); q.position.set(f.l[0], (f.lift || 0) + Math.sin(Math.max(0, p)) * 8.5, f.l[1]); b('shin' + s).rotation.z = Math.atan2(lx, 46 + U.body.position.y) * .92 + p; ft.push(lx) }
+      const [fR, fL] = ft; st.legs = ft;
+      const sw = Math.sin(time * 1.9) * .35; b('hemR').position.set(fR * .95 + sw, 56, 1.5); b('hemL').position.set(fL * .95 + sw, 56, -1.5);
+      const vx = dt ? (g.position.x + U.body.position.x - st.hx) / dt * Math.cos(g.rotation.y) : 0; st.hx = g.position.x + U.body.position.x * Math.cos(g.rotation.y);
+      st.sv += ((-Math.max(-250, Math.min(250, vx)) * .0022 - st.sx) * 60 - st.sv * 7) * dt; st.sx += st.sv * dt; b('sash').rotation.z = Math.max(-.1, Math.min(.5, st.sx + (fR > 6 ? .12 : 0))) + Math.sin(time * 2.3) * .02;
+      for (const [s, z, off] of [['R', 1, -4.6], ['L', -1, -13.8]]) {
+        const S = new V3(2.5, (d.sh ? d.sh[1] : 82.5) - 56, z * (d.sh ? d.sh[2] : 11.8)).applyEuler(b('chest').rotation); S.y += 56 + cy; S.x += 2;
+        const C = hand.clone().addScaledVector(bd, off), T = C.clone(), h = HD[s], full = d.LU + d.LF; let E, k;
+        const solve = () => { const D = T.clone().sub(S), dist = D.length(); k = Math.max(1, dist / (full * .985)); const l = d.LU * k, x = dist / 2, y = Math.sqrt(Math.max(0, l * l - x * x)); D.multiplyScalar(1 / dist); const pole = new V3(-.1, -1, z * 1.05); pole.addScaledVector(D, -pole.dot(D)).normalize(); E = S.clone().addScaledVector(D, x).addScaledVector(pole, y) };
+        solve(); /* the fist turns about the hilt so the wrist points back at the elbow; when the arm runs along the hilt it keeps to the edge side */
+        const ax = C.clone().sub(E).normalize(); ax.addScaledVector(bd, -ax.dot(bd)); const e0 = new V3(bd.y, -bd.x, 0); if (e0.lengthSq() < .05) e0.set(1, 0, 0); ax.addScaledVector(e0.normalize(), .35).addScaledVector(bd, -ax.dot(bd)).normalize(); if (h.ax.lengthSq() < .5 || h.ax.dot(ax) < -.6) h.ax.copy(ax); else h.ax.lerp(ax, e(22)); ax.copy(h.ax).addScaledVector(bd, -h.ax.dot(bd)).normalize(); h.ax.copy(ax);
+        /* the grip lies slantwise across the palm: the more the arm runs along the hilt, the further back the wrist */
+        const fa = C.clone().sub(E), al = fa.dot(bd), pe = Math.max(4, fa.addScaledVector(bd, -al).length()), tk = Math.max(-.3, Math.min(.72, al / pe * .5)); h.tk = h.tk === undefined ? tk : h.tk + (tk - h.tk) * e(22); const az = new V3().crossVectors(ax, bd); ax.addScaledVector(bd, h.tk); C.addScaledVector(bd, -1.4 * Math.max(0, h.tk)); T.copy(C); h.matrix.makeBasis(ax, bd, az); h.matrix.setPosition(C); h.matrixWorldNeedsUpdate = true;
+        const w = HAND.wrist; T.addScaledVector(ax, w[0]).addScaledVector(bd, w[1]).addScaledVector(az, w[2] * z); solve();
+        (st.arm = st.arm || {})[s] = [S, E, T, k]; limb(b('up' + s), S, E, d.LU, s, e(20)); limb(b('lo' + s), E, T, d.LF, s, 1) }
+    }
+    return { show, pose, mesh: m, st, get on() { return st.on } };
+  }
+  return { attach, tris: all.length / 3 };
+}
