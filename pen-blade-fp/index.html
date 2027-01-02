@@ -1994,7 +1994,7 @@ const G={ai:{plan:[],pd:100,pdT:0},mode:'home',lv:1,tut:0,sc:{A:0,B:0},rd:0,wait
 let F=newFight(true,300),running=false,last=0,acc=0;
 const store=(()=>{try{return JSON.parse(localStorage.getItem('penblade-fp1')||'{}')}catch(e){return{}}})();
 if(store.ranked==null&&(store.best||0)>=RANKAT){store.ranked=1} /* players who already climbed keep their rating */
-const save=()=>{try{localStorage.setItem('penblade-fp1',JSON.stringify(store))}catch(e){}};if(store.look==='std'){store.look='hero_boy_short';save()} /* the old 護具 look is gone */
+const save=()=>{try{localStorage.setItem('penblade-fp1',JSON.stringify(store))}catch(e){}};
 const setUnl=v=>{store.unlockAll=v;save();try{localStorage.setItem('penblade.unlockAll',v?'1':'0')}catch(e){}};if(QS.get('unlock')==='all')setUnl(1);else if(QS.get('unlock')==='off')setUnl(0); /* 破解版: ?unlock=all opens every master */
 {let n=0,t0=0;const h=document.querySelector('h1');if(h)h.addEventListener('click',()=>{const t=Date.now();n=t-t0<600?n+1:1;t0=t;if(n>=5){n=0;setUnl(store.unlockAll||UNL()?0:1);if(G.mode==='home')home();say2(store.unlockAll?'全部解鎖：所有人都能打、能看（測試用，戰績不變）':'全部解鎖關閉：回到原本的進度','#ffc94d');if(G.mode==='home')home()}})} /* tap the title five times */
 /* the gate: a first screen with the dojo's front doors; tap to push them open (each 畫風 has its own look) */
@@ -2470,33 +2470,35 @@ function finish(){
   if(G.tut){const T=LES[G.tut];
     if(w==='A'&&T.need==='parry'&&!(G.pev||[]).some(e=>!e.fake&&e.res==='ok')){card('再一次','砍到了，但這課要先擋下他真的那刀再反擊。第一下假動作別擋，等他身體往前壓的那刀。',[['再試',()=>tut(G.tut),1]]);return}
     if(w==='A'&&T.need==='step'&&!(F.f[0].wb>0)){card('再一次','砍到了，但那一刀不是踏：你停下來才砍。邊往前走邊劃，畫面會跳出「踏」。',[['再試',()=>tut(G.tut),1]]);return}
-    if(w==='A'&&G.tut===3&&(G.t3||0)<2){G.t3=(G.t3||0)+1;card('擋下了！',G.t3===1?'這次他會快一點。時機一樣：刀快到的時候往旁邊撥，再點一下反擊。':'最後一次，接近真的速度。',[['再來',()=>tut(3),1]]);return}
-    if(w==='A'){const SL=S.ink&&FP&&typeof SENSEI_L!=='undefined'?SENSEI_L[G.tut]:null,go=()=>{const last=store.tut||!(S.ink&&FP)?5:3;if(G.tut<last)card('一本！',T.win,[['下一步',()=>tut(G.tut+1),1]]);else if(!store.tut&&S.ink&&FP){store.tut=1;save();const k=mate('阿守');talk([['師父','好。今天先到這裡。剩下的，慢慢練。'],['師弟・阿守','師兄！你也拿竹刀了？陪我打一場！'],['師弟・阿守','先拿兩本的人贏。我不會讓你喔！'],['','（「一本」就是乾淨地砍中一次。）']],()=>k?play(k):home())}else{store.tut=1;save();card('教學完成',T.win+' 來場真的吧。',[['挑戰新手',()=>play(1),1],['選單',()=>{G.pick=1;home()}]])}};if(SL)setTimeout(()=>talk(SL,go),900);else go()}
+    if(false&&w==='A'&&G.tut===3&&(G.t3||0)<2){ /* Jan 2 (Stanley: 格擋不用練三次 之後格擋練習就好): one frozen try, then on */G.t3=(G.t3||0)+1;card('擋下了！',G.t3===1?'這次他會快一點。時機一樣：刀快到的時候往旁邊撥，再點一下反擊。':'最後一次，接近真的速度。',[['再來',()=>tut(3),1]]);return}
+    if(w==='A'){const SL=S.ink&&FP&&typeof SENSEI_L!=='undefined'?SENSEI_L[G.tut]:null,go=()=>{const last=store.tut||!(S.ink&&FP)?5:3;if(G.tut<last)card('一本！',T.win,[['下一步',()=>tut(G.tut+1),1]]);else if(!store.tut&&S.ink&&FP){store.tut=1;save();const k=mate('阿守');talk([['師父','好。今天先到這裡。剩下的，慢慢練。'],['師弟・阿守','師兄！你也拿竹刀了？陪我打一場！'],['師弟・阿守','先拿兩本的人贏。我不會讓你喔！'],['','（「一本」就是乾淨地砍中一次。）']],()=>k?(G.chB=1,play(k)):home())}else{store.tut=1;save();card('教學完成',T.win+' 來場真的吧。',[['挑戰新手',()=>play(1),1],['選單',()=>{G.pick=1;home()}]])}};if(SL)setTimeout(()=>talk(SL,go),900);else go()}
     else{if(G.tut===3&&G.t3>0)G.t3--;card('再一次',T.lose||'時間到了，再試一次。',[['再試',()=>tut(G.tut),1]])}return}
   const L=LV[G.lv],AS=G.asst;
   if(G.fin){const f=G.fin;card(f.t,f.p,f.b());return}
   if(TEST&&!G.testRate){((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>測試模式不計分`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],['選單',home]]);return} /* back from the review: show the same result; the rating was counted once already */
-  const P=(AS?store.eloA??store.elo:store.elo)||1000,E=1/(1+10**((L.r-P)/400)),sc=w==='A'?1:w==='B'?0:.5,dl=Math.round(32*(sc-E));
+  const RK=!!G.free&&!AS&&G.mode==='play'; /* Jan 2 (Stanley: 分數不用一般顯示 劇情的戰鬥也不該影響分數 都在自由戰鬥中累積 然後變化可以大一點): only free fights move the score */
+  const P=(AS?store.eloA??store.elo:store.elo)||1000,E=1/(1+10**((L.r-P)/400)),sc=w==='A'?1:w==='B'?0:.5,KF=(store.nR||0)<10?96:64,dl=RK||AS?Math.round((AS?32:KF)*(sc-E)):0;
   if(AS)store.eloA=Math.max(100,P+dl); /* assisted games keep a rating of their own and open nothing */
-  const wasNew=!AS&&!store.ranked;
-  if(AS){}else if(!store.ranked){if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1;if(G.lv>=RANKAT){store.ranked=1;store.elo=Math.round(L.r)}}} /* new players: no points yet; the first rating is the one you just beat */
-  else{store.elo=Math.max(100,P+dl);if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1}}save();if(w==='A'&&L.mate&&/阿守/.test(L.foe)&&(ST().kid||0)>(ST().kidWon||0)){ST().kidWon=ST().kid;ST().kidMsg=1;save()}
+  const wasNew=RK&&!store.ranked;
+  if(AS){}else if(!RK){if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1}}else if(!store.ranked){if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1;if(G.lv>=RANKAT){store.ranked=1;store.elo=Math.round(L.r)}}} /* new players: no points yet; the first rating is the one you just beat */
+  else{store.elo=Math.max(100,P+dl);store.nR=(store.nR||0)+1;if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1}}save();if(w==='A'&&L.mate&&/阿守/.test(L.foe)&&(ST().kid||0)>(ST().kidWon||0)){ST().kidWon=ST().kid;ST().kidMsg=1;save()}
   if(w==='A'&&!AS&&HKEY[L.foe]&&addSword(HKEY[L.foe]))setTimeout(()=>say2(`得到${L.foe}的刀，選單可以換`,'#ffc94d'),400);
+  if(G.chB&&!AS&&S.ink&&FP){const c=G.chB;G.chB=0;setTimeout(()=>chAfter(c,w==='A',L),700);return}
   if(S.ink&&FP&&w==='B'&&!AS)setTimeout(()=>{const c=$('card');if(!c.hidden)talk(senseiAfter(L),()=>{c.hidden=false})},250); /* Jan 2: after a loss the master says what he saw */
   if(S.ink&&FP&&w==='A'&&!AS&&!TEST&&!window.AIM){setTimeout(()=>storyWin(L),700);return} /* Jan 2 (Stanley: 故事模式打贏就不要再來一場或選單 就繼續 打完要有劇情跟上再自動回原本的選單): a win goes straight on to what people say, then back where you came from */
-  ((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>${wasNew?(store.ranked?`開始計分：你的分數 <b style="display:inline;font-size:inherit;color:#7fe0a0">${store.elo}</b>`:`新手期，還不計分（打贏第 ${RANKAT} 位後開始）`):`${AS?'輔助模式分數':'你的分數'} ${P} → <b style="display:inline;font-size:inherit;color:${dl>=0?'#7fe0a0':'#ff8a7f'}">${AS?store.eloA:store.elo}（${dl>=0?'+':''}${dl}）</b>${dl===0&&w==='A'?'<br>分差太大，這場不加分':''}`}`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],...(G.lv<NLV&&isOpen(G.lv+1)?[['下一位',()=>play(G.lv+1)]]:[]),['選單',home]]);
+  ((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}${RK?`（${L.r}）`:''}${!RK&&!AS?'':'<br>'}${!RK&&!AS?'':wasNew?(store.ranked?`開始計分：你的分數 <b style="display:inline;font-size:inherit;color:#7fe0a0">${store.elo}</b>`:`新手期，還不計分（打贏第 ${RANKAT} 位後開始）`):`${AS?'輔助模式分數':'你的分數'} ${P} → <b style="display:inline;font-size:inherit;color:${dl>=0?'#7fe0a0':'#ff8a7f'}">${AS?store.eloA:store.elo}（${dl>=0?'+':''}${dl}）</b>${dl===0&&w==='A'?'<br>分差太大，這場不加分':''}`}`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],...(G.lv<NLV&&isOpen(G.lv+1)?[['下一位',()=>play(G.lv+1)]]:[]),['選單',home]]);
 }
 function card(t,p,btns,extra=''){const c=$('card');c.parentElement.classList.remove('tall');c.classList.remove('hA');document.body.classList.remove('inHome');c.innerHTML=`<b>${t}</b>${p?`<p>${p}</p>`:''}${extra}${btns.length?'<div class="row">':''}${btns.map((b,i)=>`<button data-i="${i}"${b[3]?' class="off" disabled aria-disabled="true"':b[2]?' class="go"':''}>${b[0]}</button>`).join('')}${btns.length?'</div>':''}`;c.hidden=false;c.classList.toggle('home',G.mode==='home');c.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{audioOn();btns[+x.dataset.i][1]()});$('hint').innerHTML=''}
 function tut(n){if(n!==3)G.t3=0;G.t3said=0;G.tut=n;G.mode='tut';startMatch()}
 /* Jan 2 (Stanley: 第三課的格擋…很難擋到): lesson 3 is three tries. 1st: when his blade is about to land, time nearly stops until you parry. 2nd: his cut at half speed. 3rd: near full speed. Any side counts in this lesson */
 /* lesson 3: a guard raised early is held until his blade arrives, so a beginner who swipes when the arrow shows still blocks */
 function tutHold(){if(G.tut!==3||G.mode!=='tut'||!F||F.over)return;const a=red(),b=blue(),A=ACT[b.act];if(a.act!=='parry'||!A||!A.wind||A.fake||b.phase!=='wind')return;const lk=ACT.parry.lock;if(a.t!=null&&a.t<lk*.6)a.t=lk*.6;if(a.el!=null&&a.el>lk*.4)a.el=lk*.4;const p=G.pl&&G.pl[G.pl.length-1];if(p&&!p.used)p.t=Math.max(p.t,F.t-lk*.4)}
-window.__GX=()=>({G,F,ACT,red,blue,queue,tutSp,storyPeek,storyChip,store,beatK,LV});function tutSp(){if(G.tut!==3||!F||F.over||G.mode!=='tut')return 1;const a=red(),b=blue(),A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 1;if(a.act==='parry'||(PQ&&PQ.length))return 1;const st=G.t3||0;if(st===0){const left=A.wind*(b.wm||1)-b.el;if(left<ACT.parry.lock*.55){if(!G.t3said){G.t3said=1;say2('就是現在！照金色箭頭往旁邊撥','#ffc94d')}return .02}return 1}return st===1?.45:.8}
+window.__GX=()=>({G,F,ACT,red,blue,queue,tutSp,storyPeek,storyChip,store,beatK,LV,chMain,chAfter,chNow});function tutSp(){if(G.tut!==3||!F||F.over||G.mode!=='tut')return 1;const a=red(),b=blue(),A=ACT[b.act];if(!A||!A.wind||A.fake||b.phase!=='wind')return 1;if(a.act==='parry'||(PQ&&PQ.length))return 1;const st=G.t3||0;if(st===0){const left=A.wind*(b.wm||1)-b.el;if(left<ACT.parry.lock*.55){if(!G.t3said){G.t3said=1;say2('就是現在！照金色箭頭往旁邊撥','#ffc94d')}return .02}return 1}return st===1?.45:.8}
 function play(lv){if(!isOpen(lv)){say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');return}G.soft=!!(LV[lv]&&LV[lv].mate&&/鷹野/.test(LV[lv].foe)&&!(wonL(LV[lv])));G.tut=0;G.lv=lv;G.mode='play';startMatch()}
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
 function suggest(){const P=store.elo||1000;let k=1;for(let i=1;i<=NLV;i++)if(isOpen(i)&&Math.abs(LV[i].r-P)<Math.abs(LV[k].r-P))k=i;return k}
 const heroImg=L=>S.ink&&FP&&HKEY[L.foe]?`<img class="hp" src="art/hero_${HKEY[L.foe]}.webp" alt="" onerror="this.remove()">`:''; /* 水墨: the master's portrait on his card */
-function home(){G.back=null;calApply();if(typeof FSC!=='undefined')FSC.up();if(G.cine)cineEnd();if(typeof music==='function')music('home');dojoNames();kidApply();raidUndo();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
+function home(){G.back=null;G.free=0;calApply();if(typeof FSC!=='undefined')FSC.up();if(G.cine)cineEnd();if(typeof music==='function')music('home');dojoNames();kidApply();raidUndo();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
   if(G.pick==null)G.pick=store.tut?suggest():1;const L=LV[G.pick],P=store.elo||1000,E=Math.round(100/(1+10**((L.r-P)/400)));
   if(store.lad!==LADDER){store.beat={};store.best=0;store.lad=LADDER;save()} /* a new ladder: opponents unlock again from the first tier */ /* players from before keep what they had beaten */
   const op=isOpen(G.pick),t=tierOf(L.r);
@@ -2529,11 +2531,11 @@ const ZHD='〇一二三四五六七八九',zhN=n=>String(Math.round(n)).split(''
 function homeA(L,op,E,P){if(!document.getElementById('hAdefs')){const d=document.createElement('div');d.id='hAdefs';d.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><filter id="hAwood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.025" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .52  0 0 0 0 .34  0 0 0 0 .18  0 0 0 1.1 -.35"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="hAwg" x1="0" x2="1"><stop offset="0" stop-color="#a87a48"/><stop offset=".4" stop-color="#d4a870"/><stop offset=".75" stop-color="#c3935c"/><stop offset="1" stop-color="#9c6e3e"/></linearGradient></defs></svg>';document.body.appendChild(d)}
   const c=$('card');c.parentElement.classList.remove('tall');c.hidden=false;c.className='card home hA';document.body.classList.add('inHome');$('hint').innerHTML='';
   const cat=catOf(L),sty=(L.sty||'').replace(/（能力全 −7）/,'').replace(/・(弱組|中組|強組)$/,''),tutd=!!store.tut;
-  const meta=op?(store.ranked?`${zhN(L.r)}分<br>勝率${E>=100?'十成':zhN(Math.floor(E/10))+'成'+(E%10?zhN(E%10):'')}`:`${zhN(L.r)}分<br>新手期`):`${zhN(L.r)}分<br>未解鎖`;
+  const meta=op?'':'未解鎖';
   const goT=!tutd?'教學':op?'對戰':'🔒',goS=!tutd?'先學基本':op?'三本勝負':lockTxt(G.pick);
   const outOK=beatK('鷹野')||TEST||store.unlockAll||UNL(),subs=[['教學',teachMenu],['同門',dojoMenu],outOK?['踢館',raidMenu]:['',()=>say2('先打贏大師兄鷹野，才能去外面踢館','#ffc94d'),'back'],['自由對戰',freeMenu],['觀戰',watchMenu],['連線',netMenu],['其他',otherMenu]],NX=storyNext(); /* Jan 2 (Stanley: 方成一排 測驗拿掉 外表改成裝備 和重來一起放進其他 重播放進觀戰) */
   const own=(SWORDS().length||UNL());
-  c.innerHTML=`<div class="hAtop"></div><div class="hApts">${store.ranked?`你的分數<b>${P}</b>`:`新手期<b style="font-size:15px">還不計分</b>`}</div>
+  c.innerHTML=`<div class="hAtop"></div><div class="hApts"></div>
    ${own?`<button class="hAsw">刀・${SWN[mySword()]}</button>`:''}
    <div class="hAsc" role="button" aria-label="故事的下一步"><div class="lb">下<br>一<br>章</div><div class="nm">${[...NX.t].join('<br>')}</div><div class="mt">${[...NX.s].join('<br>')}</div><div class="seal">劇</div></div>
    <div class="hArail"></div><div class="hAsub">${subs.map((x,i)=>`<button data-s="${i}" class="tag${x[2]==='back'?' back':''}${x[0].length>3?' long':''}"><i class="w"><svg viewBox="0 0 44 140" preserveAspectRatio="none"><rect width="44" height="140" fill="url(#hAwg)"/><rect width="44" height="140" fill="#000" filter="url(#hAwood)" transform="translate(${i*7} 0)"/></svg></i><span>${[...x[0]].join('<br>')}</span></button>`).join('')}</div>`;
@@ -2580,13 +2582,13 @@ function storyAfterWatch(){G.story=0;if(G.reIntro){G.reIntro=0;wideOff(home);ret
 /* beat lines: one scene per dojo mate the first time you beat them */
 function storyBeat(done){done=done||home;if(!(S.ink&&FP))return false;const s=ST();if(!s.s2){s.s2=1;s.seen={};save()} /* the first story's 'already said' marks hid the new scenes (Stanley: 打贏師弟我沒有解鎖新的劇情) */const seen=s.seen=s.seen||{};
   if(s.kidMsg){s.kidMsg=0;save();talk([['師弟・阿守','又輸了……我明明練了新招。'],['師弟・阿守','等著，我還會變強的！']],done);return true}
-  for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||!L.mate||!(wonL(L))||seen[L.foe])continue;seen[L.foe]=1;save();const k=mKey(i);
+  for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||!L.mate||!(wonL(L))||seen[L.foe]||!FIVE.includes(mKey(i)))continue;seen[L.foe]=1;save();const k=mKey(i);
     if(k==='阿守'){talk([['師弟・阿守','……下次我一定贏回來！'],['師弟・阿守','對了師兄，剛剛大家都在看你打耶。師姐、師妹、源太師兄都說想跟你聊聊。'],['','（同門那裡，現在可以找更多人說話了。）']],done);return true}
     if(k==='鷹野'){talk([['大師兄・鷹野','……好。我剛剛沒有全力，你也知道。'],['大師兄・鷹野','但你抓到我停下來的那一下了。外面的人，就是靠那一下贏的。'],['師父','鷹野說你可以，那就去吧。'],['師父','外面的道館、那些劍豪，現在你可以去挑戰了。在外面輸了，回來練；別把命丟在外面。']],done);return true}
     talk([[L.foe,BEATL[k]||'下次再比。']],done);return true}return false}
 /* bigger scenes: the raider after your fourth dojo win, 阿守's growth, the senior student coming home late */
-function storyEvent(){if(!(S.ink&&FP))return false;const s=ST(),n=nBeatM();
-  if(!s.raid&&n>=4){const big=mate('鷹野');let r=0;const top=LV[big]?LV[big].r:1200;for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||L.mate||catOf(L)==='英雄'||!/^演化・/.test(L.foe))continue;if(L.r<top-60&&(!r||L.r>LV[r].r))r=i}
+function storyEvent(){if(!(S.ink&&FP)||chNow()<3)return false;const s=ST(),n=nBeatM();
+  if(!s.raid){const big=mate('鷹野');let r=0;const top=LV[big]?LV[big].r:1200;for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||L.mate||catOf(L)==='英雄'||!/^演化・/.test(L.foe))continue;if(L.r<top-60&&(!r||L.r>LV[r].r))r=i}
     if(!big||!r){s.raid=1;save();return false}s.raid=1;save();const nm='霧島道場・風間';
     talk([['','門口突然有人大喊。'],[nm,'霧島道場，風間！聽說這裡收了新人，我來看看你們還剩幾兩重！'],['師姐・小春','踢館的……'],['師父','鷹野。'],['大師兄・鷹野','是。'],['','大師兄一句話也沒多說，拿起竹刀走了出去。']],()=>cineFilm('raid',res=>storyAfterRaid(!res||res.w==='A'),(a,b)=>{_raid={i:b,foe:LV[b].foe};LV[b].foe=LV[b].n=nm}));return true}
   if(n>=3*((s.kid||0)+1)&&(s.kid||0)===(s.kidWon||0)&&(s.kid||0)<3){if(!kidGrow())return false;const k=mate('阿守');
@@ -2598,10 +2600,9 @@ function storyAfterRaid(won){G.story=0;const nm=_raid?LV[_raid.i].foe:'踢館的
   talk(won?[[nm,'……哼。今天算你們運氣好。'],['大師兄・鷹野','回去告訴你們師範，下次自己來。'],['','大師兄收刀的時候，連呼吸都沒亂。'],['師弟・阿守','師兄，大師兄好帥……'],['','（同門那裡，現在可以跟大師兄說話了。）']]
     :[[nm,'這就是你們最強的？'],['師父','鷹野，退下。'],['','師父一步也沒動，只是看著他。那個人愣了一下，收起刀走了。'],['大師兄・鷹野','……是我大意了。'],['','（同門那裡，現在可以跟大師兄說話了。）']],home)}
 /* someone comes up to you now and then: news, a duel, an invitation to watch */
-function storyPoke(){if(!(S.ink&&FP)||!beatK('阿守'))return false;const s=ST();s.pk=(s.pk||0)+1;save();if(s.pk%3!==0)return false;const opts=[];
-  const mg=mate('小梅');if(mg&&mateOpen(mg)&&!beatK('小梅'))opts.push(()=>talk([['師妹・小梅','喂！上次說好的 PK 呢？輸的掃一個禮拜道場！']],()=>cardAsk(mg,'和師妹 PK？',home)));
+function storyPoke(){if(!(S.ink&&FP)||!beatK('阿守')||chNow()<3)return false;const s=ST();s.pk=(s.pk||0)+1;save();if(s.pk%3!==0)return false;const opts=[];
   opts.push(()=>talk(gossip(),home));
-  const ms=[];for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].mate&&watchOpen(i))ms.push(i);if(ms.length>=2){const a=ms[Math.floor(Math.random()*ms.length)];let b=a;while(b===a)b=ms[Math.floor(Math.random()*ms.length)];
+  const ms=[];if(false){const a=ms[Math.floor(Math.random()*ms.length)];let b=a;while(b===a)b=ms[Math.floor(Math.random()*ms.length)];
     opts.push(()=>talk([[LV[a].foe,`我等一下要跟${mKey(b)}練一場，要不要來看？`]],()=>card('來看一場？',`${LV[a].foe} 對 ${LV[b].foe}`,[['去看',()=>{cineWatch(a,b,'daily')},1],['不了',home]])))}
   if(s.raid)opts.push(()=>talk([['師兄・源太',`聽大師兄說，${DOJ5[Math.floor(Math.random()*5)]}最近收了好幾個新門徒，打法都跟師範一個樣。`]],home));
   opts[Math.floor(Math.random()*opts.length)]();return true}
@@ -2649,21 +2650,35 @@ function storyWin(L){running=false;const back=G.back||home;G.back=null;if(storyB
 /* Jan 2 (Stanley: 右邊的大排版放故事模式的下一個章節; 自由對戰放在下面新的木牌; 練習放在教學裡面; 同門旁邊的要是踢館 但一開始是翻過去的; 要可以選自己的外表): the home screen leads with the story */
 const PREL=['來吧。這次我不會讓你。','師父在看，別丟臉喔。','我等你很久了。','輸的人掃道場。'];
 /* Jan 2 (Stanley: 回到主畫面的時候有時候會自己跳到劇情 / 按返回之後): the home screen never starts a story by itself. If a scene is waiting, a small note shows on the menu and the scene plays when it is tapped */
-const storyChain=()=>storyBeat()||storyEvent()||dailyInvite()||storyPoke();
+const storyChain=()=>storyBeat()||storyEvent()||storyPoke(); /* no daily watch invitations (Stanley: 減少不必要的觀戰) */
 function storyPeek(){const snap=JSON.stringify(store),fn={talk,cineFilm,play,card,tut},hit={v:0};let r=false;try{talk=(l)=>{hit.v=hit.v||((l||[]).find(x=>x&&x[0])||[])[0]||1};cineFilm=()=>{hit.v=hit.v||1};play=()=>{};card=()=>{};tut=()=>{};r=!!storyChain()}catch(e){r=false}finally{talk=fn.talk;cineFilm=fn.cineFilm;play=fn.play;card=fn.card;tut=fn.tut;for(const k of Object.keys(store))delete store[k];Object.assign(store,JSON.parse(snap));if(store.tut&&beatK('阿守')){const s2=ST();s2.pk=(s2.pk||0)+1}save()}return r?hit.v:null} /* the idle visits still count, so a friend's visit can come every third time home */
 function storyChip(){let c=$('stChip');if(!c){c=document.createElement('button');c.id='stChip';($('app')||document.body).appendChild(c)}const who=G.mode==='home'&&!running&&!G.cine?storyPeek():null;if(!who){c.hidden=true;return}c.textContent=(typeof who==='string'&&who.length<10?who.replace(/^.*・/,'')+' 有話說':'有新的劇情')+' ›';c.hidden=false;c.onclick=e=>{e.stopPropagation();c.hidden=true;audioOn&&audioOn();{const s2=ST();if(s2.pk)s2.pk--}storyChain()||home()}}
-function storyNext(){if(!store.tut)return {t:'入門',s:'師父的第一課',go:()=>tut(1)};const s=ST(),ms=[];for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].mate)ms.push(i);ms.sort((a,b)=>LV[a].r-LV[b].r);
+/* Jan 2 (Stanley: 劇情節奏快一點點 多一點故事不是只是一直隨便打架 / 人物少一點 但就是一起變強): the story is five chapters with five faces (阿守 小梅 源太 小春 鷹野) and the master. One bout per chapter, always for a reason, a scene between every two bouts; a loss moves the story on too */
+const FIVE=['阿守','小梅','源太','小春','鷹野'];
+function chNow(){const s=ST();if(!s.ch){s.ch=!store.tut?1:!beatK('阿守')?1:!beatK('小梅')?2:3;save()}return s.ch}
+function chFight(c,k,pre){const i=mate(k);if(!i){home();return}G.back=null;talk(pre,()=>{G.chB=c;play(i)})}
+function chAfter(c,won,L){running=false;const s=ST();const seen=s.seen=s.seen||{};if(L)seen[L.foe]=1;
+  if(c===1){s.ch=2;s.c2=0;save();talk([won?['師弟・阿守','……輸了。你才來半年耶。']:['師弟・阿守','嘿嘿，我贏了！你還早呢。'],['','那天晚上，我們一起擦道場的地。','dojo'],['師弟・阿守','我來兩年了。'],['師弟・阿守','一次都沒贏過大師兄。'],['','……那我們一起變強。'],['師弟・阿守','嗯！總有一天贏他。']],home);return}
+  if(c===2){s.c2=1;save();talk(won?[['師妹・小梅','可惡！掃就掃嘛……'],['','接下來一個禮拜，小梅邊掃邊瞪我。']]:[['師妹・小梅','嘻嘻，掃把在那邊喔。'],['','接下來一個禮拜，我天天掃道場。']],home);return}
+  home()}
+function chMain(){const s=ST(),c=chNow();
+  if(c===1)return {t:'師弟・阿守',s:'第一場',go:()=>chFight(1,'阿守',[['師弟・阿守','師兄！陪我打一場！'],['師弟・阿守','先拿兩本的人贏喔。']])};
+  if(c===2){if(!s.c2)return {t:'師妹・小梅',s:'掃地之約',go:()=>chFight(2,'小梅',[['師妹・小梅','師兄，來賭一把？'],['師妹・小梅','輸的人掃一個禮拜道場。'],['','……好。']])};
+    if(s.c2===1)return {t:'師兄・源太',s:'閃身',go:()=>{s.c2=2;save();talk([['師兄・源太','看不下去了。'],['師兄・源太','你每次都站著挨打。'],['師兄・源太','來，我教你閃身。'],['','（左邊左右撥一下＝閃身）']],()=>startDrill(false,false,true))}};
+    return {t:'師姐・小春',s:'大師兄的事',go:()=>talk([['師姐・小春','你有沒有發現……'],['師姐・小春','大師兄最近每晚都出去。'],['師姐・小春','回來的時候，手上有傷。'],['','……他去哪裡？'],['師姐・小春','我也不知道。']],()=>{s.ch=3;s.late=1;save();home()})}}
+  return null}
+function storyNext(){if(!store.tut)return {t:'入門',s:'師父的第一課',go:()=>tut(1)};{const m=chMain();if(m)return m}const s=ST(),ms=[];for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].mate)ms.push(i);ms.sort((a,b)=>LV[a].r-LV[b].r);
   const k=mate('阿守');if(k&&(s.kid||0)>(s.kidWon||0))return {t:'師弟・阿守',s:'他練了新招',go:()=>{G.back=null;talk([['師弟・阿守','這次我一定贏！']],()=>play(k))}};
   const nx=ms.find(i=>!/鷹野/.test(LV[i].foe)&&mateOpen(i)&&!wonL(LV[i]));if(nx)return {t:LV[nx].foe,s:beatK('阿守')?'同門切磋':'第一戰',go:()=>{G.back=null;talk([[LV[nx].foe,PREL[Math.floor(Math.random()*PREL.length)]]],()=>play(nx))}};
   const big=mate('鷹野');if(big&&!wonL(LV[big])){if(!s.late)return {t:'大師兄',s:'最近都很晚回來',go:()=>talk([['','大師兄今天又不在。同門裡還沒打贏的人，先去找他們練吧。']],home)};return {t:'大師兄・鷹野',s:'出去之前的考驗',go:()=>{G.back=null;talk([['大師兄・鷹野','來。']],()=>play(big))}}}
   return {t:'踢館',s:'外面的道館',go:raidMenu}}
 function teachMenu(){if(!store.tut){tut(1);return}card('教學','',[['師父的課',()=>tut(1),1],ST().prac||TEST?['練習館・格擋與閃身',drillMenu]:['🔒 練習館（找源太師兄）',()=>say2('去同門找源太師兄，他會帶你去練習館','#ffc94d'),0,1],['返回',home]])}
-function freeMenu(){pickGrid('自由對戰',G.pick,i=>{G.pick=i;G.back=null;play(i)},home,1)}
+function freeMenu(){pickGrid(store.ranked?`自由對戰・你的分數 ${store.elo||1000}`:'自由對戰',G.pick,i=>{G.pick=i;G.back=null;G.free=1;play(i)},home,1)}
 function raidMenu(){card('踢館','外面的五間道館：霧島道場、鐵心館、疾風道場、守心館、赤城道場。<br>道館的挑戰還在準備中，現在可以先從自由對戰挑戰外面的劍士。',[['自由對戰',freeMenu,1],['返回',home]])}
-const LOOKS=[['hero_boy_short','少年・短髮'],['hero_boy_bun','少年・小髻'],['hero_girl_tail','少女・長髮束'],['hero_girl_bob','少女・齊肩']];
+const LOOKS=[['hero_boy_short','少年・短髮'],['hero_boy_bun','少年・小髻'],['hero_girl_tail','少女・長髮束'],['hero_girl_bob','少女・齊肩'],['std','護具']];
 function storySeenNow(){const o={};for(let i=1;i<=NLV;i++){const L=LV[i];if(L&&L.mate&&wonL(L))o[L.foe]=1}return o} /* scenes for mates already beaten don't all play at once */
 function storyRestart(){card('從頭看劇情？','從茶屋那天重新開始，也會重選樣子、重上師父的課。<br>解鎖、戰績和距離校正都會留著。',[['從頭開始',()=>{const s=store.story||{};store.story=null;store.tut=0;delete store.look;save();G.pick=0;storyIntro()},1],['不要',otherMenu]])} /* Jan 2 (Stanley: 可能用自己的手機給女友從頭玩) */
-window.__fxTxt=()=>!!store.fxTxt;function otherMenu(){card('其他','',[['裝備',lookMenu,1],[store.fxTxt?'動作文字：開':'動作文字：關',()=>{store.fxTxt=!store.fxTxt;save();otherMenu()}],['重看開頭',()=>storyIntro(1)],['從頭看劇情',storyRestart],['距離校正（第一人稱）',calMenu],['重來',resetAsk],['返回',home]])}
+window.__fxTxt=()=>!!store.fxTxt;function otherMenu(){card('其他',store.ranked?`自由對戰分數 ${store.elo||1000}`:'自由對戰打贏幾場後開始計分',[['裝備',lookMenu,1],[store.fxTxt?'動作文字：開':'動作文字：關',()=>{store.fxTxt=!store.fxTxt;save();otherMenu()}],['重看開頭',()=>storyIntro(1)],['從頭看劇情',storyRestart],['距離校正（第一人稱）',calMenu],['重來',resetAsk],['返回',home]])}
 function lookMenu(){charSelect(otherMenu,1)}
 /* Jan 2 (Stanley: 要觀看的對戰選好一點的seed 打起來好尬): story fights are chosen ahead of time — a seed that gave a good-looking fight is stored, and the same fight is re-run from it when the scene plays */
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2705,17 +2720,18 @@ function calMenu(){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hi
   $('calD').onclick=()=>{Object.assign(c,CALD);calMenu()};
   $('calX').onclick=()=>{d.remove();calApply();G.camK=store.camK||'T';home()}}
 /* Jan 2: which character model a fighter should wear, for the 3D-model work (window.lookKey(f) → key or null) */
-window.lookKey=f=>{try{if(!f)return null;if(G.pv&&f.id==='A')return G.pv;const R=G.rp&&G.rp.full?G.rp:null,m=R&&R.meta,A=f.id==='A',mine=G.mode!=='watch'&&!(m&&m.a&&m.a!=='你');if(A&&mine)return store.look||null;if(m&&m.mode==='net')return null;if(!R&&G.mode!=='watch'&&G.mode!=='play')return G.tut?'shifu':null;const L=LV[A?G.wA:G.lv];return L&&window.D3&&D3.who?D3.who(L.foe,L.mate):null}catch(e){return null}}; /* one person, one look: the list of faces is D3.who in d3.js */
+const LOOKK={'阿守':'ashu','小梅':'koume','小春':'koharu','源太':'genta','鷹野':'takano','霧島':'kirishima','岩倉':'iwakura','颯':'hayate','白鳥':'shiratori','赤城':'akagi','風間':'kazama'};
+window.lookKey=f=>{try{if(!f)return null;if(G.pv&&f.id==='A')return G.pv==='std'?null:G.pv;let L=null;if(G.rp&&G.rp.full)L=LV[f.id==='A'?G.wA:G.lv];else if(G.mode==='watch')L=LV[f.id==='A'?G.wA:G.lv];else if(G.mode==='play')L=f.id==='B'?LV[G.lv]:null;else if(G.tut&&f.id==='B')return 'shifu';if(f.id==='A'&&G.mode!=='watch'&&!(G.rp&&G.rp.full))return store.look&&store.look!=='std'?store.look:null;if(!L)return null;const k=(L.foe||'').split('・').pop();return LOOKK[k]||null}catch(e){return null}};
 /* Jan 2 (Stanley: 遊戲剛開始時可以選角): pick your student before the story; change later in 其他 > 裝備 */
 function charSelect(done,back){running=false;G.rp=null;G.mode='watch';G.story=0;$('card').hidden=true;document.body.classList.remove('inHome');document.body.classList.add('watching');$('pad').classList.add('watching');$('wbar').hidden=true;
   let sel=store.look||'hero_boy_short';G.pv=sel;G.camK='B';G.camSide='B';F=newFight(true,300);const a=F.f[0],b=F.f[1];a.x=a.px=270;b.x=b.px=380; /* seen through 阿守's eyes, so your face shows */G.wA=1;G.lv=mate('阿守')||1;
   let d=$('selp');if(!d){d=document.createElement('div');d.id='selp';$('pad').appendChild(d);['pointerdown','pointermove','pointerup','touchstart','touchmove'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()))}
-  const opts=LOOKS;
+  const opts=LOOKS.filter(x=>back||x[0]!=='std');
   d.innerHTML=`<b class="st">選你的樣子</b><div class="sg">${opts.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')}<button id="selFace">${store.face?'換我的臉':'用我的臉（試做）'}</button></div><div class="sn">穿的都是自家道館的道著。之後可以在「其他 › 裝備」換。</div><div class="cr"><button id="selOK">確定</button>${back?'<button id="selX">返回</button>':''}</div>`;
   const paint=()=>d.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===sel));paint();
   d.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{audioOn();sel=x.dataset.k;G.pv=sel;paint()});
   const end=()=>{d.remove();G.pv=null;G.camK=store.camK||'T';G.camSide=store.camSide==='B'?'B':'A';$('pad').classList.remove('watching');document.body.classList.remove('watching');G.mode='home'};
-  $('selFace').onclick=()=>{store.look=sel;save();d.remove();faceMenu(()=>charSelect(done,back))};
+  $('selFace').onclick=()=>{if(sel==='std'){say2('先選一位主角，再把臉貼上去','#ffc94d');return}store.look=sel;save();d.remove();faceMenu(()=>charSelect(done,back))};
   $('selOK').onclick=()=>{store.look=sel;save();end();done&&done()};if(back)$('selX').onclick=()=>{end();done&&done()}}
 /* Jan 2 (Stanley: 有可能拍照直接幫人生成嗎; 選角做完就試第一種): your own face on your student. The photo stays on the phone: it is cropped here, turned into a small picture (128 px) with soft edges and a painted tone, and only that is kept. The photo itself is never stored or sent. */
 window.faceFor=f=>{try{if(!store.face||!f)return null;if(G.pv&&f.id==='A')return store.face;if(f.id==='A'&&G.mode!=='watch'&&!(G.rp&&G.rp.full))return store.face;return null}catch(e){return null}};
@@ -2893,7 +2909,7 @@ window.PBT=(()=>{const fs=f=>({x:+f.x.toFixed(1),act:f.act,phase:f.phase||null,e
   const ladder=(n=10)=>{const out=[];for(let i=2;i<=NLV;i++){const x=duel(i,i-1,n);out.push({lv:i,vs:i-1,winRate:x.winA})}return out};
   const autotest=(n=8)=>{const L=[];const ok=(c,t)=>L.push((c?'OK   ':'FAIL ')+t);const snap=JSON.stringify(store);
     try{ /* 1. one match is rated once, even after the review */
-      store.ranked=1;store.elo=1000;G.mode='play';G.lv=2;G.sc={A:2,B:0};G.end=true;G.fin=null;G.testRate=1;finish();const e1=store.elo;finish();finish();ok(e1===store.elo,`rating counted once (${1000}→${e1}, after two returns ${store.elo})`);
+      store.ranked=1;store.elo=1000;G.mode='play';G.free=1;G.lv=2;G.sc={A:2,B:0};G.end=true;G.fin=null;G.testRate=1;finish();const e1=store.elo;finish();finish();ok(e1===store.elo,`rating counted once (${1000}→${e1}, after two returns ${store.elo})`);
       /* 2. locked opponents cannot be started */
       store.beat={};store.best=0;ok(!isOpen(3),'level 3 locked for a new player');const m=G.mode;G.mode='home';const tt=window.__TESTFORCE;play(3);ok(G.mode!=='play','play(3) refused while locked (PBT.start(lv) can still open any level for testing)');G.mode=m;
       /* 3. ladder: each level should beat the one below more often than not */
