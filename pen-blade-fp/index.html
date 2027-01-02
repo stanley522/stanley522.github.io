@@ -216,7 +216,7 @@ const FPV=1;
 /*SIM-START*/
 /* one-hit version: a clean hit ends the round. Same sword and moves for both sides. */
 const SHRINK=()=>typeof SHRINK_ON==='undefined'||!!SHRINK_ON,EDGE_V=22,EDGE_MIN=88,TSAFE=120; /* the ring closes 22 per side per second, down to 88 wide; a round that still has no point at 120 s is played again */
-const W=600,MINSEP=34,DT=1/30,CONTACT=.07,MATCH_T=30,TMAX=20,MOVE_T=.4;
+const W=600,MINSEP=34,DT=1/30,CONTACT=.07,MATCH_T=20,TMAX=20,MOVE_T=.4;
 const ACT={
   idle:{n:'待機',d:'持劍站定'},
   fwd:{n:'前進',d:'走向對手，速度 110'},
@@ -417,7 +417,7 @@ function step(F,rules,rng){
   /* both strikes land on the same frame: both resolve (相打ち) */
   F.atk=(F.atk||0)+hits.length;
   const res=hits.map(([f,o,A])=>{if(f.act==='lunge'&&f.lBound&&o.phase!=='wind'&&!(o.stun>0)){f.lBound=0;f.q=[];f.stun=f.stun0=.35;f.act='stun';f.phase=null;f.t=0;F.fx.push({x:(f.x+o.x)/2,y:0,v:'被壓住帶開',g:1,life:.9});say(F,f.id,'突刺被對方壓著的刀帶開');return[f,'miss']}f.lBound=0;const d=Math.abs(f.x-o.x),rc=(REACH[f.act]??A.reach)+(f.rb||0)+(f.wb||0)+wr(f,f.act);if(d<=rc)return[f,strike(F,f,o,A)];say(F,f.id,`${A.n}揮空（劍尖差 ${Math.round(d-rc)}）`);f.whiff=1;f.t+=(f.commit||f.arcFrom?.45:.2)*(['back','halfout','slideout','dashb'].includes(o.act)?1:3);pos(F,f,f.commit||f.arcFrom?24:14);if(f.commit||f.arcFrom)F.fx.push({x:f.x,y:0,v:'撲空',g:1,life:.9});return[f,'miss']});
-  {const full=W-40,cl=SHRINK()&&F.t>=MATCH_T&&!F.drill?Math.min((full-EDGE_MIN)/2,(F.t-MATCH_T)*EDGE_V):0;F.lo=20+cl;F.hi=W-20-cl;F.shK=cl/((full-EDGE_MIN)/2);
+  {const full=W-40,cl=SHRINK()&&F.t>=MATCH_T&&!F.drill&&!(typeof G!=='undefined'&&(G.tut||G.mode==='skill'))?Math.min((full-EDGE_MIN)/2,(F.t-MATCH_T)*EDGE_V):0;F.lo=20+cl;F.hi=W-20-cl;F.shK=cl/((full-EDGE_MIN)/2);
     for(const f of F.f){if(f.x<F.lo){f.x=F.lo+(cl?2:0);if(cl&&F.t-(f.edgeT||-9)>.35){f.edgeT=F.t;F.fx.push({x:f.x,y:0,v:'',ink:1,life:.5})}}else if(f.x>F.hi){f.x=F.hi-(cl?2:0);if(cl&&F.t-(f.edgeT||-9)>.35){f.edgeT=F.t;F.fx.push({x:f.x,y:0,v:'',ink:1,life:.5})}}}} /* the edge only holds you back (a small push in), it never costs the round */
   const gap=Math.abs(a.x-b.x);
   if(gap<MINSEP){const ov=MINSEP-gap,s=a.x<=b.x?1:-1,ad=f=>(f.x-f.px)*f.dir>.3&&!f.kbv,aa=ad(a),bb=ad(b),ka=aa&&!bb?1:bb&&!aa?0:.5;a.x-=s*ov*ka;b.x+=s*ov*(1-ka); /* walking into someone doesn't shove them: the one who stepped in stops; only the hilt moves people back */for(const f of F.f)f.x=Math.max(F.lo??20,Math.min(F.hi??W-20,f.x))}
@@ -2858,7 +2858,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 /* ---------- PBT: the test interface ---------- */
-var SHRINK_ON=/[?&]ring=1/.test(location.search),POSK_ON=!/[?&]posk=0/.test(location.search); /* Jan 2: the closing ring (?ring=1) and no posture slowdown (?posk=0) are built but off until they are tried */
+var SHRINK_ON=!/[?&]ring=0/.test(location.search),POSK_ON=!/[?&]posk=0/.test(location.search); /* Jan 2: the closing ring (?ring=1) and no posture slowdown (?posk=0) are built but off until they are tried */
 window.__tut=n=>tut(n); /* test: start lesson n */
 window.__tutWin=n=>{G.tut=n;G.mode='tut';startMatch();running=false;G.sc={A:1,B:0};G.end=true;finish()}; /* test: as if lesson n was just won */
 window.__setT=t=>{F.t=t;return F.t}; /* test: jump the round clock */
