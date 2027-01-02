@@ -117,6 +117,7 @@ body.inHome .hud{visibility:hidden}
 #gate.gA .tap{opacity:0}#gate.gA.done .tap{opacity:1;transition:opacity .5s}#gate.gA.done .tt *{animation:none!important;opacity:1!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important;transform:none!important}
 @keyframes tRing{from{--ta:0deg}to{--ta:361deg}}@keyframes tFade{from{opacity:0}to{opacity:1}}@keyframes tYi{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}@keyframes tUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes tSeal{from{opacity:0;transform:scale(1.9) rotate(-10deg)}to{opacity:1;transform:none}}@keyframes tShake{0%,100%{transform:translateX(-50%)}30%{transform:translate(calc(-50% + 2px),1px)}65%{transform:translate(calc(-50% - 2px),-1px)}}
 #gate.gA .ttl{position:absolute;left:50%;top:14%;width:min(330px,78vw);transform:translateX(-50%);mix-blend-mode:screen;pointer-events:none}#gate.gA.hasT .ens,#gate.gA.hasT .h,#gate.gA.hasT .s{display:none} /* a finished title picture (art/title.webp, black ground) replaces the drawn ring and text when it exists */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;touch-action:manipulation}input,textarea{-webkit-user-select:text;user-select:text} /* Jan 2 (iPhone): no text selection, callout or double-tap zoom on a long press */
 #gate.gA .seal{position:absolute;left:calc(50% + 40px);top:calc(17% + 250px);width:30px;height:52px;writing-mode:vertical-rl;letter-spacing:4px;background:#a3271b;color:#fff;font:14px InkKai,serif;display:grid;place-items:center;border-radius:3px}
 #gate.gA .tap{position:absolute;left:0;right:0;bottom:11%;text-align:center;font:15px InkBrush,InkKai,serif;letter-spacing:10px;padding-left:10px;color:#e9dcc2;animation:gAp 2.4s ease-in-out infinite}
 @keyframes gAp{50%{opacity:.35}}
@@ -599,7 +600,7 @@ let FOEPOS=null,SPR_LAST={};
 const SWD={"musashi": {"w": "#6c6054", "b": ["#c1beb7", "#6b685f", "#3a3832"], "g": "#574c3d"}, "kojiro": {"w": "#3a394f", "b": ["#cccbdb", "#8f8ca8", "#3e3c5c"], "g": "#7a6340"}, "bokuden": {"w": "#70573b", "b": ["#e9d7b6", "#ac8959", "#735531"], "g": "#746045"}, "ittosai": {"w": "#783e38", "b": ["#ccb8b2", "#84615a", "#3c2823"], "g": "#524134"}, "nobutsuna": {"w": "#92937d", "b": ["#d6e3d6", "#98ad99", "#6f8473"], "g": "#9a8360"}, "jubei": {"w": "#383939", "b": ["#cececc", "#5b5b57", "#2c2c2a"], "g": "#53534c"}, "okita": {"w": "#959a94", "b": ["#e0eaec", "#aac2c7", "#779ea3"], "g": "#8e908c"}, "std": {"b": ["#cfc9bd", "#9c978e", "#4d4a47"], "w": "#14121a", "g": "#2a2630"}}; /* colours sampled from Gemini's sword sheet (等長高辨識版) */
 const mySwd=()=>SWD[(typeof window.mySword==='function'&&window.mySword())||'std']||SWD.std;
 const WOOD=()=>!(typeof heroNow==='function'&&heroNow())&&!window.__road;window.WOOD=WOOD; /* the sounds ask too */ /* Jan 1 (Stanley): inside the dojo everyone uses bokken; a master's challenge and the road use real katana. Look only */
-let SPK=[];
+let SPK=[],SPKT=new Map(),SPKL=-1e9,FXSEEN=new Map();
 /* ---------- first-person rendering: you stand behind your own blade, the opponent faces you ---------- */
 const cv=$('cv'),ctx=cv.getContext('2d');let VW=1,VH=1,shake=0;
 function fit(){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}VW=w;VH=h;ctx.setTransform(d,0,0,d,0,0)}
@@ -992,7 +993,7 @@ function drawMine(a,F,time){
   else{ctx.fillStyle=gl[0];ctx.beginPath();ctx.arc(hx-px*H*.01,hy-py*H*.01,H*.055,0,7);ctx.fill();ctx.fillStyle=gl[1];ctx.beginPath();ctx.arc(hx+W*.06,hy+H*.05,H*.06,0,7);ctx.fill()}
 }
 function fxDraw(F,rdt){
-  for(const x of F.fx)if(!x.seen){x.seen=1;sfx(x);if(x.par){shake=x.par==='A'?22:10;if(x.par==='A')draw.hitT=performance.now()}else if(x.k)shake=11;else if(!x.w&&!x.g)shake=Math.max(shake,6);else shake=Math.max(shake,3)}
+  const FXN=performance.now();for(const x of F.fx)if(!x.seen){x.seen=1;const key=(x.v||'')+'|'+Math.round(x.x||0)+'|'+(x.par||'')+'|'+(x.g?1:0);if(FXN-(FXSEEN.get(key)||-1e9)<1600){FXSEEN.set(key,FXN);continue}FXSEEN.set(key,FXN);if(FXSEEN.size>60)FXSEEN.clear();sfx(x); /* Jan 2: replay frames are fresh copies, so each effect plays its sound and shake once, not every frame */if(x.par){shake=x.par==='A'?22:10;if(x.par==='A')draw.hitT=performance.now()}else if(x.k)shake=11;else if(!x.w&&!x.g)shake=Math.max(shake,6);else shake=Math.max(shake,3)}
   for(const x of F.fx){x.life-=rdt*.9;if(x.life<=0||x.k)continue;const k=x.life,y=VH*.26-(1-k)*20;ctx.globalAlpha=Math.max(0,k);ctx.font=`900 ${x.v==='連'?30:24}px ${FF()}`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.6)';
     const msg=typeof x.v==='string'&&x.v.length>1,t=x.w||x.p||msg?x.v:(x.g?'擋 ':'')+x.v,X=x.v==='連'?VW*.25:VW/2;if(msg){ctx.globalAlpha=Math.min(1,k*1.6);ctx.font=`900 20px ${FF()}`;const w=ctx.measureText(t).width;ctx.fillStyle='rgba(8,6,12,.7)';ctx.beginPath();ctx.roundRect(X-w/2-10,VH*.12-20,w+20,30,10);ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillText(t,X,VH*.12+2);continue} /* a plain message: its own pill, above his head */ctx.strokeText(t,X,y);ctx.fillStyle=x.par==='A'?'#ff5a4c':x.v==='連'?'#ff8a7f':x.w?'#ffc94d':'#9fd3ff';ctx.fillText(t,X,y)}
   ctx.globalAlpha=1;F.fx=F.fx.filter(x=>x.life>0);
@@ -1091,14 +1092,14 @@ function draw(F,time){
   if(typeof drawCueFP==='function')drawCueFP(F,time);
   /* distance read-out and which of your attacks reach now */
   if(!CINE){ /* story watching: no read-outs, just the fight */
-  ctx.font=(INK()?'500 ':'700 ')+'12px '+FF();ctx.textAlign='left';ctx.fillStyle=INK()?'rgba(239,227,200,.75)':'rgba(255,255,255,.85)';ctx.fillText(`距離 ${Math.round(d)}`,10,18);
+  ctx.font=(INK()?'500 ':'700 ')+'12px '+FF();ctx.textAlign='left';ctx.fillStyle=INK()?'rgba(239,227,200,.75)':'rgba(255,255,255,.85)';if(window.SHOWD||document.getElementById('calp')||/[?&](test|cal)=/.test(location.search))ctx.fillText(`距離 ${Math.round(d)}`,10,18); /* Jan 2 (demo): the raw distance number only while calibrating or testing */
   BANDS.forEach(([k,n,c],i)=>{const me=__me(),B=[Math.max(46,BAND[k][0]+wmin(me)),BAND[k][1]+wr(me,k)],on=d>=B[0]&&d<=B[1];if(INK()){ctx.fillStyle=on?`rgba(${c},.9)`:'rgba(12,10,12,.35)';ctx.beginPath();ctx.roundRect(10+i*28,26,24,20,2);ctx.fill();if(!on){ctx.strokeStyle='rgba(246,234,208,.16)';ctx.lineWidth=1;ctx.stroke()}ctx.fillStyle=on?'#140d06':'rgba(239,227,200,.6)';ctx.textAlign='center';ctx.font='500 12px '+FF();ctx.fillText(n,22+i*28,40);ctx.textAlign='left';return}ctx.fillStyle=on?`rgb(${c})`:'rgba(255,255,255,.25)';ctx.beginPath();ctx.roundRect(10+i*30,26,26,20,6);ctx.fill();ctx.fillStyle=on?'#1a1206':'rgba(255,255,255,.7)';ctx.textAlign='center';ctx.font='900 12px '+FF();ctx.fillText(n,23+i*30,40);ctx.textAlign='left'});
   {const H=heroNow(),M=typeof G!=='undefined'?G.mode:'play',nm=H&&STAGES[H.k]?STAGES[H.k].name:(ROOMS[M]||ROOMS.play).n;ctx.font='700 11px '+FF();ctx.textAlign='left';ctx.fillStyle=INK()?'rgba(246,234,208,.7)':'rgba(255,255,255,.6)';ctx.fillText(nm,10,62)} /* where you are: the master's place or the dojo's room */}
   /* being parried: a white-blue flash, sparks where the blades met, and a gray tint while you're stuck */
   const ht=(performance.now()-(draw.hitT||0))/1000;
   if(ht<.25){ctx.fillStyle=`rgba(200,230,255,${.55*(1-ht/.25)})`;ctx.fillRect(0,0,VW,VH);ctx.strokeStyle='#fff6c8';ctx.lineWidth=3;for(let i=0;i<10;i++){const an=i*.63+ht*9,r1=VH*.04+ht*VH*.6,r2=r1+VH*.08;ctx.beginPath();ctx.moveTo(VW/2+Math.cos(an)*r1,VH*.45+Math.sin(an)*r1);ctx.lineTo(VW/2+Math.cos(an)*r2,VH*.45+Math.sin(an)*r2);ctx.stroke()}}
   if(a.act==='stun'&&a.parried){ctx.fillStyle='rgba(20,20,40,.28)';ctx.fillRect(0,0,VW,VH)}
-  for(const x of F.fx)if(!x.sp&&(x.par||x.v==='柄擊'||x.v==='推開')){x.sp=1;for(let i=0;i<(x.par?30:14);i++){const an=Math.random()*Math.PI*2,v=(180+Math.random()*380)*VH/600;SPK.push({x:VW*.5+PANX-LATC*proj(d).s*.92,y:VH*HZ,vx:Math.cos(an)*v,vy:Math.sin(an)*v-100,l:.3+Math.random()*.35})}}
+  const SPN=performance.now();for(const x of F.fx)if(!x.sp&&(x.par||x.v==='柄擊'||x.v==='推開')){x.sp=1;const key=(x.v||'')+'|'+Math.round(x.x||0)+'|'+(x.par?1:0);if(SPN-(SPKT.get(key)||-1e9)<1600||SPN-SPKL<120){SPKT.set(key,SPN);continue}SPKT.set(key,SPN);SPKL=SPN;if(SPKT.size>40)SPKT.clear();for(let i=0;i<(x.par?18:10)&&SPK.length<90;i++){ /* Jan 2 (Stanley: 火花噴過頭了 直接當掉): in a replay every frame is a fresh copy, so the 'already sparked' mark was lost and each frame threw 30 more sparks; now one small burst per contact, a short cooldown and a hard cap */const an=Math.random()*Math.PI*2,v=(180+Math.random()*380)*VH/600;SPK.push({x:VW*.5+PANX-LATC*proj(d).s*.92,y:VH*HZ,vx:Math.cos(an)*v,vy:Math.sin(an)*v-100,l:.3+Math.random()*.35})}}
   ctx.globalCompositeOperation='lighter';for(const q of SPK){q.l-=rdt;q.vy+=900*rdt;const x0=q.x,y0=q.y;q.x+=q.vx*rdt;q.y+=q.vy*rdt;ctx.strokeStyle=`rgba(255,${200+Math.random()*55|0},140,${Math.max(0,q.l*2.2)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(q.x,q.y);ctx.stroke()}ctx.globalCompositeOperation='source-over';SPK=SPK.filter(q=>q.l>0);
   fxDraw(F,rdt);killOver(F,rdt);
 }
@@ -2964,5 +2965,5 @@ if(document.readyState==='complete')setTimeout(begin,300);else addEventListener(
 
 
 }
-</script><script type="module" src="d3.js?v=bb7d0622"></script>
+</script><script type="module" src="d3.js?v=954f6820"></script>
 </body></html>
