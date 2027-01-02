@@ -2178,10 +2178,11 @@ function rulesNow(){
   if(G.mode==='watch'){A=steadyMv(a,aiAct(a,b,LV[G.wA],G.aiA),G.aiA);rulesNow.used=0}
   return{A,B};
 }
-/* Jan 2 (Stanley: 剛剛測試時bot都會瘋狂抖動…可能要限制指令連續輸入（移動）): a computer fighter may not turn its feet around within 0.35 s of its last change of direction; it pauses instead of shivering back and forth */
+/* Jan 2 (Stanley: 剛剛測試時bot都會瘋狂抖動…可能要限制指令連續輸入（移動）): a computer fighter may not turn its feet around until 0.45 s after it last moved the other way; it pauses instead of shivering back and forth */
 const MVDIR={fwd:1,creep:1,halfin:1,slidein:1,dash:1,stutter:1,back:-1,halfout:-1,slideout:-1,dashb:-1};
-function steadyMv(f,cmds,st){if(!st||!Array.isArray(cmds)||!F)return cmds;const c=cmds.find(x=>x&&MVDIR[x.act]);if(!c)return cmds;const dr=MVDIR[c.act];
-  if(st.mvD&&dr!==st.mvD&&F.t-(st.mvT??-9)<.35)return cmds.filter(x=>x!==c);if(dr!==st.mvD){st.mvD=dr;st.mvT=F.t}return cmds}
+function steadyMv(f,cmds,st){if(!st||!F)return cmds;if(f&&MVDIR[f.act]){st.mvD=MVDIR[f.act];st.mvT=F.t} /* the last moment it was still moving that way */
+  if(!Array.isArray(cmds))return cmds;const c=cmds.find(x=>x&&MVDIR[x.act]);if(!c)return cmds;const dr=MVDIR[c.act];
+  if(st.mvD&&dr!==st.mvD&&F.t-(st.mvT??-9)<.45)return cmds.filter(x=>x!==c);st.mvD=dr;st.mvT=F.t;return cmds}
 function pips(){for(const k of['A','B'])$('p'+k).innerHTML=Array.from({length:NEED()},(_,i)=>`<i class="${i<G.sc[k]?'on':''}"></i>`).join('')}
 function roundOver(){
   const w=F.over;if(!G.tut)G.rounds.push({w,...explain(F),frames:G.rec,ev:G.evT,full:G.recAll||[]});if(w==='A'||w==='B')G.sc[w]++;G.rd++;pips();
