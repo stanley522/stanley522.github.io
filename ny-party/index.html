@@ -1001,7 +1001,7 @@ function postOf(f,by){const o=f.k==='rel'?(f.a===by?f.b:f.a):-1,sp=S.pick(G.r,SP
     feud:{black:P(['有些話說出口就收不回來了。','算了，不想講。','我以為我們不是這樣的。']),seen:`${nm(o)} 半小時前也發了一篇黑底的`},
     ex:{black:'有些人走了，就別再回來了。',seen:`${nm(o)} 看過了`}}[f.t];
   if(f.k==='busy')return {ph:'suitcase',tx:'波士頓，還是留在紐約？🤔'};
-  return {extro:{ph:'cocktail',tx:'round 3 🍸'},homebody:{ph:'couch',tx:'週末計畫：哪裡都不去'},single:{ph:'gallery',tx:'有人要一起去看展嗎'},drama:{black:'我真的受夠了。'},proud:{ph:'office',tx:'新辦公室，角落的窗景是我的 😎'}}[f.t]}
+  return {extro:{ph:'cocktail',tx:'round 3 🍸'},homebody:{ph:'couch',tx:'週末計畫：哪裡都不去'},single:{ph:'ticket',tx:'一個人看電影也不錯…吧'},drama:{black:'我真的受夠了。'},proud:{ph:'office',tx:'新辦公室，角落的窗景是我的 😎'}}[f.t]}
 function cueStory(e){const P=G.w.P,ok=i=>!P[i].quiet;const by=[(e.a+e.day)%2?e.a:e.b,(e.a+e.day)%2?e.b:e.a].find(ok);if(by==null)return null;
   if(e.type==='makeup')return {by,c:{ph:'sel',scene:'cafe',who:[e.a,e.b],tx:'🫶'}};
   return {by,c:{black:e.type==='fight'?'認識這麼久，原來在你心裡我是這樣的人。\n\n算了。祝你過得好。':'有些人只能陪你走一段路。\n\n謝謝，也對不起。'}}}
