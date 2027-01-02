@@ -68,6 +68,7 @@ body.land #app{max-width:none;flex-direction:row;padding:env(safe-area-inset-top
 body.land header{display:none}
 body.land .box{flex:1 1 auto;min-width:0;padding:0}body.land #say{position:fixed;left:12px;right:240px;top:auto;bottom:10px;z-index:5;pointer-events:none}
 body.land #pad{flex:0 0 210px;min-height:0;border-radius:6px;background:rgba(12,10,14,.6)}
+body.cine #wbar,body.cine #camBtn,body.cine #rot{display:none!important}body.cine.land #pad{display:none!important}body.cine.land #app{padding:0;gap:0}body.cine.land .box{border-radius:0}#rotx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(14,11,10,.92);color:#ece1c8;transition:opacity .35s}#rotx[hidden]{display:none}#rotx.out{opacity:0}#rotx .rx{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:InkKai,InkSerif,serif}#rotx b{font-size:22px;letter-spacing:.15em;font-weight:500}#rotx span{font-size:13px;opacity:.7}#rotx .rxp{transform-origin:60px 55px;animation:rxr 1.6s ease-in-out infinite}@keyframes rxr{0%,20%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 body.land #wbar{top:auto;bottom:6px;flex-wrap:wrap;gap:4px}body.land #wbar button{padding:6px 8px;font-size:12px}
 body.land #landBtn{display:none}
 
@@ -1064,12 +1065,14 @@ function draw(F,time){
   }else if(INK())inkPaper();
   ctx.restore();
   {const g=ctx.createRadialGradient(VW/2,VH*.48,Math.min(VW,VH)*.35,VW/2,VH*.48,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,INK()?'rgba(8,6,10,.6)':'rgba(0,0,8,.42)');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)} /* the edges fall into shadow */
-  if(LATC||(D3W&&ck==='S')){ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(0,0,VW,VH*.055);ctx.fillRect(0,VH*.945,VW,VH*.055)} /* film bars */
+  const CINE=typeof G!=='undefined'&&G.cine;
+  if(LATC||CINE||(D3W&&ck==='S')){ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillRect(0,0,VW,VH*.055);ctx.fillRect(0,VH*.945,VW,VH*.055)} /* film bars */
   if(typeof drawCueFP==='function')drawCueFP(F,time);
   /* distance read-out and which of your attacks reach now */
+  if(!CINE){ /* story watching: no read-outs, just the fight */
   ctx.font=(INK()?'500 ':'700 ')+'12px '+FF();ctx.textAlign='left';ctx.fillStyle=INK()?'rgba(239,227,200,.75)':'rgba(255,255,255,.85)';ctx.fillText(`距離 ${Math.round(d)}`,10,18);
   BANDS.forEach(([k,n,c],i)=>{const me=__me(),B=[Math.max(46,BAND[k][0]+wmin(me)),BAND[k][1]+wr(me,k)],on=d>=B[0]&&d<=B[1];if(INK()){ctx.fillStyle=on?`rgba(${c},.9)`:'rgba(12,10,12,.35)';ctx.beginPath();ctx.roundRect(10+i*28,26,24,20,2);ctx.fill();if(!on){ctx.strokeStyle='rgba(246,234,208,.16)';ctx.lineWidth=1;ctx.stroke()}ctx.fillStyle=on?'#140d06':'rgba(239,227,200,.6)';ctx.textAlign='center';ctx.font='500 12px '+FF();ctx.fillText(n,22+i*28,40);ctx.textAlign='left';return}ctx.fillStyle=on?`rgb(${c})`:'rgba(255,255,255,.25)';ctx.beginPath();ctx.roundRect(10+i*30,26,26,20,6);ctx.fill();ctx.fillStyle=on?'#1a1206':'rgba(255,255,255,.7)';ctx.textAlign='center';ctx.font='900 12px '+FF();ctx.fillText(n,23+i*30,40);ctx.textAlign='left'});
-  {const H=heroNow(),M=typeof G!=='undefined'?G.mode:'play',nm=H&&STAGES[H.k]?STAGES[H.k].name:(ROOMS[M]||ROOMS.play).n;ctx.font='700 11px '+FF();ctx.textAlign='left';ctx.fillStyle=INK()?'rgba(246,234,208,.7)':'rgba(255,255,255,.6)';ctx.fillText(nm,10,62)} /* where you are: the master's place or the dojo's room */
+  {const H=heroNow(),M=typeof G!=='undefined'?G.mode:'play',nm=H&&STAGES[H.k]?STAGES[H.k].name:(ROOMS[M]||ROOMS.play).n;ctx.font='700 11px '+FF();ctx.textAlign='left';ctx.fillStyle=INK()?'rgba(246,234,208,.7)':'rgba(255,255,255,.6)';ctx.fillText(nm,10,62)} /* where you are: the master's place or the dojo's room */}
   /* being parried: a white-blue flash, sparks where the blades met, and a gray tint while you're stuck */
   const ht=(performance.now()-(draw.hitT||0))/1000;
   if(ht<.25){ctx.fillStyle=`rgba(200,230,255,${.55*(1-ht/.25)})`;ctx.fillRect(0,0,VW,VH);ctx.strokeStyle='#fff6c8';ctx.lineWidth=3;for(let i=0;i<10;i++){const an=i*.63+ht*9,r1=VH*.04+ht*VH*.6,r2=r1+VH*.08;ctx.beginPath();ctx.moveTo(VW/2+Math.cos(an)*r1,VH*.45+Math.sin(an)*r1);ctx.lineTo(VW/2+Math.cos(an)*r2,VH*.45+Math.sin(an)*r2);ctx.stroke()}}
@@ -2405,6 +2408,7 @@ function finish(){
   if(!G.tut&&G.mode!=='drill'&&G.mode!=='skill')rpSave();
   if(G.mode==='net'){running=false;const w=G.sc.A>G.sc.B?'A':G.sc.B>G.sc.A?'B':'D';netSend({t:'end',sc:G.sc});
     card(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${NET.foeName}`,[['再來一場',netRematch,1],['復盤',()=>review()],['離開',netLeave]]);return}
+  if(G.mode==='watch'&&G.cine)cineEnd();
   if(G.mode==='watch'&&G.story==='intro'){running=false;storyAfterWatch();return}
   if(G.mode==='watch'&&G.story==='raid'){running=false;storyAfterRaid(G.sc.A>G.sc.B);return}
   if(G.story==='daily')G.story=0;
@@ -2426,6 +2430,7 @@ function finish(){
   else{store.elo=Math.max(100,P+dl);if(w==='A'){store.best=Math.max(store.best||0,G.lv);store.beat=store.beat||{};store.beat[L.key||L.foe]=1}}save();if(w==='A'&&L.mate&&/阿守/.test(L.foe)&&(ST().kid||0)>(ST().kidWon||0)){ST().kidWon=ST().kid;ST().kidMsg=1;save()}
   if(w==='A'&&!AS&&HKEY[L.foe]&&addSword(HKEY[L.foe]))setTimeout(()=>say2(`得到${L.foe}的刀，選單可以換`,'#ffc94d'),400);
   if(S.ink&&FP&&w==='B'&&!AS)setTimeout(()=>{const c=$('card');if(!c.hidden)talk(senseiAfter(L),()=>{c.hidden=false})},250); /* Jan 2: after a loss the master says what he saw */
+  if(S.ink&&FP&&w==='A'&&!AS&&!TEST&&!window.AIM){setTimeout(()=>storyWin(L),700);return} /* Jan 2 (Stanley: 故事模式打贏就不要再來一場或選單 就繼續 打完要有劇情跟上再自動回原本的選單): a win goes straight on to what people say, then back where you came from */
   ((t,p,b)=>{G.fin={t,p,b:()=>b};card(t,p,b)})(w==='A'?'你贏了！':w==='B'?'你輸了':'平手',`${G.sc.A} : ${G.sc.B}　對手：${L.foe}（${L.r}）<br>${wasNew?(store.ranked?`開始計分：你的分數 <b style="display:inline;font-size:inherit;color:#7fe0a0">${store.elo}</b>`:`新手期，還不計分（打贏第 ${RANKAT} 位後開始）`):`${AS?'輔助模式分數':'你的分數'} ${P} → <b style="display:inline;font-size:inherit;color:${dl>=0?'#7fe0a0':'#ff8a7f'}">${AS?store.eloA:store.elo}（${dl>=0?'+':''}${dl}）</b>${dl===0&&w==='A'?'<br>分差太大，這場不加分':''}`}`,[['再來一場',()=>play(G.lv),1],['復盤',()=>review()],...(G.lv<NLV&&isOpen(G.lv+1)?[['下一位',()=>play(G.lv+1)]]:[]),['選單',home]]);
 }
 function card(t,p,btns,extra=''){const c=$('card');c.parentElement.classList.remove('tall');c.classList.remove('hA');document.body.classList.remove('inHome');c.innerHTML=`<b>${t}</b>${p?`<p>${p}</p>`:''}${extra}${btns.length?'<div class="row">':''}${btns.map((b,i)=>`<button data-i="${i}"${b[3]?' class="off" disabled aria-disabled="true"':b[2]?' class="go"':''}>${b[0]}</button>`).join('')}${btns.length?'</div>':''}`;c.hidden=false;c.classList.toggle('home',G.mode==='home');c.querySelectorAll('button[data-i]').forEach(x=>x.onclick=()=>{audioOn();btns[+x.dataset.i][1]()});$('hint').innerHTML=''}
@@ -2434,7 +2439,7 @@ function play(lv){if(!isOpen(lv)){say2(`${lockTxt(lv)}就會解鎖`,'#ffc94d');r
 /* home: your rating, one opponent at a time (◀ ▶ to change), start or tutorial */
 function suggest(){const P=store.elo||1000;let k=1;for(let i=1;i<=NLV;i++)if(isOpen(i)&&Math.abs(LV[i].r-P)<Math.abs(LV[k].r-P))k=i;return k}
 const heroImg=L=>S.ink&&FP&&HKEY[L.foe]?`<img class="hp" src="art/hero_${HKEY[L.foe]}.webp" alt="" onerror="this.remove()">`:''; /* 水墨: the master's portrait on his card */
-function home(){if(typeof FSC!=='undefined')FSC.up();if(typeof music==='function')music('home');dojoNames();kidApply();raidUndo();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
+function home(){G.back=null;if(typeof FSC!=='undefined')FSC.up();if(G.cine)cineEnd();if(typeof music==='function')music('home');dojoNames();kidApply();raidUndo();running=false;G.rp=null;G.paused=0;G.mode='home';G.tut=0;F=newFight(true,300);G.sc={A:0,B:0};G.fin=null;{const h=$('hint');if(h)h.innerHTML=''}pips();setFoe();$('foeN').textContent='蒼';
   if(G.pick==null)G.pick=store.tut?suggest():1;const L=LV[G.pick],P=store.elo||1000,E=Math.round(100/(1+10**((L.r-P)/400)));
   if(store.lad!==LADDER){store.beat={};store.best=0;store.lad=LADDER;save()} /* a new ladder: opponents unlock again from the first tier */ /* players from before keep what they had beaten */
   const op=isOpen(G.pick),t=tierOf(L.r);
@@ -2468,7 +2473,7 @@ function homeA(L,op,E,P){if(!document.getElementById('hAdefs')){const d=document
   const cat=catOf(L),sty=(L.sty||'').replace(/（能力全 −7）/,'').replace(/・(弱組|中組|強組)$/,''),tutd=!!store.tut;
   const meta=op?(store.ranked?`${zhN(L.r)}分<br>勝率${E>=100?'十成':zhN(Math.floor(E/10))+'成'+(E%10?zhN(E%10):'')}`:`${zhN(L.r)}分<br>新手期`):`${zhN(L.r)}分<br>未解鎖`;
   const goT=!tutd?'教學':op?'對戰':'🔒',goS=!tutd?'先學基本':op?'三本勝負':lockTxt(G.pick);
-  const subs=[tutd?['教學',()=>tut(1)]:null,['同門',dojoMenu],['觀戰',watchMenu],(ST().prac||TEST)?['練習',drillMenu]:null,['測驗',skMenu],['連線',netMenu],['重播',replayMenu]].filter(Boolean);
+  const subs=[tutd?['教學',()=>tut(1)]:null,['同門',dojoMenu],['觀戰',watchMenu],(ST().prac||TEST)?['練習',drillMenu]:null,['測驗',skMenu],['連線',netMenu],['重播',replayMenu],['重來',resetAsk]].filter(Boolean);
   const own=(SWORDS().length||UNL());
   c.innerHTML=`<div class="hAtop"></div><div class="hApts">${store.ranked?`你的分數<b>${P}</b>`:`新手期<b style="font-size:15px">還不計分</b>`}</div>
    ${own?`<button class="hAsw">刀・${SWN[mySword()]}</button>`:''}
@@ -2509,20 +2514,20 @@ function kidGrow(){const s=ST(),st=(s.kid||0)+1,ms=[];for(let i=1;i<=NLV;i++)if(
 /* the raider: an outside fighter wearing a rival dojo's name for the scene, put back afterwards */
 let _raid=null;function raidUndo(){if(_raid){LV[_raid.i].foe=LV[_raid.i].n=_raid.foe;_raid=null}}
 function storyIntro(){const s=ST(),keep={seen:s.seen||{},day:s.day};store.story={v:2,intro:1,seen:keep.seen,day:keep.day};save();const a=mate('小春'),b=mate('源太');
-  talk([['','每天掃完道場，我都會坐在角落，看師兄師姐練劍。'],['','今天是小春師姐和源太師兄。']],()=>{if(a&&b){G.wA=a;G.wB=b;G.story='intro';watch()}else storyAfterWatch()})}
+  talk([['','清晨。道場的木地板還是冰的。'],['','我是這間道館最新的學生。來了半年，每天擦地、補竹刀、燒洗澡水。'],['','師父收我的那天只說了一個字：「看。」'],['','所以我一直在看。看師兄師姐怎麼站、怎麼走，怎麼在一瞬間分出勝負。'],['師弟・阿守','喂！快過來，小春師姐和源太師兄要對練了！'],['','阿守是唯一會主動找我說話的人。他比我小，卻總是擺出師兄的樣子。'],['','道場一下子安靜下來。兩個人面對面站好，竹刀的尖端輕輕碰在一起。'],['','誰都沒有動。'],['','今天，是小春師姐和源太師兄。']],()=>{if(a&&b){cineWatch(a,b,'intro')}else storyAfterWatch()})}
 function storyAfterWatch(){G.story=0;talk([['','……好快。他們出手之前，好像都在等什麼。'],['','我也想跟他們一樣。'],['','身後有人。是師父。他平常幾乎不笑。'],['師父','想拿刀？'],['','……想。'],['師父','他們剛來的時候，跟你一樣什麼都不會。好好練，你也可以。'],['師父',store.tut?'基本的你已經會了。去找阿守吧，他一直在等人陪他練。':'拿起竹刀。從怎麼站開始。']],()=>store.tut?home():tut(1))}
 /* beat lines: one scene per dojo mate the first time you beat them */
-function storyBeat(){if(!(S.ink&&FP))return false;const s=ST(),seen=s.seen=s.seen||{};
-  if(s.kidMsg){s.kidMsg=0;save();talk([['師弟・阿守','又輸了……我明明練了新招。'],['師弟・阿守','等著，我還會變強的！']],home);return true}
+function storyBeat(done){done=done||home;if(!(S.ink&&FP))return false;const s=ST(),seen=s.seen=s.seen||{};
+  if(s.kidMsg){s.kidMsg=0;save();talk([['師弟・阿守','又輸了……我明明練了新招。'],['師弟・阿守','等著，我還會變強的！']],done);return true}
   for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||!L.mate||!(wonL(L))||seen[L.foe])continue;seen[L.foe]=1;save();const k=mKey(i);
-    if(k==='阿守'){talk([['師弟・阿守','……下次我一定贏回來！'],['師弟・阿守','對了師兄，剛剛大家都在看你打耶。師姐、師妹、源太師兄都說想跟你聊聊。'],['','（同門那裡，現在可以找更多人說話了。）']],home);return true}
-    if(k==='鷹野'){talk([['大師兄・鷹野','……好。我剛剛沒有全力，你也知道。'],['大師兄・鷹野','但你抓到我停下來的那一下了。外面的人，就是靠那一下贏的。'],['師父','鷹野說你可以，那就去吧。'],['師父','外面的道館、那些劍豪，現在你可以去挑戰了。在外面輸了，回來練；別把命丟在外面。']],home);return true}
-    talk([[L.foe,BEATL[k]||'下次再比。']],home);return true}return false}
+    if(k==='阿守'){talk([['師弟・阿守','……下次我一定贏回來！'],['師弟・阿守','對了師兄，剛剛大家都在看你打耶。師姐、師妹、源太師兄都說想跟你聊聊。'],['','（同門那裡，現在可以找更多人說話了。）']],done);return true}
+    if(k==='鷹野'){talk([['大師兄・鷹野','……好。我剛剛沒有全力，你也知道。'],['大師兄・鷹野','但你抓到我停下來的那一下了。外面的人，就是靠那一下贏的。'],['師父','鷹野說你可以，那就去吧。'],['師父','外面的道館、那些劍豪，現在你可以去挑戰了。在外面輸了，回來練；別把命丟在外面。']],done);return true}
+    talk([[L.foe,BEATL[k]||'下次再比。']],done);return true}return false}
 /* bigger scenes: the raider after your fourth dojo win, 阿守's growth, the senior student coming home late */
 function storyEvent(){if(!(S.ink&&FP))return false;const s=ST(),n=nBeatM();
   if(!s.raid&&n>=4){const big=mate('鷹野');let r=0;const top=LV[big]?LV[big].r:1200;for(let i=1;i<=NLV;i++){const L=LV[i];if(!L||L.mate||catOf(L)==='英雄'||!/^演化・/.test(L.foe))continue;if(L.r<top-60&&(!r||L.r>LV[r].r))r=i}
     if(!big||!r){s.raid=1;save();return false}s.raid=1;save();const nm='霧島道場・風間';
-    talk([['','門口突然有人大喊。'],[nm,'霧島道場，風間！聽說這裡收了新人，我來看看你們還剩幾兩重！'],['師姐・小春','踢館的……'],['師父','鷹野。'],['大師兄・鷹野','是。'],['','大師兄一句話也沒多說，拿起竹刀走了出去。']],()=>{_raid={i:r,foe:LV[r].foe};LV[r].foe=LV[r].n=nm;G.wA=big;G.wB=r;G.story='raid';watch()});return true}
+    talk([['','門口突然有人大喊。'],[nm,'霧島道場，風間！聽說這裡收了新人，我來看看你們還剩幾兩重！'],['師姐・小春','踢館的……'],['師父','鷹野。'],['大師兄・鷹野','是。'],['','大師兄一句話也沒多說，拿起竹刀走了出去。']],()=>{_raid={i:r,foe:LV[r].foe};LV[r].foe=LV[r].n=nm;cineWatch(big,r,'raid')});return true}
   if(n>=3*((s.kid||0)+1)&&(s.kid||0)===(s.kidWon||0)&&(s.kid||0)<3){if(!kidGrow())return false;const k=mate('阿守');
     talk([['師弟・阿守','師兄！'],['師弟・阿守','我最近偷偷跟其他師兄練了新的打法。這次一定贏你，再比一場！']],()=>cardAsk(k,'和師弟再比一場？',home));return true}
   if(s.raid&&!s.late&&beatK('源太')){s.late=1;save();
@@ -2536,7 +2541,7 @@ function storyPoke(){if(!(S.ink&&FP)||!beatK('阿守'))return false;const s=ST()
   const mg=mate('小梅');if(mg&&mateOpen(mg)&&!beatK('小梅'))opts.push(()=>talk([['師妹・小梅','喂！上次說好的 PK 呢？輸的掃一個禮拜道場！']],()=>cardAsk(mg,'和師妹 PK？',home)));
   opts.push(()=>talk(gossip(),home));
   const ms=[];for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].mate&&watchOpen(i))ms.push(i);if(ms.length>=2){const a=ms[Math.floor(Math.random()*ms.length)];let b=a;while(b===a)b=ms[Math.floor(Math.random()*ms.length)];
-    opts.push(()=>talk([[LV[a].foe,`我等一下要跟${mKey(b)}練一場，要不要來看？`]],()=>card('來看一場？',`${LV[a].foe} 對 ${LV[b].foe}`,[['去看',()=>{G.wA=a;G.wB=b;G.story='daily';watch()},1],['不了',home]])))}
+    opts.push(()=>talk([[LV[a].foe,`我等一下要跟${mKey(b)}練一場，要不要來看？`]],()=>card('來看一場？',`${LV[a].foe} 對 ${LV[b].foe}`,[['去看',()=>{cineWatch(a,b,'daily')},1],['不了',home]])))}
   if(s.raid)opts.push(()=>talk([['師兄・源太',`聽大師兄說，${DOJ5[Math.floor(Math.random()*5)]}最近收了好幾個新門徒，打法都跟師範一個樣。`]],home));
   opts[Math.floor(Math.random()*opts.length)]();return true}
 function mateTalk(){const s=ST(),k=mate('阿守'),big=mate('鷹野'),kb=beatK('阿守');
@@ -2550,13 +2555,13 @@ function dojoMenu(){const s=ST(),M=mateTalk(),k=mate('阿守'),big=mate('鷹野'
   const rows=kb?[['師父',()=>talk(sensei(),dojoMenu),1],['師姐・小春',()=>{const t=M.sis;s.sisT=1;save();talk(t,dojoMenu)}],['師妹・小梅',()=>talk(M.mei,()=>mg?cardAsk(mg,'和師妹 PK？',dojoMenu):dojoMenu())],['師兄・源太',()=>{const first=!s.prac;s.prac=1;save();talk(M.gen,()=>first?startDrill(false,false,true):dojoMenu())}],kid]:[kid];
   if(s.raid&&big)rows.splice(1,0,['大師兄・鷹野',()=>talk(M.big,()=>s.late&&!beatK('鷹野')?cardAsk(big,'和大師兄比一場？',dojoMenu):dojoMenu())]);
   card('同門',kb?'找人說說話':'大家都在練劍，只有阿守朝你揮手',rows.concat([['返回',home]]))}
-function cardAsk(i,q,back){card(q,`${LV[i].foe}・${(LV[i].sty||'').split('・')[0]}`,[[isOpen(i)?'比一場':`🔒 ${lockTxt(i)}`,()=>isOpen(i)?(G.pick=i,play(i)):say2(`${lockTxt(i)}就會解鎖`,'#ffc94d'),1,!isOpen(i)],['返回',back]])}
+function cardAsk(i,q,back){card(q,`${LV[i].foe}・${(LV[i].sty||'').split('・')[0]}`,[[isOpen(i)?'比一場':`🔒 ${lockTxt(i)}`,()=>isOpen(i)?(G.pick=i,G.back=back===home?null:back,play(i)):say2(`${lockTxt(i)}就會解鎖`,'#ffc94d'),1,!isOpen(i)],['返回',back]])}
 const BEATL={'阿守':'……下次我一定贏回來！','小梅':'你出手前都會停一下耶，我記住了。','阿健':'好快……我連你什麼時候進來都沒看到。','千代':'你是不是偷偷練過？','阿勇':'再一場！這次我不退了。','小夏':'不錯嘛，師父看人果然準。','新藏':'你的距離抓得比我好，我得重練了。','阿澄':'被你看穿了。下次我換個路數。','小春':'……你學得很快。外面的人可沒我們這麼客氣。','源太':'服了。不過大師兄可不是我。'};
 const SENSEI_L={1:[['師父','嗯。手比腳先到，這一下夠快。']],2:[['師父','劈下去的時候別猶豫。猶豫的刀最慢。']],3:[['師父','擋，是為了下一刀。擋完就要想著砍。']],4:[['師父','腳跟著刀走，距離就是你的了。']],5:[['師父','看得出真假了。外面的人比我更會騙。'],['師父','好。從今天起你是這個道館的人了。'],['師父','阿守最近一直吵著要找人練。你先跟他打。']]};
 const watchOpen=i=>{const L=LV[i];if(!L)return false;if(wonL(L))return true;return !!L.mate&&!/大師兄|師姐/.test(L.foe)}; /* Jan 2 (Stanley: 觀戰理論上要打贏的人 或是一開始親近的人 大師兄/大師姐一開始一定不行): you may watch people you have beaten, and your younger dojo mates */
 function dailyInvite(){if(!(S.ink&&FP)||!store.tut||!beatK('阿守'))return false;store.story=store.story||{};const day=new Date().toDateString();if(store.story.day===day)return false;store.story.day=day;save();
   const ms=[];for(let i=1;i<=NLV;i++)if(LV[i]&&LV[i].mate)ms.push(i);if(ms.length<2)return false;const a=ms[Math.floor(Math.random()*ms.length)];let b=a;while(b===a)b=ms[Math.floor(Math.random()*ms.length)];
-  talk([['師父',`今天${LV[a].foe.split('・')[1]}和${LV[b].foe.split('・')[1]}會在道場練一場。`]],()=>card('師父邀你觀戰',`${LV[a].foe} 對 ${LV[b].foe}`,[['去看',()=>{G.wA=a;G.wB=b;G.story='daily';watch()},1],['改天',home]]));return true}
+  talk([['師父',`今天${LV[a].foe.split('・')[1]}和${LV[b].foe.split('・')[1]}會在道場練一場。`]],()=>card('師父邀你觀戰',`${LV[a].foe} 對 ${LV[b].foe}`,[['去看',()=>{cineWatch(a,b,'daily')},1],['改天',home]]));return true}
 const HITN={thrust:'突刺',lunge:'突刺',slash:'面',kesa:'袈裟',do:'胴',sweep:'掃腿'};
 function senseiAfter(L){const m=G.mst||{wh:0,pw:0,fk:0,hit:{}},who=L.foe.split('・').pop(),top=Object.entries(m.hit||{}).sort((a,b)=>b[1]-a[1])[0],out=[];
   if(m.wh>=2)out.push(['師父',`你砍空了${m.wh}次。劍尖還沒交叉就出手，太遠了。等${who}踏進來，或你先踏一步再砍。`]);
@@ -2571,6 +2576,21 @@ function watchMenu(){running=false;G.mode='home';G.tut=0;G.wA=G.wA||8;G.wB=G.wB|
   $('card').classList.add('home');
   $('card').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{const k=x.dataset.k;G[k]=Math.min(NLV,Math.max(1,G[k]+ +x.dataset.d));watchMenu()});
   $('card').querySelectorAll('.opp>div').forEach((o,j)=>{const k=j?'wB':'wA';o.style.cursor='pointer';o.insertAdjacentHTML('beforeend','<span style="font-size:11px;color:#ffc94d">點這裡換人 ▸</span>');o.onclick=()=>pickGrid(j?'選蒼方':'選赤方',G[k],i=>{if(S.ink&&FP&&!watchOpen(i)){say2('打贏他才能看他的比賽','#ffc94d');return}G[k]=i;watchMenu()},watchMenu,S.ink&&FP?2:0)})}
+/* Jan 2 (Stanley: 劇情裡的觀戰都轉橫向 自動帶鏡頭 不要顯示控制鏡頭的panel 要有臨場感; 轉橫向前要有個小過場動畫): story fights are watched sideways, full screen, with the camera cutting by itself */
+function showRot(go){let o=$('rotx');if(!o){o=document.createElement('div');o.id='rotx';document.body.appendChild(o)}o.innerHTML='<div class="rx"><svg viewBox="0 0 120 120" width="120" height="120"><g class="rxp"><rect x="38" y="14" width="44" height="82" rx="8" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="60" cy="86" r="3.5" fill="currentColor"/></g><path d="M22 70a40 40 0 0 1 14-34" fill="none" stroke="#b8412b" stroke-width="3.5" stroke-linecap="round"/><path d="M30 33l7 2-2 7" fill="none" stroke="#b8412b" stroke-width="3.5" stroke-linecap="round"/></svg><b>把手機轉成橫的</b><span>點一下開始觀戰</span></div>';o.hidden=false;let done=0;
+  const fin=()=>{if(done)return;done=1;o.classList.add('out');setTimeout(()=>{o.hidden=true;o.classList.remove('out');go()},380)};o.onclick=e=>{e.stopPropagation();audioOn();if(typeof FSC!=='undefined')FSC.land();fin()};setTimeout(fin,6000)}
+/* Jan 2 (Stanley: 可以有個全部重新的按鈕 可以重體驗): start everything over, settings kept */
+function resetAsk(){card('全部重新開始？','劇情、打贏過的人、教學紀錄都會清掉，從第一天重新體驗。<br>畫風、音效、視角這些設定會留著。清掉就不能復原。',[['確定重來',()=>{const K=['snd','vib','ink','pcam','camK','camSide','dsp','lad'],keep={};for(const k of K)if(store[k]!==undefined)keep[k]=store[k];for(const k of Object.keys(store))delete store[k];Object.assign(store,keep);save();location.reload()},0,0],['取消',home,1]])}
+const WINL=['……再來一次，我不會再輸。','你剛剛那一下，我根本沒看清楚。','好。我記住你了。','可惡……被你看穿了。'];
+function storyWin(L){running=false;const back=G.back||home;G.back=null;if(storyBeat(back))return;talk([[L.foe,WINL[Math.floor(Math.random()*WINL.length)]]],back)}
+function cineEnd(){G.cine=0;document.body.classList.remove('cine');G.camK=store.camK||'T';G.camSide=store.camSide==='B'?'B':'A';if(typeof FSC!=='undefined')FSC.up()} /* back to holding the phone upright; the turn-back hint shows by itself */
+function cineWatch(a,b,kind){G.wA=a;G.wB=b;G.story=kind;showRot(()=>{G.cine=1;G.cn={t:0};document.body.classList.add('cine');watch()})}
+function cineTick(){if(!(G.mode==='watch'&&G.cine)||!F||!running)return;const a=F.f[0],b=F.f[1],d=Math.abs(a.x-b.x),t=performance.now()/1000,C=G.cn||(G.cn={t:0}),wf=[a,b].find(f=>f.phase==='wind');let want=null;
+  if(F.over){if(C.k!=='E'&&!C.end){C.end=1;want=['E','']}}
+  else if(wf&&!C.w&&t-C.t>1.1){C.w=1;want=Math.random()<.55?['S',wf===a?'B':'A']:['E','']} /* someone winds up: cut to over the defender's shoulder, or the side */
+  else if(t-C.t>3.2+Math.random()*2.2){want=d>150?(Math.random()<.5?['G','']:['E','']):[['T','A'],['T','B'],['S','A'],['S','B'],['C','A'],['C','B'],['E','']][Math.floor(Math.random()*7)]}
+  if(!wf)C.w=0;if(F.over==null)C.end=0;if(want){C.t=t;C.k=want[0];G.camK=want[0];if(want[1])G.camSide=want[1];window.__camK=(window.__camK||'')+want.join('')+' '}}
+setInterval(cineTick,150);
 function watch(){if(S.ink&&FP&&!G.story&&!(watchOpen(G.wA)&&watchOpen(G.wB))){say2('要先打贏他們，才能看他們的比賽','#ffc94d');return}G.tut=0;G.mode='watch';G.lv=G.wB;audioOn();startMatch()}
 {const lb=document.getElementById('landBtn');if(lb){lb.onpointerdown=e=>e.stopPropagation();lb.onclick=e=>{e.stopPropagation();FSC.land()}}}
 document.querySelectorAll('#wbar button[data-s]').forEach(x=>x.onpointerdown=e=>{e.stopPropagation();e.preventDefault();G.spd=+x.dataset.s;document.querySelectorAll('#wbar button[data-s]').forEach(y=>y.classList.toggle('on',y===x))});
