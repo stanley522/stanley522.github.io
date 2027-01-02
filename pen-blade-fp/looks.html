@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><script id="gmv">window.GM_V={"akagi":"42101f03","bokuden":"b070c158","genta":"0008b749","hayate":"b9fcc3c0","hero_boy_bun":"5d524356","hero_boy_short":"0f73a4ce","hero_girl_bob":"f885c5cd","hero_girl_tail":"7e6d5951","ittosai":"6119c5f4","iwakura":"54dbe7fb","jubei":"e76d2c8d","koharu":"8cebb5a5","kojiro":"c8c07cdc","koume":"3c5abfbe","list":"d9a9cae6","m_akagi":"8c0ffd05","m_hayate":"7b3e6165","m_home":"af344eab","m_kirishima":"f8ce5855","m_shushin":"8c3c927c","m_tesshin":"3eb2e319","musashi":"f3040520","nobutsuna":"5b97c369","okita":"3f6effbd","shifu":"312a2649","shiratori":"27022a4c"};window.GM_JS='./gm/gm.js?v=a9c07c4f'</script><meta charset="utf-8">
+<html lang="zh-Hant"><head><script id="gmv">window.GM_V={"akagi":"42101f03","bokuden":"b070c158","genta":"0008b749","hayate":"b9fcc3c0","hero_boy_bun":"5d524356","hero_boy_short":"0f73a4ce","hero_girl_bob":"f885c5cd","hero_girl_tail":"7e6d5951","ittosai":"6119c5f4","iwakura":"54dbe7fb","jubei":"e76d2c8d","koharu":"8cebb5a5","kojiro":"c8c07cdc","koume":"3c5abfbe","list":"d9a9cae6","m_akagi":"8c0ffd05","m_hayate":"7b3e6165","m_home":"af344eab","m_kirishima":"f8ce5855","m_shushin":"8c3c927c","m_tesshin":"3eb2e319","musashi":"f3040520","nobutsuna":"5b97c369","okita":"3f6effbd","shifu":"312a2649","shiratori":"27022a4c"};window.GM_JS='./gm/gm.js?v=d8e55ac5'</script><meta charset="utf-8">
 <title>筆劍：造型館</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
@@ -18,7 +18,8 @@ button[aria-pressed=true]{background:#a83226;border-color:#a83226;color:#fff}but
 <div id="stage"><div id="top"><h1 id="name"></h1><div id="note">載入中</div></div></div>
 <nav>
 <div class="r" id="grp"></div><div id="who"></div>
-<div class="r" id="mv"><button data-m="stand" aria-pressed="true">站姿</button><button data-m="walk">走</button><button data-m="men">面</button><button data-m="do">胴</button><button data-m="kesa">袈裟</button><button data-m="tsuki">突</button><button data-m="parry">擋</button><button id="face" aria-pressed="false">看臉</button></div>
+<div class="r" id="mv"><button data-m="stand" aria-pressed="true">站姿</button><button data-m="walk">走</button><button data-m="men">面</button><button data-m="do">胴</button><button data-m="kesa">袈裟</button><button data-m="tsuki">突</button><button data-m="sweep">掃</button><button data-m="parry">擋</button></div>
+<div class="r"><button id="slow" aria-pressed="false">慢動作</button><button id="face" aria-pressed="false">看臉</button></div>
 </nav>
 <script type="module">
 /* 造型館 (Jan 2, Stanley: 我要看英雄們造型): turn every model round and play the dojo's own moves on it. Reads the live gm/ files; gm/list.json says who is there. */
@@ -27,17 +28,17 @@ const NAMES = [['劍豪', { musashi: '宮本武藏', kojiro: '佐佐木小次郎
   ['主角', { hero_boy_short: '少年・短髮', hero_boy_bun: '少年・小髻', hero_girl_tail: '少女・長髮', hero_girl_bob: '少女・短髮' }], ['門徒', { m_home: '自家道館', m_kirishima: '霧島道場', m_tesshin: '鐵心館', m_hayate: '疾風道場', m_shushin: '守心館', m_akagi: '赤城道場' }]];
 const $ = id => document.getElementById(id), HEROES = Object.keys(NAMES[0][1]), SHORT = { kojiro: '小次郎', musashi: '武藏', bokuden: '卜傳', ittosai: '一刀齋', nobutsuna: '信綱', jubei: '十兵衛', okita: '總司' };
 let cur = 'musashi'; const isHero = k => HEROES.includes(k); window.lookKey = f => f && f.id === 'B' && !isHero(cur) ? cur : null;
-await import('./d3.js?v=b41ed44b'); const D3 = window.D3; if (D3) D3.gm = true;
+await import('./d3.js?v=0c35521a'); const D3 = window.D3; if (D3) D3.gm = true;
 const list = await fetch('gm/list.json', { cache: 'no-store' }).then(r => r.json()).catch(() => HEROES);
-const TY = { men: 'v', do: 'h', kesa: 'd', tsuki: 't' }, WIND = { men: .42, do: .35, kesa: .45, tsuki: .55 }, LEN = { men: 1.5, do: 1.5, kesa: 1.5, tsuki: 1.6, parry: 1.3 };
-const S = { a: .35, p: .1, z: 225, zt: 225, y: 52, mv: 'stand', t: 0, mt: 0, spin: 1 };
+const TY = { men: 'v', do: 'h', kesa: 'd', tsuki: 't', sweep: 'l' }, WIND = { men: .5, do: .42, kesa: .45, tsuki: .55, sweep: .45 }, REC = .3, LEN = { sweep: 1.5, men: 1.5, do: 1.5, kesa: 1.5, tsuki: 1.6, parry: 1.3 };
+const S = { a: .35, p: .1, z: 225, zt: 225, y: 52, sp: 1, mv: 'stand', t: 0, mt: 0, spin: 1 };
 const A = { id: 'A', x: 210, act: '', hp: 1, el: 0 }, B = { id: 'B', x: 320, act: '', hp: 1, el: 0 }, F = { f: [A, B], t: 1, over: false };
 const X = { swing: f => ({ A: f.A, k: f.sk || 0 }), TYPE: TY, ACT: {}, WOOD: () => !isHero(cur), heroNow: f => isHero(cur) && (f === undefined || f.id === 'B') ? { k: cur } : null, G: { mode: 'watch', lv: 1, wA: 0 }, STAGES: { [cur]: { name: '' } }, shake: 0 };
 function act(dt) { S.mt += dt; const m = S.mv, T = S.mt % (LEN[m] || 1e9); B.mv = 0; B.act = '';
-  if (TY[m]) { const k = T / WIND[m]; if (k < 2) { B.act = m; B.A = { wind: WIND[m] }; B.sk = k } else B.A = null } else if (m === 'parry') { B.act = T < .7 ? 'parry' : ''; B.pdir = (S.mt / LEN.parry | 0) % 2 ? 'up' : 'mid' } else if (m === 'walk') { B.mv = 1; B.x += (S.mt % 4 < 2 ? -33 : 33) * dt } A.x = B.x - 110 }
+  if (TY[m]) { const w = WIND[m], k = T < w ? T / w : 1 + (T - w) / REC; if (k < 2) { B.act = m; B.A = { wind: WIND[m] }; B.sk = k } else B.A = null } else if (m === 'parry') { B.act = T < .7 ? 'parry' : ''; B.pdir = (S.mt / LEN.parry | 0) % 2 ? 'up' : 'mid' } else if (m === 'walk') { B.mv = 1; B.x += (S.mt % 4 < 2 ? -33 : 33) * dt } A.x = B.x - ({ sweep: 70, men: 84, do: 80, kesa: 84, tsuki: 90 }[m] || 110) }
 D3.noResolve = true; D3.orbit = (cam, a, b) => { a.visible = false; const x = b.position.x + b.userData.body.position.x * Math.cos(b.rotation.y), c = Math.cos(S.p); cam.position.set(x - Math.cos(S.a) * c * S.z, Math.max(6, S.y + Math.sin(S.p) * S.z), b.position.z - Math.sin(S.a) * c * S.z); cam.fov = 34; cam.lookAt(x, S.y, b.position.z) };
 const st = $('stage'); let last = 0;
-function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; S.t += dt; F.t += dt; act(dt); if (S.spin) S.a += dt * .3; S.z += (S.zt - S.z) * Math.min(1, dt * 8); S.y = 52 + Math.max(0, 150 - S.z) * .41; const w = st.clientWidth, h = st.clientHeight; if (w && h) D3.render(F, S.t, 'E', {}, w, h, X); requestAnimationFrame(frame) }
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; const ds = dt * S.sp; S.t += ds; F.t += ds; act(ds); if (S.spin) S.a += dt * .3; S.z += (S.zt - S.z) * Math.min(1, dt * 8); S.y = 52 + Math.max(0, 150 - S.z) * .41; const w = st.clientWidth, h = st.clientHeight; if (w && h) D3.render(F, S.t, 'E', {}, w, h, X); requestAnimationFrame(frame) }
 const mark = (el, b) => el.querySelectorAll('button').forEach(q => { if (q !== $('face')) q.setAttribute('aria-pressed', q === b) });
 function pick(k, n, b) { cur = k; X.STAGES = { [k]: { name: '' } }; $('name').textContent = n; $('note').textContent = '拖曳轉動，兩指縮放'; mark($('who'), b) }
 function group(g, tab) { if (tab) mark($('grp'), tab); $('who').textContent = ''; let first; for (const [k, n] of g) { const b = document.createElement('button'); b.textContent = SHORT[k] || n; b.onclick = () => pick(k, n, b); $('who').append(b); first = first || [k, n, b] } pick(...first) }
@@ -46,6 +47,7 @@ if (D3 && D3.ok) {
   if (G.length > 1) for (const [n, g] of G) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => group(g, b); $('grp').append(b) }
   let gi = Math.max(0, G.findIndex(([, g]) => g.some(([k]) => k === want))); group(G[gi][1], $('grp').children[gi]); if (want) { const j = G[gi][1].findIndex(([k]) => k === want); if (j > 0) $('who').children[j].click() }
   $('mv').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.mv = b.dataset.m; S.mt = 0; B.A = null; mark($('mv'), b) });
+  $('slow').onclick = () => { S.sp = S.sp < 1 ? 1 : .2; $('slow').setAttribute('aria-pressed', S.sp < 1); if (!TY[S.mv]) $('mv').querySelector('[data-m=men]').click() };
   $('face').onclick = () => { const n = S.zt > 100; S.zt = n ? 72 : 225; if (n) { S.a = .35; S.p = .04; S.spin = 0 } $('face').setAttribute('aria-pressed', n) };
   const pt = new Map(); let pd = 0;
   st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); S.spin = 0; pd = 0 });
